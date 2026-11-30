@@ -298,10 +298,10 @@ export default function TiptapEditor({ value, onChange, minHeight = '180px', onR
       const finalUrl = url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/')
         ? url
         : `https://${url}`;
-      const target = citationOpenInNewTab ? '_blank' : null;
+      const target = citationOpenInNewTab ? '_blank' : undefined;
       const rel = citationRelType === 'nofollow'
         ? (target === '_blank' ? 'nofollow noopener noreferrer' : 'nofollow')
-        : (target === '_blank' ? 'noopener noreferrer' : null);
+        : (target === '_blank' ? 'noopener noreferrer' : undefined);
 
       const { selection } = editor.state;
       const displayText = text || 'Source';

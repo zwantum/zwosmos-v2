@@ -159,10 +159,10 @@ export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose 
       return;
     }
 
-    const target = citationOpenInNewTab ? '_blank' : null;
+    const target = citationOpenInNewTab ? '_blank' : undefined;
     const rel = citationRelType === 'nofollow' 
       ? (target === '_blank' ? 'nofollow noopener noreferrer' : 'nofollow') 
-      : (target === '_blank' ? 'noopener noreferrer' : null);
+      : (target === '_blank' ? 'noopener noreferrer' : undefined);
 
     const { selection } = editor.state;
 

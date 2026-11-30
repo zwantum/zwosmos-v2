@@ -7,8 +7,8 @@ export interface CitationOptions {
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
     blogCitation: {
-      setCitation: (attributes: { href: string; target?: string | null; rel?: string | null; title?: string | null }) => ReturnType;
-      toggleCitation: (attributes: { href: string; target?: string | null; rel?: string | null; title?: string | null }) => ReturnType;
+      setCitation: (attributes: { href: string; target?: string; rel?: string }) => ReturnType;
+      toggleCitation: (attributes: { href: string; target?: string; rel?: string }) => ReturnType;
       unsetCitation: () => ReturnType;
     };
   }
