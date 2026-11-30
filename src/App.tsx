@@ -14,6 +14,7 @@ import BlogIndexPage from './pages/BlogIndexPage';
 import BlogPostPage from './pages/BlogPostPage';
 import BooksPage from './pages/BooksPage';
 import CategoryPage from './pages/CategoryPage';
+import SkywatchingPage from './pages/SkywatchingPage';
 import AuthorPage from './pages/AuthorPage';
 import TagPage from './pages/TagPage';
 import RssPage from './pages/RssPage';
@@ -260,7 +261,7 @@ function App() {
                 <Route path="/telescopes-technology" element={<CategoryPage slug="telescopes-technology" />} />
                 <Route path="/universe" element={<CategoryPage slug="universe" />} />
                 <Route path="/space-exploration" element={<CategoryPage slug="space-exploration" />} />
-                <Route path="/skywatching" element={<CategoryPage slug="skywatching" />} />
+                <Route path="/skywatching" element={<SkywatchingPage />} />
                 <Route path="/space-culture" element={<CategoryPage slug="space-culture" />} />
                 <Route path="/explainers" element={<CategoryPage slug="explainers" />} />
                 <Route path="/learn" element={<Navigate to="/explainers" replace />} />

@@ -160,6 +160,22 @@ async function patch() {
       });
       console.log('[patch-blog-editor] Successfully compiled @zwantum/blog-admin dist files');
     }
+
+    // Remove mid-file @import statements from @zwantum CSS files that trigger PostCSS warnings
+    const cssPaths = [
+      path.join(rootDir, 'node_modules/@zwantum/blog-admin/dist/styles.css'),
+      path.join(rootDir, 'node_modules/@zwantum/blog/dist/styles.css'),
+      path.join(rootDir, 'node_modules/@zwantum/blog/dist/admin.css'),
+    ];
+    for (const cp of cssPaths) {
+      if (fs.existsSync(cp)) {
+        let content = fs.readFileSync(cp, 'utf8');
+        if (content.includes('@import')) {
+          content = content.replace(/@import\s+['"]@zwantum\/blog-editor\/[^'"]+['"];?\r?\n?/g, '');
+          fs.writeFileSync(cp, content, 'utf8');
+        }
+      }
+    }
   } catch (err) {
     console.error('[patch-blog-editor] Error bundling dist files:', err);
   }

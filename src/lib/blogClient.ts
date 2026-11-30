@@ -398,8 +398,87 @@ class EnhancedSupabaseDatabaseAdapter extends SupabaseDatabaseAdapter {
       if (sanitized.is_featured) {
         await this.ensureSingleFeaturedPost();
       }
-      const post = await super.createPost(sanitized);
-      return this.enrichPost(post);
+      try {
+        const post = await super.createPost(sanitized);
+        return this.enrichPost(post);
+      } catch (superErr: any) {
+        const errMsg = superErr?.message || superErr?.details || '';
+        const colMatch = errMsg.match(/Could not find the '([^']+)' column of 'blog_posts'/i);
+        if (!colMatch) throw superErr;
+
+        const rawClient: any = (this as any).client || supabase;
+        const missingCols = new Set<string>([colMatch[1]]);
+
+        const validAuthorId = this.isUuid(sanitized.author_id)
+          ? sanitized.author_id
+          : (await (this as any).getPrimaryActiveAuthorId?.()) || null;
+        const validFeaturedImageId = this.isUuid(sanitized.featured_image_id) ? sanitized.featured_image_id : null;
+        const validCategoryIds = (sanitized.category_ids || []).filter((id: any) => this.isUuid(id));
+        const validTagIds = (sanitized.tag_ids || []).filter((id: any) => this.isUuid(id));
+
+        const plainText = String(sanitized.content_html || '').replace(/<[^>]*>/g, ' ').trim();
+        const words = plainText ? plainText.split(/\s+/).filter(Boolean).length : 0;
+
+        const postPayload: Record<string, any> = {
+          title: sanitized.title,
+          slug: sanitized.slug,
+          excerpt: sanitized.excerpt || null,
+          content: sanitized.content || { type: 'doc', content: [] },
+          content_html: sanitized.content_html || null,
+          featured_image_id: validFeaturedImageId,
+          featured_image_caption: sanitized.featured_image_caption || null,
+          author_id: validAuthorId,
+          status: sanitized.status || 'draft',
+          content_type: sanitized.content_type || 'article',
+          is_featured: sanitized.is_featured ?? false,
+          reading_time: Math.max(1, Math.ceil(words / 200)),
+          word_count: words,
+          custom_fields: sanitized.custom_fields || {},
+          published_at: sanitized.status === 'published' ? sanitized.published_at || new Date().toISOString() : null,
+          scheduled_at: sanitized.scheduled_at || null,
+        };
+
+        let createdPost: any = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          missingCols.forEach((col) => delete postPayload[col]);
+          const { data, error } = await rawClient.from('blog_posts').insert(postPayload).select().single();
+          if (!error) {
+            createdPost = data;
+            break;
+          }
+          const nextMatch = (error.message || '').match(/Could not find the '([^']+)' column of 'blog_posts'/i);
+          if (nextMatch && !missingCols.has(nextMatch[1])) {
+            missingCols.add(nextMatch[1]);
+            continue;
+          }
+          throw error;
+        }
+
+        if (!createdPost) throw superErr;
+
+        if (validCategoryIds.length > 0) {
+          await rawClient.from('blog_post_categories').insert(
+            validCategoryIds.map((cid: string, idx: number) => ({
+              post_id: createdPost.id,
+              category_id: cid,
+              is_primary: idx === 0,
+            }))
+          );
+        }
+        if (validTagIds.length > 0) {
+          await rawClient.from('blog_post_tags').insert(
+            validTagIds.map((tid: string) => ({
+              post_id: createdPost.id,
+              tag_id: tid,
+            }))
+          );
+        }
+        if (sanitized.seo && typeof (this as any).upsertPostSEO === 'function') {
+          await (this as any).upsertPostSEO(createdPost.id, sanitized.seo).catch(() => {});
+        }
+        const fullPost = await this.getPostById(createdPost.id);
+        return this.enrichPost(fullPost || createdPost);
+      }
     } catch (err: any) {
       const msg = err?.message || err?.details || (typeof err === 'object' ? JSON.stringify(err) : String(err));
       throw new Error(msg);

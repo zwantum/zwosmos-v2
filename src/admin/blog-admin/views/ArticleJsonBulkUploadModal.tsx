@@ -51,7 +51,7 @@ const slugify = (str: string) =>
   str
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
@@ -380,10 +380,12 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
     }
 
     setIsSaving(true);
+    setUploadError(null);
     setProgress({ current: 0, total: validRows.length });
 
     let currentCategories = [...categories];
     let currentAuthors = [...authors];
+    let currentTags: any[] = [];
 
     try {
       const liveCats = await client.categories.getAll();
@@ -395,8 +397,14 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
       if (liveAuthors && liveAuthors.length > 0) currentAuthors = liveAuthors;
     } catch {}
 
+    try {
+      const liveTags = await client.tags.getAll();
+      if (liveTags && liveTags.length > 0) currentTags = liveTags;
+    } catch {}
+
     const defaultAuthor = currentAuthors[0] || null;
     let successCount = 0;
+    const rowErrors: string[] = [];
     const defaultImage = getDefaultFeaturedImage();
 
     for (let i = 0; i < validRows.length; i++) {
@@ -407,8 +415,9 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
         // 1. Resolve or auto-create Category
         const categoryIds: string[] = [];
         if (row.category) {
+          const catSlug = slugify(row.category);
           const matchedCat = currentCategories.find(
-            (c) => c.name.toLowerCase() === row.category.toLowerCase() || c.slug.toLowerCase() === slugify(row.category)
+            (c) => c.name.toLowerCase() === row.category.toLowerCase() || (catSlug && c.slug.toLowerCase() === catSlug)
           );
           if (matchedCat) {
             categoryIds.push(matchedCat.id);
@@ -416,7 +425,7 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
             try {
               const newCat = await client.categories.create({
                 name: row.category,
-                slug: slugify(row.category),
+                slug: catSlug || undefined,
                 robots: 'index,follow',
                 no_index: false,
               });
@@ -434,9 +443,9 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
         const tagIds: string[] = [];
         for (const tagName of row.tags) {
           try {
-            const allTags = await client.tags.getAll();
-            const foundTag = allTags.find(
-              (t) => t.name.toLowerCase() === tagName.toLowerCase() || t.slug.toLowerCase() === slugify(tagName)
+            const tagSlug = slugify(tagName);
+            const foundTag = currentTags.find(
+              (t) => t.name.toLowerCase() === tagName.toLowerCase() || (tagSlug && t.slug.toLowerCase() === tagSlug)
             );
             if (foundTag) {
               tagIds.push(foundTag.id);
@@ -446,11 +455,14 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
             } else {
               const created = await client.tags.create({
                 name: tagName,
-                slug: slugify(tagName),
+                slug: tagSlug || undefined,
                 robots: 'index,follow',
                 no_index: false,
               });
-              if (created?.id) tagIds.push(created.id);
+              if (created?.id) {
+                tagIds.push(created.id);
+                currentTags.push(created);
+              }
             }
           } catch (tagErr) {
             console.warn('Failed to resolve tag', tagName, tagErr);
@@ -460,9 +472,12 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
         // 3. Resolve Author
         let authorId = defaultAuthor?.id || undefined;
         if (row.author) {
-          const matchedAuthor = currentAuthors.find(
-            (a) => a.name.toLowerCase() === row.author.toLowerCase()
-          );
+          const lowerAuthor = row.author.toLowerCase();
+          const matchedAuthor =
+            currentAuthors.find((a) => a.name.toLowerCase() === lowerAuthor) ||
+            currentAuthors.find(
+              (a) => lowerAuthor.includes(a.name.toLowerCase()) || a.name.toLowerCase().includes(lowerAuthor)
+            );
           if (matchedAuthor) authorId = matchedAuthor.id;
         }
 
@@ -484,7 +499,7 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
         };
 
         // 5. Construct Post Input Payload
-        const finalSlug = row.slug || slugify(row.title);
+        const finalSlug = (row.slug || slugify(row.title)).trim() || undefined;
         const postInput: PostCreateInput & { featured_image?: any } = {
           title: row.title,
           slug: finalSlug,
@@ -492,11 +507,13 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
           content: { type: 'doc', content: [] },
           content_html: row.content_html,
           status: row.status,
+          is_featured: row.is_featured,
           published_at: row.status === 'published' ? (row.published_at || new Date().toISOString()) : null,
           category_ids: categoryIds.length > 0 ? categoryIds : undefined,
           tag_ids: tagIds.length > 0 ? tagIds : undefined,
           author_id: authorId,
           featured_image,
+          featured_image_caption: row.featured_image_caption || undefined,
           seo: {
             meta_title: row.meta_title || row.title,
             meta_description: row.meta_description || row.excerpt || undefined,
@@ -506,6 +523,7 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
           custom_fields: {
             featured_image_url: activeImageUrl,
             featured_image_caption: row.featured_image_caption || '',
+            featured_image_alt: row.featured_image_alt || row.title,
             seo_title: row.meta_title || row.title,
             seo_description: row.meta_description || row.excerpt || '',
             focus_keyword: row.focus_keyword || '',
@@ -514,13 +532,36 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
 
         await client.posts.create(postInput);
         successCount++;
-      } catch (err) {
+      } catch (err: any) {
         console.error('Failed to import row:', row.title, err);
+        const msg = err?.message || err?.details || String(err);
+        rowErrors.push(`Row ${row.rowNumber} ("${row.title}"): ${msg}`);
       }
     }
 
+    try {
+      if (successCount > 0) {
+        sessionStorage.removeItem('zw_cached_all_posts');
+        localStorage.removeItem('zwosmos_featured_post');
+      }
+    } catch {}
+
     setIsSaving(false);
     setProgress(null);
+
+    if (successCount === 0) {
+      setUploadError(
+        rowErrors.length > 0
+          ? `Failed to import articles: ${rowErrors.slice(0, 3).join(' | ')}`
+          : 'No articles could be saved to the database. Please check your connection and permissions.'
+      );
+      return;
+    }
+
+    if (rowErrors.length > 0) {
+      alert(`Imported ${successCount} article(s), but ${rowErrors.length} failed:\n\n${rowErrors.slice(0, 5).join('\n')}`);
+    }
+
     resetState();
     onSuccess(successCount);
     onClose();
