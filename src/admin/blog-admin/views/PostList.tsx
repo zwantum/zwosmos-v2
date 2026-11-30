@@ -4,7 +4,8 @@ import { BlogClient } from '@zwantum/blog-core';
 import { getDefaultFeaturedImage } from '../utils/defaultImage';
 import { ArticleBulkUploadModal } from './ArticleBulkUploadModal';
 import { ArticleJsonBulkUploadModal } from './ArticleJsonBulkUploadModal';
-import { FileSpreadsheet, FileCode } from 'lucide-react';
+import { PostBulkEditModal } from './PostBulkEditModal';
+import { FileSpreadsheet, FileCode, SlidersHorizontal } from 'lucide-react';
 
 export interface PostListProps {
   client: BlogClient;
@@ -35,6 +36,7 @@ export const PostList: React.FC<PostListProps> = ({
   const [loading, setLoading] = useState(true);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
   const [isJsonImportOpen, setIsJsonImportOpen] = useState(false);
+  const [isBulkEditModalOpen, setIsBulkEditModalOpen] = useState(false);
 
   // Date Range Filter State
   const [dateRange, setDateRange] = useState<{
@@ -365,19 +367,107 @@ export const PostList: React.FC<PostListProps> = ({
     });
   };
 
-  // Bulk Status Update (e.g. 'published', 'draft', 'archived')
-  const handleBulkUpdateStatus = async (status: PostStatus) => {
+  const slugify = (str: string) =>
+    str
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+  // Bulk Edit Apply (Category, Tags, Author, Status)
+  const handleApplyBulkEdit = async (data: {
+    categoryIds?: string[];
+    categoryMode?: 'add' | 'replace';
+    tagNames?: string[];
+    tagMode: 'add' | 'replace';
+    authorId?: string;
+    status?: PostStatus;
+  }) => {
     if (selectedPosts.size === 0) return;
     setLoading(true);
     try {
+      // 1. Resolve or create tags if tagNames are provided
+      let resolvedTagIds: string[] | null = null;
+      if (data.tagNames && data.tagNames.length > 0) {
+        const existingTags = await client.tags.getAll();
+        const tagMap = new Map<string, string>();
+        (existingTags || []).forEach((t: any) => {
+          if (t && t.name) {
+            tagMap.set(t.name.trim().toLowerCase(), t.id);
+          }
+        });
+
+        const ids: string[] = [];
+        for (const rawName of data.tagNames) {
+          const trimmed = rawName.trim();
+          if (!trimmed) continue;
+          const lower = trimmed.toLowerCase();
+          if (tagMap.has(lower)) {
+            ids.push(tagMap.get(lower)!);
+          } else {
+            try {
+              const created = await client.tags.create({
+                name: trimmed,
+                slug: slugify(trimmed) || `tag-${Date.now()}`,
+                robots: 'index,follow',
+                no_index: false,
+              });
+              if (created?.id) {
+                tagMap.set(lower, created.id);
+                ids.push(created.id);
+              }
+            } catch (err) {
+              console.warn(`Could not create tag "${trimmed}":`, err);
+            }
+          }
+        }
+        resolvedTagIds = ids;
+      }
+
+      // 2. Update each post
       await Promise.all(
-        Array.from(selectedPosts).map((id) => client.posts.update(id, { status }))
+        Array.from(selectedPosts).map(async (postId) => {
+          const payload: any = {};
+          if (data.categoryIds && data.categoryIds.length > 0) {
+            if (data.categoryMode === 'replace') {
+              payload.category_ids = data.categoryIds;
+            } else {
+              const currentPost = posts.find((p) => p.id === postId);
+              const currentCatIds = (currentPost?.categories || []).map((c) => c.id);
+              const merged = Array.from(new Set([...currentCatIds, ...data.categoryIds]));
+              payload.category_ids = merged;
+            }
+          }
+          if (data.authorId) {
+            payload.author_id = data.authorId;
+          }
+          if (data.status) {
+            payload.status = data.status;
+          }
+          if (resolvedTagIds !== null) {
+            if (data.tagMode === 'replace') {
+              payload.tag_ids = resolvedTagIds;
+            } else {
+              const currentPost = posts.find((p) => p.id === postId);
+              const currentTagIds = (currentPost?.tags || []).map((t) => t.id);
+              const merged = Array.from(new Set([...currentTagIds, ...resolvedTagIds]));
+              payload.tag_ids = merged;
+            }
+          }
+
+          if (Object.keys(payload).length > 0) {
+            await client.posts.update(postId, payload);
+          }
+        })
       );
+
+      setIsBulkEditModalOpen(false);
       setSelectedPosts(new Set());
       await fetchPosts();
       await fetchTabCounts();
     } catch (err) {
-      alert(`Failed to update selected posts: ${err}`);
+      alert(`Failed to apply bulk edit: ${err}`);
     } finally {
       setLoading(false);
     }
@@ -1182,69 +1272,26 @@ export const PostList: React.FC<PostListProps> = ({
               <>
                 <button
                   type="button"
-                  onClick={() => handleBulkUpdateStatus('published')}
+                  onClick={() => setIsBulkEditModalOpen(true)}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
                     padding: '8px 14px',
                     borderRadius: '8px',
-                    border: '1px solid #bbf7d0',
-                    background: '#f0fdf4',
-                    color: '#16a34a',
+                    border: 'none',
+                    background: '#ffcc00',
+                    color: '#0f172a',
                     fontSize: '12.5px',
                     fontWeight: 600,
                     cursor: 'pointer',
-                    transition: 'all 0.15s ease'
+                    boxShadow: '0 2px 6px rgba(255, 204, 0, 0.35)',
+                    transition: 'all 0.15s ease',
                   }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#dcfce7';
-                    e.currentTarget.style.borderColor = '#86efac';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = '#f0fdf4';
-                    e.currentTarget.style.borderColor = '#bbf7d0';
-                  }}
-                  title="Change status to Published"
+                  title="Open Bulk Edit dialog"
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>Publish</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleBulkUpdateStatus('draft')}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '8px 14px',
-                    borderRadius: '8px',
-                    border: '1px solid #fde68a',
-                    background: '#fffbeb',
-                    color: '#b45309',
-                    fontSize: '12.5px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#fef3c7';
-                    e.currentTarget.style.borderColor = '#fcd34d';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = '#fffbeb';
-                    e.currentTarget.style.borderColor = '#fde68a';
-                  }}
-                  title="Change status to Draft"
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                  </svg>
-                  <span>Make Draft</span>
+                  <SlidersHorizontal size={13} strokeWidth={2.2} />
+                  <span>Bulk Edit</span>
                 </button>
 
                 <button
@@ -2003,34 +2050,49 @@ export const PostList: React.FC<PostListProps> = ({
         </div>
       )}
       {/* Bulk Excel Import Modal */}
-      <ArticleBulkUploadModal
-        isOpen={isBulkImportOpen}
-        onClose={() => setIsBulkImportOpen(false)}
-        client={client}
-        existingPosts={posts}
-        categories={categories}
-        authors={authors}
-        onSuccess={(count) => {
-          fetchPosts();
-          fetchTabCounts();
-          alert(`Successfully imported ${count} article${count === 1 ? '' : 's'} from Excel!`);
-        }}
-      />
+      {isBulkImportOpen && (
+        <ArticleBulkUploadModal
+          isOpen={isBulkImportOpen}
+          onClose={() => setIsBulkImportOpen(false)}
+          client={client}
+          existingPosts={posts}
+          categories={categories}
+          authors={authors}
+          onSuccess={(count) => {
+            fetchPosts();
+            fetchTabCounts();
+            alert(`Successfully imported ${count} article${count === 1 ? '' : 's'} from Excel!`);
+          }}
+        />
+      )}
 
 
       {/* Bulk JSON Import Modal */}
-      <ArticleJsonBulkUploadModal
-        isOpen={isJsonImportOpen}
-        onClose={() => setIsJsonImportOpen(false)}
-        client={client}
-        existingPosts={posts}
+      {isJsonImportOpen && (
+        <ArticleJsonBulkUploadModal
+          isOpen={isJsonImportOpen}
+          onClose={() => setIsJsonImportOpen(false)}
+          client={client}
+          existingPosts={posts}
+          categories={categories}
+          authors={authors}
+          onSuccess={(count) => {
+            fetchPosts();
+            fetchTabCounts();
+            alert(`Successfully imported ${count} article${count === 1 ? '' : 's'} from JSON!`);
+          }}
+        />
+      )}
+
+      {/* Post Bulk Edit Modal */}
+      <PostBulkEditModal
+        isOpen={isBulkEditModalOpen}
+        onClose={() => setIsBulkEditModalOpen(false)}
+        selectedCount={selectedPosts.size}
         categories={categories}
         authors={authors}
-        onSuccess={(count) => {
-          fetchPosts();
-          fetchTabCounts();
-          alert(`Successfully imported ${count} article${count === 1 ? '' : 's'} from JSON!`);
-        }}
+        onApply={handleApplyBulkEdit}
+        onMoveToTrash={handleBulkMoveToTrash}
       />
     </div>
   );

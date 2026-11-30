@@ -304,10 +304,10 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug: propSlug }) =>
           >
             <div style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center' }}><ZwosmosIcon size={36} color="var(--brand-purple)" /></div>
             <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.5rem', color: isLight ? '#111827' : '#ffffff', marginBottom: '8px' }}>
-              No Dispatches in this Category Yet
+              No Articles in this Category Yet
             </h3>
             <p style={{ fontFamily: "'Lora', serif", color: isLight ? '#4b5563' : 'rgba(255, 255, 255, 0.6)', fontSize: '0.92rem', margin: '0 auto 18px auto', maxWidth: '420px' }}>
-              Observations and research papers for {currentCategory.name} are being charted.
+              There are no published articles in {currentCategory.name} right now. Check back soon for updates and new stories.
             </p>
             <Link
               to="/blog"

@@ -35,7 +35,6 @@ const BlogPostPage: React.FC = () => {
   const isTablet = isSmallTab || isLargeTab;
   const isPhone = winWidth < 600;
   const isDesktop = winWidth > 1280;
-  const isMobileView = isMobile || isTablet;
 
   // Global Drop Cap Setting from site_settings / blog_settings / localStorage
   const [enableDropCap, setEnableDropCap] = useState<boolean>(() => {
@@ -692,44 +691,326 @@ const BlogPostPage: React.FC = () => {
     </div>
   );
 
-  const renderMobileShare = () => (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        padding: '4px 2px 10px 2px',
-        width: '100%',
-        boxSizing: 'border-box',
-        borderBottom: isDark
-          ? '1px solid rgba(255,255,255,0.08)'
-          : isSepia
-            ? '1px solid rgba(217, 119, 6, 0.2)'
-            : '1px solid rgba(0,0,0,0.08)',
-        marginBottom: '2px'
-      }}
-    >
-      <span
+  const renderMobileShare = () => {
+    const url = typeof window !== 'undefined'
+      ? `${window.location.origin}/blog/${activePost?.slug || id || ''}`
+      : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
+
+    return (
+      <div
         style={{
-          fontFamily: '"Noto Sans", sans-serif',
-          fontSize: '0.82rem',
-          fontWeight: 400,
-          color: isLight ? '#111827' : '#ffffff',
-          letterSpacing: '2px',
-          textTransform: 'uppercase',
-          display: 'inline-flex',
+          display: 'flex',
           alignItems: 'center',
-          gap: '6px'
+          flexWrap: 'wrap',
+          gap: '10px 14px',
+          padding: '4px 2px 14px 2px',
+          width: '100%',
+          boxSizing: 'border-box',
+          borderBottom: isDark
+            ? '1px solid rgba(255,255,255,0.08)'
+            : isSepia
+              ? '1px solid rgba(217, 119, 6, 0.2)'
+              : '1px solid rgba(0,0,0,0.08)',
+          marginBottom: '2px'
         }}
       >
-        <ZwosmosIcon size={12} color={isSepia ? '#d97706' : '#bd75ff'} /> Share:
-      </span>
+        <span
+          style={{
+            fontFamily: '"Noto Sans", sans-serif',
+            fontSize: '0.82rem',
+            fontWeight: 400,
+            color: isLight ? '#111827' : '#ffffff',
+            letterSpacing: '2px',
+            textTransform: 'uppercase',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px'
+          }}
+        >
+          <ZwosmosIcon size={12} color={isSepia ? '#d97706' : '#bd75ff'} /> Share:
+        </span>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {/* WhatsApp */}
+          <button
+            type="button"
+            onClick={() => {
+              window.open(
+                `https://api.whatsapp.com/send?text=${encodeURIComponent(postData.title + '\n\n' + url)}`,
+                '_blank'
+              );
+            }}
+            title="Share on WhatsApp"
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
+              background: '#25D366',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'transform 0.2s',
+              boxShadow: '0 2px 6px rgba(37, 211, 102, 0.25)',
+              padding: 0
+            }}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24">
+              <path
+                d="M12 2.5C6.76 2.5 2.5 6.76 2.5 12c0 1.76.48 3.42 1.33 4.86L2.6 21.4l4.68-1.21A9.45 9.45 0 0 0 12 21.5c5.24 0 9.5-4.26 9.5-9.5S17.24 2.5 12 2.5zm0 17.2c-1.55 0-3.03-.42-4.32-1.16l-.31-.18-3.2.83.85-3.12-.2-.32A7.67 7.67 0 0 1 4.3 12c0-4.25 3.45-7.7 7.7-7.7s7.7 3.45 7.7 7.7-3.45 7.7-7.7 7.7z"
+                fill="white"
+              />
+              <path
+                d="M16.5 14.1c-.26-.13-1.52-.75-1.76-.84-.24-.09-.41-.13-.58.13-.17.26-.67.84-.82 1.01-.15.17-.3.19-.56.06-.26-.13-1.08-.4-2.06-1.28-.77-.68-1.28-1.53-1.43-1.79-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.43.09-.17.04-.32-.02-.45s-.58-1.39-.79-1.91c-.21-.5-.42-.43-.58-.44l-.49-.01c-.17 0-.45.06-.69.32-.24.26-.9.88-.9 2.14s.92 2.49 1.05 2.66c.13.17 1.81 2.77 4.39 3.88.61.26 1.09.42 1.47.54.62.2 1.18.17 1.63.1.5-.07 1.52-.62 1.74-1.22.21-.6.21-1.12.15-1.22-.06-.11-.23-.17-.49-.3z"
+                fill="white"
+              />
+            </svg>
+          </button>
+
+          {/* Twitter / X */}
+          <button
+            type="button"
+            onClick={() => {
+              window.open(
+                `https://twitter.com/intent/tweet?text=${encodeURIComponent(postData.title)}&url=${encodeURIComponent(url)}`,
+                '_blank'
+              );
+            }}
+            title="Share on X"
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
+              background: '#1f2022',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'transform 0.2s',
+              boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+              padding: 0
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+          </button>
+
+          {/* Facebook */}
+          <button
+            type="button"
+            onClick={() => {
+              window.open(
+                `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+                '_blank'
+              );
+            }}
+            title="Share on Facebook"
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
+              background: '#1877f2',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'transform 0.2s',
+              boxShadow: '0 2px 6px rgba(24, 119, 242, 0.25)',
+              padding: 0
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+            </svg>
+          </button>
+
+          {/* LinkedIn */}
+          <button
+            type="button"
+            onClick={() => {
+              window.open(
+                `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+                '_blank'
+              );
+            }}
+            title="Share on LinkedIn"
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
+              background: '#0a66c2',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'transform 0.2s',
+              boxShadow: '0 2px 6px rgba(10, 102, 194, 0.25)',
+              padding: 0
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+            </svg>
+          </button>
+
+          {/* Telegram */}
+          <button
+            type="button"
+            onClick={() => {
+              window.open(
+                `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(postData.title)}`,
+                '_blank'
+              );
+            }}
+            title="Share on Telegram"
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
+              background: '#229ED9',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'transform 0.2s',
+              boxShadow: '0 2px 6px rgba(34, 158, 217, 0.25)',
+              padding: 0
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+            </svg>
+          </button>
+
+          {/* Copy Link */}
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            title={copied ? 'Link copied!' : 'Copy Link'}
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              border: copied
+                ? '1px solid #10b981'
+                : (isDark ? '1px solid rgba(255,255,255,0.2)' : (isSepia ? '1px solid rgba(217, 119, 6, 0.4)' : '1px solid var(--brand-purple)')),
+              background: copied
+                ? '#10b981'
+                : (isDark ? 'rgba(255, 255, 255, 0.08)' : (isSepia ? '#fde8c8' : 'rgba(147, 51, 234, 0.12)')),
+              color: copied ? 'white' : (isSepia ? '#78350f' : (isLight ? 'var(--brand-purple)' : '#c084fc')),
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+              padding: 0
+            }}
+          >
+            {copied ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : (
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderSideVerticalShareBar = () => {
+    const url = typeof window !== 'undefined'
+      ? `${window.location.origin}/blog/${activePost?.slug || id || ''}`
+      : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
+
+    return (
+      <aside
+        aria-label="Side Sticky Share Actions"
+        style={{
+          position: 'sticky',
+          top: '120px',
+          width: '52px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '10px',
+          padding: '14px 6px',
+          borderRadius: '32px',
+          background: isDark
+            ? 'rgba(15, 23, 42, 0.88)'
+            : isSepia
+              ? 'rgba(254, 246, 234, 0.94)'
+              : 'rgba(255, 255, 255, 0.94)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          border: isDark
+            ? '1px solid rgba(255, 255, 255, 0.14)'
+            : isSepia
+              ? '1px solid rgba(217, 119, 6, 0.3)'
+              : '1px solid rgba(0, 0, 0, 0.08)',
+          boxShadow: isDark
+            ? '0 8px 24px rgba(0, 0, 0, 0.45)'
+            : isSepia
+              ? '0 8px 24px rgba(120, 53, 15, 0.12)'
+              : '0 8px 24px rgba(0, 0, 0, 0.08)',
+          zIndex: 35,
+          boxSizing: 'border-box',
+          pointerEvents: 'auto'
+        }}
+      >
+        <span
+          style={{
+            writingMode: 'vertical-rl',
+            transform: 'rotate(180deg)',
+            fontFamily: '"Noto Sans", sans-serif',
+            fontSize: '0.66rem',
+            fontWeight: 600,
+            letterSpacing: '2px',
+            textTransform: 'uppercase',
+            color: isLight ? '#475569' : isSepia ? '#92400e' : 'rgba(255,255,255,0.85)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            marginBottom: '2px'
+          }}
+        >
+          <ZwosmosIcon size={11} color={isSepia ? '#d97706' : '#bd75ff'} />
+          <span>Share</span>
+        </span>
+
+        <span
+          style={{
+            width: '18px',
+            height: '1px',
+            background: isDark
+              ? 'rgba(255,255,255,0.18)'
+              : isSepia
+                ? 'rgba(217, 119, 6, 0.25)'
+                : 'rgba(0,0,0,0.1)',
+            margin: '2px 0 4px 0'
+          }}
+        />
+
         {/* WhatsApp */}
         <button
+          type="button"
           onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
             window.open(
               `https://api.whatsapp.com/send?text=${encodeURIComponent(postData.title + '\n\n' + url)}`,
               '_blank'
@@ -737,28 +1018,39 @@ const BlogPostPage: React.FC = () => {
           }}
           title="Share on WhatsApp"
           style={{
-            width: '32px',
-            height: '32px',
+            width: '34px',
+            height: '34px',
             borderRadius: '50%',
-            border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
+            border: 'none',
             background: '#25D366',
             color: 'white',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            fontSize: '0.88rem',
-            transition: 'transform 0.2s',
-            boxShadow: '0 2px 6px rgba(37, 211, 102, 0.25)'
+            transition: 'transform 0.2s, box-shadow 0.2s',
+            boxShadow: '0 2px 6px rgba(37, 211, 102, 0.3)',
+            padding: 0
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px) scale(1.08)')}
+          onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0) scale(1)')}
         >
-          <i className="fa-brands fa-whatsapp"></i>
+          <svg width="19" height="19" viewBox="0 0 24 24">
+            <path
+              d="M12 2.5C6.76 2.5 2.5 6.76 2.5 12c0 1.76.48 3.42 1.33 4.86L2.6 21.4l4.68-1.21A9.45 9.45 0 0 0 12 21.5c5.24 0 9.5-4.26 9.5-9.5S17.24 2.5 12 2.5zm0 17.2c-1.55 0-3.03-.42-4.32-1.16l-.31-.18-3.2.83.85-3.12-.2-.32A7.67 7.67 0 0 1 4.3 12c0-4.25 3.45-7.7 7.7-7.7s7.7 3.45 7.7 7.7-3.45 7.7-7.7 7.7z"
+              fill="white"
+            />
+            <path
+              d="M16.5 14.1c-.26-.13-1.52-.75-1.76-.84-.24-.09-.41-.13-.58.13-.17.26-.67.84-.82 1.01-.15.17-.3.19-.56.06-.26-.13-1.08-.4-2.06-1.28-.77-.68-1.28-1.53-1.43-1.79-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.43.09-.17.04-.32-.02-.45s-.58-1.39-.79-1.91c-.21-.5-.42-.43-.58-.44l-.49-.01c-.17 0-.45.06-.69.32-.24.26-.9.88-.9 2.14s.92 2.49 1.05 2.66c.13.17 1.81 2.77 4.39 3.88.61.26 1.09.42 1.47.54.62.2 1.18.17 1.63.1.5-.07 1.52-.62 1.74-1.22.21-.6.21-1.12.15-1.22-.06-.11-.23-.17-.49-.3z"
+              fill="white"
+            />
+          </svg>
         </button>
 
         {/* Twitter / X */}
         <button
+          type="button"
           onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
             window.open(
               `https://twitter.com/intent/tweet?text=${encodeURIComponent(postData.title)}&url=${encodeURIComponent(url)}`,
               '_blank'
@@ -766,8 +1058,8 @@ const BlogPostPage: React.FC = () => {
           }}
           title="Share on X"
           style={{
-            width: '32px',
-            height: '32px',
+            width: '34px',
+            height: '34px',
             borderRadius: '50%',
             border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
             background: '#1f2022',
@@ -776,18 +1068,22 @@ const BlogPostPage: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            fontSize: '0.82rem',
-            transition: 'transform 0.2s',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
+            transition: 'transform 0.2s, box-shadow 0.2s',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+            padding: 0
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px) scale(1.08)')}
+          onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0) scale(1)')}
         >
-          <i className="fa-brands fa-x-twitter"></i>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
         </button>
 
         {/* Facebook */}
         <button
+          type="button"
           onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
             window.open(
               `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
               '_blank'
@@ -795,8 +1091,8 @@ const BlogPostPage: React.FC = () => {
           }}
           title="Share on Facebook"
           style={{
-            width: '32px',
-            height: '32px',
+            width: '34px',
+            height: '34px',
             borderRadius: '50%',
             border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
             background: '#1877f2',
@@ -805,18 +1101,22 @@ const BlogPostPage: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            fontSize: '0.82rem',
-            transition: 'transform 0.2s',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
+            transition: 'transform 0.2s, box-shadow 0.2s',
+            boxShadow: '0 2px 6px rgba(24, 119, 242, 0.25)',
+            padding: 0
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px) scale(1.08)')}
+          onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0) scale(1)')}
         >
-          <i className="fa-brands fa-facebook-f"></i>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+          </svg>
         </button>
 
         {/* LinkedIn */}
         <button
+          type="button"
           onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
             window.open(
               `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
               '_blank'
@@ -824,8 +1124,8 @@ const BlogPostPage: React.FC = () => {
           }}
           title="Share on LinkedIn"
           style={{
-            width: '32px',
-            height: '32px',
+            width: '34px',
+            height: '34px',
             borderRadius: '50%',
             border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
             background: '#0a66c2',
@@ -834,18 +1134,22 @@ const BlogPostPage: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            fontSize: '0.82rem',
-            transition: 'transform 0.2s',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
+            transition: 'transform 0.2s, box-shadow 0.2s',
+            boxShadow: '0 2px 6px rgba(10, 102, 194, 0.25)',
+            padding: 0
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px) scale(1.08)')}
+          onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0) scale(1)')}
         >
-          <i className="fa-brands fa-linkedin-in"></i>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+          </svg>
         </button>
 
         {/* Telegram */}
         <button
+          type="button"
           onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
             window.open(
               `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(postData.title)}`,
               '_blank'
@@ -853,8 +1157,8 @@ const BlogPostPage: React.FC = () => {
           }}
           title="Share on Telegram"
           style={{
-            width: '32px',
-            height: '32px',
+            width: '34px',
+            height: '34px',
             borderRadius: '50%',
             border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
             background: '#229ED9',
@@ -863,30 +1167,30 @@ const BlogPostPage: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            fontSize: '0.85rem',
-            transition: 'transform 0.2s',
-            boxShadow: '0 2px 6px rgba(34, 158, 217, 0.25)'
+            transition: 'transform 0.2s, box-shadow 0.2s',
+            boxShadow: '0 2px 6px rgba(34, 158, 217, 0.25)',
+            padding: 0
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px) scale(1.08)')}
+          onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0) scale(1)')}
         >
-          <i className="fa-brands fa-telegram"></i>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+          </svg>
         </button>
 
         {/* Copy Link */}
         <button
-          onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
-            navigator.clipboard.writeText(url);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-          }}
+          type="button"
+          onClick={handleCopyLink}
           title={copied ? 'Link copied!' : 'Copy Link'}
           style={{
-            width: '32px',
-            height: '32px',
+            width: '34px',
+            height: '34px',
             borderRadius: '50%',
             border: copied
               ? '1px solid #10b981'
-              : (isDark ? '1px solid rgba(255,255,255,0.2)' : (isSepia ? '1px solid rgba(217, 119, 6, 0.4)' : (isLight ? '1px solid var(--brand-purple)' : '1px solid var(--brand-purple)'))),
+              : (isDark ? '1px solid rgba(255,255,255,0.2)' : (isSepia ? '1px solid rgba(217, 119, 6, 0.4)' : '1px solid var(--brand-purple)')),
             background: copied
               ? '#10b981'
               : (isDark ? 'rgba(255, 255, 255, 0.08)' : (isSepia ? '#fde8c8' : 'rgba(147, 51, 234, 0.12)')),
@@ -895,18 +1199,29 @@ const BlogPostPage: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            fontSize: '0.82rem',
             transition: 'all 0.2s ease',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
+            boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+            padding: 0
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px) scale(1.08)')}
+          onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0) scale(1)')}
         >
-          <i className={copied ? 'fa-solid fa-check' : 'fa-solid fa-link'}></i>
+          {copied ? (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          )}
         </button>
-      </div>
-    </div>
-  );
+      </aside>
+    );
+  };
 
-  const renderMobileTags = () => {
+  const renderTagsSection = () => {
     if (!postData.tags || postData.tags.length === 0) return null;
     return (
       <div
@@ -915,7 +1230,7 @@ const BlogPostPage: React.FC = () => {
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '8px 12px',
-          padding: '4px 2px 12px 2px',
+          padding: '4px 2px 14px 2px',
           width: '100%',
           boxSizing: 'border-box',
           borderBottom: isDark
@@ -958,8 +1273,8 @@ const BlogPostPage: React.FC = () => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                fontSize: '0.78rem',
-                padding: '4px 6px',
+                fontSize: '0.8rem',
+                padding: '4px 8px',
                 borderRadius: '16px',
                 color: isSepia ? '#78350f' : (isLight ? '#1f2937' : 'rgba(255,255,255,0.9)'),
                 fontFamily: "'Lora', serif",
@@ -989,7 +1304,7 @@ const BlogPostPage: React.FC = () => {
         alignItems: 'stretch',
         position: 'relative',
         marginLeft: (isMobile || isTablet) ? '6px' : '8px',
-        width: '100%',
+        width: (isMobile || isTablet) ? 'calc(100% - 6px)' : 'calc(100% - 8px)',
         height: '100%',
         boxSizing: 'border-box'
       }}
@@ -1181,7 +1496,7 @@ const BlogPostPage: React.FC = () => {
           alignItems: 'stretch',
           position: 'relative',
           marginLeft: (isMobile || isTablet) ? '6px' : '8px',
-          width: '100%',
+          width: (isMobile || isTablet) ? 'calc(100% - 6px)' : 'calc(100% - 8px)',
           height: '100%',
           boxSizing: 'border-box'
         }}
@@ -1344,396 +1659,6 @@ const BlogPostPage: React.FC = () => {
     );
   };
 
-  const renderDesktopTags = () => {
-    if (!postData.tags || postData.tags.length === 0) return null;
-    return (
-      <div style={{ display: 'flex', alignItems: 'stretch', position: 'relative', marginLeft: '8px' }}>
-        {/* Wireframe Border */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            border: isSepia ? '1px solid rgba(217, 119, 6, 0.45)' : '1px solid var(--brand-purple)',
-            borderRadius: '12px',
-            zIndex: 3,
-            pointerEvents: 'none',
-            transform: 'translate(-8px, 8px)'
-          }}
-        ></div>
-
-        <div style={{ display: 'flex', width: '100%', position: 'relative', zIndex: 1 }}>
-          {/* Vertical Tab */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '12px 5px',
-              border: isDark
-                ? '1px solid rgba(255,255,255,0.08)'
-                : isSepia
-                  ? '1px solid rgba(217, 119, 6, 0.28)'
-                  : '1px solid rgba(0,0,0,0.08)',
-              borderRight: isDark
-                ? '1px solid rgba(255,255,255,0.1)'
-                : isSepia
-                  ? '1px solid rgba(217, 119, 6, 0.28)'
-                  : '1px solid rgba(0,0,0,0.1)',
-              background: isDark
-                ? 'var(--bg-main)'
-                : isSepia
-                  ? '#fde8c8'
-                  : '#f3f4f6',
-              borderRadius: '12px 0 0 12px',
-              flexShrink: 0
-            }}
-          >
-            <span
-              style={{
-                writingMode: 'vertical-rl',
-                transform: 'rotate(180deg)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontFamily: '"Noto Sans", sans-serif',
-                fontSize: '0.78rem',
-                fontWeight: 400,
-                letterSpacing: '3px',
-                textTransform: 'uppercase',
-                color: isLight ? '#111827' : 'white',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              <ZwosmosIcon size={12} color={isSepia ? '#d97706' : '#bd75ff'} />
-              <span>Tags</span>
-            </span>
-          </div>
-
-          {/* Tags Content */}
-          <div
-            style={{
-              flex: 1,
-              background: isDark
-                ? 'rgba(255,255,255,0.03)'
-                : isSepia
-                  ? '#fef6ea'
-                  : '#fdfdfd',
-              border: isDark
-                ? '1px solid rgba(255,255,255,0.08)'
-                : isSepia
-                  ? '1px solid rgba(217, 119, 6, 0.28)'
-                  : '1px solid rgba(0,0,0,0.08)',
-              borderLeft: 'none',
-              borderRadius: '0 12px 12px 0',
-              padding: '12px 10px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '6px'
-            }}
-          >
-            {postData.tags.map((tag: any, idx: number) => (
-              <Link
-                key={idx}
-                to={`/tag/${tag.slug}`}
-                style={{
-                  display: 'inline-block',
-                  fontSize: '0.7rem',
-                  padding: '3px 8px',
-                  borderRadius: '14px',
-                  background: isDark
-                    ? 'rgba(255,255,255,0.04)'
-                    : isSepia
-                      ? '#fde8c8'
-                      : '#f3f4f6',
-                  border: isDark
-                    ? '1px solid rgba(255,255,255,0.12)'
-                    : isSepia
-                      ? '1px solid rgba(217, 119, 6, 0.3)'
-                      : '1px solid rgba(0,0,0,0.12)',
-                  color: isSepia ? '#78350f' : (isLight ? '#1f2937' : 'rgba(255,255,255,0.85)'),
-                  fontFamily: "'Lora', serif",
-                  cursor: 'pointer',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s ease'
-                }}
-                onMouseOver={e => {
-                  e.currentTarget.style.borderColor = 'var(--brand-purple)';
-                  e.currentTarget.style.background = 'rgba(147, 51, 234, 0.15)';
-                  e.currentTarget.style.color = isLight ? '#9333ea' : '#fff';
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                }}
-                onMouseOut={e => {
-                  e.currentTarget.style.borderColor = isDark
-                    ? 'rgba(255,255,255,0.12)'
-                    : isSepia
-                      ? 'rgba(217, 119, 6, 0.3)'
-                      : 'rgba(0,0,0,0.12)';
-                  e.currentTarget.style.background = isDark
-                    ? 'rgba(255,255,255,0.04)'
-                    : isSepia
-                      ? '#fde8c8'
-                      : '#f3f4f6';
-                  e.currentTarget.style.color = isSepia ? '#78350f' : (isLight ? '#1f2937' : 'rgba(255,255,255,0.85)');
-                  e.currentTarget.style.transform = 'translateY(0)';
-                }}
-              >
-                {tag.name}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const renderDesktopShare = () => (
-    <div
-      style={{
-        order: 1,
-        display: 'flex',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '10px 12px',
-        padding: '4px 2px 14px 2px',
-        width: '100%',
-        boxSizing: 'border-box',
-        borderBottom: isDark
-          ? '1px solid rgba(255,255,255,0.08)'
-          : isSepia
-            ? '1px solid rgba(217, 119, 6, 0.2)'
-            : '1px solid rgba(0,0,0,0.08)',
-        marginBottom: '4px'
-      }}
-    >
-      <span
-        style={{
-          fontFamily: '"Noto Sans", sans-serif',
-          fontSize: '0.82rem',
-          fontWeight: 400,
-          color: isLight ? '#111827' : '#ffffff',
-          letterSpacing: '2px',
-          textTransform: 'uppercase',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}
-      >
-        <ZwosmosIcon size={12} color={isSepia ? '#d97706' : '#bd75ff'} />
-        <span>Share:</span>
-      </span>
-
-      {/* Circular Icon-Only Buttons */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-        {/* WhatsApp */}
-        <button
-          onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
-            window.open(
-              `https://api.whatsapp.com/send?text=${encodeURIComponent(postData.title + '\n\n' + url)}`,
-              '_blank'
-            );
-          }}
-          title="Share on WhatsApp"
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '50%',
-            border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
-            background: '#25D366',
-            color: 'white',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            fontSize: '0.88rem',
-            transition: 'all 0.2s ease',
-            boxShadow: '0 2px 6px rgba(37, 211, 102, 0.25)'
-          }}
-          onMouseOver={e => {
-            e.currentTarget.style.transform = 'translateY(-2px) scale(1.05)';
-          }}
-          onMouseOut={e => {
-            e.currentTarget.style.transform = 'translateY(0) scale(1)';
-          }}
-        >
-          <i className="fa-brands fa-whatsapp"></i>
-        </button>
-
-        <button
-          onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
-            window.open(
-              `https://twitter.com/intent/tweet?text=${encodeURIComponent(postData.title)}&url=${encodeURIComponent(url)}`,
-              '_blank'
-            );
-          }}
-          title="Share on X"
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '50%',
-            border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
-            background: '#1f2022',
-            color: 'white',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            fontSize: '0.82rem',
-            transition: 'all 0.2s ease',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
-          }}
-          onMouseOver={e => {
-            e.currentTarget.style.transform = 'translateY(-2px) scale(1.05)';
-          }}
-          onMouseOut={e => {
-            e.currentTarget.style.transform = 'translateY(0) scale(1)';
-          }}
-        >
-          <i className="fa-brands fa-x-twitter"></i>
-        </button>
-
-        <button
-          onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
-            window.open(
-              `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-              '_blank'
-            );
-          }}
-          title="Share on Facebook"
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '50%',
-            border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
-            background: '#1877F2',
-            color: 'white',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            fontSize: '0.82rem',
-            transition: 'all 0.2s ease',
-            boxShadow: '0 2px 6px rgba(24, 119, 242, 0.25)'
-          }}
-          onMouseOver={e => {
-            e.currentTarget.style.transform = 'translateY(-2px) scale(1.05)';
-          }}
-          onMouseOut={e => {
-            e.currentTarget.style.transform = 'translateY(0) scale(1)';
-          }}
-        >
-          <i className="fa-brands fa-facebook-f"></i>
-        </button>
-
-        <button
-          onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
-            window.open(
-              `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
-              '_blank'
-            );
-          }}
-          title="Share on LinkedIn"
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '50%',
-            border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
-            background: '#0A66C2',
-            color: 'white',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            fontSize: '0.82rem',
-            transition: 'all 0.2s ease',
-            boxShadow: '0 2px 6px rgba(10, 102, 194, 0.25)'
-          }}
-          onMouseOver={e => {
-            e.currentTarget.style.transform = 'translateY(-2px) scale(1.05)';
-          }}
-          onMouseOut={e => {
-            e.currentTarget.style.transform = 'translateY(0) scale(1)';
-          }}
-        >
-          <i className="fa-brands fa-linkedin-in"></i>
-        </button>
-
-        {/* Telegram */}
-        <button
-          onClick={() => {
-            const url = typeof window !== 'undefined' ? `${window.location.origin}/blog/${activePost?.slug || id || ''}` : `https://zwosmos.com/blog/${activePost?.slug || id || ''}`;
-            window.open(
-              `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(postData.title)}`,
-              '_blank'
-            );
-          }}
-          title="Share on Telegram"
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '50%',
-            border: isLight ? '1px solid rgba(0,0,0,0.12)' : '1px solid rgba(255,255,255,0.15)',
-            background: '#229ED9',
-            color: 'white',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            fontSize: '0.85rem',
-            transition: 'all 0.2s ease',
-            boxShadow: '0 2px 6px rgba(34, 158, 217, 0.25)'
-          }}
-          onMouseOver={e => {
-            e.currentTarget.style.transform = 'translateY(-2px) scale(1.05)';
-          }}
-          onMouseOut={e => {
-            e.currentTarget.style.transform = 'translateY(0) scale(1)';
-          }}
-        >
-          <i className="fa-brands fa-telegram"></i>
-        </button>
-
-        <button
-          onClick={handleCopyLink}
-          title={copied ? 'Copied!' : 'Copy Link'}
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '50%',
-            border: copied
-              ? '1px solid #10b981'
-              : (isDark ? '1px solid rgba(255,255,255,0.2)' : (isSepia ? '1px solid rgba(217, 119, 6, 0.4)' : '1px solid var(--brand-purple)')),
-            background: copied
-              ? '#10b981'
-              : (isDark ? 'rgba(255, 255, 255, 0.08)' : (isSepia ? '#fde8c8' : (isLight ? 'rgba(147, 51, 234, 0.1)' : 'rgba(147, 51, 234, 0.22)'))),
-            color: copied ? '#ffffff' : (isSepia ? '#78350f' : 'var(--brand-purple)'),
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            fontSize: '0.82rem',
-            transition: 'all 0.2s ease',
-            boxShadow: '0 2px 6px rgba(147, 51, 234, 0.2)'
-          }}
-          onMouseOver={e => {
-            e.currentTarget.style.transform = 'translateY(-2px) scale(1.05)';
-          }}
-          onMouseOut={e => {
-            e.currentTarget.style.transform = 'translateY(0) scale(1)';
-          }}
-        >
-          <i className={copied ? 'fa-solid fa-check' : 'fa-solid fa-link'}></i>
-        </button>
-      </div>
-    </div>
-  );
-
   return (
     <div
       style={{
@@ -1845,7 +1770,7 @@ const BlogPostPage: React.FC = () => {
 
       {/* 3. Active Post View */}
       {activePost && (
-        <div className="blog-post-page-container" style={{ maxWidth: '1400px', margin: '0 auto', padding: isPhone ? '20px 30px 20px' : isTablet ? '24px 50px 24px' : '25px 4% 20px', boxSizing: 'border-box' }}>
+        <div className="blog-post-page-container" style={{ maxWidth: '1400px', margin: '0 auto', padding: isPhone ? '14px 14px 20px' : (isSmallTab ? '20px 20px 24px' : (isLargeTab ? '24px 36px 24px' : '25px 4% 20px')), boxSizing: 'border-box' }}>
           {/* ========================================================================= */}
           {/* 1. TOP BAR: Breadcrumb Navigation                                        */}
           {/* ========================================================================= */}
@@ -1857,8 +1782,8 @@ const BlogPostPage: React.FC = () => {
               flexWrap: 'wrap',
               gap: '12px',
               marginBottom: isMobile ? '20px' : '30px',
-              paddingLeft: isDesktop ? '200px' : !isPhone ? (winWidth >= 1000 ? '160px' : '80px') : undefined,
-              paddingRight: isDesktop ? '200px' : !isPhone ? (winWidth >= 1000 ? '160px' : '80px') : undefined,
+              paddingLeft: winWidth > 1280 ? '200px' : (winWidth >= 1080 ? '160px' : (winWidth > 800 ? '60px' : undefined)),
+              paddingRight: winWidth > 1280 ? '200px' : (winWidth >= 1080 ? '160px' : (winWidth > 800 ? '60px' : undefined)),
               boxSizing: 'border-box'
             }}
           >
@@ -1989,8 +1914,8 @@ const BlogPostPage: React.FC = () => {
             {/* Post Title, Excerpt, and Details Container (compacted on desktop and tablet views) */}
             <div
               style={{
-                paddingLeft: isDesktop ? '200px' : !isPhone ? (winWidth >= 1000 ? '160px' : '80px') : undefined,
-                paddingRight: isDesktop ? '200px' : !isPhone ? (winWidth >= 1000 ? '160px' : '80px') : undefined,
+                paddingLeft: winWidth > 1280 ? '200px' : (winWidth >= 1080 ? '160px' : (winWidth > 800 ? '60px' : undefined)),
+                paddingRight: winWidth > 1280 ? '200px' : (winWidth >= 1080 ? '160px' : (winWidth > 800 ? '60px' : undefined)),
                 boxSizing: 'border-box'
               }}
             >
@@ -2134,42 +2059,61 @@ const BlogPostPage: React.FC = () => {
           </header>
 
           {/* ----------------------------------------------------------------------- */}
-          {/* CONTENT AREA WITH SIDEBARS                                              */}
-          {/* Mobile Sequence: Main Content -> Author -> Tags -> Latest Posts -> Share   */}
-          {/* Desktop: Left Aside (Author, Tags) | Main Content | Right Aside (Share, Latest) */}
+          {/* CONTENT AREA                                                            */}
+          {/* Mobile Sequence: Main Content -> Tags -> Author -> Latest               */}
+          {/* Desktop (>800px): Left Sticky Share Bar (Gutter) | Centered Main Article */}
           {/* ----------------------------------------------------------------------- */}
           <div
+            className="blog-article-outer-layout"
             style={{
-              display: 'flex',
-              flexDirection: isMobileView ? 'column' : 'row',
-              gap: isMobileView ? '24px' : (winWidth >= 1440 ? '120px' : '60px'),
-              alignItems: isMobileView ? 'stretch' : 'flex-start',
-              justifyContent: 'center',
-              marginTop: '10px'
+              position: 'relative',
+              width: '100%',
+              maxWidth: winWidth <= 800 ? '100%' : (winWidth >= 1440 ? '920px' : (winWidth >= 1200 ? '860px' : '780px')),
+              margin: '0 auto',
+              marginTop: '10px',
+              boxSizing: 'border-box'
             }}
           >
+            {/* Left Sticky Share Bar: Positioned on the left and moved apart into the gutter */}
+            {winWidth > 800 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  right: '100%',
+                  height: '100%',
+                  marginRight: winWidth >= 1600
+                    ? '110px'
+                    : (winWidth >= 1440
+                      ? '92px'
+                      : (winWidth >= 1280
+                        ? '72px'
+                        : (winWidth >= 1080
+                          ? '52px'
+                          : (winWidth >= 960
+                            ? '32px'
+                            : '18px')))),
+                  pointerEvents: 'none',
+                  zIndex: 35
+                }}
+              >
+                {renderSideVerticalShareBar()}
+              </div>
+            )}
+
             {/* --------------------------------------------------------------------- */}
-            {/* MIDDLE: Main Reading Article Content                                  */}
-            {/* Mobile Order: 1 (Comes immediately after featured image)              */}
+            {/* CENTERED: Main Reading Article Content (Increased Width)              */}
             {/* --------------------------------------------------------------------- */}
             <article
               className={`blog-article-content-area ${enableDropCap ? 'has-dropcap' : ''}`}
               style={{
-                order: isMobileView ? 1 : 2,
-                flex: isMobileView ? '1 1 auto' : '1 1 auto',
-                minWidth: 0,
-                maxWidth: isMobileView ? '100%' : (winWidth >= 1440 ? '800px' : '740px'),
+                width: '100%',
                 fontSize: `calc(${isMobile ? '1.02rem' : '1.14rem'} * ${fontScale})`,
                 lineHeight: isMobile ? 1.75 : 1.9,
                 color: isLight ? '#2b2d42' : 'rgba(255,255,255,0.88)',
                 fontFamily: "'Lora', serif",
-                paddingLeft: isMobileView
-                  ? (!isPhone ? (winWidth >= 1000 ? '160px' : '80px') : '0')
-                  : '10px',
-                paddingRight: isMobileView
-                  ? (!isPhone ? (winWidth >= 1000 ? '160px' : '80px') : '0')
-                  : '10px',
-                width: '100%',
+                paddingLeft: isMobile ? '0' : '4px',
+                paddingRight: isMobile ? '0' : '4px',
                 boxSizing: 'border-box'
               }}
             >
@@ -2811,103 +2755,38 @@ const BlogPostPage: React.FC = () => {
                   })()}
                 </div>
               ) : null}
-
-
-
             </article>
 
-            {/* Desktop Left Sidebar: Author & Tags */}
-            {!isMobileView && (
-              <aside
-                style={{
-                  order: 1,
-                  flex: '0 0 190px',
-                  width: '190px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '24px',
-                  position: 'sticky',
-                  top: '100px'
-                }}
-              >
-                {renderAuthorWidget()}
-                {renderDesktopTags()}
-              </aside>
-            )}
+            {/* Below Content Section: Share (Mobile only) -> Tags -> Author -> Latest */}
+            <div
+              style={{
+                width: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: isMobile ? '20px' : '28px',
+                marginTop: isMobile ? '36px' : '56px',
+                paddingTop: isMobile ? '20px' : '32px',
+                borderTop: isDark
+                  ? '1px solid rgba(255,255,255,0.08)'
+                  : isSepia
+                    ? '1px solid rgba(217, 119, 6, 0.2)'
+                    : '1px solid rgba(0,0,0,0.08)',
+                paddingBottom: '24px',
+                boxSizing: 'border-box'
+              }}
+            >
+              {/* 1. Mobile Inline Share (shown only on mobile/tablet winWidth <= 800, matching 2nd image) */}
+              {winWidth <= 800 && renderMobileShare()}
 
-            {/* Desktop Right Sidebar: Share & Latest */}
-            {!isMobileView && (
-              <aside
-                style={{
-                  order: 3,
-                  flex: '0 0 200px',
-                  width: '200px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '24px',
-                  position: 'sticky',
-                  top: '100px'
-                }}
-              >
-                {renderDesktopShare()}
-                {renderLatestWidget()}
-              </aside>
-            )}
+              {/* 2. Tags */}
+              {renderTagsSection()}
 
-            {/* Mobile & Tablet Post-Content Section: Share -> Tags -> Author & Latest (Full width) */}
-            {isMobileView && (
-              <div
-                style={{
-                  order: 2,
-                  width: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '16px',
-                  marginTop: '10px',
-                  boxSizing: 'border-box'
-                }}
-              >
-                {/* 1. Share Row */}
-                {renderMobileShare()}
+              {/* 3. Author Widget */}
+              {renderAuthorWidget()}
 
-                {/* 2. Tags Row (JUST AFTER SHARE) */}
-                {renderMobileTags()}
-
-                {/* 3. Author and Latest: side by side in tablet / small tab views, stacked on phone */}
-                {!isPhone ? (
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      gap: '20px',
-                      width: '100%',
-                      alignItems: 'stretch',
-                      boxSizing: 'border-box'
-                    }}
-                  >
-                    <div style={{ flex: '0 0 37%', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                      {renderAuthorWidget()}
-                    </div>
-                    <div style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                      {renderLatestWidget()}
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '18px',
-                      width: '100%',
-                      boxSizing: 'border-box'
-                    }}
-                  >
-                    {renderAuthorWidget()}
-                    {renderLatestWidget()}
-                  </div>
-                )}
-              </div>
-            )}
+              {/* 4. Latest Widget */}
+              {renderLatestWidget()}
+            </div>
           </div>
 
           {/* ========================================================================= */}
@@ -2917,9 +2796,15 @@ const BlogPostPage: React.FC = () => {
             <div
               style={{
                 width: '100%',
-                marginTop: isMobile ? '28px' : '40px',
-                paddingTop: isMobile ? '20px' : '28px',
-                borderTop: isDark ? '1px solid rgba(255,255,255,0.1)' : (isSepia ? '1px solid rgba(217, 119, 6, 0.2)' : '1px solid rgba(0,0,0,0.08)'),
+                maxWidth: winWidth <= 800 ? '100%' : (winWidth >= 1440 ? '920px' : (winWidth >= 1200 ? '860px' : '780px')),
+                margin: '0 auto',
+                marginTop: isMobile ? '36px' : '52px',
+                paddingTop: isMobile ? '24px' : '36px',
+                borderTop: isDark
+                  ? '1px solid rgba(255,255,255,0.18)'
+                  : isSepia
+                    ? '1px solid rgba(217, 119, 6, 0.35)'
+                    : '1px solid rgba(0,0,0,0.12)',
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'space-between',
@@ -3154,6 +3039,8 @@ const BlogPostPage: React.FC = () => {
           <section
             style={{
               width: '100%',
+              maxWidth: winWidth <= 800 ? '100%' : (winWidth >= 1440 ? '920px' : (winWidth >= 1200 ? '860px' : '780px')),
+              margin: '0 auto',
               boxSizing: 'border-box'
             }}
           >

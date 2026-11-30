@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import {
   Upload,
   Download,
@@ -74,6 +74,31 @@ export const ArticleBulkUploadModal: React.FC<ArticleBulkUploadModalProps> = ({
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const resetState = () => {
+    setFile(null);
+    setParsedRows([]);
+    setIsDragging(false);
+    setIsSaving(false);
+    setUploadError(null);
+    setSelectedPreviewRow(null);
+    setProgress(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) {
+      resetState();
+    }
+  }, [isOpen]);
+
+  const handleClose = () => {
+    if (isSaving) return;
+    resetState();
+    onClose();
+  };
 
   /* =========================================================================
      1. Download Pre-Formatted Excel Template (.xlsx) with Sample Articles
@@ -479,6 +504,7 @@ export const ArticleBulkUploadModal: React.FC<ArticleBulkUploadModalProps> = ({
 
     setIsSaving(false);
     setProgress(null);
+    resetState();
     onSuccess(successCount);
     onClose();
   };
@@ -577,7 +603,7 @@ export const ArticleBulkUploadModal: React.FC<ArticleBulkUploadModalProps> = ({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               disabled={isSaving}
               style={{
                 width: '32px',
@@ -951,7 +977,7 @@ export const ArticleBulkUploadModal: React.FC<ArticleBulkUploadModalProps> = ({
           <div style={{ display: 'flex', gap: '10px' }}>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               disabled={isSaving}
               style={{
                 padding: '8px 16px',

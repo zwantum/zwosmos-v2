@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import {
   Upload,
   Download,
@@ -75,6 +75,33 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
   const [mode, setMode] = useState<'upload' | 'paste'>('upload');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const resetState = () => {
+    setFile(null);
+    setParsedRows([]);
+    setIsDragging(false);
+    setIsSaving(false);
+    setUploadError(null);
+    setSelectedPreviewRow(null);
+    setProgress(null);
+    setRawJsonInput('');
+    setMode('upload');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) {
+      resetState();
+    }
+  }, [isOpen]);
+
+  const handleClose = () => {
+    if (isSaving) return;
+    resetState();
+    onClose();
+  };
 
   /* =========================================================================
      1. Download Pre-Formatted JSON Template with Sample Articles
@@ -494,6 +521,7 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
 
     setIsSaving(false);
     setProgress(null);
+    resetState();
     onSuccess(successCount);
     onClose();
   };
@@ -592,7 +620,7 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               style={{
                 background: 'transparent',
                 border: 'none',
@@ -811,12 +839,7 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setParsedRows([]);
-                    setFile(null);
-                    setRawJsonInput('');
-                    setUploadError(null);
-                  }}
+                  onClick={resetState}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -1015,7 +1038,7 @@ export const ArticleJsonBulkUploadModal: React.FC<ArticleJsonBulkUploadModalProp
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               disabled={isSaving}
               style={{
                 padding: '9px 18px',

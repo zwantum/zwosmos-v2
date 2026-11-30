@@ -18,6 +18,7 @@ import AuthorPage from './pages/AuthorPage';
 import TagPage from './pages/TagPage';
 import RssPage from './pages/RssPage';
 import NotFoundPage from './pages/NotFoundPage';
+import SimulationsLandingPage from './pages/SimulationsLandingPage';
 import ScrollToTopButton from './components/common/ScrollToTopButton';
 import { Analytics } from "@vercel/analytics/react";
 import ErrorBoundary from './components/common/ErrorBoundary';
@@ -276,6 +277,9 @@ function App() {
                 {/* Tag routes */}
                 <Route path="/tag/:tagSlug" element={<TagPage />} />
                 <Route path="/tags" element={<TagPage />} />
+
+                {/* Simulations Landing Page */}
+                <Route path="/interactive" element={<SimulationsLandingPage />} />
 
                 {/* Mission Control direct routing fallback if navigated inside SPA */}
                 <Route path="/missioncontrol" element={<AdminRedirect />} />
