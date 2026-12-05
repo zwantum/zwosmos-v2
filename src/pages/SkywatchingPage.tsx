@@ -4,6 +4,7 @@ import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSEO } from '../lib/seoService';
+import { getSkywatchIndex, normalizeWeekKey } from '../lib/skywatchService';
 import './SkywatchingPage.css';
 
 export const SkywatchingPage: React.FC = () => {
@@ -39,7 +40,7 @@ export const SkywatchingPage: React.FC = () => {
     };
 
     /* ---------- config ---------- */
-    const WEEK_URL = (slug: string) => `/blog/${String(slug).replace(/^skywatching-/, '')}`;
+    const WEEK_URL = (slug: string) => `/skywatching/${encodeURIComponent(normalizeWeekKey(slug))}`;
     const IMG_URL = (id: string) => `/images/${id}.webp`;
     const PAGE_SIZE = 12;
     const PREVIEW = (() => {
@@ -66,8 +67,8 @@ export const SkywatchingPage: React.FC = () => {
       return s.y !== e.y
         ? `${s.d} ${MON[s.m - 1]} ${s.y} – ${e.d} ${MON[e.m - 1]} ${e.y}`
         : s.m === e.m
-        ? `${s.d}–${e.d} ${MON[e.m - 1]} ${e.y}`
-        : `${s.d} ${MON[s.m - 1]} – ${e.d} ${MON[e.m - 1]} ${e.y}`;
+          ? `${s.d}–${e.d} ${MON[e.m - 1]} ${e.y}`
+          : `${s.d} ${MON[s.m - 1]} – ${e.d} ${MON[e.m - 1]} ${e.y}`;
     };
     function moonPath(f: number, wax: boolean, cx: number, cy: number, r: number) {
       if (f >= 0.995) return `M${cx},${cy - r}A${r},${r} 0 1 1 ${cx},${cy + r}A${r},${r} 0 1 1 ${cx},${cy - r}Z`;
@@ -275,7 +276,7 @@ export const SkywatchingPage: React.FC = () => {
               .find((x) => x.type === 'timeZoneName')?.value || '';
           if (!first) first = v;
           if (!/^(GMT|UTC)[+-−]/.test(v)) return v;
-        } catch {}
+        } catch { }
       }
       return first;
     }
@@ -292,12 +293,12 @@ export const SkywatchingPage: React.FC = () => {
       f < 0.03
         ? 'New Moon'
         : f > 0.97
-        ? 'Full Moon'
-        : Math.abs(f - 0.5) < 0.04
-        ? wax
-          ? 'First quarter'
-          : 'Last quarter'
-        : (wax ? 'Waxing ' : 'Waning ') + (f < 0.5 ? 'crescent' : 'gibbous');
+          ? 'Full Moon'
+          : Math.abs(f - 0.5) < 0.04
+            ? wax
+              ? 'First quarter'
+              : 'Last quarter'
+            : (wax ? 'Waxing ' : 'Waning ') + (f < 0.5 ? 'crescent' : 'gibbous');
 
     /* palettes: night modes fixed, light mode keyed to the real Sun altitude */
     interface SkyPal {
@@ -413,6 +414,11 @@ export const SkywatchingPage: React.FC = () => {
     function initHorizon() {
       const host = $('#hz');
       if (!host) return;
+      const prevColorManagement = THREE.ColorManagement.enabled;
+      THREE.ColorManagement.enabled = false;
+      cleanups.push(() => {
+        THREE.ColorManagement.enabled = prevColorManagement;
+      });
       let R: THREE.WebGLRenderer;
       try {
         R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -421,6 +427,7 @@ export const SkywatchingPage: React.FC = () => {
         host.classList.add('nogl');
         return;
       }
+      R.outputColorSpace = THREE.LinearSRGBColorSpace;
       const coarse = matchMedia('(pointer:coarse)').matches;
       const lite = coarse || innerWidth < 720;
       R.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1.5 : 2));
@@ -558,7 +565,7 @@ export const SkywatchingPage: React.FC = () => {
       e1.sub(nB.clone().multiplyScalar(e1.dot(nB))).normalize();
       const e2 = new THREE.Vector3().crossVectors(nB, e1);
       const band = (sig: number) => {
-        for (;;) {
+        for (; ;) {
           const core = rnd() < 0.45;
           const th = core ? gauss() * 0.35 : (rnd() - 0.5) * Math.PI * 2;
           const v = e1
@@ -1205,7 +1212,13 @@ export const SkywatchingPage: React.FC = () => {
         cy += (ty - cy) * 0.05;
         ease(RM ? 1 : 0.05);
         const hh = host.clientHeight || 1;
-        const p = Math.max(0, Math.min(1, scrollY / hh));
+        const curScroll = Math.max(
+          window.scrollY || 0,
+          document.documentElement.scrollTop || 0,
+          document.body.scrollTop || 0,
+          document.getElementById('root')?.scrollTop || 0
+        );
+        const p = Math.max(0, Math.min(1, curScroll / hh));
         sp += (p - sp) * (RM ? 1 : 0.12);
         cam.position.set(cx * 2.8, 1.4 - cy * 0.7 + sp * 2.6, 8 + sp * 1.8);
         look.set(cx * 0.6, 12 - cy * 2 + sp * 40, -100);
@@ -1558,7 +1571,7 @@ export const SkywatchingPage: React.FC = () => {
       TZC.f = null;
       try {
         localStorage.setItem('zw-sky-city', JSON.stringify(c));
-      } catch {}
+      } catch { }
       root!.querySelectorAll('.cityname').forEach((e) => (e.textContent = LOC.name));
       const n = $('#cpn');
       const k = $('#cpc');
@@ -1572,12 +1585,12 @@ export const SkywatchingPage: React.FC = () => {
       let c: any = null;
       try {
         c = JSON.parse(localStorage.getItem('zw-sky-city') || 'null');
-      } catch {}
+      } catch { }
       if (!Array.isArray(c) || c.length !== 5) {
         let btz = '';
         try {
           btz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        } catch {}
+        } catch { }
         c = btz === 'Asia/Kolkata' || btz === 'Asia/Calcutta' ? CITIES[0] : CITIES.find((x) => x[4] === btz) || CITIES[0];
       }
       applyCity(c as CityTuple);
@@ -1697,7 +1710,7 @@ export const SkywatchingPage: React.FC = () => {
             let tz = 'Asia/Kolkata';
             try {
               tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz;
-            } catch {}
+            } catch { }
             choose(['Your location', `${p.coords.latitude.toFixed(2)}°, ${p.coords.longitude.toFixed(2)}°`, +p.coords.latitude.toFixed(3), +p.coords.longitude.toFixed(3), tz]);
           },
           () => {
@@ -1801,9 +1814,8 @@ export const SkywatchingPage: React.FC = () => {
       if (tf)
         tf.innerHTML = `<div><dt>Sunset</dt><dd>${T(r.sunset)}</dd></div><div><dt>Full darkness</dt><dd>${T(r.dusk)}<small> → ${T(r.dawn)}</small></dd></div><div><dt>Moonrise · set</dt><dd>${T(
           r.mrise
-        )}<small> · ${T(r.mset)}</small></dd></div><div><dt>Moon-free dark sky</dt><dd>${free ? hmin(free) : 'None'}<small>${
-          free && free < dark ? ' of ' + hmin(dark) : ''
-        }</small></dd></div>`;
+        )}<small> · ${T(r.mset)}</small></dd></div><div><dt>Moon-free dark sky</dt><dd>${free ? hmin(free) : 'None'}<small>${free && free < dark ? ' of ' + hmin(dark) : ''
+          }</small></dd></div>`;
     }
 
     /* ---------- planets ---------- */
@@ -1824,9 +1836,8 @@ export const SkywatchingPage: React.FC = () => {
     function pglyph(id: string, c: string) {
       const ring =
         id === 'saturn' ? `<ellipse cx="17" cy="17" rx="15" ry="4.5" fill="none" stroke="${c}" stroke-width="1.6" transform="rotate(-18 17 17)" opacity=".85"/>` : '';
-      return `<svg class="pg" viewBox="0 0 34 34" aria-hidden="true"><defs><radialGradient id="pg-${id}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></radialGradient></defs>${ring}<circle cx="17" cy="17" r="${
-        id === 'jupiter' ? 9 : id === 'saturn' ? 7.5 : 6.5
-      }" fill="url(#pg-${id})"/></svg>`;
+      return `<svg class="pg" viewBox="0 0 34 34" aria-hidden="true"><defs><radialGradient id="pg-${id}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></radialGradient></defs>${ring}<circle cx="17" cy="17" r="${id === 'jupiter' ? 9 : id === 'saturn' ? 7.5 : 6.5
+        }" fill="url(#pg-${id})"/></svg>`;
     }
     function renderPlanets() {
       const base = nightBase();
@@ -1901,12 +1912,12 @@ export const SkywatchingPage: React.FC = () => {
       const tt =
         PT === 'ev'
           ? (() => {
-              const t = nextCross(sunH, base, -12, false);
-              return t || base + 8 * 36e5;
-            })()
+            const t = nextCross(sunH, base, -12, false);
+            return t || base + 8 * 36e5;
+          })()
           : PT === 'mid'
-          ? base + 12 * 36e5
-          : (() => {
+            ? base + 12 * 36e5
+            : (() => {
               const t = nextCross(sunH, base + 14 * 36e5, -12, true);
               return t || base + 17 * 36e5;
             })();
@@ -1924,19 +1935,19 @@ export const SkywatchingPage: React.FC = () => {
       const dirs: Array<[string, number, string]> =
         LOC.lat < 0
           ? [
-              ['W', 270, 'start'],
-              ['NW', 315, 'middle'],
-              ['N', 0, 'middle'],
-              ['NE', 45, 'middle'],
-              ['E', 90, 'end']
-            ]
+            ['W', 270, 'start'],
+            ['NW', 315, 'middle'],
+            ['N', 0, 'middle'],
+            ['NE', 45, 'middle'],
+            ['E', 90, 'end']
+          ]
           : [
-              ['E', 90, 'start'],
-              ['SE', 135, 'middle'],
-              ['S', 180, 'middle'],
-              ['SW', 225, 'middle'],
-              ['W', 270, 'end']
-            ];
+            ['E', 90, 'start'],
+            ['SE', 135, 'middle'],
+            ['S', 180, 'middle'],
+            ['SW', 225, 'middle'],
+            ['W', 270, 'end']
+          ];
       dirs.forEach(([l, a, an]) => {
         s += `<text x="${x(a) + (an === 'start' ? 6 : an === 'end' ? -6 : 0)}" y="${H - 5}" fill="#b7c0d6" font-size="11" font-weight="700" text-anchor="${an}">${l}</text>`;
       });
@@ -1950,9 +1961,8 @@ export const SkywatchingPage: React.FC = () => {
       const m = moonH(tt);
       const ph = moonAt(tt);
       if (m.alt > 0 && inV(m.az)) {
-        s += `<g transform="translate(${x(m.az)} ${y(m.alt)})"><circle r="10" fill="#2a2f45"/><path d="${moonPath(ph.f, ph.wax, 0, 0, 10)}" fill="#f4ecd8"/></g><text x="${x(m.az) + 14}" y="${
-          y(m.alt) + 4
-        }" fill="#d6ddeb" font-size="11">Moon</text>`;
+        s += `<g transform="translate(${x(m.az)} ${y(m.alt)})"><circle r="10" fill="#2a2f45"/><path d="${moonPath(ph.f, ph.wax, 0, 0, 10)}" fill="#f4ecd8"/></g><text x="${x(m.az) + 14}" y="${y(m.alt) + 4
+          }" fill="#d6ddeb" font-size="11">Moon</text>`;
       }
       pts.sort((a, b) => a.m - b.m);
       const placed: Array<{ x: number; y: number }> = [];
@@ -2051,16 +2061,14 @@ export const SkywatchingPage: React.FC = () => {
       const seasonEl = $('#season');
       if (seasonEl) {
         seasonEl.innerHTML = `<div class="sgrid"><div><div class="daylen">${hmin(t.len)}<small>Daylight today · ${d >= 0 ? '+' : '−'}${Math.abs(d * 60).toFixed(0)}s vs yesterday</small></div>
-          <div class="daybar" aria-hidden="true"><i style="left:${pos(t.rise)}%;width:${pos(t.set) - pos(t.rise)}%"></i></div><div class="daylbl"><span>Sunrise ${
-          t.rise ? hhmm(t.rise) : '—'
-        }</span><span>Sunset ${t.set ? hhmm(t.set) : '—'}</span></div></div>
-          <dl class="kvs"><div><dt>Next</dt><dd>${sp.name}<small> · ${sd.getUTCDate()} ${MON[sd.getUTCMonth()]} ${sd.getUTCFullYear()}, ${hhmm(sp.t)} ${tzAbbr()}</small></dd></div><div><dt>Countdown</dt><dd>${days} day${
-          days === 1 ? '' : 's'
-        }</dd></div><div><dt>${sl}</dt><dd>${sn}<small> · ${sr}</small></dd></div></dl></div>
+          <div class="daybar" aria-hidden="true"><i style="left:${pos(t.rise)}%;width:${pos(t.set) - pos(t.rise)}%"></i></div><div class="daylbl"><span>Sunrise ${t.rise ? hhmm(t.rise) : '—'
+          }</span><span>Sunset ${t.set ? hhmm(t.set) : '—'}</span></div></div>
+          <dl class="kvs"><div><dt>Next</dt><dd>${sp.name}<small> · ${sd.getUTCDate()} ${MON[sd.getUTCMonth()]} ${sd.getUTCFullYear()}, ${hhmm(sp.t)} ${tzAbbr()}</small></dd></div><div><dt>Countdown</dt><dd>${days} day${days === 1 ? '' : 's'
+          }</dd></div><div><dt>${sl}</dt><dd>${sn}<small> · ${sr}</small></dd></div></dl></div>
           <div class="const"><h4>Up this month around 9 pm${LOC.lat < -10 ? ' (some northern patterns sit low or below your horizon)' : ''}</h4><div class="chipsm">${c
-          .slice(0, 5)
-          .map((x) => `<span>${x}</span>`)
-          .join('')}<span class="hl">Look for: ${c[5]}</span></div></div>`;
+            .slice(0, 5)
+            .map((x) => `<span>${x}</span>`)
+            .join('')}<span class="hl">Look for: ${c[5]}</span></div></div>`;
       }
     }
 
@@ -2162,13 +2170,12 @@ export const SkywatchingPage: React.FC = () => {
       }
       const chips = (e: SkyEventItem) => {
         const mq = e.moon ? MOONQ[e.moon] : null;
-        return `${mq ? `<span class="pill2 ${mq[1]}">${mq[0]}</span>` : ''}${e.rate ? `<span class="pill2">Up to ${e.rate}/hr</span>` : ''}${
-          e.india === 'partial'
+        return `${mq ? `<span class="pill2 ${mq[1]}">${mq[0]}</span>` : ''}${e.rate ? `<span class="pill2">Up to ${e.rate}/hr</span>` : ''}${e.india === 'partial'
             ? `<span class="pill2">${isIN() ? 'Partial from India' : 'Visibility varies by region'}</span>`
             : e.india === 'north'
-            ? '<span class="pill2">Best from northern latitudes</span>'
-            : ''
-        }`;
+              ? '<span class="pill2">Best from northern latitudes</span>'
+              : ''
+          }`;
       };
       const f = up[0];
       const [ft, fc] = EVT[f.type] || EVT.other;
@@ -2182,12 +2189,11 @@ export const SkywatchingPage: React.FC = () => {
         2,
         '0'
       )}</b><span>hrs</span></div><div><b>${String(M).padStart(2, '0')}</b><span>min</span></div></div>
-        ${
-          f.best
-            ? `<p class="evbest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(
-                f.best
-              )}${f.time ? ` · peak ${evTime(f)}` : ''}</p>`
-            : ''
+        ${f.best
+          ? `<p class="evbest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(
+            f.best
+          )}${f.time ? ` · peak ${evTime(f)}` : ''}</p>`
+          : ''
         }
         <div class="ft">${chips(f)}</div></article>`;
       const rest = up
@@ -2202,9 +2208,8 @@ export const SkywatchingPage: React.FC = () => {
           )}</b><span class="evs">${esc(e.best || e.detail)}</span><div class="ft">${chips(e)}</div></div>${evArt(e.type, false)}</li>`;
         })
         .join('');
-      el.innerHTML = `<div class="evwrap">${head}<ol class="evtl">${rest}</ol></div>${
-        isIN() ? '' : `<p class="tznote">Dates and times shown for ${esc(LOC.name)} (${tzAbbr()}). Some visibility notes refer to India.</p>`
-      }`;
+      el.innerHTML = `<div class="evwrap">${head}<ol class="evtl">${rest}</ol></div>${isIN() ? '' : `<p class="tznote">Dates and times shown for ${esc(LOC.name)} (${tzAbbr()}). Some visibility notes refer to India.</p>`
+        }`;
     }
     const cdInt = window.setInterval(() => {
       const c = $('.cdn') as HTMLElement | null;
@@ -2267,8 +2272,7 @@ export const SkywatchingPage: React.FC = () => {
       if (!el) return;
       el.innerHTML = SIM_LINKS.map(
         (s) =>
-          `<a class="sim" href="${esc(s.href)}"><span class="art"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="100" fill="#070b1d"/><g fill="#fff" opacity=".5"><circle cx="14" cy="12" r=".8"/><circle cx="140" cy="18" r=".7"/><circle cx="30" cy="80" r=".6"/><circle cx="120" cy="88" r=".8"/><circle cx="70" cy="10" r=".6"/></g>${
-            SIMART[s.art] || ''
+          `<a class="sim" href="${esc(s.href)}"><span class="art"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="100" fill="#070b1d"/><g fill="#fff" opacity=".5"><circle cx="14" cy="12" r=".8"/><circle cx="140" cy="18" r=".7"/><circle cx="30" cy="80" r=".6"/><circle cx="120" cy="88" r=".8"/><circle cx="70" cy="10" r=".6"/></g>${SIMART[s.art] || ''
           }</svg></span><div><b>${esc(s.t)}</b><p>${esc(s.d)}</p></div></a>`
       ).join('');
     }
@@ -2350,7 +2354,7 @@ export const SkywatchingPage: React.FC = () => {
       rzT = window.setTimeout(() => {
         try {
           renderPlanets();
-        } catch {}
+        } catch { }
       }, 200);
     });
     const glInt = window.setInterval(renderGlance, 5 * 60000);
@@ -2477,9 +2481,8 @@ export const SkywatchingPage: React.FC = () => {
       const cur = r.week_start <= T && T <= r.week_end;
       const rg = range(r.week_start, r.week_end);
       return `<a class="wk" href="${WEEK_URL(r.slug)}" style="animation-delay:${i * 45}ms" aria-label="Skywatch ${rg}">
-       <figure>${phSvg(r, i)}<img src="${IMG_URL(esc(r.edition_id))}" alt="Night sky highlights, ${rg}" loading="lazy" onerror="this.remove()">${
-        cur ? '<span class="badge">This week</span>' : ''
-      }</figure>
+       <figure>${phSvg(r, i)}<img src="${IMG_URL(esc(r.edition_id))}" alt="Night sky highlights, ${rg}" loading="lazy" onerror="this.remove()">${cur ? '<span class="badge">This week</span>' : ''
+        }</figure>
        <div class="cap"><h3>${rg}</h3><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>`;
     }
     function renderGrid(scroll: boolean) {
@@ -2503,24 +2506,22 @@ export const SkywatchingPage: React.FC = () => {
         pagerEl.innerHTML =
           pages > 1
             ? b(S.page - 1, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg>', 'Previous page', S.page === 1) +
-              nums
-                .map((p) =>
-                  p === '…'
-                    ? '<span class="gap">…</span>'
-                    : `<button class="pn${Math.abs(+p - S.page) <= 1 || p === 1 || p === pages ? ' near' : ''}" data-pg="${p}" ${
-                        p === S.page ? 'aria-current="page"' : ''
-                      } aria-label="Page ${p}">${p}</button>`
-                )
-                .join('') +
-              b(S.page + 1, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg>', 'Next page', S.page === pages)
+            nums
+              .map((p) =>
+                p === '…'
+                  ? '<span class="gap">…</span>'
+                  : `<button class="pn${Math.abs(+p - S.page) <= 1 || p === 1 || p === pages ? ' near' : ''}" data-pg="${p}" ${p === S.page ? 'aria-current="page"' : ''
+                  } aria-label="Page ${p}">${p}</button>`
+              )
+              .join('') +
+            b(S.page + 1, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg>', 'Next page', S.page === pages)
             : '';
       const pinfoEl = $('#pinfo');
       if (pinfoEl) pinfoEl.textContent = pages > 1 ? `Page ${S.page} of ${pages}` : '';
       if (scroll) {
         const edEl = $('#editions');
         if (edEl) {
-          const y = edEl.getBoundingClientRect().top + scrollY - 70;
-          window.scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
+          edEl.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
         }
       }
     }
@@ -2528,10 +2529,8 @@ export const SkywatchingPage: React.FC = () => {
       const m = location.hash.match(/^#page-(\d+)$/);
       if (m) S.page = +m[1];
       try {
-        const r = await fetch('/data/index.json', { cache: 'no-store' });
-        if (!r.ok) throw new Error('Failed');
-        const idx = await r.json();
-        S.rows = (idx.editions as EditionRow[]).filter((x) => PREVIEW || x.status === 'published').sort((a, b) => b.week_start.localeCompare(a.week_start));
+        const idx = await getSkywatchIndex();
+        S.rows = idx.filter((x) => PREVIEW || x.status === 'published').sort((a, b) => b.week_start.localeCompare(a.week_start));
       } catch {
         const g = $('#grid');
         if (g) g.innerHTML = '<div class="none">Could not load the editions list.</div>';
@@ -2550,11 +2549,16 @@ export const SkywatchingPage: React.FC = () => {
         renderGrid(true);
         return;
       }
-      const a = target.closest('a[href="#editions"]');
+      const a = target.closest('a[href^="#"]') as HTMLAnchorElement | null;
       if (a) {
-        e.preventDefault();
-        const edEl = $('#editions');
-        if (edEl) window.scrollTo({ top: edEl.getBoundingClientRect().top + scrollY - 70, behavior: RM ? 'auto' : 'smooth' });
+        const hash = a.getAttribute('href');
+        if (hash && hash.length > 1) {
+          const targetEl = $(hash);
+          if (targetEl) {
+            e.preventDefault();
+            targetEl.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+          }
+        }
       }
     });
 
@@ -2610,7 +2614,9 @@ export const SkywatchingPage: React.FC = () => {
 
   return (
     <div className="skywatch-page" data-mode={theme} ref={rootRef}>
-      <Header />
+      <div className="sw-header-overlay">
+        <Header />
+      </div>
       <canvas id="sky" aria-hidden="true"></canvas>
 
       <main>

@@ -15,7 +15,7 @@ export interface ContentSectionsProps {
 
 const ContentSections: React.FC<ContentSectionsProps> = () => {
   const { isLight, isSepia } = useTheme();
-  const { posts: livePosts } = useBlogPosts();
+  const { posts: livePosts } = useBlogPosts({ limit: 500 });
   const [orbitBooks, setOrbitBooks] = useState<BookItem[]>(() => getDailyOrbitBooks(INITIAL_BOOKS, 3));
 
   useEffect(() => {
@@ -225,7 +225,6 @@ const ContentSections: React.FC<ContentSectionsProps> = () => {
                   id={card.id}
                   category={card.category}
                   title={card.title}
-                  desc={card.desc}
                   authorName={card.authorName}
                   date={card.date}
                   img={card.img}

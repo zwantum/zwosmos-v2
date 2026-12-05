@@ -1,0 +1,1162 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Frames of Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: full-bleed simulation canvas; scale rail on the left, live instrument panel on the right, transport bar along the bottom.
+   Single deliberate dark look (deep space), so no light-theme branch. */
+:root{
+  color-scheme:dark;
+  --void:#04050a;
+  --ink:#ece9e1;
+  --soft:#c9c6bd;
+  --dim:#8f94a6;
+  --line:rgba(236,233,225,.13);
+  --glass:rgba(9,11,19,.7);
+  --sun:#ffb547;
+  --sun-wash:rgba(255,181,71,.1);
+  --orbit:#86d6e6;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--void);color:var(--ink);font-family:var(--body)}
+.app{position:fixed;inset:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#scene{touch-action:none;cursor:grab}
+#scene.drag{cursor:grabbing}
+
+.top{position:absolute;left:24px;top:calc(env(safe-area-inset-top,0px) + 18px);max-width:min(560px,calc(100% - 420px));pointer-events:none;display:grid;gap:8px}
+.brand{font:500 11px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.brand b{color:var(--sun);font-weight:500}
+h1{margin:0;font:800 clamp(30px,4vw,50px)/.95 var(--display);letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.chip{font:500 11px/1 var(--mono);color:var(--orbit);border:1px solid rgba(134,214,230,.35);border-radius:999px;padding:5px 9px;letter-spacing:.03em}
+.note{font:400 11px/1.4 var(--mono);color:var(--dim)}
+.clock{font:500 12px/1 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.clock span{color:var(--dim)}
+
+.rail{position:absolute;left:18px;top:50%;transform:translateY(-40%);display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+.rail::before{content:"";position:absolute;left:7px;top:16px;bottom:16px;width:1px;background:var(--line)}
+.stop{position:relative;display:grid;grid-template-columns:15px auto;column-gap:10px;align-items:center;background:none;border:0;color:var(--dim);text-align:left;padding:6px 8px 6px 0;cursor:pointer;font:inherit}
+.stop i{width:9px;height:9px;border-radius:50%;border:1px solid var(--dim);background:var(--void);justify-self:center}
+.stop .nm{font:600 13px/1.15 var(--body);color:inherit}
+.stop .sc{grid-column:2;font:400 10px/1.3 var(--mono);letter-spacing:.05em;color:var(--dim)}
+.stop:hover{color:var(--ink)}
+.stop[aria-current="true"]{color:var(--sun)}
+.stop[aria-current="true"] i{background:var(--sun);border-color:var(--sun);box-shadow:0 0 0 4px var(--sun-wash)}
+
+.panel{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:340px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:22px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.eyebrow{font:500 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}
+.phead .eyebrow{margin:0}
+.ptoggle{display:none}
+.readouts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;margin:12px 0 0}
+.readouts dt{font:400 12.5px/1.3 var(--body);color:var(--dim);min-width:0}
+.readouts dd{margin:0;font:500 14px/1.3 var(--mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);white-space:nowrap}
+.readouts dd.spd{color:var(--sun)}
+.readouts dd small{color:var(--dim);font-size:11px;margin-left:4px;font-weight:400}
+.lede{margin:0 0 14px;font:400 14.5px/1.55 var(--body);color:var(--ink);max-width:62ch}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.facts li{position:relative;padding-left:16px;font:400 13px/1.52 var(--body);color:var(--soft)}
+.facts li::before{content:"";position:absolute;left:0;top:.72em;width:8px;height:1px;background:var(--orbit)}
+.ladder{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.ladder li{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:9px;align-items:center;padding:6px 8px;border-radius:7px;font:400 12.5px/1.3 var(--body);color:var(--dim)}
+.ladder li b{font:500 12.5px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.ladder li b small{color:var(--dim);font-weight:400;margin-left:3px}
+.ladder li i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.ladder li.on{background:var(--sun-wash);color:var(--ink)}
+.ladder li.on i{background:var(--sun)}
+.ladder li.on b{color:var(--sun)}
+.foot{font:400 11.5px/1.5 var(--body);color:var(--dim);margin:10px 0 0}
+
+.controls{position:absolute;left:16px;right:372px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px}
+.btn,.seg button{font:500 12px/1 var(--body);color:var(--ink);background:rgba(236,233,225,.04);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.btn:hover,.seg button:hover{border-color:rgba(236,233,225,.32)}
+.btn[aria-pressed="true"],.seg button[aria-pressed="true"]{color:var(--sun);border-color:rgba(255,181,71,.55);background:var(--sun-wash)}
+.btn.play{width:38px;height:32px;padding:0;background:var(--sun);color:var(--void);border-color:var(--sun);font-size:12px}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+.seg button:last-child{border-radius:0 8px 8px 0}
+.grp{display:flex;align-items:center;gap:8px;font:400 12px var(--body);color:var(--dim);white-space:nowrap}
+.val{font:500 11.5px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;min-width:10em}
+.val.short{min-width:3em}
+input[type=range]{accent-color:var(--sun);width:104px}
+.sep{width:1px;height:22px;background:var(--line)}
+#levelCtl:empty{display:none}
+:focus-visible{outline:2px solid var(--orbit);outline-offset:2px}
+.x{display:contents}
+.zoomctl{position:absolute;right:388px;top:120px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2}
+.zgrp{display:flex;flex-direction:column;align-items:center;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.zgrp .zbtn{border:0;border-radius:0;background:none}
+.zbtn{width:38px;height:38px;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:500 20px/1 var(--body);cursor:pointer;padding:0}
+.zbtn:hover{color:var(--sun)}
+.zbtn:disabled{color:var(--dim);opacity:.45;cursor:default}
+.zlbl{font:500 8.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:3px 0;border-block:1px solid var(--line);width:100%;text-align:center}
+.mbtn,.sm{display:none}
+.tourbtn{border-color:rgba(255,181,71,.55);color:var(--sun)}
+.tourcard{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 128px);width:min(470px,calc(100% - 32px));background:rgba(9,11,19,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,181,71,.45);border-radius:14px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.tourcard[hidden]{display:none}
+.thead{display:flex;justify-content:space-between;align-items:center}
+.tstep{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sun)}
+.tx{background:none;border:0;color:var(--dim);font-size:14px;cursor:pointer;padding:4px 6px}
+.tourcard p{margin:0;font:400 15px/1.5 var(--body);color:var(--ink);text-wrap:pretty}
+.tbar{height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:var(--sun)}
+.tnav{display:flex;gap:8px}
+.tnav .tnext{margin-left:auto;background:var(--sun);color:var(--void);border-color:var(--sun)}
+.app.touring .hint{display:none}
+.hint{position:absolute;left:0;right:0;text-align:center;bottom:calc(env(safe-area-inset-bottom,0px) + 132px);font:400 12px var(--mono);color:var(--dim);pointer-events:none;transition:opacity .8s}
+.hint.gone{opacity:0}
+
+@media (max-width:900px){
+  .top{left:12px;right:12px;max-width:none;top:calc(env(safe-area-inset-top,0px) + 8px);gap:4px}
+  .brand,.note{display:none}
+  h1{font-size:21px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{gap:6px 8px;flex-wrap:nowrap;min-width:0}
+  .chip{font-size:10px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .clock{font-size:10.5px;white-space:nowrap}
+  .clock span{display:none}
+  .rail{transform:none;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);flex-direction:row;overflow-x:auto;padding:0 12px;gap:5px;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .rail::before{display:none}
+  .stop{grid-template-columns:auto;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--glass)}
+  .stop i,.stop .sc{display:none}
+  .stop .nm{font-size:11.5px;white-space:nowrap}
+  .stop[aria-current="true"]{border-color:var(--sun)}
+  .panel{top:auto;left:8px;right:8px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);max-height:56%;padding:10px 12px;gap:16px;border-radius:12px}
+  .panel.min .more{display:none}
+  .panel.min .readouts{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:4px 8px;margin-top:6px}
+  .panel.min .readouts dt:nth-of-type(n+3),.panel.min .readouts dd:nth-of-type(n+3){display:none}
+  .readouts dt{font-size:11px}
+  .readouts dd{font-size:12.5px}
+  .readouts dd small{font-size:10px;margin-left:2px}
+  .eyebrow{font-size:9.5px}
+  .ptoggle{display:block;padding:5px 9px;font-size:11px}
+  .lede{font-size:13.5px}
+  .controls{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:6px;gap:6px;border-radius:12px;flex-wrap:wrap}
+  .controls .x{display:none}
+  .controls.open .x{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-top:6px;border-top:1px solid var(--line)}
+  .mbtn{display:inline-block;margin-left:auto}
+  .glbl,.sep,.lg{display:none}
+  .sm{display:inline}
+  .controls>.grp{flex:1 1 auto;min-width:0}
+  .controls>.grp input{flex:1 1 60px;min-width:50px}
+  input[type=range]{width:64px}
+  .val{min-width:0;font-size:10.5px}
+  .btn,.seg button{padding:7px 9px;font-size:11.5px}
+  .btn.play{width:34px;height:30px}
+  .tourcard{left:8px;right:8px;width:auto;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);padding:10px 12px;gap:8px}
+  .tourcard p{font-size:13.5px;line-height:1.45}
+  .app.touring .panel{display:none}
+  .hint{display:none}
+  .zbtn{width:34px;height:34px;font-size:18px}
+}
+</style>
+
+<div class="app" id="app">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <canvas id="scene" aria-label="Interactive simulation of celestial motion"></canvas>
+
+  <header class="top">
+    <div class="brand"><b>●</b> Frames of Motion</div>
+    <h1 id="title">The Moon around Earth</h1>
+    <div class="meta">
+      <span class="chip" id="frame">Frame · Earth-centred</span>
+      <span class="clock" id="clock"></span>
+    </div>
+    <div class="note" id="note"></div>
+  </header>
+
+  <nav aria-label="Scale">
+    <ol class="rail" id="rail"></ol>
+  </nav>
+
+  <aside class="panel min" id="panel">
+    <section>
+      <div class="phead">
+        <p class="eyebrow">Live · in this frame</p>
+        <button class="btn ptoggle" id="ptoggle" aria-expanded="false">More</button>
+      </div>
+      <dl class="readouts" id="readouts"></dl>
+    </section>
+    <section class="more">
+      <p class="eyebrow">What you are seeing</p>
+      <p class="lede" id="lede"></p>
+      <ul class="facts" id="facts"></ul>
+    </section>
+    <section class="more">
+      <p class="eyebrow">Speed depends on the frame</p>
+      <ul class="ladder" id="ladder"></ul>
+      <p class="foot">These speeds don't simply add up. Each is measured against a different reference, and they point in different directions.</p>
+    </section>
+  </aside>
+
+  <div class="controls" id="controls">
+    <button class="btn play" id="play" aria-label="Pause">❚❚</button>
+    <label class="grp" for="speed"><span class="glbl">Time</span> <input type="range" id="speed" min="-1" max="1" step="0.01" value="0"><span class="val" id="rate"></span></label>
+    <button class="btn tourbtn" id="tour" aria-pressed="false">▶ <span class="lg">Guided tour</span><span class="sm">Tour</span></button>
+    <button class="btn mbtn" id="more" aria-expanded="false" aria-label="More controls">⋯</button>
+    <div class="x">
+      <button class="btn" id="rev" aria-pressed="false">Reverse</button>
+      <button class="btn" id="today">Today</button>
+      <span class="sep"></span>
+      <div class="seg" role="group" aria-label="View angle">
+        <button data-view="top" aria-pressed="false">Top</button>
+        <button data-view="oblique" aria-pressed="true">Oblique</button>
+        <button data-view="edge" aria-pressed="false">Edge-on</button>
+      </div>
+      <span class="sep"></span>
+      <button class="btn" id="tLabels" aria-pressed="true">Labels</button>
+      <button class="btn" id="tPaths" aria-pressed="true">Paths</button>
+      <div class="grp" id="levelCtl"></div>
+    </div>
+  </div>
+
+  <section class="tourcard" id="tourCard" hidden aria-live="polite">
+    <div class="thead"><span class="tstep" id="tStep">Step 1 of 13</span><button class="tx" id="tEnd" aria-label="End tour">✕</button></div>
+    <p id="tText"></p>
+    <div class="tbar"><i id="tBar"></i></div>
+    <div class="tnav">
+      <button class="btn" id="tPrev">◀ Back</button>
+      <button class="btn" id="tPause">Pause</button>
+      <button class="btn tnext" id="tNext">Next ▶</button>
+    </div>
+  </section>
+  <div class="zoomctl" id="zoomctl">
+    <div class="zgrp" role="group" aria-label="Zoom">
+      <button class="zbtn" id="zIn" aria-label="Zoom in" title="Zoom in">+</button>
+      <span class="zlbl" id="zLbl">Zoom</span>
+      <button class="zbtn" id="zOut" aria-label="Zoom out" title="Zoom out">−</button>
+    </div>
+    <button class="zbtn" id="fs" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div class="hint" id="hint">Drag to turn the view · scroll or pinch past the edge of a scale to change frame</div>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const TAU=Math.PI*2, DEG=Math.PI/180, AU=1.495978707e8, LY=9.4607e12;
+const MU_SUN=1.32712440018e11, MU_EM=403503.2, YRD=365.25;
+const J2000=Date.UTC(2000,0,1,12);
+const T0=(Date.now()-J2000)/864e5;
+let T=T0;
+const MONO='"IBM Plex Mono", ui-monospace, Menlo, monospace';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- vectors & helpers ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const len=a=>Math.hypot(a[0],a[1],a[2]);
+const norm=a=>mul(a,1/(len(a)||1));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R1=rng(42);
+const gauss=R=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
+const randDir=R=>norm([gauss(R),gauss(R),gauss(R)]);
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- orbital mechanics (J2000 mean elements) ---------- */
+function kepler(a,e,iDeg,OmDeg,wDeg,Mdeg){
+  const M=(((Mdeg%360)+360)%360)*DEG;
+  let E=M+e*Math.sin(M);
+  for(let k=0;k<6;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const nu=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2));
+  const r=a*(1-e*Math.cos(E));
+  const Om=OmDeg*DEG,i=iDeg*DEG,u=wDeg*DEG+nu;
+  const cu=Math.cos(u),su=Math.sin(u),cO=Math.cos(Om),sO=Math.sin(Om),ci=Math.cos(i);
+  return[r*(cO*cu-sO*su*ci),r*(sO*cu+cO*su*ci),r*su*Math.sin(i)];
+}
+const PL=[
+ {n:'Mercury',a:.38710,e:.20563,i:7.005,L0:252.251,wb:77.456,Om:48.331,P:87.969,rgb:'190,176,160',px:[2.4,1.8]},
+ {n:'Venus',a:.72333,e:.00677,i:3.395,L0:181.980,wb:131.564,Om:76.680,P:224.701,rgb:'236,210,158',px:[3.6,2.6]},
+ {n:'Earth',a:1.00000,e:.01671,i:0,L0:100.464,wb:102.937,Om:0,P:365.256,rgb:'92,160,236',px:[3.8,2.8]},
+ {n:'Mars',a:1.52368,e:.09340,i:1.850,L0:355.453,wb:336.060,Om:49.558,P:686.980,rgb:'222,110,70',px:[3,2.2]},
+ {n:'Jupiter',a:5.20260,e:.04849,i:1.303,L0:34.396,wb:14.331,Om:100.464,P:4332.59,rgb:'222,186,142',px:[6,6]},
+ {n:'Saturn',a:9.55491,e:.05551,i:2.489,L0:49.954,wb:93.057,Om:113.666,P:10759.22,rgb:'232,212,158',px:[5,5]},
+ {n:'Uranus',a:19.21845,e:.04630,i:.773,L0:313.232,wb:173.005,Om:74.006,P:30688.5,rgb:'160,222,228',px:[3.8,3.8]},
+ {n:'Neptune',a:30.11039,e:.00899,i:1.770,L0:304.880,wb:48.124,Om:131.784,P:60182,rgb:'100,132,226',px:[3.7,3.7]}
+];
+const EARTH=PL[2];
+const planetAU=(p,t)=>kepler(p.a,p.e,p.i,p.Om,p.wb-p.Om,p.L0-p.wb+360*t/p.P);
+function moonKm(t){
+  const L=218.316+13.176396*t, M=134.963+13.064993*t, Om=125.045-0.0529538*t;
+  return kepler(384748,.0549,5.145,Om,(L-M)-Om,M);
+}
+const earthKm=t=>mul(planetAU(EARTH,t),AU);
+function velKmS(fn,t){const h=.02;return mul(sub(fn(t+h),fn(t-h)),1/(2*h*86400))}
+
+/* galactic orientation of the ecliptic (X → galactic centre, Y → direction of rotation, Z → north galactic pole) */
+const gal=(l,b)=>[Math.cos(b*DEG)*Math.cos(l*DEG),Math.cos(b*DEG)*Math.sin(l*DEG),Math.sin(b*DEG)];
+const EN=gal(96.38,29.81);
+let EX=gal(96.34,-60.19); EX=norm(sub(EX,mul(EN,dot(EX,EN))));
+const EY=cross(EN,EX);
+const ecl2gal=v=>add(add(mul(EX,v[0]),mul(EY,v[1])),mul(EN,v[2]));
+
+/* asteroid & Kuiper belts */
+const mkBelt=(n,a0,a1,incS)=>Array.from({length:n},()=>{const a=a0+R1()*(a1-a0);return{a,ph:R1()*TAU,inc:gauss(R1)*incS,node:R1()*TAU,n:TAU/(YRD*Math.pow(a,1.5))}});
+const BELT=mkBelt(900,2.15,3.3,.1), KUIPER=mkBelt(700,36,50,.12);
+function beltPos(b,t){const g=b.ph+b.n*t;return[b.a*Math.cos(g),b.a*Math.sin(g),b.a*Math.sin(b.inc)*Math.sin(g-b.node)]}
+
+/* Milky Way star field (pattern frame, light-years) */
+const GX=(()=>{
+  const R=rng(11), pts=[];
+  const bar=63*DEG, cb=Math.cos(bar), sb=Math.sin(bar), b=Math.tan(12*DEG);
+  for(let i=0;i<1500;i++){const al=clamp(gauss(R)*6500,-16000,16000), ac=gauss(R)*2100;pts.push([al*cb-ac*sb,al*sb+ac*cb,gauss(R)*1400,0])}
+  const arms=[[bar,1600],[bar+Math.PI,1600],[bar+Math.PI/2,950],[bar+1.5*Math.PI,950]];
+  for(const[th,n]of arms)for(let i=0;i<n;i++){
+    const s=Math.pow(R(),.85)*6.4, r=13000*Math.exp(b*s); if(r>54000)continue;
+    const a=th+s, w=gauss(R)*(700+r*.035);
+    const x=r*Math.cos(a)-w*Math.sin(a), y=r*Math.sin(a)+w*Math.cos(a);
+    pts.push([x,y,gauss(R)*280,R()<.07?2:1]);
+  }
+  for(let i=0;i<2000;i++){const r=Math.min(56000,-11000*Math.log(R()+1e-6)+3000), a=R()*TAU;pts.push([r*Math.cos(a),r*Math.sin(a),gauss(R)*420,3])}
+  pts.sort((p,q)=>p[3]-q[3]);
+  const N=pts.length, x=new Float32Array(N), y=new Float32Array(N), z=new Float32Array(N), start=[0,0,0,0,N];
+  pts.forEach((p,i)=>{x[i]=p[0];y[i]=p[1];z[i]=p[2]});
+  for(let k=1;k<4;k++)start[k]=pts.findIndex(p=>p[3]>=k);
+  return{x,y,z,start,N,col:['rgba(255,196,120,.55)','rgba(186,208,255,.5)','rgba(255,110,160,.8)','rgba(200,205,230,.28)']};
+})();
+
+/* Local Group: Milky Way–Andromeda relative orbit (kly, Myr), with rough dynamical friction */
+const LGT=(()=>{
+  const G=1.561e-10, Mm=1.3e12, Ma=1.5e12, GM=G*(Mm+Ma), K=3.336e-3;
+  let x=2540,y=0,vx=-110*K,vy=57*K; const pts=[];
+  for(let t=0;t<=16000;t++){
+    if(t%10===0)pts.push(x,y);
+    const r=Math.hypot(x,y), s=150, a=-GM/Math.pow(r*r+s*s,1.5);
+    let ax=a*x, ay=a*y;
+    if(r<700){const k=.001*Math.pow(1-r/700,1.2);ax-=k*vx;ay-=k*vy}
+    vx+=ax;vy+=ay;x+=vx;y+=vy;
+  }
+  let tp=4500;
+  for(let i=1;i<pts.length/2-1;i++){const r0=Math.hypot(pts[2*i-2],pts[2*i-1]),r1=Math.hypot(pts[2*i],pts[2*i+1]),r2=Math.hypot(pts[2*i+2],pts[2*i+3]);if(r1<r0&&r1<=r2&&r1<500){tp=i*10;break}}
+  let tm=16000;
+  for(let i=pts.length/2-1;i>0;i--){if(Math.hypot(pts[2*i],pts[2*i+1])>40){tm=(i+1)*10;break}}
+  return{pts,Mm,Ma,scale:tp/4500,tm};
+})();
+function lgRel(tauMyr){ // relative vector M31−MW in kly
+  const tt=clamp(tauMyr*LGT.scale,0,16000)/10, i=Math.floor(tt), f=tt-i, P=LGT.pts, n=P.length/2-1;
+  const a=Math.min(i,n), b=Math.min(i+1,n);
+  return[P[2*a]+(P[2*b]-P[2*a])*f, P[2*a+1]+(P[2*b+1]-P[2*a+1])*f];
+}
+const LG_TILT=25*DEG;
+function lgPos(tauMyr){
+  const r=lgRel(tauMyr), v=[r[0],r[1]*Math.cos(LG_TILT),r[1]*Math.sin(LG_TILT)], Mt=LGT.Mm+LGT.Ma;
+  return{mw:mul(v,-LGT.Ma/Mt), m31:mul(v,LGT.Mm/Mt), d:Math.hypot(r[0],r[1])};
+}
+
+/* Cosmic web for the expansion view (comoving units, 1 = 250 million ly) */
+const COS=(()=>{
+  const R=rng(7), g=[], centers=[];
+  for(let i=0;i<16;i++)centers.push(mul(randDir(R),.35+R()*1.15));
+  for(const c of centers){const n=8+Math.floor(R()*16);for(let k=0;k<n;k++)g.push(add(c,[gauss(R)*.05,gauss(R)*.05,gauss(R)*.04]))}
+  for(let i=0;i<26;i++){const a=centers[Math.floor(R()*16)],b=centers[Math.floor(R()*16)];if(a===b||len(sub(a,b))>1.3)continue;for(let k=0;k<11;k++)g.push(add(lerp3(a,b,R()),[gauss(R)*.03,gauss(R)*.03,gauss(R)*.03]))}
+  for(let i=0;i<70;i++)g.push(mul(randDir(R),.1+R()*1.5));
+  const gals=g.filter(p=>len(p)>.07).map(p=>({p,sp:R()<.6,n:randDir(R),r:.009+R()*.011,tint:R()<.5?0:1}));
+  gals.unshift({p:[0,0,0],sp:true,n:norm([.25,-.35,.9]),r:.016,tint:0,mw:true});
+  let far=1,best=9;gals.forEach((q,i)=>{if(i&&Math.abs(len(q.p)-.95)<best){best=Math.abs(len(q.p)-.95);far=i}});
+  return{gals,far};
+})();
+
+/* ---------- canvases ---------- */
+const bg=document.getElementById('bg'), cv=document.getElementById('scene');
+const bctx=bg.getContext('2d'), ctx=cv.getContext('2d');
+const layerA=document.createElement('canvas'), layerB=document.createElement('canvas');
+let W=0,H=0,DPR=1, CX=0, CY=0, BASE=300, BAR={x:24,y:0}, SCN={x0:0,x1:1,y0:0,y1:1};
+function resize(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  const r=document.getElementById('app').getBoundingClientRect();
+  W=r.width;H=r.height;
+  for(const c of[bg,cv,layerA,layerB]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
+  layout();
+}
+function layout(){
+  const mobile=W<=900;
+  const pEl=document.getElementById('panel'),tEl=document.getElementById('tourCard');
+  const panel=pEl.getBoundingClientRect();
+  const ctr=document.getElementById('controls').getBoundingClientRect();
+  const rail=document.getElementById('rail').getBoundingClientRect();
+  let x0,x1,y0,y1;
+  if(mobile){
+    const off=(H-ctr.top+6)+'px';pEl.style.bottom=off;tEl.style.bottom=off;
+    let sheet=ctr.top;
+    if(!tEl.hidden)sheet=Math.min(sheet,tEl.getBoundingClientRect().top);
+    else if(pEl.classList.contains('min'))sheet=Math.min(sheet,panel.top);
+    else sheet=Math.min(sheet,ctr.top-70);
+    x0=0;x1=W;y0=rail.bottom+4;y1=sheet-6;
+  }
+  else{x0=rail.right+10;x1=panel.left-10;y0=90;y1=ctr.top-10}
+  if(y1-y0<160){y0=0;y1=H}
+  SCN={x0,x1,y0,y1};CX=(x0+x1)/2;CY=(y0+y1)/2;
+  const zc=document.getElementById('zoomctl');zc.style.right=(W-x1+(mobile?8:4))+'px';zc.style.top=(y0+(mobile?6:4))+'px';
+  if(!mobile){tEl.style.left=CX+'px';pEl.style.bottom='';tEl.style.bottom=''}else tEl.style.left='';
+  BASE=Math.max(80,Math.min(x1-x0,y1-y0)*.46);
+  BAR={x:mobile?16:x0+10,y:y1-14};
+}
+
+/* ---------- nebula & stars ---------- */
+function makeNoise(seed){
+  const R=rng(seed), p=new Uint8Array(512), g=new Float32Array(256);
+  for(let i=0;i<256;i++){p[i]=i;g[i]=R()}
+  for(let i=255;i>0;i--){const j=Math.floor(R()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
+  for(let i=0;i<256;i++)p[i+256]=p[i];
+  const f=t=>t*t*(3-2*t);
+  const n=(x,y)=>{const xi=Math.floor(x)&255,yi=Math.floor(y)&255,xf=x-Math.floor(x),yf=y-Math.floor(y);
+    const a=g[p[p[xi]+yi]],b=g[p[p[xi+1]+yi]],c=g[p[p[xi]+yi+1]],d=g[p[p[xi+1]+yi+1]];
+    const u=f(xf),v=f(yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+  return(x,y)=>{let s=0,a=.5,fr=1;for(let o=0;o<6;o++){s+=a*n(x*fr,y*fr);fr*=2.03;a*=.5}return s};
+}
+function nebulaLayer(seed,cA,cB,thr){
+  const S=300,c=document.createElement('canvas');c.width=c.height=S;
+  const g=c.getContext('2d'),img=g.createImageData(S,S),nz=makeNoise(seed),nw=makeNoise(seed+99);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const wx=nw(x/70,y/70)*2.2, wy=nw(x/70+5.2,y/70+1.3)*2.2;
+    const v=nz(x/85+wx,y/85+wy), m=smooth(thr,thr+.3,v), k=nz(x/40+3,y/40+7);
+    const edge=Math.min(1,Math.min(x,y,S-x,S-y)/60);
+    const i=(y*S+x)*4;
+    img.data[i]=cA[0]+(cB[0]-cA[0])*k;img.data[i+1]=cA[1]+(cB[1]-cA[1])*k;img.data[i+2]=cA[2]+(cB[2]-cA[2])*k;
+    img.data[i+3]=255*m*edge*edge;
+  }
+  g.putImageData(img,0,0);return c;
+}
+const NEB=[nebulaLayer(3,[150,30,80],[230,90,120],.5),nebulaLayer(21,[20,110,140],[90,170,200],.53),nebulaLayer(8,[70,50,150],[160,90,190],.56)];
+const STARS=Array.from({length:950},()=>({x:R1(),y:R1(),z:.2+R1()*.8,r:R1()<.08?1.4:.8,a:.25+R1()*.7,tw:R1()*TAU,ts:.5+R1()*2}));
+
+function drawBG(now){
+  const c=bctx, s=now/1000;
+  c.setTransform(DPR,0,0,DPR,0,0);
+  c.fillStyle='#04050a';c.fillRect(0,0,W,H);
+  const cam=LV[tr?tr.to:cur].cam, px=cam.yaw*60, py=cam.pitch*40;
+  const D=Math.max(W,H)*1.7;
+  c.globalCompositeOperation='lighter';
+  NEB.forEach((img,k)=>{
+    c.save();
+    c.translate(W*(.35+.3*k)+px*(.4+.2*k)%W*.1, H*(.4+.12*k)+py*.3);
+    c.rotate((reduce?0:s)*.006*(k%2?-1:1)+k*1.7);
+    c.globalAlpha=(.3+.07*Math.sin(s*.25+k*2))*(k===2?.7:1);
+    c.drawImage(img,-D/2,-D/2,D,D);
+    c.restore();
+  });
+  c.globalCompositeOperation='source-over';
+  for(const st of STARS){
+    const x=((st.x*W*1.2+px*st.z*1.5)%(W*1.2)+W*1.2)%(W*1.2)-W*.1;
+    const y=((st.y*H*1.2+py*st.z*1.5)%(H*1.2)+H*1.2)%(H*1.2)-H*.1;
+    const tw=reduce?1:.65+.35*Math.sin(s*st.ts+st.tw);
+    c.fillStyle=`rgba(236,236,245,${st.a*tw})`;
+    c.fillRect(x,y,st.r,st.r);
+  }
+}
+
+/* ---------- drawing primitives ---------- */
+function makeProj(cam,S,cx,cy,tg){
+  const c=Math.cos(cam.yaw),s=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  return p=>{const x=p[0]-tg[0],y=p[1]-tg[1],z=p[2]-tg[2];
+    const xr=x*c-y*s, yr=x*s+y*c, v=yr*sp+z*cp, d=z*sp-yr*cp;
+    const pf=6/Math.max(.6,6-d);
+    return[cx+xr*S*pf,cy-v*S*pf,d,pf]};
+}
+function line2(c,a,b,style,w,dash){c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=style;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([])}
+function poly(c,P,pts,style,w,dash){c.beginPath();pts.forEach((p,i)=>{const q=P(p);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.strokeStyle=style;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([])}
+function fadeTrail(c,P,pts,rgb,w,maxA){
+  const n=pts.length;if(n<2)return;const pr=pts.map(P),ch=16;
+  for(let k=0;k<ch;k++){const i0=Math.floor(k*(n-1)/ch),i1=Math.floor((k+1)*(n-1)/ch);if(i1<=i0)continue;
+    c.beginPath();c.moveTo(pr[i0][0],pr[i0][1]);for(let i=i0+1;i<=i1;i++)c.lineTo(pr[i][0],pr[i][1]);
+    c.strokeStyle=`rgba(${rgb},${maxA*Math.pow((k+1)/ch,1.5)})`;c.lineWidth=w;c.stroke()}
+}
+function orbitPath(c,P,pts,rgb,w,aUp,aDown){
+  const pr=pts.map(P);let i=0;
+  while(i<pts.length-1){const up=pts[i][2]+pts[i+1][2]>=0;c.beginPath();c.moveTo(pr[i][0],pr[i][1]);let j=i;
+    while(j<pts.length-1&&((pts[j][2]+pts[j+1][2]>=0)===up)){j++;c.lineTo(pr[j][0],pr[j][1])}
+    c.strokeStyle=`rgba(${rgb},${up?aUp:aDown})`;c.lineWidth=w;c.stroke();i=j}
+}
+function ringXY(c,P,r,rgb,a,dash){const pts=[];for(let k=0;k<=128;k++)pts.push([r*Math.cos(k/128*TAU),r*Math.sin(k/128*TAU),0]);poly(c,P,pts,`rgba(${rgb},${a})`,1,dash)}
+function glow(c,x,y,r,rgb,a){if(!(r>0))return;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+function lightDir(P,pos,dir){const a=P(pos),b=P(add(pos,mul(dir,.02)));const dx=b[0]-a[0],dy=b[1]-a[1],h=Math.hypot(dx,dy)||1,lz=clamp((b[2]-a[2])/.02,-1,1),k=Math.sqrt(1-lz*lz);return[dx/h*k,dy/h*k,lz]}
+function sphere(c,x,y,r,L,c0,c1,c2){
+  r=Math.max(.7,r);const k=.55*r;
+  const g=c.createRadialGradient(x+L[0]*k,y+L[1]*k,r*.05,x-L[0]*r*.25,y-L[1]*r*.25,r*1.2);
+  g.addColorStop(0,c0);g.addColorStop(.45,c1);g.addColorStop(1,c2);
+  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+  if(L[2]<0){c.fillStyle=`rgba(4,5,10,${-L[2]*.6})`;c.fill()}
+}
+function dot2(c,q,r,fill){c.fillStyle=fill;c.beginPath();c.arc(q[0],q[1],r,0,TAU);c.fill()}
+function label(c,q,txt,col,dx=8,dy=0,align='left',size=11){if(!st.labels)return;c.font=`${size}px ${MONO}`;c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(txt,q[0]+dx,q[1]+dy)}
+function arrow(c,a,b,style,w){line2(c,a,b,style,w);const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),h=7;c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(b[0]-h*Math.cos(ang-.45),b[1]-h*Math.sin(ang-.45));c.lineTo(b[0]-h*Math.cos(ang+.45),b[1]-h*Math.sin(ang+.45));c.closePath();c.fillStyle=style;c.fill()}
+function sunDisc(c,q,r){c.globalCompositeOperation='lighter';glow(c,q[0],q[1],r*6,'255,170,60',.35);glow(c,q[0],q[1],r*2.2,'255,210,140',.7);c.globalCompositeOperation='source-over';dot2(c,q,r,'#fff4dc')}
+
+/* friendly Sun pointer: soft beam + little rayed Sun clamped inside the view */
+function beamLabel(c,to,dx,dy,title,sub,col,gap){
+  if(!st.labels)return;
+  // text goes on the far side from the incoming beam, never across it
+  const below=dy>=-.2, ly=below?to[1]+gap+8:to[1]-gap-18;
+  let al='center',lx=to[0];
+  if(to[0]<SCN.x0+130){al='left';lx=to[0]-12}else if(to[0]>SCN.x1-130){al='right';lx=to[0]+12}
+  c.textAlign=al;c.textBaseline='middle';
+  c.font=`600 13px ${MONO}`;c.fillStyle=col;c.fillText(title,lx,ly);
+  c.font=`10.5px ${MONO}`;c.fillStyle='rgba(236,233,225,.72)';c.fillText(sub,lx,ly+15);
+}
+function toEdge(from,dx,dy,m){
+  let d=1e5;
+  if(dx>0)d=Math.min(d,(SCN.x1-m-from[0])/dx);if(dx<0)d=Math.min(d,(SCN.x0+m-from[0])/dx);
+  if(dy>0)d=Math.min(d,(SCN.y1-m-from[1])/dy);if(dy<0)d=Math.min(d,(SCN.y0+m-from[1])/dy);
+  return Math.max(d,40);
+}
+/* Sun shown as a direction only: a soft beam to a small Sun badge pinned at the edge of the view */
+function sunPointer(c,from,dir2,title,sub){
+  const h=Math.hypot(dir2[0],dir2[1])||1,dx=dir2[0]/h,dy=dir2[1]/h;
+  const d=toEdge(from,dx,dy,30),to=[from[0]+dx*d,from[1]+dy*d],nx=-dy,ny=dx;
+  const g=c.createLinearGradient(from[0],from[1],to[0],to[1]);
+  g.addColorStop(0,'rgba(255,181,71,0)');g.addColorStop(.7,'rgba(255,181,71,.08)');g.addColorStop(1,'rgba(255,190,90,.3)');
+  c.fillStyle=g;c.beginPath();c.moveTo(from[0]+nx*2,from[1]+ny*2);c.lineTo(to[0]+nx*13,to[1]+ny*13);c.lineTo(to[0]-nx*13,to[1]-ny*13);c.lineTo(from[0]-nx*2,from[1]-ny*2);c.closePath();c.fill();
+  // "break" marks: the real distance is cut out of the picture
+  const bx=to[0]-dx*34,by=to[1]-dy*34;c.strokeStyle='rgba(236,233,225,.75)';c.lineWidth=1.3;
+  for(const o of[-3.5,3.5]){const cx=bx+dx*o,cy=by+dy*o;c.beginPath();c.moveTo(cx+nx*9+dx*3,cy+ny*9+dy*3);c.lineTo(cx-nx*9-dx*3,cy-ny*9-dy*3);c.stroke()}
+  c.globalCompositeOperation='lighter';glow(c,to[0],to[1],26,'255,160,50',.5);c.globalCompositeOperation='source-over';
+  const spin=performance.now()/4000;
+  c.strokeStyle='rgba(255,206,120,.9)';c.lineWidth=1.4;c.lineCap='round';
+  for(let k=0;k<10;k++){const a=k*TAU/10+spin;c.beginPath();c.moveTo(to[0]+Math.cos(a)*9,to[1]+Math.sin(a)*9);c.lineTo(to[0]+Math.cos(a)*(k%2?12:14),to[1]+Math.sin(a)*(k%2?12:14));c.stroke()}
+  dot2(c,to,6.5,'#ffc24d');dot2(c,to,4.5,'#fff0c8');
+  beamLabel(c,to,dx,dy,title,sub,'rgba(255,196,110,1)',22);
+}
+/* soft beam arrow, same visual language as the Sun pointer */
+function beamArrow(c,from,to,rgb,title,sub){
+  const dx=to[0]-from[0],dy=to[1]-from[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,hd=16,bs=[to[0]-ux*hd,to[1]-uy*hd];
+  const g=c.createLinearGradient(from[0],from[1],to[0],to[1]);g.addColorStop(0,`rgba(${rgb},0)`);g.addColorStop(1,`rgba(${rgb},.42)`);
+  c.fillStyle=g;c.beginPath();c.moveTo(from[0]+nx*2,from[1]+ny*2);c.lineTo(bs[0]+nx*7,bs[1]+ny*7);c.lineTo(bs[0]-nx*7,bs[1]-ny*7);c.lineTo(from[0]-nx*2,from[1]-ny*2);c.closePath();c.fill();
+  c.globalCompositeOperation='lighter';glow(c,bs[0],bs[1],24,rgb,.35);c.globalCompositeOperation='source-over';
+  c.fillStyle=`rgba(${rgb},.95)`;c.beginPath();c.moveTo(to[0],to[1]);c.lineTo(bs[0]+nx*12,bs[1]+ny*12);c.lineTo(bs[0]+ux*4,bs[1]+uy*4);c.lineTo(bs[0]-nx*12,bs[1]-ny*12);c.closePath();c.fill();
+  beamLabel(c,to,ux,uy,title,sub,`rgba(${rgb},1)`,12);
+}
+/* screen basis for a circle of given pixel radius in a 3D plane around a world point */
+function ringBasis(P,pos,n,S){
+  const u=norm(cross(n,Math.abs(n[2])<.9?[0,0,1]:[1,0,0])),v=cross(n,u),eps=1e-4,q=P(pos),qu=P(add(pos,mul(u,eps))),qv=P(add(pos,mul(v,eps))),k=1/(eps*S*q[3]);
+  return{q,du:[(qu[0]-q[0])*k,(qu[1]-q[1])*k,(qu[2]-q[2])/eps],dv:[(qv[0]-q[0])*k,(qv[1]-q[1])*k,(qv[2]-q[2])/eps]};
+}
+const ringPt=(B,rp,a)=>{const cs=Math.cos(a),sn=Math.sin(a);return[B.q[0]+(B.du[0]*cs+B.dv[0]*sn)*rp,B.q[1]+(B.du[1]*cs+B.dv[1]*sn)*rp,B.du[2]*cs+B.dv[2]*sn]};
+function ringHalf(c,B,rp,front){
+  c.beginPath();let on=false;
+  for(let k=0;k<=72;k++){const p=ringPt(B,rp,k/72*TAU);if((p[2]>=0)!==front){on=false;continue}on?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);on=true}
+  c.stroke();
+}
+const SAT_N=[Math.cos(61.9*DEG)*Math.cos(79.5*DEG),Math.cos(61.9*DEG)*Math.sin(79.5*DEG),Math.sin(61.9*DEG)];
+function saturnRings(c,B,r,front){
+  c.lineCap='butt';
+  c.strokeStyle='rgba(214,192,140,.8)';c.lineWidth=Math.max(1,r*.5);ringHalf(c,B,r*1.7,front);
+  c.strokeStyle='rgba(240,226,188,.55)';c.lineWidth=Math.max(.8,r*.32);ringHalf(c,B,r*2.2,front);
+  c.lineCap='round';
+}
+function drawSaturn(c,P,w,q,r,n,S,sunDir){
+  const B=ringBasis(P,w,n,S);
+  saturnRings(c,B,r,false);
+  glow(c,q[0],q[1],r*3,'232,212,158',.3);
+  sphere(c,q[0],q[1],r,lightDir(P,w,sunDir),'rgb(240,224,176)','rgb(222,196,140)','#0a0a10');
+  saturnRings(c,B,r,true);
+}
+/* Jupiter's four Galilean moons: order and spacing ratios kept, distances compressed, motion slowed at high time rates */
+const GAL=[{n:'Io',a:421700,P:1.769138,L:106.08},{n:'Europa',a:671034,P:3.551181,L:175.73},{n:'Ganymede',a:1070412,P:7.154553,L:120.56},{n:'Callisto',a:1882709,P:16.689018,L:84.44}];
+let MT=T0;
+function jovianMoons(c,P,w,r,n,S,showNames){
+  const B=ringBasis(P,w,n,S),out=[];
+  GAL.forEach(m=>{
+    const rp=r+3+24*Math.sqrt(m.a/1882709);
+    c.strokeStyle='rgba(222,186,142,.16)';c.lineWidth=1;c.beginPath();for(let k=0;k<=48;k++){const p=ringPt(B,rp,k/48*TAU);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
+    const p=ringPt(B,rp,(m.L+360*MT/m.P)*DEG);
+    const hidden=p[2]<0&&Math.hypot(p[0]-B.q[0],p[1]-B.q[1])<r;
+    if(!hidden){dot2(c,p,1.5,'#f1e6d2');if(showNames)label(c,p,m.n,DIMC,4,-6,'left',9)}
+  });
+}
+
+/* marker at the edge of the view for bodies outside it */
+const EDGE_USED=[];
+function edgeMark(c,e,q,txt,rgb){
+  if(Math.abs(e.cx-CX)>1||Math.abs(e.cy-CY)>1)return false;
+  const m=20,x0=SCN.x0+m,x1=SCN.x1-m,y0=SCN.y0+m,y1=SCN.y1-m;
+  if(q[0]>=x0&&q[0]<=x1&&q[1]>=y0&&q[1]<=y1)return false;
+  const dx=q[0]-CX,dy=q[1]-CY;let k=Infinity;
+  if(dx)k=Math.min(k,(dx>0?x1-CX:x0-CX)/dx);if(dy)k=Math.min(k,(dy>0?y1-CY:y0-CY)/dy);
+  const p=[CX+dx*k,CY+dy*k],a=Math.atan2(dy,dx);
+  c.fillStyle=`rgba(${rgb},.95)`;c.beginPath();c.moveTo(p[0]+Math.cos(a)*8,p[1]+Math.sin(a)*8);c.lineTo(p[0]+Math.cos(a+2.4)*7,p[1]+Math.sin(a+2.4)*7);c.lineTo(p[0]+Math.cos(a-2.4)*7,p[1]+Math.sin(a-2.4)*7);c.closePath();c.fill();
+  let oy=0;for(const u of EDGE_USED)if(Math.hypot(u[0]-p[0],u[1]-p[1]+oy)<16)oy+=14;EDGE_USED.push([p[0],p[1]+oy]);
+  const ca=Math.cos(a);label(c,p,txt,INK,-ca*12,-Math.sin(a)*12+oy,ca>.3?'right':ca<-.3?'left':'center',10);
+  return true;
+}
+/* Sun's position relative to the Solar System's centre of mass (AU) */
+const MUP=[0,0,0,0,9.546e-4,2.858e-4,4.366e-5,5.151e-5];
+function sunBary(t){let v=[0,0,0],m=1;PL.forEach((p,i)=>{if(MUP[i]){v=add(v,mul(planetAU(p,t),MUP[i]));m+=MUP[i]}});return mul(v,-1/m)}
+
+/* galaxy sprites */
+function spiralSprite(tint){
+  const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+  g.globalCompositeOperation='lighter';
+  const cols=tint?['rgba(255,200,150,.6)','rgba(255,220,190,.45)','rgba(255,140,170,.7)','rgba(230,210,200,.3)']:['rgba(255,205,140,.6)','rgba(180,205,255,.5)','rgba(255,120,170,.7)','rgba(200,210,235,.3)'];
+  for(let t=0;t<4;t++){g.fillStyle=cols[t];for(let i=GX.start[t];i<GX.start[t+1];i++)g.fillRect(S/2+GX.x[i]/56000*S/2,S/2+GX.y[i]/56000*S/2,1.3,1.3)}
+  glow(g,S/2,S/2,S*.18,'255,215,160',.7);
+  return c;
+}
+function ellSprite(){const S=128,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');glow(g,S/2,S/2,S/2,'255,214,170',.9);glow(g,S/2,S/2,S/5,'255,240,220',.9);return c}
+const SPR=[spiralSprite(0),spiralSprite(1)], ELL=ellSprite();
+function disk(c,img,P,ctr,n,rad,alpha){
+  const u=norm(cross(n,Math.abs(n[2])<.9?[0,0,1]:[1,0,0])),v=cross(n,u);
+  const p0=P(ctr),pu=P(add(ctr,mul(u,rad))),pv=P(add(ctr,mul(v,rad))),h=img.width/2;
+  if(Math.abs(p0[0])>W*3||Math.abs(p0[1])>H*3)return;
+  c.setTransform(DPR*(pu[0]-p0[0])/h,DPR*(pu[1]-p0[1])/h,DPR*(pv[0]-p0[0])/h,DPR*(pv[1]-p0[1])/h,DPR*p0[0],DPR*p0[1]);
+  c.globalAlpha=alpha;c.globalCompositeOperation='lighter';c.drawImage(img,-h,-h);
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;c.setTransform(DPR,0,0,DPR,0,0);
+}
+
+/* ---------- state ---------- */
+const st={playing:!reduce,speedExp:0,rev:false,labels:true,paths:true,realSize:true,moonEx:10,stretch:8,vex:true,obsFar:false};
+const INK='rgba(236,233,225,.82)', DIMC='rgba(143,148,166,.9)', AMB='rgba(255,181,71,.9)', ORB='rgba(134,214,230,.85)';
+
+/* ---------- the eight frames ---------- */
+const LV=[
+{ name:'The Moon around Earth', short:'Moon ↻ Earth', fit:.8, scale:'10⁵ km · geocentric', frame:'Frame · Earth-centred', kmPerUnit:4.5e5, bar:'km', rate:2, zmax:14,
+  cam:{yaw:-.6,pitch:30*DEG,zoom:1}, oblique:30, ladder:[0,1], ctl:'size',
+  note:()=>st.realSize?'Distances and body sizes at true scale':'Distances at true scale · Earth and Moon drawn 4× larger',
+  lede:'Hold Earth still and the Moon traces a slightly squashed ellipse, tipped about 5° to the plane of Earth\'s orbit. This is the frame we experience every night.',
+  facts:[
+    'One lap against the stars takes 27.3 days. Full moon to full moon takes 29.5 days, because Earth has moved along its own orbit in the meantime.',
+    'The distance swings between about 363,000 km at perigee and 405,000 km at apogee.',
+    'Earth and Moon both circle their shared centre of mass, the barycentre, about 4,670 km from Earth\'s centre and inside the planet. It is the small amber cross.',
+    'The bright half of the orbit lies above the ecliptic, the dim half below. Eclipses happen only near the two nodes where the paths cross, and the nodes drift round once every 18.6 years.',
+    'At this scale the Sun would be a ball about one and a half times as wide as the whole view, sitting some 170 view-widths away. That is why it appears only as a direction marker at the edge.',
+    'The Moon is tidally locked, turning once per orbit, so the same face always points at Earth. It moves away by about 3.8 cm a year.'],
+  target:()=>[0,0,0], anchorOf:()=>[0,0,0],
+  draw(e){
+    const{c,P,S,t}=e,u=this.kmPerUnit;
+    const sunDir=norm(mul(earthKm(t),-1)), m=mul(moonKm(t),1/u);
+    if(st.paths){
+      [1e5,2e5,3e5,4e5].forEach((r,i)=>{ringXY(c,P,r/u,'134,214,230',.08,i%2?[]:[2,5]);if(i)label(c,P([r/u,0,0]),fmt(r/1000,0)+'k km','rgba(134,214,230,.55)',0,-8,'center',9)});
+      const pts=[];for(let k=0;k<=180;k++)pts.push(mul(moonKm(t+k*27.3217/180),1/u));
+      orbitPath(c,P,pts,'236,233,225',1.3,.6,.18);
+      const Om=(125.045-.0529538*t)*DEG,nA=[Math.cos(Om),Math.sin(Om),0];
+      const a=P(mul(nA,1.08)),b=P(mul(nA,-1.08));
+      line2(c,a,b,'rgba(134,214,230,.35)',1,[3,5]);
+      label(c,a,'ascending node','rgba(134,214,230,.7)',6,0,'left',10);
+      label(c,b,'descending node','rgba(134,214,230,.7)',6,0,'left',10);
+      label(c,P([0,-1,0]),'ecliptic plane','rgba(134,214,230,.55)',0,12,'center',10);
+    }
+    const s0=P([0,0,0]),s1=P(mul(sunDir,.5));
+    sunPointer(c,s0,[s1[0]-s0[0],s1[1]-s0[1]],'Sun (direction only)','150 million km away');
+    const eP=s0,mP=P(m),enl=st.realSize?1:4;
+    const er=Math.max(2.4,6371/u*S*eP[3]*enl),mr=Math.max(1.4,1737.4/u*S*mP[3]*enl);
+    const earth=()=>{
+      glow(c,eP[0],eP[1],er*2+4,'92,160,236',.3);
+      const ax=[0,Math.sin(23.44*DEG),Math.cos(23.44*DEG)],k=er*1.9/(S*eP[3]);
+      line2(c,P(mul(ax,-k)),P(mul(ax,k)),'rgba(236,233,225,.45)',1);
+      sphere(c,eP[0],eP[1],er,lightDir(P,[0,0,0],sunDir),'#d3ecff','#3d86d8','#06122a');
+      if(er>=7){const th=TAU*t/.99726958,e1=[1,0,0],e2=[0,Math.cos(23.44*DEG),-Math.sin(23.44*DEG)];
+        const pt=mul(add(mul(e1,Math.cos(th)),mul(e2,Math.sin(th))),6371/u*enl*.92),q=P(pt);
+        if(q[2]>eP[2])dot2(c,q,Math.max(1.2,er*.09),'rgba(255,181,71,.95)')}
+    };
+    const moon=()=>{glow(c,mP[0],mP[1],mr*2+3,'230,228,220',.2);sphere(c,mP[0],mP[1],mr,lightDir(P,m,sunDir),'#f7f4ec','#a9a69e','#141416')};
+    if(mP[2]<eP[2]){moon();earth()}else{earth();moon()}
+    const bq=P(mul(m,.01215));
+    line2(c,[bq[0]-3,bq[1]],[bq[0]+3,bq[1]],AMB,1.2);line2(c,[bq[0],bq[1]-3],[bq[0],bq[1]+3],AMB,1.2);
+    if(er>18)label(c,bq,'barycentre',AMB,6,9,'left',10);
+    label(c,eP,'Earth',INK,er+8,0);
+    label(c,mP,'Moon',INK,mr+7,0);
+  },
+  readouts(){
+    const t=T,m=moonKm(t),r=len(m),v=Math.sqrt(MU_EM*(2/r-1/384748));
+    const eh=planetAU(EARTH,t),sl=Math.atan2(-eh[1],-eh[0]),ml=Math.atan2(m[1],m[0]);
+    const el=(((ml-sl)/DEG)%360+360)%360,il=(1-Math.cos(el*DEG))/2;
+    const nm=el<11.25||el>348.75?'New':el<78.75?'Waxing crescent':el<101.25?'First quarter':el<168.75?'Waxing gibbous':el<191.25?'Full':el<258.75?'Waning gibbous':el<281.25?'Last quarter':'Waning crescent';
+    return[['Moon\'s speed around Earth',fmt(v,3),'km/s',1],['Earth–Moon distance',fmt(r,0),'km'],['Phase',nm,Math.round(il*100)+'% lit'],['Moon above ecliptic',fmt(m[2],0),'km'],['Earth\'s spin at the equator','0.465','km/s',1]];
+  }},
+{ name:'Earth and Moon in the Sun\'s frame', short:'Sun\'s frame', fit:.85, scale:'10⁷ km · heliocentric', frame:'Frame · Sun-centred, camera riding with Earth', kmPerUnit:5e7, bar:'km', rate:3, zmax:3,
+  cam:{yaw:0,pitch:62*DEG,zoom:1}, oblique:62, ladder:[1,2], ctl:'moonEx',
+  note:()=>`Distances along the path at true scale · Moon's distance from Earth ×${st.moonEx} · bodies enlarged`,
+  lede:'Measure the same motion from the Sun and the loop disappears. Earth moves about 30 times faster around the Sun than the Moon moves around Earth, so the Moon\'s path is a gentle wave woven across Earth\'s track.',
+  facts:[
+    'In one 27-day lunar orbit Earth travels about 70 million km, while the Moon swings only 384,000 km to either side.',
+    'Seen from the Sun, the Moon\'s path always curves toward the Sun and never loops back. The Sun pulls on the Moon about twice as hard as Earth does.',
+    'Push the Moon-distance slider past 29×: loops appear only when the Moon\'s speed around Earth exceeds Earth\'s speed around the Sun. The real Moon is nowhere near that.',
+    'Relative to the Sun, the Moon speeds up to about 30.8 km/s and slows to 28.8 km/s as it alternately runs ahead of and falls behind Earth.'],
+  target:()=>[0,0,0], anchorOf:()=>[0,0,0],
+  draw(e){
+    const{c,P,t}=e,u=this.kmPerUnit,ex=st.moonEx,e0=earthKm(t);
+    const E=tt=>mul(sub(earthKm(tt),e0),1/u), Mo=tt=>add(E(tt),mul(moonKm(tt),ex/u));
+    const sd=norm(mul(e0,-1)),s0=P([0,0,0]),s1=P(mul(sd,.5));
+    sunPointer(c,s0,[s1[0]-s0[0],s1[1]-s0[1]],'Sun (direction only)','150 million km · off-screen');
+    if(st.paths){
+      const fut=[];for(let k=0;k<=50;k++)fut.push(E(t+k*.6));
+      poly(c,P,fut,'rgba(92,160,236,.25)',1,[2,5]);
+      const pe=[],pm=[];for(let k=0;k<=300;k++){const tt=t-45+k*45/300;pe.push(E(tt));pm.push(Mo(tt))}
+      fadeTrail(c,P,pe,'92,160,236',1.8,.95);fadeTrail(c,P,pm,'236,233,225',1.3,.85);
+    }
+    const eP=P([0,0,0]),mv=Mo(t),mP=P(mv);
+    glow(c,eP[0],eP[1],16,'92,160,236',.4);sphere(c,eP[0],eP[1],4,lightDir(P,[0,0,0],sd),'#d3ecff','#3d86d8','#06122a');
+    glow(c,mP[0],mP[1],10,'230,228,220',.25);sphere(c,mP[0],mP[1],2.3,lightDir(P,mv,sd),'#f7f4ec','#a9a69e','#141416');
+    const vd=norm(velKmS(earthKm,t)),a1=P(mul(vd,.12)),a2=P(mul(vd,.3));
+    arrow(c,a1,a2,'rgba(92,160,236,.8)',1.3);label(c,a2,'29.8 km/s',ORB,8,0);
+    label(c,eP,'Earth',INK,-10,-12,'right');label(c,mP,'Moon',INK,8,-10);
+  },
+  readouts(){
+    const ve=len(velKmS(earthKm,T)),vm=len(velKmS(tt=>add(earthKm(tt),moonKm(tt)),T)),loops=st.moonEx*1.022>ve;
+    return[['Earth\'s speed around the Sun',fmt(ve,2),'km/s',1],['Moon\'s speed around the Sun',fmt(vm,2),'km/s',1],['Moon\'s speed around Earth','1.02','km/s',1],['Moon distance drawn at','×'+st.moonEx,''],['Path shape',loops?'Loops (unphysical)':'Wave, no loops','']];
+  }},
+{ name:'The inner planets', short:'Inner planets', scale:'1 AU · heliocentric', frame:'Frame · Sun-centred', kmPerUnit:2.6*AU, bar:'AU', rate:25, zmax:3,
+  cam:{yaw:0,pitch:48*DEG,zoom:1}, oblique:48, ladder:[2], ctl:null,
+  note:()=>'Orbit sizes and today\'s positions at true scale · bodies enlarged · Moon\'s distance ×25',
+  lede:'Step back and the Earth–Moon pair becomes one traveller among four. Each planet streams along its own tilted ellipse, and the Moon keeps weaving across Earth\'s track. Inner planets move faster, just as Kepler found.',
+  facts:[
+    'Mercury averages 47.4 km/s and laps the Sun in 88 days. Mars averages 24.1 km/s and takes 687 days.',
+    'Earth is closest to the Sun in early January (147.1 million km) and farthest in early July (152.1 million km), and moves fastest at the close point.',
+    'Mercury\'s orbit is tilted 7° to Earth\'s. Choose Edge-on to see the planes separate; brighter segments lie above Earth\'s orbital plane.',
+    'Planet positions are calculated from each orbit\'s elements, so the starting layout matches today\'s sky.'],
+  target:()=>[0,0,0], anchorOf:()=>mul(planetAU(EARTH,T),1/2.6),
+  draw(e){
+    const{c,P,t}=e,u=2.6;
+    if(st.paths){ringXY(c,P,1/u,'134,214,230',.12,[2,6]);ringXY(c,P,2/u,'134,214,230',.08,[2,6]);label(c,P([0,-1/u,0]),'1 AU',DIMC,0,10,'center',10);label(c,P([0,-2/u,0]),'2 AU',DIMC,0,10,'center',10)}
+    c.fillStyle='rgba(200,180,150,.45)';
+    for(const b of BELT){const q=P(mul(beltPos(b,t),1/u));c.fillRect(q[0],q[1],1,1)}
+    if(st.paths){
+      PL.slice(0,4).forEach(p=>{
+        const g=[];for(let k=0;k<=96;k++)g.push(mul(planetAU(p,t+k*p.P/96),1/u));orbitPath(c,P,g,p.rgb,1,.16,.07);
+        const tl=[],sp=p.P*.55;for(let k=0;k<=100;k++)tl.push(mul(planetAU(p,t-sp+k*sp/100),1/u));fadeTrail(c,P,tl,p.rgb,2.2,1);
+      });
+      const mt=[];for(let k=0;k<=200;k++){const tt=t-80+k*80/200;mt.push(add(mul(planetAU(EARTH,tt),1/u),mul(moonKm(tt),25/AU/u)))}
+      fadeTrail(c,P,mt,'236,233,225',1.1,.85);
+    }
+    sunDisc(c,P([0,0,0]),5);label(c,P([0,0,0]),'Sun',AMB,10,-10);
+    PL.slice(0,4).forEach(p=>{
+      const w=mul(planetAU(p,t),1/u),q=P(w);
+      glow(c,q[0],q[1],p.px[0]*3,p.rgb,.3);sphere(c,q[0],q[1],p.px[0],lightDir(P,w,norm(mul(w,-1))),`rgb(${p.rgb})`,`rgb(${p.rgb})`,'#0a0a10');
+      label(c,q,p.n,INK,p.px[0]+6,0);
+      if(p===EARTH){
+        const mw=add(w,mul(moonKm(t),25/AU/u)),mq=P(mw);dot2(c,mq,1.8,'#efece4');label(c,mq,'Moon',DIMC,6,9,'left',10);
+        const vd=norm(velKmS(earthKm,t));arrow(c,P(add(w,mul(vd,.03))),P(add(w,mul(vd,.12))),'rgba(92,160,236,.8)',1.2);
+      }
+    });
+  },
+  readouts(){
+    const r=len(planetAU(EARTH,T))*AU,sp=p=>{const rr=len(planetAU(p,T))*AU;return Math.sqrt(MU_SUN*(2/rr-1/(p.a*AU)))};
+    return[['Earth–Sun distance',fmt(r/1e6,2),'million km'],['Earth\'s orbital speed',fmt(sp(EARTH),2),'km/s',1],['Mercury',fmt(sp(PL[0]),1),'km/s',1],['Venus',fmt(sp(PL[1]),1),'km/s',1],['Mars',fmt(sp(PL[3]),1),'km/s',1]];
+  }},
+{ name:'The Solar System', short:'Solar System', scale:'30 AU · barycentric', frame:'Frame · Solar System centre of mass', kmPerUnit:32*AU, bar:'AU', rate:900, zmax:4,
+  cam:{yaw:0,pitch:40*DEG,zoom:1}, oblique:40, ladder:[2], ctl:null,
+  note:()=>'Orbit sizes at true scale · planets enlarged · Sun\'s wobble ×100 · Jupiter\'s moons: spacing compressed, motion slowed',
+  lede:'Pull back and the whole family moves together around one balance point. Even the Sun is not fixed: tugged mainly by Jupiter, it loops around the Solar System\'s centre of mass while the giants crawl round. Neptune needs 165 years for one lap.',
+  facts:[
+    'Neptune orbits at 30 AU, about 4.5 billion km, at 5.4 km/s. Sunlight takes about 4 hours to reach it.',
+    'All eight planets orbit in the same direction and within a few degrees of the same plane, a relic of the flat disc they formed from.',
+    'The Sun wobbles around the centre of mass (the cross) at about 13 m/s, mostly because of Jupiter. Sometimes that point lies outside the Sun itself. Astronomers find planets around other stars by spotting this same wobble.',
+    'Jupiter\'s four largest moons, Io, Europa, Ganymede and Callisto, were discovered by Galileo in 1610. Io circles Jupiter in under 2 days, Callisto in 16.7.',
+    'The asteroid belt (2.2–3.3 AU) and the Kuiper belt (30–50 AU) appear as particle rings.'],
+  target:()=>[0,0,0], anchorOf:()=>[0,0,0],
+  draw(e){
+    const{c,P,t}=e,u=32;
+    if(st.paths)[10,20,30].forEach(r=>{ringXY(c,P,r/u,'134,214,230',.08,[2,6]);label(c,P([0,-r/u,0]),r+' AU',DIMC,0,10,'center',10)});
+    c.fillStyle='rgba(200,180,150,.4)';for(const b of BELT){const q=P(mul(beltPos(b,t),1/u));c.fillRect(q[0],q[1],1,1)}
+    c.fillStyle='rgba(170,200,230,.4)';for(const b of KUIPER){const q=P(mul(beltPos(b,t),1/u));c.fillRect(q[0],q[1],1.2,1.2)}
+    const sb=sunBary(t),WB=100;
+    if(st.paths){
+      PL.forEach(p=>{
+        const g=[];for(let k=0;k<=160;k++)g.push(mul(planetAU(p,t+k*p.P/160),1/u));orbitPath(c,P,g,p.rgb,1,.16,.07);
+        const tl=[],sp=Math.min(p.P*.5,30*YRD);for(let k=0;k<=100;k++)tl.push(mul(planetAU(p,t-sp+k*sp/100),1/u));fadeTrail(c,P,tl,p.rgb,2,1);
+      });
+      const st_=[];for(let k=0;k<=160;k++)st_.push(mul(sunBary(t-40*YRD+k*40*YRD/160),WB/u));fadeTrail(c,P,st_,'255,181,71',1.4,.9);
+    }
+    const o=P([0,0,0]);line2(c,[o[0]-4,o[1]],[o[0]+4,o[1]],'rgba(134,214,230,.9)',1.2);line2(c,[o[0],o[1]-4],[o[0],o[1]+4],'rgba(134,214,230,.9)',1.2);
+    const sq=P(mul(sb,WB/u));sunDisc(c,sq,4);const zz=LV[3].cam.zoom>1.6;
+    if(zz){label(c,sq,'Sun (wobble ×100)',AMB,9,-12,'left',10);label(c,o,'centre of mass',ORB,-8,12,'right',10)}else label(c,o,'Sun & centre of mass',AMB,0,-22,'center',10);
+    PL.forEach((p,i)=>{
+      const w=mul(add(planetAU(p,t),sb),1/u),q=P(w),r=p.px[1];
+      if(p.n==='Saturn')drawSaturn(c,P,w,q,r,SAT_N,e.S,norm(mul(w,-1)));
+      else{glow(c,q[0],q[1],r*3,p.rgb,.3);sphere(c,q[0],q[1],r,lightDir(P,w,norm(mul(w,-1))),`rgb(${p.rgb})`,`rgb(${p.rgb})`,'#0a0a10')}
+      if(p.n==='Jupiter')jovianMoons(c,P,w,r,[0,0,1],e.S,e.cam.zoom>=2.9);
+      if(!edgeMark(c,e,q,p.n,p.rgb)&&(i>=4||zz))label(c,q,p.n,INK,r+6,0);
+    });
+  },
+  readouts(){
+    const sp=p=>{const rr=len(planetAU(p,T))*AU;return Math.sqrt(MU_SUN*(2/rr-1/(p.a*AU)))};
+    return[['Sun\'s offset from centre of mass',fmt(len(sunBary(T))*AU/696000,2),'solar radii'],['Earth',fmt(sp(PL[2]),1),'km/s',1],['Jupiter',fmt(sp(PL[4]),1),'km/s',1],['Saturn',fmt(sp(PL[5]),1),'km/s',1],['Uranus',fmt(sp(PL[6]),1),'km/s',1],['Neptune',fmt(sp(PL[7]),1),'km/s',1],['Light time to Neptune',fmt(len(planetAU(PL[7],T))*AU/299792.458/3600,1),'hours']];
+  }},
+{ name:'The Solar System on the move', short:'Galactic helix', scale:'10 AU · galactic', frame:'Frame · galactic, camera following the Sun', kmPerUnit:14*AU, bar:'AU', rate:150, zmax:4,
+  cam:{yaw:-90*DEG,pitch:16*DEG,zoom:1}, oblique:16, ladder:[2,3], ctl:'stretch',
+  note:()=>st.stretch===1?'True proportions · bodies enlarged':`Travel direction compressed ${st.stretch}× so the coils show · bodies enlarged · Moon's distance ×100 · Jupiter's moons compressed`,
+  lede:'Now measure positions against the galaxy instead of the Sun. The Sun moves at about 230 km/s, so each planet\'s closed ellipse is drawn out into a helix.',
+  facts:[
+    'In one year the Sun covers about 7.3 billion km (48 AU) of its galactic orbit. At true proportions, one coil of Earth\'s helix is about 24 times longer than it is wide.',
+    'The planets are not trailing behind the Sun like a comet\'s tail, as popular "vortex" animations show. Their orbital plane is tilted about 60° to the direction of travel, so the coils are slanted.',
+    'Earth\'s speed relative to the galactic centre swings between about 215 and 245 km/s during the year, as its orbital motion partly adds to or subtracts from the Sun\'s.',
+    'The Sun also drifts about 20 km/s relative to nearby stars, toward the constellation Hercules.'],
+  target:()=>[0,0,0], anchorOf:()=>[0,0,0],
+  draw(e){
+    const{c,P,t}=e,u=14,V=230*86400/AU,k=1/st.stretch;
+    const sunG=tt=>[0,(tt-t)*V*k/u,0], bodyG=(p,tt)=>add(mul(ecl2gal(planetAU(p,tt)),1/u),sunG(tt));
+    if(st.paths){
+      const off=(((T-T0)*V*k/u)%1+1)%1;
+      for(let j=-4;j<=4;j++){const y=j-off;line2(c,P([-2.2,y,-.02]),P([2.2,y,-.02]),'rgba(134,214,230,.07)',1)}
+      for(let x=-2;x<=2;x++)line2(c,P([x,-4.2,-.02]),P([x,4.2,-.02]),'rgba(134,214,230,.05)',1);
+      label(c,P([2.2,-3.5,0]),'galactic plane grid (fixed to the galaxy)','rgba(134,214,230,.55)',0,10,'center',10);
+      const span=12*YRD;
+      poly(c,P,[sunG(t-span),[0,0,0]],'rgba(255,181,71,.35)',1.5);
+      PL.forEach(p=>{const sp=p.P<100?5*YRD:span,step=Math.min(p.P/48,sp/520),pts=[];for(let tt=t-sp;tt<=t;tt+=step)pts.push(bodyG(p,tt));pts.push(bodyG(p,t));fadeTrail(c,P,pts,p.rgb,1.3,.9)});
+      const n0=P([0,0,0]),n1=P(mul(EN,.45));line2(c,n0,n1,'rgba(236,233,225,.4)',1,[3,4]);label(c,n1,'axis of the planets\' orbits',DIMC,6,0,'left',10);
+    }
+    {const a0=P([0,0,0]),a1=P([0,1,0]),dx=a1[0]-a0[0],dy=a1[1]-a0[1],h=Math.hypot(dx,dy)||1,ux=dx/h,uy=dy/h,d=Math.min(toEdge(a0,ux,uy,60),e.S*1.1);
+      if(h>2)beamArrow(c,[a0[0]+ux*d*.35,a0[1]+uy*d*.35],[a0[0]+ux*d,a0[1]+uy*d],'255,181,71','Direction of travel','230 km/s around the galaxy')}
+    {const g0=P([.18,0,0]),g1=P([.6,0,0]);if(Math.hypot(g1[0]-g0[0],g1[1]-g0[1])>30)beamArrow(c,g0,g1,'134,214,230','Galactic centre','26,000 light-years this way')}
+    sunDisc(c,P([0,0,0]),4.5);label(c,P([0,0,0]),'Sun',AMB,10,-12);
+    PL.forEach((p,i)=>{const w=bodyG(p,t),q=P(w),r=p.px[1]*.8;
+      if(edgeMark(c,e,q,`${p.n} · ${fmt(p.a,0)} AU`,p.rgb))return;
+      if(p.n==='Saturn')drawSaturn(c,P,w,q,r,ecl2gal(SAT_N),e.S,[0,0,1]);
+      else{glow(c,q[0],q[1],r*3,p.rgb,.35);dot2(c,q,r,`rgb(${p.rgb})`)}
+      if(p.n==='Jupiter')jovianMoons(c,P,w,r,EN,e.S,e.cam.zoom>=2.9);
+      if(i!==1)label(c,q,p.n,INK,r+5,i===0?9:0,'left',10)});
+    const ew=bodyG(EARTH,t),mw=add(ew,mul(ecl2gal(moonKm(t)),100/AU/u));dot2(c,P(mw),1.3,'#e6e3da');
+  },
+  readouts(){
+    const ve=ecl2gal(velKmS(earthKm,T)),vg=len(add(ve,[0,230,0])),d=(T-T0)*230*86400;
+    const dd=Math.abs(d)/AU<1e5?fmt(Math.abs(d)/AU,0)+' AU':fmt(Math.abs(d)/LY,3)+' ly';
+    return[['Sun around the galaxy','~230','km/s',1],['Earth around the galaxy, now',fmt(vg,1),'km/s',1],['Distance covered since today',dd,''],['Travel per year','48.5','AU'],['Travel axis compressed',st.stretch===1?'No (true)':'×'+st.stretch,'']];
+  }},
+{ name:'The Sun around the Milky Way', short:'Milky Way', scale:'10⁵ ly · galactocentric', frame:'Frame · galaxy-centred', kmPerUnit:55000*LY, bar:'ly', rate:4e6*YRD, zmax:4,
+  cam:{yaw:0,pitch:58*DEG,zoom:1}, oblique:58, ladder:[3], ctl:'vex',
+  note:()=>'Galaxy size and Sun\'s orbit to scale · star field schematic'+(st.vex?' · Sun\'s up-and-down motion ×10':''),
+  lede:'From outside, the Sun is one star among 100 to 400 billion, about 26,000 light-years from the centre, completing one lap every 230 million years or so.',
+  facts:[
+    'Moving at about 230 km/s, the Sun has completed roughly 20 laps since it formed 4.6 billion years ago. One lap ago, the earliest dinosaurs were appearing.',
+    'The Sun also bobs up and down through the disc, crossing the midplane roughly every 30–35 million years and rising a few hundred light-years above and below it.',
+    'Spiral arms are density waves, not fixed structures. Stars drift into and out of them, and the pattern turns more slowly than the Sun does.',
+    'The disc is about 100,000 light-years across but only about 1,000 light-years thick. At the centre sits Sagittarius A*, a black hole of about 4 million solar masses.'],
+  target:()=>[0,0,0],
+  sunAt(t){const dt=(t-T0)/YRD, ph=-90*DEG-TAU*dt/230e6, z=250*Math.sin(TAU*dt/70e6+.26);return[26000*Math.cos(ph)/55000,26000*Math.sin(ph)/55000,z/55000]},
+  anchorOf(){const s=this.sunAt(T);return[s[0],s[1],s[2]*(st.vex?10:1)]},
+  draw(e){
+    const{c,P,t}=e,sc=1/55000,ps=-TAU*(t-T0)/YRD/280e6,cp=Math.cos(ps),sp=Math.sin(ps);
+    const cc=Math.cos(e.cam.yaw),ss=Math.sin(e.cam.yaw),cpit=Math.cos(e.cam.pitch),spit=Math.sin(e.cam.pitch);
+    c.globalCompositeOperation='lighter';
+    const sz=Math.max(1,Math.min(2.6,e.S/320));
+    for(let k=0;k<4;k++){c.fillStyle=GX.col[k];
+      for(let i=GX.start[k];i<GX.start[k+1];i++){
+        const x=(GX.x[i]*cp-GX.y[i]*sp)*sc,y=(GX.x[i]*sp+GX.y[i]*cp)*sc,z=GX.z[i]*sc;
+        const xr=x*cc-y*ss,yr=x*ss+y*cc,v=yr*spit+z*cpit,d=z*spit-yr*cpit,pf=6/Math.max(.6,6-d);
+        const X=e.cx+(xr-e.tr[0])*e.S*pf,Y=e.cy-(v-e.tr[1])*e.S*pf;
+        if(X<-10||Y<-10||X>W+10||Y>H+10)continue;
+        c.fillRect(X,Y,sz,sz)}}
+    const g=P([0,0,0]);glow(c,g[0],g[1],e.S*.16,'255,200,130',.35);glow(c,g[0],g[1],e.S*.04,'255,235,200',.8);
+    c.globalCompositeOperation='source-over';
+    label(c,g,'Sagittarius A* · 4 million Suns',INK,10,e.S*.05+10);
+    const vx=st.vex?10:1,sAt=tt=>{const s=this.sunAt(tt);return[s[0],s[1],s[2]*vx]};
+    if(st.paths){const pts=[];for(let k=0;k<=240;k++)pts.push(sAt(t-(240-k)*1e6*YRD));fadeTrail(c,P,pts,'255,181,71',1.6,.95);
+      ringXY(c,P,26000/55000,'255,181,71',.12,[2,6])}
+    const s=P(sAt(t));glow(c,s[0],s[1],14,'255,181,71',.6);dot2(c,s,2.4,'#fff4dc');
+    c.strokeStyle='rgba(255,181,71,.8)';c.lineWidth=1;c.beginPath();c.arc(s[0],s[1],8,0,TAU);c.stroke();
+    label(c,s,'Sun · you are here',AMB,13,0);
+  },
+  readouts(){
+    const dt=(T-T0)/YRD,z=250*Math.sin(TAU*dt/70e6+.26),lap=((dt/230e6)%1+1)%1;
+    return[['Sun\'s orbital speed','~230','km/s',1],['Distance from the centre','26,000','ly'],['Height above the midplane',fmt(z,0),'ly'],['Time since today',fmt(dt/1e6,1),'million yr'],['Laps since the Sun formed','~'+fmt(20+dt/230e6,1),'']];
+  }},
+{ name:'The Local Group', short:'Local Group', scale:'10⁶ ly · group barycentre', frame:'Frame · Local Group centre of mass', kmPerUnit:3.2e6*LY, bar:'ly', rate:150e6*YRD, zmax:4,
+  cam:{yaw:.3,pitch:34*DEG,zoom:1}, oblique:34, ladder:[4,5], ctl:null,
+  note:()=>'Separations to scale · galaxy discs drawn 3× larger · merger path approximate',
+  lede:'The Milky Way is not fixed either. Measured from the Local Group\'s centre of mass, it and the Andromeda Galaxy are falling toward each other at about 110 km/s.',
+  facts:[
+    'Andromeda is 2.5 million light-years away. A first close pass is expected in roughly 4–5 billion years, followed by a slow merger into one large elliptical galaxy.',
+    'Recent Gaia and Hubble measurements put the odds of a full merger within 10 billion years at about 50%, so the collision shown here is one likely outcome, not a certainty.',
+    'Stars almost never hit each other when galaxies merge. The gaps between them are enormous compared with their size.',
+    'The group holds more than 80 known galaxies, mostly dwarfs such as the Large and Small Magellanic Clouds.'],
+  target:()=>[0,0,0],
+  tau:()=>Math.max(0,(T-T0)/YRD/1e6),
+  anchorOf(){return mul(lgPos(this.tau()).mw,1/3200)},
+  draw(e){
+    const{c,P}=e,tau=Math.max(0,(e.t-T0)/YRD/1e6),s=lgPos(tau),u=1/3200;
+    const mergedF=smooth(LGT.tm/LGT.scale-400,LGT.tm/LGT.scale+200,tau);
+    const nMW=norm([.25,-.35,.9]),nA=norm([.75,.3,.55]);
+    if(st.paths){
+      const pm=[],pa=[];for(let k=0;k<=80;k++){const q=lgPos(Math.max(0,tau-3000+k*37.5));pm.push(mul(q.mw,u));pa.push(mul(q.m31,u))}
+      fadeTrail(c,P,pm,'180,205,255',1.3,.7);fadeTrail(c,P,pa,'255,200,150',1.3,.7);
+      ringXY(c,P,.5,'134,214,230',.07,[2,6]);ringXY(c,P,1,'134,214,230',.05,[2,6]);
+    }
+    const mw=mul(s.mw,u),ma=mul(s.m31,u);
+    const R_=rng(5);
+    c.fillStyle='rgba(210,215,235,.5)';
+    for(let i=0;i<46;i++){const host=i%2?mw:ma,off=mul(randDir(R_),(.03+R_()*.08));const q=P(add(host,off));c.fillRect(q[0],q[1],1.3,1.3)}
+    const al=1-mergedF;
+    disk(c,SPR[0],P,mw,nMW,56*3*u,al);
+    disk(c,SPR[1],P,ma,nA,120*3*u,al);
+    const m33=add(ma,[.12,.18,-.05]);disk(c,SPR[0],P,m33,norm([-.4,.6,.7]),34*3*u,.8*al+.2);
+    if(mergedF>0){const b=P([0,0,0]);c.globalCompositeOperation='lighter';c.globalAlpha=mergedF;const r=e.S*(.06+.03*mergedF);c.drawImage(ELL,b[0]-r,b[1]-r,2*r,2*r);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+    const qm=P(mw),qa=P(ma);
+    for(const off of[[.045,-.02,-.02],[.055,-.035,-.015]]){const q=P(add(mw,off));glow(c,q[0],q[1],4,'200,210,240',.8)}
+    if(al>.3){label(c,qm,'Milky Way',INK,16,-14);label(c,qa,'Andromeda (M31)',INK,22,-18);label(c,P(add(mw,[.05,-.028,-.02])),'Magellanic Clouds',DIMC,8,10,'left',10);label(c,P(m33),'Triangulum (M33)',DIMC,12,0,'left',10)}
+    else label(c,P([0,0,0]),'Milkomeda · merged remnant',AMB,e.S*.09,0);
+    const a0=P([0,0,0]),a1=P([-.35,.25,.45]);arrow(c,a0,a1,'rgba(255,181,71,.55)',1.2);label(c,a1,'whole group → 620 km/s vs the cosmic background',AMB,8,0,'left',10);
+  },
+  readouts(){
+    const tau=this.tau(),s=lgPos(tau),s2=lgPos(tau+1),vr=(s2.d-s.d)/3.336e-3,first=4500-tau;
+    return[['Milky Way–Andromeda distance',fmt(s.d/1000,2),'million ly'],['Closing speed',fmt(-vr,0),'km/s',1],['First close pass',first>0?'in '+fmt(first/1000,2)+' billion yr':'passed',''],['Time since today',fmt(tau/1000,2),'billion yr'],['Group vs cosmic background','~620','km/s',1]];
+  }},
+{ name:'The expanding universe', short:'Expansion', scale:'10⁸ ly · comoving', frame:'Frame · centred on the chosen observer', kmPerUnit:250e6*LY, bar:'ly', rate:400e6*YRD, zmax:4,
+  cam:{yaw:.2,pitch:28*DEG,zoom:1}, oblique:28, ladder:[5], ctl:'obs',
+  note:()=>'Distances to scale · galaxies enlarged about 30× · expansion replays every 10 billion years',
+  lede:'At the largest scales, distances themselves grow. Galaxy groups are not rushing through space away from us; the space between them is stretching, so every observer sees the others recede.',
+  facts:[
+    'Recession speed rises with distance by about 70 km/s for every megaparsec (3.26 million light-years). A galaxy 100 million light-years away recedes at roughly 2,100 km/s.',
+    'Switch the observer to a distant galaxy and the Milky Way becomes the one drifting away. No galaxy sits at the centre.',
+    'Bound systems do not expand. The Solar System, the Milky Way and the Local Group hold together against the stretch.',
+    'Beyond about 14 billion light-years, recession speeds exceed the speed of light. Nothing moves through space that fast; the distance is growing.'],
+  cyc(t){const Lc=10e9*YRD,tau=(((t-T0)%Lc)+Lc)%Lc;return{a:Math.exp(tau/(14.4e9*YRD)),f:tau/Lc}},
+  obs(){return COS.gals[st.obsFar?COS.far:0].p},
+  target(){return mul(this.obs(),this.cyc(T).a)},
+  anchorOf(){return[0,0,0]},
+  draw(e){
+    const{c,P,t}=e,{a,f}=this.cyc(t),fade=smooth(0,.04,f)*(1-smooth(.93,1,f)),o=this.obs();
+    if(st.paths)for(let j=-3;j<=3;j++){line2(c,P(mul([j*.5,-1.5,0],a)),P(mul([j*.5,1.5,0],a)),'rgba(134,214,230,.05)',1);line2(c,P(mul([-1.5,j*.5,0],a)),P(mul([1.5,j*.5,0],a)),'rgba(134,214,230,.05)',1)}
+    COS.gals.forEach((g,i)=>{
+      const pos=mul(g.p,a),al=(g.mw||i===COS.far)?1:fade;
+      if(g.sp)disk(c,SPR[g.tint],P,pos,g.n,g.r,al*.95);else{const q=P(pos),r=Math.max(1.5,g.r*e.S*.5);c.globalAlpha=al;c.drawImage(ELL,q[0]-r,q[1]-r,2*r,2*r);c.globalAlpha=1}
+    });
+    const oq=P(mul(o,a));
+    c.strokeStyle='rgba(134,214,230,.9)';c.lineWidth=1;c.beginPath();c.arc(oq[0],oq[1],12,0,TAU);c.stroke();
+    label(c,oq,'observer',ORB,16,-12);
+    const labels=this._lab||(this._lab=[]);
+    if(this._labObs!==st.obsFar){this._labObs=st.obsFar;labels.length=0;[.3,.55,.8,1.05].forEach(tg=>{let bi=-1,bd=9;COS.gals.forEach((g,i)=>{if(g.mw)return;const d=len(sub(g.p,o));if(Math.abs(d-tg)<bd){bd=Math.abs(d-tg);bi=i}});labels.push(bi)})}
+    labels.forEach(i=>{if(i<0)return;const g=COS.gals[i],pos=mul(g.p,a),q=P(pos),dl=len(sub(g.p,o))*a*250e6,v=70*dl/3.2616e6;
+      c.globalAlpha=fade;line2(c,oq,q,'rgba(255,181,71,.25)',1,[2,4]);label(c,q,`${fmt(dl/1e6,0)} Mly · ${fmt(v,0)} km/s`,AMB,8,0,'left',10);c.globalAlpha=1});
+    const mw=P(mul(COS.gals[0].p,a));
+    if(st.obsFar){const dir=norm(sub(COS.gals[0].p,o)),dl=len(sub(COS.gals[0].p,o))*a*250e6,v=70*dl/3.2616e6;
+      const tip=P(add(mul(COS.gals[0].p,a),mul(dir,.18)));arrow(c,mw,tip,'rgba(255,181,71,.8)',1.4);label(c,mw,`Milky Way · drifting away at ${fmt(v,0)} km/s`,INK,14,-12)}
+    else label(c,mw,'Milky Way + Local Group',INK,16,14);
+  },
+  readouts(){
+    const{a}=this.cyc(T),g=COS.gals[COS.far],d=len(g.p)*a*250e6;
+    return[['Observer',st.obsFar?'Distant galaxy':'Milky Way',''],['Hubble constant','~70','km/s per Mpc',1],['Distances grown by','×'+fmt(a,2),''],[st.obsFar?'Milky Way recedes at':'Chosen far galaxy recedes at',fmt(70*d/3.2616e6,0),'km/s',1],['Its distance now',fmt(d/1e6,0),'million ly']];
+  }}
+];
+const VIS_R=[100,10,12,2.5,300,50,60];
+const LADDER=[['Earth\'s spin at the equator','0.47'],['Moon around Earth','1.02'],['Earth around the Sun','29.8'],['Sun around the galaxy','~230'],['Milky Way toward Andromeda','~110'],['Local Group vs cosmic background','~620']];
+
+/* ---------- DOM ---------- */
+const $=id=>document.getElementById(id);
+const railEl=$('rail');
+LV.forEach((lv,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.className='stop';b.innerHTML=`<i></i><span class="nm">${lv.short}</span><span class="sc">${lv.scale}</span>`;b.addEventListener('click',()=>{stopTour();go(i)});li.appendChild(b);railEl.appendChild(li)});
+$('ladder').innerHTML=LADDER.map(r=>`<li><i></i><span>${r[0]}</span><b>${r[1]}<small>km/s</small></b></li>`).join('');
+
+function fmtDur(d){d=Math.abs(d);if(d<2)return fmt(d*24,1)+' hours';if(d<730)return fmt(d,d<20?1:0)+' days';const y=d/YRD;if(y<1e3)return fmt(y,1)+' years';if(y<1e6)return fmt(y/1e3,1)+' thousand yr';if(y<1e9)return fmt(y/1e6,1)+' million yr';return fmt(y/1e9,2)+' billion yr'}
+function clockText(){const dd=T-T0;if(Math.abs(dd)<YRD*1500){const d=new Date(J2000+T*864e5);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}return'Today '+(dd<0?'− ':'+ ')+fmtDur(dd)}
+function rateMul(){return Math.pow(10,st.speedExp)*(st.rev?-1:1)}
+function setHUD(i){
+  const lv=LV[i];
+  $('title').textContent=lv.name;$('frame').textContent=lv.frame;$('note').textContent=lv.note();
+  $('lede').textContent=lv.lede;$('facts').innerHTML=lv.facts.map(f=>`<li>${f}</li>`).join('');
+  [...railEl.querySelectorAll('.stop')].forEach((b,k)=>b.setAttribute('aria-current',k===i?'true':'false'));
+  const cb=railEl.children[i];if(cb&&W<=900)cb.scrollIntoView({inline:'center',block:'nearest',behavior:reduce?'auto':'smooth'});
+  [...$('ladder').children].forEach((li,k)=>li.classList.toggle('on',lv.ladder.includes(k)));
+  renderCtl(lv);updateRate();syncViewBtns();
+  setTimeout(layout,60);
+}
+function renderCtl(lv){
+  const el=$('levelCtl');
+  if(lv.ctl==='size')el.innerHTML=`<button class="btn" id="cSize" aria-pressed="${st.realSize}">True sizes</button>`;
+  else if(lv.ctl==='moonEx')el.innerHTML=`<label class="grp" for="cEx">Moon distance <input type="range" id="cEx" min="1" max="60" step="1" value="${st.moonEx}"><span class="val short" id="cExV">×${st.moonEx}</span></label>`;
+  else if(lv.ctl==='stretch')el.innerHTML=`<label class="grp" for="cSt">Compress travel <input type="range" id="cSt" min="1" max="40" step="1" value="${st.stretch}"><span class="val short" id="cStV">×${st.stretch}</span></label>`;
+  else if(lv.ctl==='vex')el.innerHTML=`<button class="btn" id="cVex" aria-pressed="${st.vex}">Vertical ×10</button>`;
+  else if(lv.ctl==='obs')el.innerHTML=`<div class="seg" role="group" aria-label="Observer"><button id="cO1" aria-pressed="${!st.obsFar}">From Milky Way</button><button id="cO2" aria-pressed="${st.obsFar}">From a far galaxy</button></div>`;
+  else el.innerHTML='';
+  const on=(id,ev,fn)=>{const x=$(id);if(x)x.addEventListener(ev,fn)};
+  on('cSize','click',()=>{st.realSize=!st.realSize;$('cSize').setAttribute('aria-pressed',st.realSize);$('note').textContent=lv.note()});
+  on('cEx','input',ev=>{st.moonEx=+ev.target.value;$('cExV').textContent='×'+st.moonEx;$('note').textContent=lv.note()});
+  on('cSt','input',ev=>{st.stretch=+ev.target.value;$('cStV').textContent='×'+st.stretch;$('note').textContent=lv.note()});
+  on('cVex','click',()=>{st.vex=!st.vex;$('cVex').setAttribute('aria-pressed',st.vex);$('note').textContent=lv.note()});
+  const obs=v=>{st.obsFar=v;$('cO1').setAttribute('aria-pressed',!v);$('cO2').setAttribute('aria-pressed',v)};
+  on('cO1','click',()=>obs(false));on('cO2','click',()=>obs(true));
+}
+function updateRate(){const lv=LV[tr?tr.to:cur];$('rate').textContent='1 s = '+fmtDur(lv.rate*Math.pow(10,st.speedExp))}
+function updateReadouts(){
+  const rows=LV[tr?tr.to:cur].readouts();
+  $('readouts').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd class="${r[3]?'spd':''}">${r[1]}${r[2]?`<small>${r[2]}</small>`:''}</dd>`).join('');
+  $('clock').innerHTML=`<span>Sim time</span> ${clockText()}`;
+}
+
+/* ---------- transitions between frames ---------- */
+let cur=0,goal=0,tr=null;
+function go(i,viaWheel){goal=clamp(i,0,LV.length-1);if(!tr&&cur!==goal)step(viaWheel)}
+function step(viaWheel){
+  const dir=goal>cur?1:-1,to=cur+dir,chain=Math.abs(goal-cur)>1;
+  tr={from:cur,to,p:0,dur:reduce?.01:(chain?.8:1.6)};
+  LV[to].cam.zoom=viaWheel?(dir>0?1.35:.8):1;LV[to].cam.zgoal=undefined;
+  setHUD(to);
+}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+
+/* ---------- camera views ---------- */
+const VIEWS={top:89.5,edge:1.5};
+function setView(v){const lv=LV[tr?tr.to:cur];lv.cam.goal=(v==='oblique'?lv.oblique:VIEWS[v])*DEG;syncViewBtns(v)}
+function syncViewBtns(force){const lv=LV[tr?tr.to:cur],p=(lv.cam.goal??lv.cam.pitch)/DEG;const which=force||(p>80?'top':p<6?'edge':'oblique');document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===which))}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+
+/* ---------- input ---------- */
+const hint=$('hint');let hintT=setTimeout(()=>hint.classList.add('gone'),9000);
+const gone=()=>{hint.classList.add('gone');clearTimeout(hintT)};
+const ZMIN=.45;let acc=0,accT=0;
+function zoomStep(dir){
+  if(tr)return;const lv=LV[cur];gone();
+  const z=lv.cam.zgoal??lv.cam.zoom;
+  if(dir>0){if(z>=lv.zmax*.999){if(cur>0){stopTour();go(cur-1,true)}}else lv.cam.zgoal=Math.min(lv.zmax,z*1.45)}
+  else{if(z<=ZMIN*1.001){if(cur<LV.length-1){stopTour();go(cur+1,true)}}else lv.cam.zgoal=Math.max(ZMIN,z/1.45)}
+}
+function syncZoomBtns(){
+  const i=tr?tr.to:cur,lv=LV[i],z=lv.cam.zgoal??lv.cam.zoom,atMax=z>=lv.zmax*.999,atMin=z<=ZMIN*1.001;
+  const zi=$('zIn'),zo=$('zOut');
+  zi.disabled=atMax&&i===0;zo.disabled=atMin&&i===LV.length-1;
+  zi.title=atMax&&i>0?'Zoom in to: '+LV[i-1].short:'Zoom in';
+  zo.title=atMin&&i<LV.length-1?'Zoom out to: '+LV[i+1].short:'Zoom out';
+  $('zLbl').textContent=atMin&&i<LV.length-1?'Next ↓':atMax&&i>0?'Next ↑':fmt(z,1)+'×';
+}
+$('zIn').addEventListener('click',()=>zoomStep(1));
+$('zOut').addEventListener('click',()=>zoomStep(-1));
+const fsEl=document.getElementById('app'),fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+if(!fsOK)$('fs').hidden=true;
+$('fs').addEventListener('click',()=>{
+  const on=document.fullscreenElement||document.webkitFullscreenElement;
+  try{
+    const pr=on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen).call(fsEl);
+    if(pr&&pr.catch)pr.catch(()=>{$('fs').hidden=true});
+  }catch(e){$('fs').hidden=true}
+});
+const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('fsPath').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('fs').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('fs').title=on?'Exit full screen':'Full screen';setTimeout(resize,60)};
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+function zoomBy(f){
+  if(tr)return;const lv=LV[cur];lv.cam.zgoal=undefined;const nz=lv.cam.zoom*f;
+  if(performance.now()-accT>500)acc=0;accT=performance.now();
+  if(nz<ZMIN){lv.cam.zoom=ZMIN;acc=Math.max(0,acc)-Math.log(f);if(acc>.55&&cur<LV.length-1){acc=0;stopTour();go(cur+1,true)}}
+  else if(nz>lv.zmax){lv.cam.zoom=lv.zmax;acc=Math.min(0,acc)-Math.log(f);if(acc<-.55&&cur>0){acc=0;stopTour();go(cur-1,true)}}
+  else{lv.cam.zoom=nz;acc=0}
+}
+cv.addEventListener('wheel',ev=>{ev.preventDefault();gone();zoomBy(Math.exp(-clamp(ev.deltaY,-120,120)*.0015))},{passive:false});
+const ptrs=new Map();let pinch0=0;
+cv.addEventListener('pointerdown',ev=>{cv.setPointerCapture(ev.pointerId);ptrs.set(ev.pointerId,[ev.clientX,ev.clientY]);cv.classList.add('drag');gone();
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener('pointermove',ev=>{
+  if(!ptrs.has(ev.pointerId))return;const prev=ptrs.get(ev.pointerId);ptrs.set(ev.pointerId,[ev.clientX,ev.clientY]);
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0>0)zoomBy(d/pinch0);pinch0=d;return}
+  if(tr)return;const cam=LV[cur].cam;cam.goal=undefined;
+  cam.yaw+=(ev.clientX-prev[0])*.006;cam.pitch=clamp(cam.pitch+(ev.clientY-prev[1])*.006,-80*DEG,89.5*DEG);syncViewBtns();
+});
+const up=ev=>{ptrs.delete(ev.pointerId);if(!ptrs.size)cv.classList.remove('drag');pinch0=0};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;
+  if(ev.key===' '){ev.preventDefault();togglePlay()}
+  else if(ev.key==='-'||ev.key==='ArrowDown'){ev.preventDefault();stopTour();go(cur+1)}
+  else if(ev.key==='+'||ev.key==='='||ev.key==='ArrowUp'){ev.preventDefault();stopTour();go(cur-1)}});
+
+function togglePlay(){st.playing=!st.playing;const b=$('play');b.textContent=st.playing?'❚❚':'▶';b.setAttribute('aria-label',st.playing?'Pause':'Play')}
+$('play').addEventListener('click',togglePlay);
+if(!st.playing){$('play').textContent='▶';$('play').setAttribute('aria-label','Play')}
+$('speed').addEventListener('input',ev=>{st.speedExp=+ev.target.value;updateRate()});
+$('rev').addEventListener('click',()=>{st.rev=!st.rev;$('rev').setAttribute('aria-pressed',st.rev)});
+$('today').addEventListener('click',()=>{T=T0;MT=T0});
+$('tLabels').addEventListener('click',()=>{st.labels=!st.labels;$('tLabels').setAttribute('aria-pressed',st.labels)});
+$('tPaths').addEventListener('click',()=>{st.paths=!st.paths;$('tPaths').setAttribute('aria-pressed',st.paths)});
+$('ptoggle').addEventListener('click',()=>{const p=$('panel'),m=p.classList.toggle('min');$('ptoggle').textContent=m?'More':'Less';$('ptoggle').setAttribute('aria-expanded',!m);setTimeout(layout,30)});
+$('more').addEventListener('click',()=>{const o=$('controls').classList.toggle('open');$('more').setAttribute('aria-expanded',o);setTimeout(layout,30)});
+
+/* ---------- guided tour: narrated beats, each picks a frame and a view ---------- */
+const TOUR=[
+ {lv:0,view:'oblique',text:'Start close to home. Holding Earth still, the Moon circles us once every 27.3 days on a slightly squashed ellipse. The glowing beam shows where sunlight comes from.'},
+ {lv:0,view:'edge',text:'Seen edge-on, the Moon\'s orbit is tipped about 5° to Earth\'s own orbit. That tilt is why we don\'t get an eclipse every month.'},
+ {lv:1,view:'oblique',text:'Now measure the same motion from the Sun. Earth races along at 30 km/s, and the Moon\'s circle becomes a gentle wave woven around Earth\'s path.'},
+ {lv:2,view:'oblique',text:'Step back. The Earth–Moon pair is one traveller among four, each streaming around the Sun. Closer planets move faster: Mercury laps every 88 days.'},
+ {lv:2,view:'edge',text:'Edge-on, the orbits are not perfectly flat. Mercury\'s is tilted 7° to Earth\'s.'},
+ {lv:3,view:'oblique',text:'The whole Solar System turns around one balance point, the cross. Even the Sun loops around it, pulled mostly by Jupiter (wobble enlarged 100×).'},
+ {lv:4,view:'oblique',text:'Now use the galaxy as the reference. The Sun carries everything along at 230 km/s, so each planet\'s ellipse is stretched into a helix.'},
+ {lv:4,view:'top',text:'From above you can see the planets\' orbits are tilted about 60° to the direction of travel. They are not trailing behind the Sun like a comet\'s tail.'},
+ {lv:5,view:'oblique',text:'Zoom out to the whole Milky Way. The Sun circles the centre once every 230 million years or so, 26,000 light-years out.'},
+ {lv:5,view:'edge',text:'Edge-on, the Sun\'s path gently bobs up and down through the thin disc (height enlarged 10×).'},
+ {lv:6,view:'oblique',text:'The Milky Way is moving too. It and Andromeda are falling toward each other at about 110 km/s and should meet in roughly 4.5 billion years.'},
+ {lv:7,view:'oblique',obs:false,text:'At the largest scale, space itself stretches. The farther a galaxy is from us, the faster it recedes.'},
+ {lv:7,view:'oblique',obs:true,text:'Switch the observer to a distant galaxy and the Milky Way is the one drifting away. No place is the centre. Motion always depends on the frame you measure it from.'}
+];
+const BEAT=11;
+let tour=null;
+function tourShow(){const card=$('tourCard');card.hidden=!tour;$('app').classList.toggle('touring',!!tour);$('tour').setAttribute('aria-pressed',!!tour);$('tour').innerHTML=tour?'■ <span class="lg">End tour</span><span class="sm">End</span>':'▶ <span class="lg">Guided tour</span><span class="sm">Tour</span>';setTimeout(layout,30)}
+function tourBeat(){
+  const b=TOUR[tour.i];tour.t=0;tour.done=false;
+  if(b.obs!==undefined&&st.obsFar!==b.obs){st.obsFar=b.obs;if(cur===7&&!tr)renderCtl(LV[7])}
+  go(b.lv);const lv=LV[b.lv];lv.cam.goal=(b.view==='oblique'?lv.oblique:VIEWS[b.view])*DEG;lv.cam.zoom=1;
+  if(!tr)syncViewBtns(b.view);
+  $('tStep').textContent=`Step ${tour.i+1} of ${TOUR.length} · ${lv.short}`;$('tText').textContent=b.text;
+  $('tPrev').disabled=tour.i===0;$('tNext').textContent=tour.i===TOUR.length-1?'Finish':'Next ▶';$('tPause').textContent=tour.paused?'Resume':'Pause';
+}
+function startTour(){tour={i:0,t:0,paused:false};if(!st.playing)togglePlay();st.speedExp=0;$('speed').value=0;updateRate();tourShow();tourBeat()}
+function stopTour(){if(!tour)return;tour=null;tourShow()}
+function tourNext(){if(!tour)return;if(tour.i<TOUR.length-1){tour.i++;tourBeat()}else{tour.done=true;$('tStep').textContent='Tour complete';$('tText').textContent='You\'ve gone from the Moon\'s orbit to the expanding universe. Pick any frame on the scale rail, drag to turn the view, or scroll and pinch to move between frames yourself.';$('tBar').style.width='100%';$('tNext').textContent='Close';$('tPause').textContent='Restart'}}
+$('tour').addEventListener('click',()=>tour?stopTour():startTour());
+$('tEnd').addEventListener('click',stopTour);
+$('tNext').addEventListener('click',()=>{if(tour&&tour.done)stopTour();else tourNext()});
+$('tPrev').addEventListener('click',()=>{if(tour&&tour.i>0){tour.i--;tourBeat()}});
+$('tPause').addEventListener('click',()=>{if(!tour)return;if(tour.done){tour.i=0;tourBeat();return}tour.paused=!tour.paused;$('tPause').textContent=tour.paused?'Resume':'Pause'});
+
+/* ---------- render ---------- */
+function drawLevel(i,c,o){
+  const lv=LV[i],S=BASE*(lv.fit||1)*lv.cam.zoom*o.scale,P=makeProj(lv.cam,S,o.cx,o.cy,o.target);
+  // tr = target already rotated into view space (used by the fast particle loop)
+  const cc=Math.cos(lv.cam.yaw),ss=Math.sin(lv.cam.yaw),cp=Math.cos(lv.cam.pitch),sp=Math.sin(lv.cam.pitch);
+  const x=o.target[0],y=o.target[1],z=o.target[2],yr=x*ss+y*cc;
+  lv.draw({c,P,S,t:T,cx:o.cx,cy:o.cy,cam:lv.cam,tr:[x*cc-y*ss,yr*sp+z*cp]});
+  return P;
+}
+function composite(layer,alpha){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=alpha;ctx.drawImage(layer,0,0);ctx.globalAlpha=1;ctx.setTransform(DPR,0,0,DPR,0,0)}
+function prep(layer){const c=layer.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,layer.width,layer.height);c.setTransform(DPR,0,0,DPR,0,0);c.lineCap='round';return c}
+function drawScene(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.lineCap='round';EDGE_USED.length=0;
+  if(!tr){drawLevel(cur,ctx,{scale:1,target:LV[cur].target(),cx:CX,cy:CY})}
+  else{
+    const out=tr.to>tr.from,s=ease(out?tr.p:1-tr.p),ii=Math.min(tr.from,tr.to),oi=ii+1,R=VIS_R[ii];
+    const outer=LV[oi],anchor=outer.anchorOf(),tg=lerp3(anchor,outer.target(),s);
+    const aO=smooth(.28,.72,s),aI=1-smooth(.3,.75,s);
+    let P=null;
+    if(aO>.01){const c=prep(layerA);P=drawLevel(oi,c,{scale:Math.pow(R,1-s),target:tg,cx:CX,cy:CY});composite(layerA,aO)}
+    else P=makeProj(outer.cam,BASE*(outer.fit||1)*outer.cam.zoom*Math.pow(R,1-s),CX,CY,tg);
+    const aq=P(anchor);
+    if(aI>.01){const c=prep(layerB);drawLevel(ii,c,{scale:Math.pow(R,-s),target:LV[ii].target(),cx:aq[0],cy:aq[1]});composite(layerB,aI)}
+  }
+  drawScaleBar();
+}
+function niceNum(v){const e=Math.pow(10,Math.floor(Math.log10(v))),m=v/e;return(m>=5?5:m>=2?2:1)*e}
+function drawScaleBar(){
+  const lv=LV[tr?tr.to:cur];if(tr&&tr.p<.6)return;
+  const pxKm=BASE*(lv.fit||1)*lv.cam.zoom/lv.kmPerUnit,unit=lv.bar==='AU'?AU:lv.bar==='ly'?LY:1;
+  const val=niceNum(110/pxKm/unit),px=val*unit*pxKm;
+  const txt=lv.bar==='km'?(val>=1e6?fmt(val/1e6,0)+' million km':fmt(val,0)+' km'):lv.bar==='AU'?fmt(val,val<1?1:0)+' AU':(val>=1e6?fmt(val/1e6,0)+' million ly':fmt(val,0)+' ly');
+  const x=BAR.x,y=BAR.y;
+  ctx.strokeStyle='rgba(236,233,225,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x,y);ctx.lineTo(x+px,y);ctx.lineTo(x+px,y-4);ctx.stroke();
+  ctx.font=`11px ${MONO}`;ctx.fillStyle='rgba(236,233,225,.75)';ctx.textAlign='left';ctx.textBaseline='bottom';
+  ctx.fillText(txt+(cur===4&&!tr?' (across the travel axis)':''),x,y-7);
+}
+
+let last=performance.now(),roT=0,layT=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(st.playing){const rate=tr?Math.min(LV[tr.from].rate,LV[tr.to].rate):LV[cur].rate,dd=dt*rate*rateMul();T+=dd;MT+=Math.sign(dd)*Math.min(Math.abs(dd),dt*1.2)}
+  for(const lv of LV)if(lv.cam.zgoal!==undefined){lv.cam.zoom+=(lv.cam.zgoal-lv.cam.zoom)*Math.min(1,dt*9);if(Math.abs(lv.cam.zgoal-lv.cam.zoom)<.002){lv.cam.zoom=lv.cam.zgoal;lv.cam.zgoal=undefined}}
+  for(const lv of LV)if(lv.cam.goal!==undefined){lv.cam.pitch+=(lv.cam.goal-lv.cam.pitch)*Math.min(1,dt*6);if(Math.abs(lv.cam.goal-lv.cam.pitch)<.001){lv.cam.pitch=lv.cam.goal;lv.cam.goal=undefined}}
+  if(tr){tr.p+=dt/tr.dur;if(tr.p>=1){cur=tr.to;tr=null;if(cur!==goal)step(false)}}
+  if(tour&&!tour.done){if(!tr&&!tour.paused){tour.t+=dt;if(tour.t>=BEAT)tourNext()}$('tBar').style.width=Math.min(100,tour.t/BEAT*100)+'%'}
+  drawBG(now);drawScene();
+  if(now-roT>150){roT=now;updateReadouts();syncZoomBtns()}
+  if(now-layT>1000){layT=now;layout()}
+  requestAnimationFrame(frame);
+}
+addEventListener('resize',resize);
+resize();setHUD(0);updateReadouts();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

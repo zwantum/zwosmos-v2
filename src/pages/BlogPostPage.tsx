@@ -277,13 +277,6 @@ const BlogPostPage: React.FC = () => {
     return [];
   }, [activePost]);
 
-  // Real dynamic latest posts fetched from Supabase (excluding the current active article)
-  const latestSidebarPosts = React.useMemo(() => {
-    const currentPostId = activePost?.slug || activePost?.id || id;
-    const filtered = dynamicPostList.filter(p => p.id !== currentPostId);
-    return filtered.slice(0, 3);
-  }, [dynamicPostList, activePost, id]);
-
   // Dynamic post dates: detect if article was updated after initial publication
   const dateInfo = React.useMemo(() => {
     return getPostDisplayDate(activePost?.published_at, activePost?.updated_at, { format: 'long' });
@@ -1230,14 +1223,9 @@ const BlogPostPage: React.FC = () => {
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '8px 12px',
-          padding: '4px 2px 14px 2px',
+          padding: '4px 2px',
           width: '100%',
           boxSizing: 'border-box',
-          borderBottom: isDark
-            ? '1px solid rgba(255,255,255,0.08)'
-            : isSepia
-              ? '1px solid rgba(217, 119, 6, 0.2)'
-              : '1px solid rgba(0,0,0,0.08)',
           marginBottom: '6px'
         }}
       >
@@ -1297,376 +1285,16 @@ const BlogPostPage: React.FC = () => {
     );
   };
 
-  const renderAuthorWidget = () => (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'stretch',
-        position: 'relative',
-        marginLeft: (isMobile || isTablet) ? '6px' : '8px',
-        width: (isMobile || isTablet) ? 'calc(100% - 6px)' : 'calc(100% - 8px)',
-        height: '100%',
-        boxSizing: 'border-box'
-      }}
-    >
-      {/* Wireframe Border */}
-      <div
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          border: isSepia ? '1px solid rgba(217, 119, 6, 0.45)' : '1px solid var(--brand-purple)',
-          borderRadius: '12px',
-          zIndex: 3,
-          pointerEvents: 'none',
-          transform: (isMobile || isTablet) ? 'translate(-6px, 6px)' : 'translate(-8px, 8px)'
-        }}
-      ></div>
-
-      <div style={{ display: 'flex', width: '100%', height: '100%', position: 'relative', zIndex: 1 }}>
-        {/* Vertical Tab */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '12px 5px',
-            border: isDark
-              ? '1px solid rgba(255,255,255,0.08)'
-              : isSepia
-                ? '1px solid rgba(217, 119, 6, 0.28)'
-                : '1px solid rgba(0,0,0,0.08)',
-            borderRight: isDark
-              ? '1px solid rgba(255,255,255,0.1)'
-              : isSepia
-                ? '1px solid rgba(217, 119, 6, 0.28)'
-                : '1px solid rgba(0,0,0,0.1)',
-            background: isDark
-              ? 'var(--bg-main)'
-              : isSepia
-                ? '#fde8c8'
-                : '#f3f4f6',
-            borderRadius: '12px 0 0 12px',
-            flexShrink: 0
-          }}
-        >
-          <span
-            style={{
-              writingMode: 'vertical-rl',
-              transform: 'rotate(180deg)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontFamily: '"Noto Sans", sans-serif',
-              fontSize: '0.78rem',
-              fontWeight: 400,
-              letterSpacing: '3px',
-              textTransform: 'uppercase',
-              color: isLight ? '#111827' : 'white',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            <ZwosmosIcon size={12} color={isSepia ? '#d97706' : '#bd75ff'} />
-            <span>Author</span>
-          </span>
-        </div>
-
-        {/* Author Content */}
-        <div
-          style={{
-            flex: 1,
-            background: isDark
-              ? 'rgba(255,255,255,0.03)'
-              : isSepia
-                ? '#fef6ea'
-                : '#fdfdfd',
-            border: isDark
-              ? '1px solid rgba(255,255,255,0.08)'
-              : isSepia
-                ? '1px solid rgba(217, 119, 6, 0.28)'
-                : '1px solid rgba(0,0,0,0.08)',
-            borderLeft: 'none',
-            borderRadius: '0 12px 12px 0',
-            padding: '14px 12px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px'
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left' }}>
-            {postData.author.avatar ? (
-              <div
-                style={{
-                  width: '52px',
-                  height: '52px',
-                  borderRadius: '50%',
-                  overflow: 'hidden',
-                  marginBottom: '8px',
-                  border: isSepia ? '2px solid #d97706' : '2px solid var(--brand-purple)',
-                  boxShadow: isSepia ? '0 0 12px rgba(217, 119, 6, 0.35)' : '0 0 12px rgba(147, 51, 234, 0.45)'
-                }}
-              >
-                <img
-                  src={postData.author.avatar}
-                  alt={postData.author.name}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              </div>
-            ) : null}
-
-            <h3
-              style={{
-                margin: '0 0 2px 0',
-                fontFamily: "'Playfair Display', serif",
-                fontSize: '0.94rem',
-                lineHeight: 1.25,
-                color: isLight ? '#111827' : 'white'
-              }}
-            >
-              <Link
-                to={`/author/${postData.author.slug}`}
-                style={{ color: 'inherit', textDecoration: 'none', transition: 'color 0.2s' }}
-                onMouseOver={e => (e.currentTarget.style.color = isSepia ? '#d97706' : '#bd75ff')}
-                onMouseOut={e => (e.currentTarget.style.color = isLight ? '#111827' : 'white')}
-              >
-                {postData.author.name}
-              </Link>
-            </h3>
-
-            {postData.author.role && (
-              <div
-                style={{
-                  color: isSepia ? '#b45309' : '#bd75ff',
-                  fontSize: '0.74rem',
-                  fontFamily: '"Noto Sans", sans-serif',
-                  fontWeight: 400,
-                  letterSpacing: '0.5px'
-                }}
-              >
-                {postData.author.role}
-              </div>
-            )}
-          </div>
-
-          {postData.author.bio && (
-            <p
-              style={{
-                fontSize: '0.74rem',
-                lineHeight: 1.45,
-                color: isLight ? '#4b5563' : 'rgba(255,255,255,0.7)',
-                fontFamily: "'Lora', serif",
-                margin: 0,
-                textAlign: 'left'
-              }}
-            >
-              {postData.author.bio}
-            </p>
-          )}
-
-          <div
-            style={{
-              borderTop: isDark
-                ? '1px solid rgba(255,255,255,0.08)'
-                : isSepia
-                  ? '1px solid rgba(217, 119, 6, 0.18)'
-                  : '1px solid rgba(0,0,0,0.08)',
-              paddingTop: '8px',
-              textAlign: 'left',
-              fontSize: '0.7rem',
-              color: isLight ? '#6b7280' : 'rgba(255,255,255,0.5)',
-              fontFamily: "'Lora', serif",
-              marginTop: 'auto'
-            }}
-          >
-            {postData.author.articlesCount} {postData.author.articlesCount === 1 ? 'Work Published' : 'Works Published'}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderLatestWidget = () => {
-    if (latestSidebarPosts.length === 0) return null;
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'stretch',
-          position: 'relative',
-          marginLeft: (isMobile || isTablet) ? '6px' : '8px',
-          width: (isMobile || isTablet) ? 'calc(100% - 6px)' : 'calc(100% - 8px)',
-          height: '100%',
-          boxSizing: 'border-box'
-        }}
-      >
-        {/* Wireframe Border */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            border: isSepia ? '1px solid rgba(217, 119, 6, 0.45)' : '1px solid var(--brand-purple)',
-            borderRadius: '12px',
-            zIndex: 3,
-            pointerEvents: 'none',
-            transform: (isMobile || isTablet) ? 'translate(-6px, 6px)' : 'translate(-8px, 8px)'
-          }}
-        ></div>
-
-        <div style={{ display: 'flex', width: '100%', height: '100%', position: 'relative', zIndex: 1 }}>
-          {/* Vertical Tab */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '12px 5px',
-              border: isDark
-                ? '1px solid rgba(255,255,255,0.08)'
-                : isSepia
-                  ? '1px solid rgba(217, 119, 6, 0.28)'
-                  : '1px solid rgba(0,0,0,0.08)',
-              borderRight: isDark
-                ? '1px solid rgba(255,255,255,0.1)'
-                : isSepia
-                  ? '1px solid rgba(217, 119, 6, 0.28)'
-                  : '1px solid rgba(0,0,0,0.1)',
-              background: isDark
-                ? 'var(--bg-main)'
-                : isSepia
-                  ? '#fde8c8'
-                  : '#f3f4f6',
-              borderRadius: '12px 0 0 12px',
-              flexShrink: 0
-            }}
-          >
-            <span
-              style={{
-                writingMode: 'vertical-rl',
-                transform: 'rotate(180deg)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontFamily: '"Noto Sans", sans-serif',
-                fontSize: '0.78rem',
-                fontWeight: 400,
-                letterSpacing: '3px',
-                textTransform: 'uppercase',
-                color: isLight ? '#111827' : 'white',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              <ZwosmosIcon size={12} color={isSepia ? '#d97706' : '#bd75ff'} />
-              <span>Latest</span>
-            </span>
-          </div>
-
-          {/* Posts Container */}
-          <div
-            style={{
-              flex: 1,
-              background: isDark
-                ? 'rgba(255,255,255,0.03)'
-                : isSepia
-                  ? '#fef6ea'
-                  : '#fdfdfd',
-              border: isDark
-                ? '1px solid rgba(255,255,255,0.08)'
-                : isSepia
-                  ? '1px solid rgba(217, 119, 6, 0.28)'
-                  : '1px solid rgba(0,0,0,0.08)',
-              borderLeft: 'none',
-              borderRadius: '0 12px 12px 0',
-              padding: '14px 10px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              height: '100%',
-              boxSizing: 'border-box'
-            }}
-          >
-            {latestSidebarPosts.map((latestItem) => (
-              <Link
-                key={latestItem.id}
-                to={`/blog/${latestItem.id}`}
-                style={{
-                  display: 'flex',
-                  gap: '8px',
-                  alignItems: 'center',
-                  textDecoration: 'none',
-                  color: 'inherit',
-                  transition: 'transform 0.2s'
-                }}
-                onMouseOver={e => (e.currentTarget.style.transform = 'translateX(3px)')}
-                onMouseOut={e => (e.currentTarget.style.transform = 'translateX(0)')}
-              >
-                <div
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '6px',
-                    overflow: 'hidden',
-                    flexShrink: 0,
-                    border: isDark
-                      ? '1px solid rgba(255,255,255,0.1)'
-                      : isSepia
-                        ? '1px solid rgba(217, 119, 6, 0.2)'
-                        : '1px solid rgba(0,0,0,0.1)'
-                  }}
-                >
-                  <img
-                    src={String(latestItem.img || '')}
-                    alt={latestItem.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <h4
-                    style={{
-                      margin: '0 0 2px 0',
-                      fontFamily: "'Playfair Display', serif",
-                      fontSize: '0.78rem',
-                      lineHeight: 1.25,
-                      color: isLight ? '#111827' : 'white',
-                      overflow: 'hidden',
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      textOverflow: 'ellipsis'
-                    }}
-                  >
-                    {latestItem.title}
-                  </h4>
-                  <div
-                    style={{
-                      color: isLight ? '#6b7280' : 'rgba(255,255,255,0.5)',
-                      fontSize: '0.68rem',
-                      fontFamily: "'Lora', serif"
-                    }}
-                  >
-                    {latestItem.date}
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <div
       style={{
         width: '100%',
         minHeight: '100vh',
         background: isDark
-          ? 'radial-gradient(ellipse at top center, rgba(147, 51, 234, 0.25) 0%, var(--bg-main) 60%)'
+          ? 'radial-gradient(ellipse at top center, rgba(147, 51, 234, 0.25) 0%, var(--bg-main) 75%)'
           : (isSepia ? '#fff3e0' : '#ffffff'),
+        backgroundSize: isDark ? '100% 580px' : undefined,
+        backgroundRepeat: 'no-repeat',
         backgroundColor: isDark ? 'var(--bg-main)' : (isSepia ? '#fff3e0' : '#ffffff'),
         color: isDark ? 'white' : '#111827',
         boxSizing: 'border-box',
@@ -2780,12 +2408,6 @@ const BlogPostPage: React.FC = () => {
 
               {/* 2. Tags */}
               {renderTagsSection()}
-
-              {/* 3. Author Widget */}
-              {renderAuthorWidget()}
-
-              {/* 4. Latest Widget */}
-              {renderLatestWidget()}
             </div>
           </div>
 
@@ -2798,13 +2420,8 @@ const BlogPostPage: React.FC = () => {
                 width: '100%',
                 maxWidth: winWidth <= 800 ? '100%' : (winWidth >= 1440 ? '920px' : (winWidth >= 1200 ? '860px' : '780px')),
                 margin: '0 auto',
-                marginTop: isMobile ? '36px' : '52px',
-                paddingTop: isMobile ? '24px' : '36px',
-                borderTop: isDark
-                  ? '1px solid rgba(255,255,255,0.18)'
-                  : isSepia
-                    ? '1px solid rgba(217, 119, 6, 0.35)'
-                    : '1px solid rgba(0,0,0,0.12)',
+                marginTop: isMobile ? '16px' : '20px',
+                paddingTop: '4px',
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'space-between',

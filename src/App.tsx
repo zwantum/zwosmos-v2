@@ -15,11 +15,13 @@ import BlogPostPage from './pages/BlogPostPage';
 import BooksPage from './pages/BooksPage';
 import CategoryPage from './pages/CategoryPage';
 import SkywatchingPage from './pages/SkywatchingPage';
+import SkywatchWeekPage from './pages/SkywatchWeekPage';
 import AuthorPage from './pages/AuthorPage';
 import TagPage from './pages/TagPage';
 import RssPage from './pages/RssPage';
 import NotFoundPage from './pages/NotFoundPage';
 import SimulationsLandingPage from './pages/SimulationsLandingPage';
+import SimulationDetailPage from './pages/SimulationDetailPage';
 import ScrollToTopButton from './components/common/ScrollToTopButton';
 import { Analytics } from "@vercel/analytics/react";
 import ErrorBoundary from './components/common/ErrorBoundary';
@@ -262,6 +264,7 @@ function App() {
                 <Route path="/universe" element={<CategoryPage slug="universe" />} />
                 <Route path="/space-exploration" element={<CategoryPage slug="space-exploration" />} />
                 <Route path="/skywatching" element={<SkywatchingPage />} />
+                <Route path="/skywatching/:weekSlug" element={<SkywatchWeekPage />} />
                 <Route path="/space-culture" element={<CategoryPage slug="space-culture" />} />
                 <Route path="/explainers" element={<CategoryPage slug="explainers" />} />
                 <Route path="/learn" element={<Navigate to="/explainers" replace />} />
@@ -279,8 +282,9 @@ function App() {
                 <Route path="/tag/:tagSlug" element={<TagPage />} />
                 <Route path="/tags" element={<TagPage />} />
 
-                {/* Simulations Landing Page */}
+                {/* Simulations Landing Page & Detail Pages */}
                 <Route path="/interactive" element={<SimulationsLandingPage />} />
+                <Route path="/interactive/:slug" element={<SimulationDetailPage />} />
 
                 {/* Mission Control direct routing fallback if navigated inside SPA */}
                 <Route path="/missioncontrol" element={<AdminRedirect />} />

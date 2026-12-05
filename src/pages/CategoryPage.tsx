@@ -30,7 +30,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug: propSlug }) =>
   const activeSlug = rawSlug.toLowerCase() === 'learn' ? 'explainers' : rawSlug;
 
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const { posts: livePosts, loading } = useBlogPosts();
+  const { posts: livePosts, loading } = useBlogPosts({ limit: 500 });
 
   // Read cached live posts synchronously to prevent any reload flash of empty or fallback content
   const cachedPosts = useMemo(() => {

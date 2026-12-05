@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import { useTheme } from '../contexts/ThemeContext';
+import { LOCAL_SIMULATIONS } from './SimulationDetailPage';
 import './SimulationsLandingPage.css';
 
 /* ====== DATA ====== */
@@ -34,6 +35,7 @@ const CATS = [
 
 const SIMS: SimDef[] = [
   { slug: 'jump-anywhere', title: 'Jump Anywhere', cat: 'planets', desc: 'Jump on every world in the Solar System and feel how surface gravity changes your leap.' },
+  { slug: 'solar-system-explorer', title: 'Solar System Explorer', cat: 'planets', three: true, desc: 'Explore the Sun, planets, moons, belts and heliosphere in 3D with true-scale distances, sizes, speeds and ride-along views.' },
   { slug: 'tilted-worlds', title: 'Tilted Worlds', cat: 'planets', three: true, desc: 'Every planet and Pluto side by side, spinning at their real axial tilts and in their real directions.' },
   { slug: 'moon-families', title: 'Moon Families', cat: 'planets', three: true, desc: 'Each planet with all of its moons, so whole moon families can be compared at a glance.' },
   { slug: 'inside-the-worlds', title: 'Inside the Worlds', cat: 'planets', three: true, desc: 'Cut open the Sun, the planets and the Moon and watch their inner layers separate.' },
@@ -41,7 +43,7 @@ const SIMS: SimDef[] = [
   { slug: 'sink-or-float', title: 'Sink or Float', cat: 'planets', desc: 'Drop planets into a jar of layered liquids and let density decide where each one settles.' },
   { slug: 'same-sun-different-skies', title: 'Same Sun, Different Skies', cat: 'planets', three: true, desc: 'Stand on each world and see how big the Sun looks in its sky.' },
   { slug: 'moon-celestial-anchor', title: 'Moon – The Celestial Anchor', cat: 'planets', three: true, desc: 'Tides, a steady axial tilt, day length and eclipses: why the Moon matters to Earth.' },
-  { slug: 'eclipse', title: 'Eclipse Simulator', cat: 'planets', desc: 'Line up the Sun, Moon and Earth to create solar and lunar eclipses.' },
+  { slug: 'eclipse', title: 'Zwosmos Eclipse Lab', cat: 'planets', three: true, desc: 'Explore solar and lunar eclipses in 3D with umbra & penumbra shadow cones, orbital tilt, and an Earth eyepiece view.' },
   { slug: 'analemma', title: 'Analemma', cat: 'planets', three: true, desc: "Track the Sun's figure-8 path through the year, on Earth and on other planets." },
   { slug: 'newtons-cannon', title: "Newton's Cannon", cat: 'orbits', desc: 'Fire from a mountaintop to see how orbits work: fall short, circle the Earth or escape for good.' },
   { slug: 'lagrange-points', title: 'Lagrange Points', cat: 'orbits', three: true, desc: 'Find the five gravitational balance points of the Earth–Moon system.' },
@@ -49,8 +51,9 @@ const SIMS: SimDef[] = [
   { slug: 'gravity-lattice', title: 'The Gravity Lattice', cat: 'orbits', three: true, desc: 'Masses bend a 3D lattice of space, with clocks that tick slower near them.' },
   { slug: 'black-hole', title: 'Black Hole', cat: 'orbits', three: true, desc: 'Mass, density, the accretion disc, the event horizon and gravitational lensing, one layer at a time.' },
   { slug: 'retrograde-mars', title: 'Retrograde Mars', cat: 'orbits', three: true, desc: "Why Mars seems to loop backwards: Earth's view compared with the view from above the Sun." },
-  { slug: 'frames-of-motion', title: 'Frames of Motion', cat: 'orbits', desc: 'How the motion of the Sun, Earth and Moon changes with where you watch from.' },
+  { slug: 'frames-of-motion', title: 'Frames of Motion', cat: 'orbits', desc: 'Watch how the motion of the Moon, Earth, Sun and galaxies transforms across 8 cosmic reference frames.' },
   { slug: 'launch-window', title: 'Launch Window', cat: 'orbits', desc: 'Send a spacecraft to Mars and learn why launch windows open only every 26 months.' },
+  { slug: 'robotic-explorers', title: 'Robotic Explorers', cat: 'orbits', desc: "Where humanity's working spacecraft are today (1977–2026): probes, rovers, orbiters and observatories across the Solar System." },
   { slug: 'electromagnetic-spectrum', title: 'Electromagnetic Spectrum', cat: 'light', three: true, desc: 'From radio waves to gamma rays: the whole electromagnetic spectrum, seen through space.' },
   { slug: 'invisible-sky', title: 'The Invisible Sky', cat: 'light', three: true, desc: "Slide through wavelengths and reveal galaxies and objects your eyes can't see." },
   { slug: 'chasing-light', title: 'Chasing Light', cat: 'light', three: true, desc: 'Watch light circle Earth and cross to the Sun at its real speed.' },
@@ -105,7 +108,15 @@ SIMS.forEach(s => { bySlug[s.slug] = s; });
 const liveSims = SIMS.filter(s => !s.soon);
 
 function enrichSim(s: SimDef) {
-  return { ...s, url: SIM_BASE + s.slug + '/', catName: catNameMap[s.cat], icon: ICONS[s.cat], c: 'sl-c-' + s.cat };
+  const isLocal = Boolean(LOCAL_SIMULATIONS[s.slug]);
+  return {
+    ...s,
+    isLocal,
+    url: isLocal ? `/interactive/${s.slug}` : `${SIM_BASE}${s.slug}/`,
+    catName: catNameMap[s.cat],
+    icon: ICONS[s.cat],
+    c: 'sl-c-' + s.cat,
+  };
 }
 
 function generateStars() {
@@ -232,7 +243,7 @@ const CardEmblem: React.FC<{ icon: string; catClass: string }> = ({ icon, catCla
 );
 
 const SimCard: React.FC<{ sim: ReturnType<typeof enrichSim> }> = ({ sim }) => (
-  <a className="sl-card" href={sim.url} title={`Open ${sim.title}`}>
+  <a className="sl-card" href={sim.url} target="_blank" rel="noopener noreferrer" title={`Open ${sim.title}`}>
     <CardEmblem icon={sim.icon} catClass={sim.c} />
     <span className="sl-tag sl-tag-cat" style={{ left: 12 }}>{sim.catName}</span>
     {sim.three && <span className="sl-tag sl-mono" style={{ right: 12 }}>3D</span>}
@@ -594,7 +605,7 @@ const SimulationsLandingPage: React.FC = () => {
 
                 </div>
                 <div className="sl-spot-btns" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, paddingTop: 4 }}>
-                  <a className="sl-btn sl-btn-p" href={spotSim.url}>
+                  <a className="sl-btn sl-btn-p" href={spotSim.url} target="_blank" rel="noopener noreferrer">
                     Launch simulation
                     <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg>
                   </a>
@@ -785,7 +796,7 @@ const SimulationsLandingPage: React.FC = () => {
                 <span className="sl-mono" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.14em', color: 'var(--muted)' }}>TRY THIS · {sur.catName}</span>
                 <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>{sur.title}</span>
               </div>
-              <a className="sl-btn sl-btn-p" href={sur.url} style={{ minHeight: 44, padding: '10px 16px', fontSize: 14 }}>Launch</a>
+              <a className="sl-btn sl-btn-p" href={sur.url} target="_blank" rel="noopener noreferrer" style={{ minHeight: 44, padding: '10px 16px', fontSize: 14 }}>Launch</a>
               <button type="button" className="sl-icon-btn" onClick={doSurprise} aria-label="Pick another">
                 <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>
               </button>

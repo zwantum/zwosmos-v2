@@ -16,17 +16,19 @@ import {
   Users,
   Image as ImageIcon,
   SlidersHorizontal,
+  Telescope,
 } from 'lucide-react';
 import BlogsManager from './BlogsManager';
 import { BlogAdminView } from './blog-admin/index';
 import FactsManager from './FactsManager';
 import BooksManager from './BooksManager';
+import SkywatchManager from './SkywatchManager';
 import SettingsManager from './SettingsManager';
 import { PushNotificationContainer } from './PushNotification';
 import './Admin.css';
 
-type AdminTab = 'blogs' | 'facts' | 'books' | 'settings';
-const VALID_TABS: AdminTab[] = ['blogs', 'facts', 'books', 'settings'];
+type AdminTab = 'blogs' | 'facts' | 'books' | 'skywatch' | 'settings';
+const VALID_TABS: AdminTab[] = ['blogs', 'facts', 'books', 'skywatch', 'settings'];
 
 type BlogSubView = 'overview' | 'posts' | 'categories' | 'tags' | 'authors' | 'media' | 'settings';
 const VALID_BLOG_VIEWS: BlogSubView[] = ['overview', 'posts', 'categories', 'tags', 'authors', 'media', 'settings'];
@@ -601,7 +603,49 @@ export default function AdminDashboard() {
             {!isCollapsed && <span>Books</span>}
           </button>
 
-          {/* 4. SETTINGS */}
+          {/* 4. SKYWATCH */}
+          <button
+            type="button"
+            onClick={() => handleTabChange('skywatch')}
+            title="Skywatch"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: isCollapsed ? 'center' : 'flex-start',
+              gap: isCollapsed ? '0px' : '12px',
+              padding: isCollapsed ? '10px 0' : '10px 14px',
+              width: isCollapsed ? '46px' : '100%',
+              height: isCollapsed ? '46px' : 'auto',
+              background: activeTab === 'skywatch' ? '#ffcc00' : 'transparent',
+              color: activeTab === 'skywatch' ? '#0f172a' : '#64748b',
+              border: 'none',
+              borderRadius: '10px',
+              cursor: 'pointer',
+              textAlign: 'left',
+              fontSize: '14px',
+              fontWeight: activeTab === 'skywatch' ? 600 : 500,
+              boxShadow: activeTab === 'skywatch' ? '0 2px 8px rgba(255, 204, 0, 0.35)' : 'none',
+              transition: 'all 0.15s ease',
+              boxSizing: 'border-box',
+            }}
+            onMouseEnter={(e) => {
+              if (activeTab !== 'skywatch') {
+                e.currentTarget.style.background = '#f8fafc';
+                e.currentTarget.style.color = '#0f172a';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (activeTab !== 'skywatch') {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.color = '#64748b';
+              }
+            }}
+          >
+            <Telescope size={20} strokeWidth={2} />
+            {!isCollapsed && <span>Skywatch</span>}
+          </button>
+
+          {/* 5. SETTINGS */}
           <button
             type="button"
             onClick={() => handleTabChange('settings')}
@@ -715,6 +759,7 @@ export default function AdminDashboard() {
           />
         )}
         {activeTab === 'books' && <BooksManager />}
+        {activeTab === 'skywatch' && <SkywatchManager />}
         {activeTab === 'settings' && <SettingsManager />}
       </main>
     </div>

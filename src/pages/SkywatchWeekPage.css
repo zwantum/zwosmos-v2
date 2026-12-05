@@ -1,0 +1,1922 @@
+/* ==========================================================================
+   Zwosmos Skywatch Weekly Edition Single Page Styles (ported from week.html)
+   Preserves exact dark / light / sepia color combinations
+   ========================================================================== */
+
+[data-mode="dark"],
+[data-theme="dark"],
+.skyweek-page[data-mode="dark"] {
+  --solid: #0e1427;
+  --tile: linear-gradient(180deg, #161c33, #0c1121);
+  --seam: rgba(0, 0, 0, 0.6);
+  --hl: rgba(255, 255, 255, 0.07);
+  --ga: #ff8a3d;
+  --gb: #ffc58a;
+  --gc: #22c7b5;
+  --gd: #9ef3e8;
+  --glow: rgba(34, 199, 181, 0.45);
+  --bg: #060914;
+  --bg2: #0b1124;
+  --card: rgba(255, 255, 255, 0.035);
+  --cardh: rgba(255, 255, 255, 0.06);
+  --cb: rgba(255, 255, 255, 0.09);
+  --ink: #e9edf6;
+  --mut: #98a2b9;
+  --or: #ff8a3d;
+  --te: #22c7b5;
+  --star: 255, 255, 255;
+  --stara: 1;
+  --neb: 0.42;
+  --chip: rgba(255, 255, 255, 0.06);
+  --sh: 0 18px 50px rgba(0, 0, 0, 0.5);
+  --glass: rgba(10, 14, 30, 0.72);
+  color-scheme: dark;
+}
+
+[data-mode="light"],
+[data-theme="light"],
+.skyweek-page[data-mode="light"] {
+  --solid: #ffffff;
+  --tile: linear-gradient(180deg, #ffffff, #eef1f7);
+  --seam: rgba(20, 30, 60, 0.09);
+  --hl: rgba(255, 255, 255, 0.9);
+  --ga: #e5671a;
+  --gb: #a8420b;
+  --gc: #0a9787;
+  --gd: #055c53;
+  --glow: rgba(10, 151, 135, 0.25);
+  --bg: #f4f6fb;
+  --bg2: #e8edf7;
+  --card: #fff;
+  --cardh: #fff;
+  --cb: #dfe4ee;
+  --ink: #111627;
+  --mut: #566079;
+  --or: #e5671a;
+  --te: #0a9787;
+  --star: 35, 45, 90;
+  --stara: 0.32;
+  --neb: 0.15;
+  --chip: #edf0f7;
+  --sh: 0 14px 40px rgba(30, 40, 80, 0.12);
+  --glass: rgba(255, 255, 255, 0.82);
+  color-scheme: light;
+}
+
+[data-mode="sepia"],
+[data-theme="sepia"],
+.skyweek-page[data-mode="sepia"] {
+  --solid: #fbf4e7;
+  --tile: linear-gradient(180deg, #fcf6ea, #f1e5cf);
+  --seam: rgba(80, 50, 20, 0.12);
+  --hl: rgba(255, 255, 255, 0.6);
+  --ga: #c45c1c;
+  --gb: #8a3a0c;
+  --gc: #25877b;
+  --gd: #155249;
+  --glow: rgba(37, 135, 123, 0.25);
+  --bg: #f2e7d3;
+  --bg2: #e9dbc0;
+  --card: #f8efdf;
+  --cardh: #fbf4e7;
+  --cb: #dfcdae;
+  --ink: #3a2d1f;
+  --mut: #76644e;
+  --or: #c45c1c;
+  --te: #25877b;
+  --star: 95, 62, 30;
+  --stara: 0.28;
+  --neb: 0.18;
+  --chip: #eee1c8;
+  --sh: 0 14px 40px rgba(90, 60, 20, 0.14);
+  --glass: rgba(248, 239, 223, 0.86);
+  color-scheme: light;
+}
+
+.skyweek-page {
+  --grad: linear-gradient(100deg, var(--or), var(--te));
+  --r: 18px;
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: clip;
+  transition: background 0.4s, color 0.4s;
+}
+
+.skyweek-page * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.skyweek-page a {
+  color: var(--te);
+}
+
+.skyweek-page button {
+  font: inherit;
+  color: inherit;
+}
+
+.skyweek-page section[tabindex]:focus {
+  outline: none;
+}
+
+.skyweek-page :focus-visible {
+  outline: 2px solid var(--te);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.skyweek-page #sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.skyweek-page .neb {
+  position: absolute;
+  inset: -12% 0 auto;
+  height: 125%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--neb);
+  filter: blur(72px) saturate(1.1);
+  overflow: hidden;
+}
+
+.skyweek-page .neb b {
+  position: absolute;
+  display: block;
+  animation: swk-drift 36s ease-in-out infinite alternate;
+}
+
+.skyweek-page .neb .o1 {
+  left: -7%;
+  top: -6%;
+  width: 42vw;
+  height: 34vw;
+  --k: var(--or);
+}
+
+.skyweek-page .neb .o2 {
+  right: -9%;
+  top: 6%;
+  width: 46vw;
+  height: 38vw;
+  --k: var(--te);
+  animation-duration: 44s;
+  animation-direction: alternate-reverse;
+}
+
+.skyweek-page .neb i {
+  position: absolute;
+  background: radial-gradient(closest-side, var(--k), color-mix(in srgb, var(--k) 45%, transparent) 50%, transparent);
+  animation: swk-morph 19s ease-in-out infinite alternate;
+}
+
+.skyweek-page .neb i:nth-child(1) {
+  inset: 0 32% 22% 0;
+  border-radius: 63% 37% 54% 46%/55% 48% 52% 45%;
+}
+
+.skyweek-page .neb i:nth-child(2) {
+  inset: 34% 0 0 30%;
+  border-radius: 40% 60% 30% 70%/60% 30% 70% 40%;
+  opacity: 0.75;
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+
+.skyweek-page .neb i:nth-child(3) {
+  inset: 8% 8% 52% 46%;
+  border-radius: 70% 30% 46% 54%/30% 62% 38% 70%;
+  opacity: 0.55;
+  animation-duration: 15s;
+}
+
+@keyframes swk-morph {
+  to {
+    border-radius: 38% 62% 63% 37%/41% 44% 56% 59%;
+    transform: rotate(24deg) scale(1.12) translate(4%, -3%);
+  }
+}
+
+@keyframes swk-drift {
+  to {
+    transform: translate(4vw, 2.5vw) rotate(-6deg);
+  }
+}
+
+.skyweek-page main,
+.skyweek-page footer {
+  position: relative;
+  z-index: 1;
+}
+
+.skyweek-page main {
+  padding-bottom: 70px;
+}
+
+.skyweek-page .wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 max(4vw, 16px);
+}
+
+/* hero */
+.skyweek-page .hero {
+  position: relative;
+  overflow-x: clip;
+  padding: clamp(30px, 5vw, 60px) 0 30px;
+  text-align: center;
+}
+
+.skyweek-page .kick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--mut);
+  font-weight: 500;
+}
+
+.skyweek-page .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--chip);
+  border: 1px solid var(--cb);
+  white-space: nowrap;
+}
+
+.skyweek-page .pill.draft {
+  color: var(--or);
+  border-color: color-mix(in srgb, var(--or) 45%, transparent);
+}
+
+.skyweek-page .pill.pub {
+  color: var(--te);
+  border-color: color-mix(in srgb, var(--te) 45%, transparent);
+}
+
+.skyweek-page .stage {
+  position: relative;
+  padding: clamp(34px, 5vw, 60px) 0 clamp(26px, 3.5vw, 40px);
+  margin: 0 auto;
+  max-width: 1180px;
+}
+
+.skyweek-page h1 {
+  position: relative;
+  z-index: 2;
+  margin: 0 auto;
+  width: min(100%, 760px);
+  line-height: 0;
+  filter: drop-shadow(0 0 16px var(--glow));
+  animation: swk-rise 2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.skyweek-page h1 .lg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.skyweek-page .lg path {
+  fill: url(#hg);
+  stroke: url(#hg);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  .skyweek-page .lg path {
+    stroke-width: 2.6;
+  }
+}
+
+@keyframes swk-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes swk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    filter: blur(10px) drop-shadow(0 0 0 transparent);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0) drop-shadow(0 0 16px var(--glow));
+  }
+}
+
+.skyweek-page .covw {
+  margin-top: 4px;
+}
+
+.skyweek-page .covl {
+  font-size: 15px;
+  color: var(--mut);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding-left: 0.22em;
+}
+
+.skyweek-page .cov {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.4vw, 28px);
+  margin-top: 12px;
+}
+
+.skyweek-page .covd {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px clamp(10px, 1.8vw, 20px);
+}
+
+.skyweek-page .cg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.skyweek-page .cg small {
+  font-size: 13px;
+  color: var(--mut);
+  font-weight: 600;
+}
+
+.skyweek-page .cy {
+  margin-left: calc(6px - clamp(10px, 1.8vw, 20px));
+}
+
+.skyweek-page .tiles {
+  display: flex;
+  gap: 6px;
+  perspective: 600px;
+}
+
+.skyweek-page .fl {
+  position: relative;
+  display: inline-block;
+  min-width: 1.55em;
+  padding: 0.08em 0.26em;
+  font-weight: 800;
+  font-size: clamp(30px, 5vw, 62px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  border-radius: 0.17em;
+  background: var(--tile);
+  border: 1px solid var(--cb);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18), inset 0 1px 0 var(--hl);
+  color: var(--ink);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+
+.skyweek-page .fl::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--seam);
+  pointer-events: none;
+}
+
+.skyweek-page .fl b {
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--ga), var(--gb) 25%, var(--gc) 50%, var(--gd) 75%, var(--ga));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: swk-flow 14s linear infinite;
+}
+
+.skyweek-page .fl.tick {
+  animation: swk-tick 0.08s linear;
+}
+
+.skyweek-page .fl.land {
+  animation: swk-land 0.55s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+@keyframes swk-tick {
+  from {
+    transform: rotateX(-55deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes swk-land {
+  0% {
+    transform: rotateX(-95deg);
+  }
+  60% {
+    transform: rotateX(12deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.skyweek-page .to {
+  width: clamp(22px, 3vw, 40px);
+  height: 3px;
+  border-radius: 3px;
+  background: var(--grad);
+  margin-bottom: calc(clamp(30px, 5vw, 62px) * 0.6);
+}
+
+.skyweek-page .cvn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--cb);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink);
+  flex: none;
+  align-self: flex-end;
+  margin-bottom: calc(clamp(30px, 5vw, 62px) * 0.22);
+}
+
+.skyweek-page .cvn:hover {
+  border-color: var(--or);
+  color: var(--or);
+}
+
+.skyweek-page .cvn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.skyweek-page .cvn[disabled] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skyweek-page .gen {
+  margin-top: 16px;
+  font-size: 13.5px;
+  color: var(--mut);
+}
+
+.skyweek-page .gen b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.skyweek-page .intro {
+  font-size: 17px;
+  max-width: 68ch;
+  margin: 18px auto 0;
+}
+
+.skyweek-page .intro p {
+  margin: 0 0 0.7em;
+}
+
+.skyweek-page .banner {
+  text-align: left;
+  max-width: 760px;
+  margin: 14px auto 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--or) 50%, transparent);
+  background: color-mix(in srgb, var(--or) 9%, transparent);
+  font-size: 14px;
+}
+
+.skyweek-page .banner ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.skyweek-page .cd {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--cb);
+  text-align: left;
+}
+
+.skyweek-page .cd .t {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 20px;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+}
+
+.skyweek-page .cd small {
+  color: var(--mut);
+  display: block;
+  font-size: 12.5px;
+}
+
+/* featured bento */
+.skyweek-page .feat {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(170px, auto);
+  gap: 14px;
+  margin-top: 44px;
+  text-align: left;
+}
+
+.skyweek-page .fc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--cb);
+  background: var(--card);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s, background 0.3s;
+  width: 100%;
+  text-align: left;
+}
+
+.skyweek-page .fc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--c) 16%, transparent), transparent 65%);
+  pointer-events: none;
+}
+
+.skyweek-page .fc:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  box-shadow: var(--sh);
+  background: var(--cardh);
+}
+
+.skyweek-page .fc .fg {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 64px;
+  height: 64px;
+  transition: transform 0.6s;
+}
+
+.skyweek-page .fc:hover .fg {
+  transform: scale(1.08) rotate(-6deg);
+}
+
+.skyweek-page .ft {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skyweek-page .fs {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--c);
+}
+
+.skyweek-page .ft b {
+  font-size: 17px;
+  line-height: 1.25;
+  padding-right: 8px;
+}
+
+.skyweek-page .fw {
+  font-size: 13px;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+.skyweek-page .fsum {
+  font-size: 15px;
+  color: color-mix(in srgb, var(--ink) 82%, var(--mut));
+  margin-top: 8px;
+  max-width: 46ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.skyweek-page .fsum p {
+  margin: 0;
+  display: inline;
+}
+
+.skyweek-page .fchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.skyweek-page .fc.lead {
+  padding: 26px;
+}
+
+.skyweek-page .fc.lead .fg {
+  width: min(36%, 150px);
+  height: auto;
+  aspect-ratio: 1;
+  top: 22px;
+  right: 22px;
+}
+
+.skyweek-page .fc.lead .sic {
+  stroke-width: 0.7;
+}
+
+.skyweek-page .fc .sic.fg {
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+
+.skyweek-page .fc.lead .fs {
+  font-size: 13.5px;
+}
+
+.skyweek-page .fc.lead .ft b {
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.15;
+}
+
+.skyweek-page .fc.lead .fw {
+  font-size: 14.5px;
+}
+
+.skyweek-page .fc.c2 {
+  grid-column: span 2;
+}
+
+.skyweek-page .fc.c4 {
+  grid-column: 1/-1;
+}
+
+.skyweek-page .fc.r2 {
+  grid-row: span 2;
+}
+
+.skyweek-page .fc.c2:not(.lead) .ft,
+.skyweek-page .fc.c4:not(.lead) .ft {
+  padding-right: 70px;
+}
+
+.skyweek-page .fc:not(.lead) .ft {
+  margin-top: 66px;
+}
+
+/* jump nav: floating capsule */
+.skyweek-page .jump {
+  position: relative;
+  z-index: 20;
+  padding: 0 max(4vw, 16px);
+  margin-top: 8px;
+  pointer-events: none;
+}
+
+.skyweek-page .jbox {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  pointer-events: auto;
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid var(--cb);
+  box-shadow: 0 14px 40px -18px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--hl);
+  overflow: hidden;
+}
+
+.skyweek-page .jtrack {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  --ml: 0px;
+  --mr: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%);
+}
+
+.skyweek-page .jtrack::-webkit-scrollbar {
+  display: none;
+}
+
+.skyweek-page .jtrack a {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mut);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.35s;
+}
+
+.skyweek-page .jtrack a:hover {
+  color: var(--ink);
+}
+
+.skyweek-page .jtrack a.on {
+  color: #fff;
+}
+
+.skyweek-page .jind {
+  position: absolute;
+  z-index: 0;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--grad);
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--or) 70%, transparent);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.3, 0.85, 0.3, 1), width 0.5s cubic-bezier(0.3, 0.85, 0.3, 1), opacity 0.3s;
+}
+
+.skyweek-page .jprog {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--grad);
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .skyweek-page .jump {
+    padding: 0 12px;
+  }
+  .skyweek-page .jbox {
+    width: 100%;
+  }
+  .skyweek-page .jtrack a {
+    padding: 9px 14px;
+    font-size: 13.5px;
+  }
+}
+
+/* bands */
+.skyweek-page .band {
+  padding: clamp(34px, 5vw, 64px) 0 0;
+}
+
+.skyweek-page .band.sec {
+  padding-top: clamp(60px, 8vw, 104px);
+}
+
+.skyweek-page .divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 clamp(26px, 3.6vw, 42px);
+  color: var(--c);
+}
+
+.skyweek-page .divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 60%, transparent));
+}
+
+.skyweek-page .divider span:last-child {
+  background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--c) 60%, transparent));
+}
+
+.skyweek-page .divider svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  animation: swk-dtw 4s ease-in-out infinite;
+}
+
+@keyframes swk-dtw {
+  50% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+}
+
+.skyweek-page .sh {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 22px);
+  flex-wrap: wrap;
+  margin-bottom: clamp(20px, 2.6vw, 30px);
+}
+
+.skyweek-page .sh h2 {
+  margin: 0;
+  font-size: clamp(32px, 4.6vw, 50px);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.skyweek-page .sh p {
+  margin: 6px 0 0;
+  color: var(--mut);
+  max-width: 70ch;
+  font-size: 16.5px;
+}
+
+.skyweek-page .sh .n {
+  margin-left: auto;
+  align-self: flex-end;
+}
+
+.skyweek-page .sic {
+  width: clamp(50px, 5.6vw, 68px);
+  height: clamp(50px, 5.6vw, 68px);
+  flex: none;
+  color: color-mix(in srgb, var(--ink) 86%, transparent);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skyweek-page .sic .d {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.15s;
+}
+
+.skyweek-page .in .sic .d {
+  stroke-dashoffset: 0;
+}
+
+.skyweek-page .sic .o {
+  fill: var(--or);
+  stroke: none;
+}
+
+.skyweek-page .sic .t {
+  fill: var(--te);
+  stroke: none;
+}
+
+.skyweek-page .sic .so {
+  stroke: var(--or);
+}
+
+.skyweek-page .sic .st {
+  stroke: var(--te);
+}
+
+.skyweek-page .sic .dim {
+  opacity: 0.4;
+}
+
+.skyweek-page .a-tw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: swk-tw 3.2s ease-in-out infinite;
+}
+
+.skyweek-page .a-seq {
+  animation: swk-seq 2.8s ease-in-out infinite;
+}
+
+.skyweek-page .a-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: swk-glow 2.6s ease-in-out infinite;
+}
+
+.skyweek-page .a-streak {
+  stroke-dasharray: 0.34 1;
+  animation: swk-streak 2.6s linear infinite;
+}
+
+@keyframes swk-tw {
+  50% {
+    transform: scale(0.6) rotate(45deg);
+    opacity: 0.55;
+  }
+}
+
+@keyframes swk-seq {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes swk-glow {
+  50% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes swk-streak {
+  from {
+    stroke-dashoffset: 1.34;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* day strip */
+.skyweek-page .dsl {
+  position: relative;
+}
+
+.skyweek-page .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.skyweek-page .day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 14px 12px;
+  min-height: 136px;
+  border-radius: 18px;
+  border: 1.5px solid var(--cb);
+  background: var(--card);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.25s, box-shadow 0.3s, transform 0.25s, background 0.25s;
+}
+
+@media (hover: hover) {
+  .skyweek-page .day:hover {
+    border-color: color-mix(in srgb, var(--or) 50%, transparent);
+    transform: translateY(-2px);
+  }
+}
+
+.skyweek-page .day[aria-selected="true"] {
+  background: linear-gradient(var(--solid), var(--solid)) padding-box, var(--grad) border-box;
+  border-color: transparent;
+  box-shadow: 0 16px 36px -14px color-mix(in srgb, var(--or) 55%, transparent);
+}
+
+.skyweek-page .dtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.skyweek-page .day .dw {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mut);
+}
+
+.skyweek-page .day .today {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--te) 16%, transparent);
+  color: var(--te);
+  white-space: nowrap;
+}
+
+.skyweek-page .day .dn {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.skyweek-page .day[aria-selected="true"] .dn {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.skyweek-page .day .mo {
+  font-size: 12.5px;
+  color: var(--mut);
+  font-weight: 600;
+}
+
+.skyweek-page .dfoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.skyweek-page .day .dots {
+  display: flex;
+  gap: 4px;
+}
+
+.skyweek-page .day .dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.skyweek-page .day .dc {
+  font-size: 12px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+
+.skyweek-page .dind {
+  display: none;
+}
+
+.skyweek-page .days::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .skyweek-page .days {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    scrollbar-width: none;
+    padding: 8px 2px 18px;
+    margin: -8px -2px 0;
+    --ml: 0px;
+    --mr: 56px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--ml), #000 calc(100% - var(--mr)), transparent 100%);
+  }
+  .skyweek-page .day {
+    flex: 0 0 calc((100% - 30px) / 4.4);
+    scroll-snap-align: start;
+  }
+  .skyweek-page .day:hover {
+    transform: none;
+  }
+  .skyweek-page .day[aria-selected="true"] {
+    box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--or) 60%, transparent);
+  }
+  .skyweek-page .dind {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .skyweek-page .dind button {
+    width: 16px;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: var(--cb);
+    cursor: pointer;
+    transition: width 0.3s, background 0.3s;
+    position: relative;
+  }
+  .skyweek-page .dind button::before {
+    content: "";
+    position: absolute;
+    inset: -10px -3px;
+  }
+  .skyweek-page .dind button.on {
+    width: 30px;
+    background: var(--grad);
+  }
+}
+
+@media (max-width: 600px) {
+  .skyweek-page .day {
+    flex-basis: calc((100% - 20px) / 2.4);
+    min-height: 128px;
+  }
+  .skyweek-page .day .dn {
+    font-size: 34px;
+  }
+}
+
+.skyweek-page .dpanel {
+  margin-top: 14px;
+  padding: 18px clamp(16px, 2.5vw, 26px);
+  border-radius: var(--r);
+  border: 1px solid var(--cb);
+  background: var(--card);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+  animation: swk-fade 0.35s;
+}
+
+.skyweek-page .dpanel h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.skyweek-page .dpanel .nt {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 14.5px;
+  color: var(--mut);
+}
+
+.skyweek-page .dpanel .nt svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--or);
+  margin-top: 3px;
+}
+
+.skyweek-page .dlist {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.skyweek-page .dli {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--cb);
+  background: var(--bg2);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.skyweek-page .dli:hover {
+  border-color: var(--or);
+}
+
+.skyweek-page .dli svg {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+
+.skyweek-page .dli b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.skyweek-page .dli span {
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.skyweek-page .empty {
+  color: var(--mut);
+  font-size: 14.5px;
+  padding: 10px 0;
+}
+
+@keyframes swk-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* cards */
+.skyweek-page .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+.skyweek-page .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 18px;
+  border-radius: var(--r);
+  border: 1px solid var(--cb);
+  background: var(--card);
+  cursor: pointer;
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s, background 0.3s;
+  overflow: hidden;
+  width: 100%;
+}
+
+.skyweek-page .card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--c) 14%, transparent), transparent 60%);
+  pointer-events: none;
+}
+
+.skyweek-page .card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  box-shadow: var(--sh);
+  background: var(--cardh);
+}
+
+.skyweek-page .ctop {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+}
+
+.skyweek-page .ctop svg.gl {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  transition: transform 0.5s;
+}
+
+.skyweek-page .card:hover svg.gl {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.skyweek-page .when {
+  font-size: 13px;
+  color: var(--mut);
+  font-weight: 600;
+}
+
+.skyweek-page .when b {
+  color: var(--c);
+  font-weight: 800;
+}
+
+.skyweek-page .card h3 {
+  margin: 2px 0 0;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.skyweek-page .sum {
+  position: relative;
+  margin: 12px 0 14px;
+  font-size: 15px;
+  color: color-mix(in srgb, var(--ink) 82%, var(--mut));
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.skyweek-page .sum p {
+  margin: 0;
+  display: inline;
+}
+
+.skyweek-page .meta {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--cb);
+  font-size: 13.5px;
+  margin-top: auto;
+}
+
+.skyweek-page .meta dt {
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.skyweek-page .meta dd {
+  margin: 1px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.skyweek-page .meta .full {
+  grid-column: 1/-1;
+}
+
+.skyweek-page .eq {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.skyweek-page .eq span {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.skyweek-page .eq svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skyweek-page .mm {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.skyweek-page .mm i {
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--chip);
+  border: 1px solid var(--cb);
+}
+
+.skyweek-page .mm i.on {
+  background: var(--or);
+  border-color: transparent;
+}
+
+.skyweek-page .mm em {
+  font-style: normal;
+  margin-left: 6px;
+}
+
+.skyweek-page .cfoot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  gap: 8px;
+}
+
+.skyweek-page .vb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.skyweek-page .vb.verified {
+  color: var(--te);
+  background: color-mix(in srgb, var(--te) 13%, transparent);
+}
+
+.skyweek-page .vb.forecast {
+  color: var(--or);
+  background: color-mix(in srgb, var(--or) 13%, transparent);
+}
+
+.skyweek-page .vb.provisional,
+.skyweek-page .vb.not_recommended {
+  color: #d6455d;
+  background: rgba(214, 69, 93, 0.12);
+}
+
+.skyweek-page .more {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.skyweek-page .more svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.25s;
+}
+
+.skyweek-page .card:hover .more svg {
+  transform: translateX(4px);
+}
+
+@media (min-width: 900px) {
+  .skyweek-page .card.wide {
+    grid-column: 1/-1;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas: "top meta" "sum meta" "foot meta";
+    gap: 0 32px;
+    align-items: start;
+  }
+  .skyweek-page .card.wide .ctop {
+    grid-area: top;
+  }
+  .skyweek-page .card.wide .sum {
+    grid-area: sum;
+    -webkit-line-clamp: 4;
+  }
+  .skyweek-page .card.wide .cfoot {
+    grid-area: foot;
+  }
+  .skyweek-page .card.wide .meta {
+    grid-area: meta;
+    border-top: 0;
+    border-left: 1px solid var(--cb);
+    padding: 4px 0 4px 28px;
+    margin: 0;
+    align-self: stretch;
+    align-content: center;
+  }
+}
+
+.skyweek-page .quiet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  border: 1px dashed var(--cb);
+  color: var(--mut);
+  font-size: 14.5px;
+}
+
+.skyweek-page .quiet .pill {
+  font-weight: 600;
+  color: var(--mut);
+}
+
+/* drawer */
+.skyweek-page .scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 5, 12, 0.55);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.skyweek-page .scrim.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.skyweek-page .drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(560px, 100%);
+  z-index: 61;
+  background: var(--bg);
+  border-left: 1px solid var(--cb);
+  transform: translateX(102%);
+  visibility: hidden;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.4s;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--sh);
+}
+
+.skyweek-page .drawer.on {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.skyweek-page .dhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--cb);
+}
+
+.skyweek-page .dhead .grab {
+  display: none;
+}
+
+.skyweek-page .x {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--cb);
+  background: var(--chip);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+}
+
+.skyweek-page .x svg {
+  width: 18px;
+  height: 18px;
+}
+
+.skyweek-page .dbody {
+  overflow-y: auto;
+  padding: 22px clamp(18px, 3vw, 28px) 40px;
+}
+
+.skyweek-page .dhero {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.skyweek-page .dhero svg {
+  width: 88px;
+  height: 88px;
+  flex: none;
+}
+
+.skyweek-page .dhero h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.15;
+}
+
+.skyweek-page .dhero .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.skyweek-page .blk {
+  margin-top: 24px;
+}
+
+.skyweek-page .blk h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--mut);
+  font-weight: 700;
+}
+
+.skyweek-page .blk p {
+  margin: 0 0 0.7em;
+}
+
+.skyweek-page .tl {
+  display: grid;
+  gap: 8px;
+}
+
+.skyweek-page .tl div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--cb);
+  flex-wrap: wrap;
+}
+
+.skyweek-page .tl b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.skyweek-page .tl span {
+  color: var(--mut);
+  font-size: 14px;
+}
+
+.skyweek-page .kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.skyweek-page .kv div {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--cb);
+}
+
+.skyweek-page .kv dt {
+  font-size: 12px;
+  color: var(--mut);
+  font-weight: 600;
+}
+
+.skyweek-page .kv dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.skyweek-page .src {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.skyweek-page .src li {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--cb);
+  background: var(--card);
+  font-size: 14px;
+}
+
+.skyweek-page .src a {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.skyweek-page .src span {
+  display: block;
+  color: var(--mut);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.skyweek-page .note {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border-left: 3px solid var(--or);
+  background: color-mix(in srgb, var(--or) 8%, transparent);
+  font-size: 14.5px;
+}
+
+/* loader / empty state */
+.skyweek-page .loader {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 40px 16px;
+}
+
+.skyweek-page .empty-state {
+  max-width: 520px;
+  padding: 34px;
+  border-radius: 24px;
+  border: 1px solid var(--cb);
+  background: var(--card);
+}
+
+.skyweek-page .empty-state h2 {
+  margin: 0 0 8px;
+}
+
+.skyweek-page .empty-state p {
+  color: var(--mut);
+  margin: 0 0 18px;
+}
+
+.skyweek-page .back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--grad);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.skyweek-page .rv {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s, transform 0.7s;
+}
+
+.skyweek-page .rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+.skyweek-page .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 900px) {
+  .skyweek-page .dpanel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .skyweek-page .drawer {
+    top: auto;
+    width: 100%;
+    height: 90vh;
+    border-left: 0;
+    border-top: 1px solid var(--cb);
+    border-radius: 22px 22px 0 0;
+    transform: translateY(102%);
+  }
+  .skyweek-page .dhead .grab {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 44px;
+    height: 5px;
+    margin-left: -22px;
+    border-radius: 9px;
+    background: var(--cb);
+  }
+  .skyweek-page .dhead {
+    position: relative;
+    padding-top: 20px;
+  }
+  .skyweek-page .kv {
+    grid-template-columns: 1fr;
+  }
+  .skyweek-page .feat {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(150px, auto);
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .skyweek-page .fc {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .skyweek-page .fc .fg {
+    width: 42px;
+    height: 42px;
+    top: 12px;
+    right: 12px;
+  }
+  .skyweek-page .ft b {
+    font-size: 15px;
+  }
+  .skyweek-page .fw {
+    font-size: 12.5px;
+  }
+  .skyweek-page .fc.c2,
+  .skyweek-page .fc.c4 {
+    grid-column: 1/-1;
+  }
+  .skyweek-page .fc.r2 {
+    grid-row: auto;
+  }
+  .skyweek-page .fc.lead {
+    padding: 20px;
+    min-height: 250px;
+  }
+  .skyweek-page .fc.lead .fg {
+    width: 96px;
+  }
+  .skyweek-page .fl {
+    font-size: 25px;
+  }
+  .skyweek-page .to {
+    margin-bottom: 15px;
+    width: 18px;
+  }
+  .skyweek-page .covd {
+    gap: 10px 10px;
+  }
+  .skyweek-page .cy {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .skyweek-page .cy small {
+    display: none;
+  }
+  .skyweek-page .fc:not(.lead) .ft {
+    margin-top: 46px;
+  }
+  .skyweek-page .fc.lead .fg {
+    width: 72px;
+    top: 16px;
+    right: 16px;
+  }
+  .skyweek-page .fc.lead .fs,
+  .skyweek-page .fc.lead .ft b {
+    padding-right: 80px;
+  }
+  .skyweek-page .cov {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+  }
+  .skyweek-page .covd {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .skyweek-page .cvn {
+    order: 2;
+    align-self: center;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skyweek-page .rv {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .skyweek-page .card,
+  .skyweek-page .fc,
+  .skyweek-page .day,
+  .skyweek-page .drawer,
+  .skyweek-page .scrim {
+    transition: none;
+  }
+  .skyweek-page .sic .d {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .skyweek-page .dpanel {
+    animation: none;
+  }
+}

@@ -1,0 +1,1313 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Zwosmos Eclipse Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wdth,wght@62.5..100,500..800&family=Noto+Sans+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: simulator-first one-screen app. The 3D stage takes all the space it can; tools stack
+   top-right, eyepiece in a corner, timeline along the bottom. Data lives in a tabbed rail on
+   desktop and a pull-up sheet on phones. Deliberately dark single theme: a night-sky instrument. */
+:root{
+  color-scheme: dark;
+  --bg:#04050c;
+  --panel:rgba(11,13,27,.68);
+  --panel-solid:#0b0d1d;
+  --line:rgba(176,186,255,.13);
+  --line-2:rgba(176,186,255,.26);
+  --fg:#eef0fa;
+  --muted:#a2a8c8;
+  --dim:#717899;
+  --accent:#ffb547;
+  --accent-ink:#1d1305;
+  --pen:#7ea9ff;
+  --umbra:#ff6b42;
+  --copper:#d8673a;
+  --good:#62d6a0;
+  --display:"Noto Sans Display","Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Noto Sans Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:14px;
+  --tool:38px;
+  --obs:212px;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 340px}
+
+/* Header */
+.bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(12,14,30,.97),rgba(6,7,16,.92));position:relative;z-index:7;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.brand .title{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:20px;letter-spacing:.02em;line-height:1.05;white-space:nowrap}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);flex:none}
+.tab{border:0;background:transparent;padding:7px 16px;border-radius:999px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tab .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tab[data-m="solar"] .dot{background:radial-gradient(circle,#111 52%,var(--accent) 56%,transparent 76%)}
+.tab[data-m="lunar"] .dot{background:radial-gradient(circle at 40% 40%,#f2a07a,var(--copper) 60%,#5a1d0e)}
+.tab.on{background:var(--fg);color:#0b0c18}
+.tab .short{display:none}
+.bar-spacer{width:160px;flex:none}
+
+/* Stage */
+.stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+.viewport{position:absolute;inset:0;touch-action:none}
+.viewport canvas{display:block;width:100%;height:100%;touch-action:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(6,8,18,.62);border:1px solid var(--line-2);white-space:nowrap;color:var(--fg);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;gap:5px}
+.lbl.u{border-color:rgba(255,107,66,.6);color:#ffc2ad}
+.lbl.p{border-color:rgba(126,169,255,.6);color:#c8d9ff}
+.lbl.n{border-color:rgba(98,214,160,.55);color:#a6f0cc}
+.lbl.ph{font-size:10px;letter-spacing:.06em;color:var(--muted);background:rgba(6,8,18,.45);border-color:var(--line);padding:2px 7px 2px 4px}
+.lbl.ph svg{width:13px;height:13px;flex:none}
+.lbl.orb{text-transform:none;letter-spacing:.02em;font-weight:500;font-size:11px;color:#ffe2b8;border-color:rgba(255,217,160,.35);background:rgba(6,8,18,.45)}
+
+.glass{width:var(--tool);height:var(--tool);border-radius:12px;border:1px solid var(--line-2);background:rgba(8,10,22,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--fg);display:grid;place-items:center;padding:0;transition:color .2s,border-color .2s}
+.glass:hover,.glass.on{color:var(--accent);border-color:var(--accent)}
+.glass svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tools{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:8px;z-index:4}
+
+/* Eyepiece */
+.observer{position:absolute;left:14px;bottom:14px;z-index:4;padding:10px 10px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35);color:inherit;cursor:zoom-in;text-align:left}
+.ob-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.ob-title{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.badge{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.badge.on{color:var(--accent);border-color:rgba(255,181,71,.55)}
+.badge.off{color:#fff;border-color:#fff;background:rgba(255,255,255,.1)}
+#obCanvas{width:var(--obs);height:var(--obs);display:block;border-radius:50%}
+.observer.big{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:9;cursor:zoom-out;padding:14px}
+.observer.big #obCanvas{width:min(80vw,58vh,500px);height:min(80vw,58vh,500px)}
+.observer.big .ob-title{display:block}
+.scrim{position:absolute;inset:0;background:rgba(2,3,8,.62);z-index:8}
+
+/* Timeline */
+.timeline{position:absolute;left:calc(var(--obs) + 50px);right:14px;bottom:14px;padding:10px 14px;display:flex;align-items:center;gap:14px;z-index:4;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.play{width:42px;height:42px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.play svg{width:18px;height:18px;fill:currentColor}
+.tl-main{flex:1;min-width:0}
+.tl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tl-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tl-time{font-family:var(--mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.speed{width:44px;height:34px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);font-family:var(--mono);font-weight:600;font-size:13px;flex:none}
+.speed:hover{border-color:var(--accent);color:var(--accent)}
+.hint{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:12.5px;color:var(--muted);padding:6px 14px;border-radius:999px;background:rgba(6,8,18,.66);border:1px solid var(--line);white-space:nowrap;pointer-events:none;transition:opacity .6s;z-index:3}
+.hint b{color:var(--fg);font-weight:600}
+.hint.gone{opacity:0}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--pen),var(--accent))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--pen),var(--accent))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;margin-top:-7px;box-shadow:0 0 0 4px rgba(255,181,71,.25)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,181,71,.25)}
+
+/* Side rail / sheet */
+.side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:radial-gradient(120% 50% at 100% 0%,rgba(255,181,71,.07),transparent 60%),linear-gradient(180deg,#070817,#05060e)}
+.peek{display:none}
+.side-tabs{display:flex;gap:4px;margin:12px 14px 0;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);flex:none}
+.stab{flex:1;border:0;background:transparent;padding:7px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
+.stab.on{background:rgba(255,181,71,.15);color:var(--accent)}
+.panes{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 16px;overscroll-behavior:contain}
+.pane{display:flex;flex-direction:column;gap:12px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:8px}
+.card p{margin:0;color:#d4d7ea;font-size:13.5px;line-height:1.6}
+.status{background:linear-gradient(160deg,rgba(255,181,71,.10),rgba(126,169,255,.05) 60%,rgba(255,255,255,.02));border-color:var(--line-2);position:relative;overflow:hidden}
+.status::before{content:"";position:absolute;right:-46px;top:-46px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#05060c 44%,rgba(255,200,120,.65) 47%,rgba(255,170,70,.18) 58%,transparent 72%);opacity:.6;pointer-events:none}
+.status.lunar::before{background:radial-gradient(circle at 45% 45%,#e48a5f,#a3401c 52%,rgba(160,60,30,.25) 62%,transparent 72%)}
+.etype{margin:0;font-family:var(--display);font-stretch:72%;font-weight:800;font-size:30px;line-height:1;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;position:relative}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+.pill.t-total{border-color:#fff;color:#fff;background:rgba(255,255,255,.08)}
+.pill.t-annular{border-color:var(--accent);color:var(--accent)}
+.pill.t-partial{border-color:rgba(255,181,71,.6);color:#ffd28f}
+.pill.t-lt{border-color:var(--copper);color:#ffb08e;background:rgba(216,103,58,.14)}
+.pill.t-pen{border-color:var(--pen);color:#c8d9ff}
+.pill.season{border-color:var(--good);color:var(--good)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:6px 0 0}
+.stats div{min-width:0}
+.stats dt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.stats dd{margin:0;font-family:var(--mono);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;border-radius:4px;background:linear-gradient(90deg,var(--pen),var(--accent));transition:width .15s}
+.meter.locked i{background:linear-gradient(90deg,var(--accent),#fff)}
+.note{font-size:12.5px!important;color:var(--muted)!important}
+.safety{border-color:rgba(255,107,66,.45);background:linear-gradient(160deg,rgba(255,107,66,.10),rgba(255,107,66,.02))}
+.safety .eyebrow{color:#ffab92}
+
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;min-height:30px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .track{width:34px;height:20px;border-radius:10px;background:rgba(255,255,255,.12);position:relative;flex:none;transition:background .2s}
+.sw .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#cfd3ea;transition:transform .2s}
+.sw input:checked + .track{background:var(--accent)}
+.sw input:checked + .track::after{transform:translateX(14px);background:#fff}
+.sw input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+.sw small{color:var(--dim);font-size:11.5px;margin-left:auto}
+.tb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.seg{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.seg button{border:0;background:transparent;padding:6px 11px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:rgba(255,181,71,.16);color:var(--accent)}
+.dist .v{font-family:var(--mono);color:var(--fg);font-size:12px}
+.dist .ends{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.legend i{width:22px;height:4px;border-radius:2px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line-2);background:rgba(255,255,255,.03);padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.ghost{border:0;background:transparent;color:var(--accent);font-size:12.5px;font-weight:600;padding:2px 0}
+.lesson .step-n{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.lesson h3{margin:0;font-family:var(--display);font-stretch:80%;font-weight:700;font-size:19px;text-wrap:balance}
+.dots{display:flex;gap:5px}
+.dots i{width:18px;height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
+.dots i.on{background:var(--accent)}
+.lesson-nav{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-2);background:rgba(255,255,255,.04);padding:8px 14px;border-radius:10px;font-weight:600;font-size:13px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.quiz-btn{border:1px dashed var(--line-2);background:transparent;border-radius:var(--r);padding:14px;font-weight:700;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.quiz-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Quiz */
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(2,3,8,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.qbox{width:min(540px,100%);background:var(--panel-solid);border:1px solid var(--line-2);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;max-height:calc(100% - 32px);overflow:auto}
+.qbox h3{margin:0;font-family:var(--display);font-stretch:85%;font-weight:700;font-size:21px;line-height:1.25;text-wrap:balance}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1px solid var(--line-2);background:rgba(255,255,255,.03);padding:11px 14px;border-radius:12px;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:rgba(98,214,160,.12)}
+.opt.wrong{border-color:var(--umbra);background:rgba(255,107,66,.1)}
+.opt:disabled{cursor:default}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qexp{font-size:13px;color:var(--muted);margin:0}
+.score{font-family:var(--display);font-stretch:70%;font-weight:800;font-size:56px;line-height:1;color:var(--accent)}
+
+#loader{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:var(--bg);transition:opacity .6s}
+#loader.done{opacity:0;pointer-events:none}
+.ld{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--muted);font-size:13px;letter-spacing:.06em;text-align:center;padding:0 24px}
+.ld .ring{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#04050c 50%,rgba(255,200,120,.9) 54%,rgba(255,160,60,.25) 64%,transparent 74%);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);filter:brightness(1.3)}}
+
+/* Mid widths */
+@media (max-width:1180px) and (min-width:901px){
+  #app{grid-template-columns:minmax(0,1fr) 300px}
+  :root{--obs:180px}
+  .etype{font-size:26px}
+  .bar-spacer{display:none}
+}
+/* Short screens (landscape phones, small laptops) */
+@media (max-height:620px){
+  :root{--obs:112px;--tool:34px}
+  .observer{padding:6px 6px 5px;gap:4px}
+  .observer .ob-head{justify-content:center}
+  .ob-title{display:none}
+  .timeline{padding:6px 10px;gap:10px}
+  .play{width:36px;height:36px}
+  .tl-label{display:none}
+  .tools{gap:6px;top:10px;right:10px}
+  .hint{display:none}
+}
+/* Phones and narrow tablets: stage fills the screen, info in a pull-up sheet */
+@media (max-width:900px){
+  :root{--obs:96px;--tool:36px}
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  .bar{padding:8px 12px;gap:10px}
+  .bar-spacer{display:none}
+  .brand .eyebrow{display:none}
+  .brand .title{font-size:18px}
+  .tab{padding:6px 12px;gap:6px;font-size:13px}
+  .tab .long{display:none}
+  .tab .short{display:inline}
+  .tools{top:10px;right:10px;gap:6px}
+  .observer{top:auto;left:10px;bottom:84px;padding:5px 5px 6px;gap:4px;border-radius:16px}
+  .observer .ob-head{justify-content:center}
+  .ob-title{display:none}
+  .badge{font-size:9.5px;padding:1px 6px}
+  .observer.big .ob-head{justify-content:space-between}
+  .timeline{left:10px;right:10px;bottom:22px;padding:7px 10px;gap:10px}
+  .play{width:38px;height:38px}
+  .tl-label{display:none}
+  .tl-time{font-size:13px}
+  .hint{top:10px;bottom:auto;left:12px;right:58px;transform:none;font-size:11.5px;white-space:normal;text-align:center;border-radius:12px}
+  .side{border-left:0;border-top:1px solid var(--line-2);border-radius:18px 18px 0 0;margin-top:-14px;position:relative;z-index:6;background:var(--panel-solid);box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+  .peek{display:flex;flex-direction:column;align-items:stretch;gap:6px;border:0;background:transparent;padding:8px 16px 10px;width:100%;text-align:left}
+  .grab{width:40px;height:4px;border-radius:2px;background:var(--line-2);align-self:center}
+  .peek-row{display:flex;align-items:center;gap:10px;min-width:0}
+  .peek-dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--dim)}
+  .peek-type{font-family:var(--display);font-stretch:78%;font-weight:800;font-size:17px;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .peek-stat{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+  .peek-chev{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+  .side.open .peek-chev{transform:rotate(180deg)}
+  .side-tabs{margin:0 12px}
+  .side:not(.open) .side-tabs,.side:not(.open) .panes{display:none}
+  .side.open .panes{flex:none;max-height:min(38vh,380px);max-height:min(38dvh,380px);padding:12px 12px 16px}
+  .etype{font-size:24px}
+  .status::before{width:110px;height:110px;right:-38px;top:-38px}
+}
+@media (max-width:900px) and (max-height:620px){
+  .timeline{bottom:20px}
+  .observer{bottom:74px}
+  .side.open .panes{max-height:50vh;max-height:50dvh}
+  .peek{padding:6px 16px 8px;gap:4px}
+}
+@media (max-width:380px){
+  .brand svg{width:28px;height:28px}
+  .brand .title{font-size:16px}
+  .tab{padding:6px 10px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+
+<div id="app">
+  <header class="bar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <defs><radialGradient id="bg1" cx="50%" cy="50%" r="50%"><stop offset="55%" stop-color="#ffb547" stop-opacity="0"/><stop offset="62%" stop-color="#ffd38a"/><stop offset="100%" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="20" cy="20" r="19" fill="url(#bg1)"/>
+        <circle cx="20" cy="20" r="11.4" fill="#05060c"/>
+        <circle cx="26.5" cy="12" r="1.6" fill="#fff"/>
+      </svg>
+      <div><div class="eyebrow">Zwosmos</div><div class="title">Eclipse Lab</div></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Eclipse type">
+      <button class="tab on" role="tab" aria-selected="true" data-m="solar"><span class="dot"></span><span class="long">Solar eclipse</span><span class="short">Solar</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-m="lunar"><span class="dot"></span><span class="long">Lunar eclipse</span><span class="short">Lunar</span></button>
+    </nav>
+    <div class="bar-spacer" aria-hidden="true"></div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="viewport" id="viewport">
+      <div class="labels" id="labels"></div>
+    </div>
+
+    <div class="tools" id="tools">
+      <button class="glass" id="fsBtn" aria-label="Full screen" title="Full screen" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="glass" id="zoomIn" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="glass" id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button class="glass" id="zoomFit" aria-label="Fit to screen" title="Fit to screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      <button class="glass" id="focusBtn" aria-label="Focus on Earth and Moon" title="Focus on Earth and Moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M2.5 12a9.5 4.2 0 1 0 19 0a9.5 4.2 0 1 0-19 0"/><path d="M19 7.2a1.4 1.4 0 1 0 0.01 0" style="fill:currentColor;stroke:none"/></svg></button>
+    </div>
+
+    <div class="scrim" id="scrim" hidden></div>
+    <button class="observer" id="observer" aria-label="View from Earth. Tap to enlarge.">
+      <span class="ob-head"><span class="ob-title">View from Earth</span><span class="badge on" id="obBadge">Solar filter on</span></span>
+      <canvas id="obCanvas" width="472" height="472"></canvas>
+    </button>
+
+    <div class="hint" id="hint"></div>
+
+    <div class="timeline" id="timeline">
+      <button class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+      <div class="tl-main">
+        <div class="tl-top"><span class="tl-label">Time from greatest eclipse</span><span class="tl-time" id="tlTime">0h 00m</span></div>
+        <input type="range" id="scrub" min="-30" max="30" step="0.05" value="0" aria-label="Eclipse timeline">
+      </div>
+      <button class="speed" id="speedBtn" aria-label="Playback speed">1×</button>
+    </div>
+  </main>
+
+  <aside class="side" id="side">
+    <button class="peek" id="peek" aria-expanded="false" aria-controls="panes">
+      <span class="grab" aria-hidden="true"></span>
+      <span class="peek-row">
+        <span class="peek-dot" id="peekDot"></span>
+        <span class="peek-type" id="peekType">Total solar eclipse</span>
+        <span class="peek-stat" id="peekStat"></span>
+        <svg class="peek-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+      </span>
+    </button>
+    <div class="side-tabs" role="tablist" aria-label="Panel">
+      <button class="stab on" role="tab" data-p="live" aria-selected="true">Live</button>
+      <button class="stab" role="tab" data-p="controls" aria-selected="false">Controls</button>
+      <button class="stab" role="tab" data-p="learn" aria-selected="false">Learn</button>
+    </div>
+    <div class="panes" id="panes">
+      <div class="pane" id="pane-live">
+        <section class="card status" id="statusCard">
+          <div class="eyebrow" style="position:relative">Eclipse status</div>
+          <h2 class="etype" id="eType">Total solar eclipse</h2>
+          <div class="pills" id="ePills"></div>
+          <dl class="stats">
+            <div><dt id="s1l">Magnitude</dt><dd id="s1v">—</dd></div>
+            <div><dt id="s2l">Sun covered</dt><dd id="s2v">—</dd></div>
+            <div><dt id="s3l">Moon vs Sun size</dt><dd id="s3v">—</dd></div>
+            <div><dt id="s4l">Moon phase</dt><dd id="s4v">—</dd></div>
+          </dl>
+        </section>
+        <section class="card">
+          <div class="row-head"><span class="eyebrow">Alignment</span><span class="mono" id="alPct">100%</span></div>
+          <div class="meter" id="alMeter"><i id="alBar"></i></div>
+          <p class="note" id="alNote"></p>
+        </section>
+        <section class="card">
+          <div class="eyebrow">What's happening</div>
+          <p id="explain"></p>
+        </section>
+        <section class="card safety" id="safetyCard">
+          <div class="eyebrow">Eye safety</div>
+          <p>Never look at the Sun directly, or through binoculars, a camera or a telescope, without a proper solar filter. Use certified eclipse glasses (ISO 12312-2) or a pinhole projector. Taking the filter off is safe only during totality, and only while totality lasts.</p>
+        </section>
+      </div>
+
+      <div class="pane" id="pane-controls" hidden>
+        <section class="card">
+          <div class="eyebrow">Quick setups</div>
+          <div class="chips" id="presets"></div>
+        </section>
+        <section class="card">
+          <label class="sw"><input type="checkbox" id="tiltT" checked><span class="track"></span><span>Tilt of the Moon's orbit</span><small>5.1°</small></label>
+          <label class="sw"><input type="checkbox" id="snapT" checked><span class="track"></span><span>Snap to alignment</span></label>
+          <label class="sw"><input type="checkbox" id="labelT" checked><span class="track"></span><span>Labels</span></label>
+          <label class="sw"><input type="checkbox" id="rayT"><span class="track"></span><span>Light rays</span></label>
+        </section>
+        <section class="card">
+          <div class="tb-row"><span>View</span><div class="seg" id="focusSeg"><button data-f="system" class="on">Sun, Earth &amp; Moon</button><button data-f="earth">Earth &amp; Moon</button></div></div>
+          <div class="tb-row"><span>Graphics</span><div class="seg" id="qualSeg"><button data-q="high" class="on">High</button><button data-q="low">Low</button></div></div>
+          <div class="dist" id="distRow">
+            <div class="tb-row"><span>Moon distance</span><span class="v" id="distV">367,500 km</span></div>
+            <input type="range" id="distR" min="0" max="1" step="0.005" value="0.22" aria-label="Moon distance">
+            <div class="ends"><span>Perigee (closest)</span><span>Apogee (farthest)</span></div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="eyebrow">Reading the Moon's orbit</div>
+          <div class="legend">
+            <i style="background:linear-gradient(90deg,#ffd9a0,#ffb547)"></i><span>Moon above Earth's orbital plane</span>
+            <i style="background:linear-gradient(90deg,#7ea9ff,#a8c4ff)"></i><span>Moon below Earth's orbital plane</span>
+            <i style="background:var(--good)"></i><span>Nodes, where the Moon crosses the plane</span>
+            <i style="background:repeating-linear-gradient(90deg,var(--accent) 0 5px,transparent 5px 9px)"></i><span>Sun–Earth line, which glows when lined up</span>
+          </div>
+          <p class="note">Sizes, distances and the tilt are enlarged so they are easy to see. Earth and the Moon keep their true size ratio.</p>
+        </section>
+      </div>
+
+      <div class="pane" id="pane-learn" hidden>
+        <section class="card lesson">
+          <div class="row-head"><span class="eyebrow">Guided lesson</span><span class="step-n" id="stepN">Step 1 of 5</span></div>
+          <div class="dots" id="stepDots"></div>
+          <h3 id="stepT"></h3>
+          <p id="stepD"></p>
+          <div class="lesson-nav">
+            <button class="btn" id="stepPrev">Back</button>
+            <button class="btn primary" id="stepShow">Show me</button>
+            <button class="btn" id="stepNext">Next</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="row-head"><span class="eyebrow">Did you know</span><button class="ghost" id="factNext">Next fact</button></div>
+          <p id="factText"></p>
+        </section>
+        <button class="quiz-btn" id="quizBtn"><span>Test yourself</span><span class="mono" style="font-size:12px;color:var(--muted)">5 questions</span></button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="quiz" hidden>
+  <div class="qbox" role="dialog" aria-modal="true" aria-labelledby="qQ">
+    <div class="row-head"><span class="eyebrow" id="qHead">Question 1 of 5</span><button class="ghost" id="qClose">Close</button></div>
+    <h3 id="qQ"></h3>
+    <div class="opts" id="qOpts"></div>
+    <p class="qexp" id="qExp"></p>
+    <div class="qfoot"><span class="mono" id="qScore" style="color:var(--muted);font-size:12px"></span><button class="btn primary" id="qNext" disabled>Next</button></div>
+  </div>
+</div>
+
+<div id="loader"><div class="ld"><div class="ring"></div><span>Aligning the Sun, Earth and Moon…</span></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const loaderEl = $('#loader');
+if (!window.THREE || !THREE.OrbitControls) { loaderEl.querySelector('span').textContent = 'The 3D engine could not load. Check your connection and reload.'; return; }
+
+/* ---------------- Constants (schematic scale; Earth : Moon size ratio kept true) ---------------- */
+const V3 = THREE.Vector3, DEG = Math.PI/180;
+const SUN_R=6, ORBIT_R=26, EARTH_R=2.4, MOON_R=0.66;
+const LU=6.45, PK_S=0.22;           // Moon umbra length, Moon penumbra spread
+const LUE=34, PK_L=0.032;           // Earth umbra length, Earth penumbra spread
+const I_VIS=35*DEG;                 // drawn orbit tilt (real 5.1°)
+const UP=new V3(0,1,0), DOWN=new V3(0,-1,0);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+const mqMobile = matchMedia('(max-width: 900px)');
+
+const S = { mode:'solar', thetaE:180, offset:0, dist:0.22, tilt:true, tiltF:1, snap:true, labels:true, rays:false,
+  focus:'system', quality:'high', playing:false, speed:1, step:0, snapping:false, factI:0 };
+
+const wrap180 = a => ((a+180)%360+360)%360-180;
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const lerp = (a,b,t) => a+(b-a)*t;
+const rM = () => 8.4 + 1.0*S.dist;
+const RANGE = () => S.mode==='solar' ? 12 : 30;
+const baseAngle = () => S.mode==='solar' ? S.thetaE+180 : S.thetaE;
+const tiltAng = () => I_VIS*S.tiltF;
+function earthPos(out){ const a=S.thetaE*DEG; return out.set(ORBIT_R*Math.cos(a),0,ORBIT_R*Math.sin(a)); }
+function phiFromLon(lonDeg){ const p=lonDeg*DEG; return Math.atan2(Math.sin(p), Math.cos(p)*Math.cos(tiltAng())); }
+function orbitPoint(out,E,phi,r){ const i=tiltAng(); return out.set(E.x+r*Math.cos(phi), r*Math.sin(phi)*Math.sin(i), E.z+r*Math.sin(phi)*Math.cos(i)); }
+function moonPos(out,E,offset){ return orbitPoint(out,E,phiFromLon(baseAngle()+offset),rM()); }
+
+/* ---------------- Procedural noise for textures ---------------- */
+const PERM=new Uint8Array(512);
+(function(){ const p=[]; for(let i=0;i<256;i++)p[i]=i; let s=1337; const r=()=> (s=(s*16807)%2147483647)/2147483647;
+  for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1)); const t=p[i];p[i]=p[j];p[j]=t;} for(let i=0;i<512;i++)PERM[i]=p[i&255]; })();
+const fade=t=>t*t*t*(t*(t*6-15)+10);
+function grad(h,x,y,z){ h&=15; const u=h<8?x:y, v=h<4?y:(h===12||h===14?x:z); return ((h&1)?-u:u)+((h&2)?-v:v); }
+function perlin(x,y,z){
+  const fx=Math.floor(x),fy=Math.floor(y),fz=Math.floor(z); const X=fx&255,Y=fy&255,Z=fz&255; x-=fx;y-=fy;z-=fz;
+  const u=fade(x),v=fade(y),w=fade(z); const A=PERM[X]+Y,AA=PERM[A]+Z,AB=PERM[A+1]+Z,B=PERM[X+1]+Y,BA=PERM[B]+Z,BB=PERM[B+1]+Z;
+  return lerp(lerp(lerp(grad(PERM[AA],x,y,z),grad(PERM[BA],x-1,y,z),u),lerp(grad(PERM[AB],x,y-1,z),grad(PERM[BB],x-1,y-1,z),u),v),
+              lerp(lerp(grad(PERM[AA+1],x,y,z-1),grad(PERM[BA+1],x-1,y,z-1),u),lerp(grad(PERM[AB+1],x,y-1,z-1),grad(PERM[BB+1],x-1,y-1,z-1),u),v),w);
+}
+function fbm3(x,y,z,o){ let v=0,a=.5,f=1; for(let i=0;i<o;i++){ v+=a*perlin(x*f,y*f,z*f); f*=2.02; a*=.5; } return v; }
+const mkCanvas=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h||w; return c; };
+let seed=99; const rnd=()=> (seed=(seed*16807)%2147483647)/2147483647;
+
+function makeEarthTex(){
+  const W=1024,H=512,c=mkCanvas(W,H),g=c.getContext('2d'),img=g.createImageData(W,H),d=img.data;
+  for(let j=0;j<H;j++){ const lat=(.5-j/H)*Math.PI, cl=Math.cos(lat), sl=Math.sin(lat), alat=Math.abs(lat)/(Math.PI/2);
+    for(let i=0;i<W;i++){ const lon=i/W*Math.PI*2, x=cl*Math.cos(lon), y=sl, z=cl*Math.sin(lon);
+      const e=fbm3(x*1.5+3.1,y*1.5+1.7,z*1.5+5.2,5)-0.06; let r,gg,b;
+      if(e<0){ const t=Math.min(1,-e*5); r=lerp(30,8,t); gg=lerp(98,30,t); b=lerp(152,84,t); }
+      else { const m=fbm3(x*3+11,y*3+2,z*3+7,3); const t=Math.min(1,e*4);
+        r=lerp(58,118,t); gg=lerp(104,108,t); b=lerp(46,66,t);
+        const desert=Math.max(0,1-Math.abs(alat-.27)*4.2)*(.55-m*2.4);
+        if(desert>.12){ const k=Math.min(1,(desert-.12)*2.2); r=lerp(r,196,k); gg=lerp(gg,162,k); b=lerp(b,106,k); }
+        if(e>.2){ const k=Math.min(1,(e-.2)*6); r=lerp(r,132,k); gg=lerp(gg,116,k); b=lerp(b,98,k); } }
+      const ice=alat+perlin(x*5,y*5,z*5)*.1; if(ice>.8){ const k=Math.min(1,(ice-.8)*12); r=lerp(r,236,k); gg=lerp(gg,242,k); b=lerp(b,248,k); }
+      const k4=(j*W+i)*4; d[k4]=r; d[k4+1]=gg; d[k4+2]=b; d[k4+3]=255; } }
+  g.putImageData(img,0,0); return c;
+}
+function makeCloudTex(){
+  const W=512,H=256,c=mkCanvas(W,H),g=c.getContext('2d'),img=g.createImageData(W,H),d=img.data;
+  for(let j=0;j<H;j++){ const lat=(.5-j/H)*Math.PI, cl=Math.cos(lat), sl=Math.sin(lat);
+    for(let i=0;i<W;i++){ const lon=i/W*Math.PI*2, x=cl*Math.cos(lon), y=sl, z=cl*Math.sin(lon);
+      const n=fbm3(x*2.4+20,y*4.2+3,z*2.4+9,4); const a=clamp((n-.02)/.22,0,1)*.85;
+      const k=(j*W+i)*4; d[k]=d[k+1]=d[k+2]=255; d[k+3]=a*255; } }
+  g.putImageData(img,0,0); return c;
+}
+function makeMoonTex(){
+  const W=512,H=256,c=mkCanvas(W,H),g=c.getContext('2d'),img=g.createImageData(W,H),d=img.data;
+  for(let j=0;j<H;j++){ const lat=(.5-j/H)*Math.PI, cl=Math.cos(lat), sl=Math.sin(lat);
+    for(let i=0;i<W;i++){ const lon=i/W*Math.PI*2, x=cl*Math.cos(lon), y=sl, z=cl*Math.sin(lon);
+      let v=168+fbm3(x*4,y*4,z*4,4)*70; const m=fbm3(x*1.3+5,y*1.3,z*1.3+2,3); if(m>.06) v-=Math.min(1,(m-.06)*8)*62;
+      const k=(j*W+i)*4; d[k]=v; d[k+1]=v*.99; d[k+2]=v*.96; d[k+3]=255; } }
+  g.putImageData(img,0,0);
+  for(let i=0;i<260;i++){ const x=rnd()*W, y=20+rnd()*(H-40), r=1+Math.pow(rnd(),3)*11;
+    g.fillStyle='rgba(30,30,32,.22)'; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+    g.strokeStyle='rgba(255,255,255,.16)'; g.lineWidth=Math.max(1,r*.25); g.beginPath(); g.arc(x-r*.15,y-r*.15,r,Math.PI*.9,Math.PI*1.9); g.stroke(); }
+  return c;
+}
+function makeSunDisc(){
+  const N=400,c=mkCanvas(N),g=c.getContext('2d'),r=N/2;
+  const gr=g.createRadialGradient(r,r,0,r,r,r); gr.addColorStop(0,'#ffd27a'); gr.addColorStop(.55,'#ffae3e'); gr.addColorStop(.88,'#ef7a1d'); gr.addColorStop(1,'#b8470c');
+  g.fillStyle=gr; g.beginPath(); g.arc(r,r,r,0,7); g.fill(); g.save(); g.clip();
+  for(let i=0;i<7000;i++){ const a=rnd()*7, rr=Math.sqrt(rnd())*r; g.fillStyle=rnd()<.5?'rgba(255,240,200,.09)':'rgba(120,40,0,.09)'; g.fillRect(r+Math.cos(a)*rr, r+Math.sin(a)*rr, 2.2, 2.2); }
+  [[.3,-.2,7],[.36,-.16,4],[-.25,.18,6]].forEach(([x,y,s])=>{ g.fillStyle='rgba(130,52,10,.55)'; g.beginPath(); g.ellipse(r+x*r,r+y*r,s*1.9,s*1.5,0,0,7); g.fill(); g.fillStyle='rgba(40,12,0,.9)'; g.beginPath(); g.ellipse(r+x*r,r+y*r,s,s*.8,0,0,7); g.fill(); });
+  g.restore(); return c;
+}
+function makeCorona(){
+  const N=800,c=mkCanvas(N),g=c.getContext('2d'),m=N/2,rs=N*.125;
+  const gr=g.createRadialGradient(m,m,rs*.95,m,m,m); gr.addColorStop(0,'rgba(255,252,242,.95)'); gr.addColorStop(.06,'rgba(250,240,225,.55)'); gr.addColorStop(.25,'rgba(220,215,230,.16)'); gr.addColorStop(1,'rgba(200,200,230,0)');
+  g.fillStyle=gr; g.fillRect(0,0,N,N); g.globalCompositeOperation='lighter';
+  try{ g.filter='blur(2.5px)'; }catch(e){}
+  for(let i=0;i<240;i++){ const a=rnd()*Math.PI*2, eq=Math.pow(Math.abs(Math.cos(a)),1.5); const len=rs*(1.15+Math.pow(rnd(),2)*1.6+eq*1.9*rnd()); const w=(.02+rnd()*.07);
+    const x1=m+Math.cos(a)*(rs+len), y1=m+Math.sin(a)*(rs+len), x0=m+Math.cos(a)*rs, y0=m+Math.sin(a)*rs;
+    const lg=g.createLinearGradient(x0,y0,x1,y1); lg.addColorStop(0,'rgba(255,248,235,.22)'); lg.addColorStop(1,'rgba(255,248,235,0)');
+    g.fillStyle=lg; g.beginPath(); g.moveTo(m+Math.cos(a-w)*rs,m+Math.sin(a-w)*rs); g.lineTo(x1,y1); g.lineTo(m+Math.cos(a+w)*rs,m+Math.sin(a+w)*rs); g.closePath(); g.fill(); }
+  try{ g.filter='none'; }catch(e){}
+  return c;
+}
+function makeMoonDisc(){
+  const N=400,c=mkCanvas(N),g=c.getContext('2d'),r=N/2;
+  const gr=g.createRadialGradient(r*.9,r*.9,0,r,r,r); gr.addColorStop(0,'#e4e2dc'); gr.addColorStop(.8,'#c9c7c1'); gr.addColorStop(1,'#9d9b96');
+  g.fillStyle=gr; g.beginPath(); g.arc(r,r,r,0,7); g.fill(); g.save(); g.clip();
+  try{ g.filter='blur(9px)'; }catch(e){}
+  [[-.28,-.32,.32,.22],[.05,-.42,.2,.14],[.3,-.18,.22,.17],[-.38,.05,.26,.3],[.12,.08,.2,.15],[.42,.1,.13,.1],[-.1,.38,.16,.1]].forEach(([x,y,a,b])=>{ g.fillStyle='rgba(80,80,86,.55)'; g.beginPath(); g.ellipse(r+x*r,r+y*r,a*r,b*r,rnd(),0,7); g.fill(); });
+  try{ g.filter='none'; }catch(e){}
+  for(let i=0;i<170;i++){ const a=rnd()*7, rr=Math.sqrt(rnd())*r*.95, x=r+Math.cos(a)*rr, y=r+Math.sin(a)*rr, s=1+Math.pow(rnd(),3)*9;
+    g.fillStyle='rgba(60,60,64,.25)'; g.beginPath(); g.arc(x,y,s,0,7); g.fill(); g.strokeStyle='rgba(255,255,255,.22)'; g.lineWidth=1; g.beginPath(); g.arc(x,y,s,Math.PI,Math.PI*1.8); g.stroke(); }
+  g.fillStyle='rgba(255,255,255,.5)'; g.beginPath(); g.arc(r+.12*r,r+.62*r,5,0,7); g.fill();
+  g.restore(); return c;
+}
+function makeStarField(){
+  const N=472,c=mkCanvas(N),g=c.getContext('2d');
+  for(let i=0;i<150;i++){ const s=Math.pow(rnd(),4)*1.8+.4; g.fillStyle=`rgba(${220+rnd()*35|0},${225+rnd()*30|0},255,${.35+rnd()*.6})`; g.beginPath(); g.arc(rnd()*N,rnd()*N,s,0,7); g.fill(); }
+  return c;
+}
+
+/* ---------------- Three.js scene ---------------- */
+const vp=$('#viewport');
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); }
+catch(e){ loaderEl.querySelector('span').textContent='This device could not start WebGL, so the 3D view is unavailable.'; return; }
+renderer.setClearColor(0x02030a,1);
+vp.insertBefore(renderer.domElement, vp.firstChild);
+const canvas=renderer.domElement;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(40,1,.1,3000);
+
+const GLSL_NOISE=`
+float hash3(vec3 p){ p=fract(p*0.3183099+0.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vnoise(vec3 x){ vec3 i=floor(x); vec3 f=fract(x); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm(vec3 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*vnoise(p); p=p*2.02+vec3(1.7,9.2,3.1); a*=0.5; } return v; }
+`;
+const T = { value:0 };
+
+/* Nebula sky with slow colour shifts */
+const sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,32), new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false, uniforms:{uTime:T},
+  vertexShader:`varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:GLSL_NOISE+`uniform float uTime; varying vec3 vDir;
+  void main(){ vec3 d=normalize(vDir);
+    float n=fbm(d*2.2+vec3(0.0,0.0,uTime*0.006)); float n2=fbm(d*4.6+vec3(5.2,1.3,uTime*0.011));
+    float m=smoothstep(0.46,0.8,n)*(0.5+0.7*n2);
+    float hue=uTime*0.018+n*0.9+d.y*0.35;
+    vec3 c1=vec3(0.46,0.18,0.78), c2=vec3(0.08,0.46,0.70), c3=vec3(0.82,0.24,0.46);
+    float k=0.5+0.5*sin(hue*6.2831), k2=0.5+0.5*sin(hue*6.2831+2.1);
+    vec3 col=mix(mix(c1,c2,k),c3,k2*0.55);
+    gl_FragColor=vec4(vec3(0.006,0.008,0.02)+col*m*0.24+col*pow(n2,3.0)*0.05,1.0); }`
+}));
+sky.renderOrder=-2; scene.add(sky);
+
+/* Twinkling stars */
+const starMat=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, uniforms:{uTime:T,uPR:{value:1},uTw:{value:reduceMotion?0:1}},
+  vertexShader:`attribute float aSize; attribute float aPhase; attribute vec3 aColor; uniform float uTime; uniform float uPR; uniform float uTw; varying vec3 vC; varying float vA;
+    void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv;
+      float tw=mix(1.0,0.5+0.5*sin(uTime*(0.7+aPhase*2.2)+aPhase*40.0),uTw); vA=0.35+0.65*tw; vC=aColor; gl_PointSize=aSize*uPR*(0.75+0.25*tw); }`,
+  fragmentShader:`varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-0.5); float a=pow(smoothstep(0.5,0.0,d),1.7)*vA; gl_FragColor=vec4(vC*a,a); }` });
+(function(){
+  const N=2600, pos=new Float32Array(N*3), size=new Float32Array(N), ph=new Float32Array(N), col=new Float32Array(N*3);
+  for(let i=0;i<N;i++){ const u=rnd()*2-1, a=rnd()*Math.PI*2, s=Math.sqrt(1-u*u), R=820;
+    pos[i*3]=R*s*Math.cos(a); pos[i*3+1]=R*u; pos[i*3+2]=R*s*Math.sin(a);
+    size[i]=1+Math.pow(rnd(),6)*5; ph[i]=rnd();
+    const t=rnd(); col[i*3]=t<.2?1:t<.5?.82:.92; col[i*3+1]=t<.2?.86:.9; col[i*3+2]=t<.2?.7:1; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('aSize',new THREE.BufferAttribute(size,1));
+  g.setAttribute('aPhase',new THREE.BufferAttribute(ph,1)); g.setAttribute('aColor',new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(g,starMat); pts.renderOrder=-1; scene.add(pts);
+})();
+
+/* ---- Sun ---- */
+const sunGroup=new THREE.Group(); scene.add(sunGroup);
+const sunU={uTime:T,uFlareDir:{value:new V3(1,0,0)},uFlare:{value:0}};
+const sunMesh=new THREE.Mesh(new THREE.SphereGeometry(SUN_R,96,64), new THREE.ShaderMaterial({ uniforms:sunU,
+  vertexShader:`varying vec3 vPos; varying vec3 vN; varying vec3 vV; void main(){ vPos=position; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vV=-mv.xyz; gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:GLSL_NOISE+`uniform float uTime; uniform vec3 uFlareDir; uniform float uFlare; varying vec3 vPos; varying vec3 vN; varying vec3 vV;
+  void main(){ vec3 p=normalize(vPos);
+    float big=fbm(p*3.0+vec3(0.0,uTime*0.015,0.0));
+    float gran=vnoise(p*44.0+uTime*0.22)*0.6+vnoise(p*95.0-uTime*0.35)*0.4;
+    float act=smoothstep(0.55,0.78,fbm(p*2.0+vec3(4.0)));
+    float spots=smoothstep(0.70,0.80,fbm(p*5.0+vec3(11.0)))*act;
+    float mu=clamp(dot(normalize(vN),normalize(vV)),0.0,1.0);
+    float limb=0.30+0.70*pow(mu,0.55);
+    float heat=0.55*big+0.45*gran+act*0.35;
+    vec3 deep=vec3(0.78,0.20,0.03), mid=vec3(1.0,0.54,0.10), hot=vec3(1.0,0.86,0.56);
+    vec3 col=mix(deep,mid,smoothstep(0.25,0.6,heat)); col=mix(col,hot,smoothstep(0.6,0.95,heat));
+    col*=limb; col=mix(col,col*vec3(0.22,0.10,0.05),spots);
+    col+=vec3(1.0,0.72,0.38)*act*pow(1.0-mu,2.0)*0.6;
+    float fl=smoothstep(0.986,0.999,dot(p,normalize(uFlareDir)));
+    col+=vec3(1.0,0.95,0.85)*fl*uFlare*2.6;
+    gl_FragColor=vec4(col*1.35,1.0); }`
+}));
+sunGroup.add(sunMesh);
+
+const corona=new THREE.Mesh(new THREE.PlaneGeometry(SUN_R*8,SUN_R*8), new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, uniforms:{uTime:T},
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:GLSL_NOISE+`uniform float uTime; varying vec2 vUv;
+  void main(){ vec2 c=(vUv-0.5)*8.0; float r=length(c); float a=atan(c.y,c.x); float rr=max(r-1.0,0.0);
+    float glow=exp(-rr*2.6)*0.95+exp(-rr*0.8)*0.2;
+    float st=fbm(vec3(cos(a)*3.0,sin(a)*3.0,rr*0.7-uTime*0.025));
+    float rays=pow(st,2.4)*exp(-rr*0.9)*1.7;
+    float inner=smoothstep(0.97,1.03,r);
+    vec3 col=mix(vec3(1.0,0.48,0.14),vec3(1.0,0.84,0.58),exp(-rr*3.0));
+    float al=(glow+rays)*inner*smoothstep(4.0,2.6,r);
+    gl_FragColor=vec4(col*al,al); }`
+}));
+sunGroup.add(corona);
+
+/* Prominence loops */
+const proms=[];
+function makeProm(p){
+  const a=new V3(rnd()*2-1,(rnd()*2-1)*.7,rnd()*2-1).normalize();
+  const t=new V3().crossVectors(a,new V3(rnd(),rnd(),rnd())).normalize();
+  const sep=(10+rnd()*18)*DEG, b=a.clone().applyAxisAngle(t,sep), H=.08+rnd()*.22, tw=(rnd()-.5)*.4;
+  const pts=[]; for(let i=0;i<=14;i++){ const k=i/14; const d=a.clone().lerp(b,k).normalize(); const side=new V3().crossVectors(d,t).multiplyScalar(Math.sin(k*Math.PI)*tw);
+    pts.push(d.add(side).normalize().multiplyScalar(SUN_R*(1+H*Math.sin(k*Math.PI)))); }
+  const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),56,.06+rnd()*.09,7,false);
+  if(p.mesh){ p.mesh.geometry.dispose(); p.mesh.geometry=geo; }
+  else { p.u={uTime:T,uGrow:{value:0},uAlpha:{value:0},uSeed:{value:rnd()}};
+    p.mesh=new THREE.Mesh(geo,new THREE.ShaderMaterial({ uniforms:p.u, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+      vertexShader:`uniform float uGrow; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv=uv; vec3 p=position; float r=length(p); p=normalize(p)*(${SUN_R.toFixed(1)}+(r-${SUN_R.toFixed(1)})*uGrow); vec4 mv=modelViewMatrix*vec4(p,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader:`uniform float uTime; uniform float uAlpha; uniform float uSeed; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+        void main(){ float f=abs(dot(normalize(vN),normalize(vV))); float core=pow(f,1.4); float flick=0.62+0.38*sin(vUv.x*26.0-uTime*1.7+uSeed*10.0);
+          float ends=smoothstep(0.0,0.08,vUv.x)*smoothstep(1.0,0.92,vUv.x); vec3 col=mix(vec3(1.0,0.26,0.06),vec3(1.0,0.62,0.26),core); float a=core*flick*ends*uAlpha; gl_FragColor=vec4(col*a*1.7,a); }` }));
+    sunMesh.add(p.mesh); }
+  p.t=0; p.life=14+rnd()*16; p.u.uSeed.value=rnd();
+}
+for(let i=0;i<9;i++){ const p={}; makeProm(p); p.t=rnd()*p.life; proms.push(p); }
+
+/* Flare particles */
+const NP=420, pPos=new Float32Array(NP*3), pVel=new Float32Array(NP*3), pLife=new Float32Array(NP), pMax=new Float32Array(NP), pA=new Float32Array(NP), pS=new Float32Array(NP);
+const pGeo=new THREE.BufferGeometry(); pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3)); pGeo.setAttribute('aAlpha',new THREE.BufferAttribute(pA,1)); pGeo.setAttribute('aSize',new THREE.BufferAttribute(pS,1));
+const pMat=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, uniforms:{uPR:{value:1}},
+  vertexShader:`attribute float aAlpha; attribute float aSize; uniform float uPR; varying float vA; void main(){ vA=aAlpha; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=aSize*uPR*(260.0/max(-mv.z,1.0)); }`,
+  fragmentShader:`varying float vA; void main(){ float d=length(gl_PointCoord-0.5); float a=smoothstep(0.5,0.0,d)*vA; vec3 c=mix(vec3(1.0,0.22,0.05),vec3(1.0,0.86,0.52),vA); gl_FragColor=vec4(c*a,a); }` });
+scene.add(new THREE.Points(pGeo,pMat));
+const regions=[0,1,2,3].map(()=>new V3(rnd()*2-1,(rnd()*2-1)*.6,rnd()*2-1).normalize());
+let regionTimer=0, flareTimer=4, flareAmt=0, flareDir=regions[0].clone(), pNext=0;
+function spawn(dir,speed,count){
+  for(let c=0;c<count;c++){ const i=pNext; pNext=(pNext+1)%NP;
+    const d=dir.clone().add(new V3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.12)).normalize();
+    pPos[i*3]=d.x*SUN_R*1.01; pPos[i*3+1]=d.y*SUN_R*1.01; pPos[i*3+2]=d.z*SUN_R*1.01;
+    const v=d.clone().multiplyScalar(speed*(.6+rnd()*.7)).add(new V3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(speed*.9));
+    pVel[i*3]=v.x; pVel[i*3+1]=v.y; pVel[i*3+2]=v.z; pMax[i]=pLife[i]=2.5+rnd()*3.5; pS[i]=.5+rnd()*1.1; }
+}
+function updateParticles(dt){
+  const active = S.quality==='high' ? NP : NP/3|0;
+  regionTimer-=dt; if(regionTimer<0){ regionTimer=7; regions[(rnd()*4)|0]=new V3(rnd()*2-1,(rnd()*2-1)*.6,rnd()*2-1).normalize(); }
+  for(let k=0;k<2;k++) if(rnd()<dt*14) spawn(regions[(rnd()*4)|0],1.4+rnd()*1.2,1);
+  flareTimer-=dt; if(flareTimer<0){ flareTimer=8+rnd()*8; flareDir=regions[(rnd()*4)|0].clone(); flareAmt=1; spawn(flareDir,2.6,60); }
+  flareAmt=Math.max(0,flareAmt-dt*.45);
+  sunU.uFlareDir.value.copy(flareDir).applyQuaternion(sunMesh.quaternion.clone().invert()); sunU.uFlare.value=flareAmt;
+  for(let i=0;i<NP;i++){
+    if(pLife[i]<=0 || i>=active){ pA[i]=0; continue; }
+    const x=pPos[i*3],y=pPos[i*3+1],z=pPos[i*3+2], r=Math.sqrt(x*x+y*y+z*z), gk=1.25/r;
+    pVel[i*3]-=x*gk*dt; pVel[i*3+1]-=y*gk*dt; pVel[i*3+2]-=z*gk*dt;
+    pPos[i*3]+=pVel[i*3]*dt; pPos[i*3+1]+=pVel[i*3+1]*dt; pPos[i*3+2]+=pVel[i*3+2]*dt;
+    pLife[i]-=dt; if(r<SUN_R*.995) pLife[i]=0; pA[i]=Math.max(0,pLife[i]/pMax[i]);
+  }
+  pGeo.attributes.position.needsUpdate=true; pGeo.attributes.aAlpha.needsUpdate=true; pGeo.attributes.aSize.needsUpdate=true;
+}
+
+scene.add(new THREE.PointLight(0xfff0dc,1.8,0,0));
+scene.add(new THREE.AmbientLight(0x3a4466,.16));
+
+/* ---- Shadow injection ---- */
+const shU={ uSolarOn:{value:1}, uMoonPos:{value:new V3()}, uDirS:{value:new V3(1,0,0)}, uMoonR:{value:MOON_R}, uLU:{value:LU}, uPKS:{value:PK_S},
+            uLunarOn:{value:0}, uEarthPos:{value:new V3()}, uDirL:{value:new V3(1,0,0)}, uER:{value:EARTH_R}, uLUE:{value:LUE}, uPKL:{value:PK_L} };
+const SH_DECL=`varying vec3 vWPos; uniform float uSolarOn; uniform vec3 uMoonPos; uniform vec3 uDirS; uniform float uMoonR; uniform float uLU; uniform float uPKS;
+uniform float uLunarOn; uniform vec3 uEarthPos; uniform vec3 uDirL; uniform float uER; uniform float uLUE; uniform float uPKL;\n`;
+const SOLAR_FRAG=`{ vec3 rel=vWPos-uMoonPos; float s=dot(rel,uDirS);
+  if(uSolarOn>0.5 && s>0.0){ vec3 pp=rel-s*uDirS; float dd=length(pp); float ru=uMoonR*(1.0-s/uLU); float rp=uMoonR*(1.0+s*uPKS); float aru=abs(ru);
+    float pen=1.0-smoothstep(aru,rp,dd); float shade=1.0-0.74*pen;
+    float core=1.0-smoothstep(aru*0.8,aru*1.05+0.02,dd); float coreDark=ru>0.0?0.03:0.30;
+    shade=mix(shade,coreDark,core); gl_FragColor.rgb*=shade; } }\n`;
+const LUNAR_FRAG=`{ vec3 rel=vWPos-uEarthPos; float s=dot(rel,uDirL);
+  if(uLunarOn>0.5 && s>0.0){ vec3 pp=rel-s*uDirL; float dd=length(pp); float ru=uER*(1.0-s/uLUE); float rp=uER*(1.0+s*uPKL);
+    float pen=1.0-smoothstep(ru,rp,dd); vec3 sh=vec3(1.0-0.6*pen);
+    float um=1.0-smoothstep(ru-0.035,ru+0.035,dd); float depth=clamp(1.0-dd/ru,0.0,1.0);
+    vec3 copper=mix(vec3(0.66,0.24,0.11),vec3(0.36,0.08,0.04),depth); sh=mix(sh,copper,um); gl_FragColor.rgb*=sh; } }\n`;
+function inject(mat,frag){
+  mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,shU);
+    sh.vertexShader='varying vec3 vWPos;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=SH_DECL+sh.fragmentShader.replace('#include <dithering_fragment>',frag+'#include <dithering_fragment>'); };
+}
+
+/* ---- Earth ---- */
+const earthGroup=new THREE.Group(); scene.add(earthGroup);
+const earthTilt=new THREE.Group(); earthTilt.rotation.z=23.4*DEG; earthGroup.add(earthTilt);
+const earthTex=new THREE.CanvasTexture(makeEarthTex()); earthTex.anisotropy=4;
+const earthMat=new THREE.MeshPhongMaterial({map:earthTex,specular:new THREE.Color(0x1c2a40),shininess:22}); inject(earthMat,SOLAR_FRAG);
+const earthMesh=new THREE.Mesh(new THREE.SphereGeometry(EARTH_R,72,54),earthMat); earthTilt.add(earthMesh);
+const cloudMat=new THREE.MeshPhongMaterial({map:new THREE.CanvasTexture(makeCloudTex()),transparent:true,depthWrite:false,shininess:0}); inject(cloudMat,SOLAR_FRAG);
+const clouds=new THREE.Mesh(new THREE.SphereGeometry(EARTH_R*1.015,72,54),cloudMat); earthTilt.add(clouds);
+const atmoU={uSunV:{value:new V3(1,0,0)}};
+earthGroup.add(new THREE.Mesh(new THREE.SphereGeometry(EARTH_R*1.08,48,32),new THREE.ShaderMaterial({ uniforms:atmoU, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+  vertexShader:`varying vec3 vN; varying vec3 vV; void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`uniform vec3 uSunV; varying vec3 vN; varying vec3 vV; void main(){ float f=1.0-max(dot(normalize(vN),normalize(vV)),0.0); float rim=pow(f,2.4); float lit=smoothstep(-0.3,0.6,dot(normalize(vN),uSunV)); float a=rim*lit*0.95; gl_FragColor=vec4(vec3(0.32,0.58,1.0)*a,a); }` })));
+
+/* ---- Moon ---- */
+const moonMat=new THREE.MeshPhongMaterial({map:new THREE.CanvasTexture(makeMoonTex()),shininess:2,specular:new THREE.Color(0x050505)}); inject(moonMat,LUNAR_FRAG);
+const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(MOON_R,56,40),moonMat); scene.add(moonMesh);
+
+/* ---- Hit targets (invisible, generous for fingers) ---- */
+const hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+const earthHit=new THREE.Mesh(new THREE.SphereGeometry(EARTH_R*1.35,16,12),hitMat); scene.add(earthHit);
+const moonHit=new THREE.Mesh(new THREE.SphereGeometry(coarse?1.7:1.3,16,12),hitMat); scene.add(moonHit);
+
+/* ---- Earth's orbit ---- */
+(function(){ const pts=[]; for(let i=0;i<=320;i++){ const a=i/320*Math.PI*2; pts.push(new V3(ORBIT_R*Math.cos(a),0,ORBIT_R*Math.sin(a))); }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7d8bd0,transparent:true,opacity:.3}))); })();
+
+/* ---- Moon's orbit: glowing ribbon coloured by side of the plane, with a trail and flow ---- */
+class CircleCurve extends THREE.Curve{ constructor(){ super(); } getPoint(u,t){ t=t||new V3(); const a=u*Math.PI*2; return t.set(Math.cos(a),0,Math.sin(a)); } }
+const orbitGroup=new THREE.Group(); scene.add(orbitGroup);
+const orbitU={uTime:T,uMoonPhi:{value:0},uTilt:{value:1},uLock:{value:0}};
+const orbitTube=new THREE.Mesh(new THREE.TubeGeometry(new CircleCurve(),400,0.0078,8,true), new THREE.ShaderMaterial({
+  uniforms:orbitU, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+  vertexShader:`varying float vPhi; varying vec3 vN; varying vec3 vV; void main(){ vPhi=uv.x*6.2831853; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`uniform float uTime; uniform float uMoonPhi; uniform float uTilt; uniform float uLock; varying float vPhi; varying vec3 vN; varying vec3 vV;
+  void main(){
+    float s=sin(vPhi);
+    vec3 above=vec3(1.0,0.80,0.50), below=vec3(0.46,0.64,1.0), neutral=vec3(0.86,0.88,1.0);
+    vec3 col=mix(neutral, mix(below,above,smoothstep(-0.08,0.08,s)), uTilt);
+    float d=mod(uMoonPhi-vPhi+12.5663706,6.2831853);
+    float trail=exp(-d*1.25)*smoothstep(0.05,0.22,d);
+    float ahead=exp(-(6.2831853-d)*9.0)*smoothstep(0.05,0.18,6.2831853-d);
+    float f=fract(vPhi*7.6394373-uTime*0.35);
+    float dash=smoothstep(0.0,0.08,f)*smoothstep(0.55,0.42,f);
+    float rim=abs(dot(normalize(vN),normalize(vV)));
+    float a=0.30+0.30*dash+1.1*trail+0.5*ahead;
+    a*=0.65+0.35*rim;
+    col=mix(col,vec3(1.0),trail*0.35);
+    gl_FragColor=vec4(col*a*(1.0+uLock*0.6),a);
+  }`
+}));
+orbitTube.renderOrder=3; orbitGroup.add(orbitTube);
+
+/* Earth's orbital plane (ecliptic) around Earth */
+const planeU={uTilt:{value:1}};
+const eclDisc=new THREE.Mesh(new THREE.CircleGeometry(1,160), new THREE.ShaderMaterial({
+  uniforms:planeU, transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending,
+  vertexShader:`varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:`uniform float uTilt; varying vec2 vP;
+  void main(){ float r=length(vP)*1.32; float edge=smoothstep(1.32,0.95,r);
+    float a=0.05*edge*smoothstep(0.25,0.5,r);
+    float ang=atan(vP.y,vP.x);
+    float spoke=smoothstep(0.03,0.0,abs(fract(ang/0.5235988+0.5)-0.5)*r)*0.07*edge*step(0.33,r);
+    float rings=0.0; for(int k=1;k<4;k++){ rings+=smoothstep(0.012,0.0,abs(r-float(k)*0.44))*0.08; }
+    a+=spoke+rings*edge;
+    a*=0.45+0.55*uTilt;
+    gl_FragColor=vec4(vec3(0.55,0.70,1.0)*a,a); }`
+}));
+eclDisc.rotation.x=-Math.PI/2; eclDisc.renderOrder=1; scene.add(eclDisc);
+
+/* Nodes */
+const nodeMat=new THREE.MeshBasicMaterial({color:0x62d6a0,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false});
+const nodes=[1,-1].map(s=>{ const g=new THREE.Group(); const ring=new THREE.Mesh(new THREE.RingGeometry(.24,.34,40),nodeMat); ring.rotation.x=-Math.PI/2;
+  const halo=new THREE.Mesh(new THREE.RingGeometry(.4,.46,40),nodeMat.clone()); halo.rotation.x=-Math.PI/2; halo.material.opacity=.4;
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(.1,14,10),nodeMat); g.add(ring,halo,dot); g.userData={s,halo}; scene.add(g); return g; });
+
+/* Drop line from the Moon to the plane */
+const dropGeo=new THREE.BufferGeometry().setFromPoints([new V3(),new V3(0,1,0)]);
+const dropMat=new THREE.LineDashedMaterial({color:0xffd9a0,dashSize:.16,gapSize:.12,transparent:true,opacity:.85,depthWrite:false});
+const dropLine=new THREE.Line(dropGeo,dropMat); scene.add(dropLine);
+const footMat=new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false});
+const foot=new THREE.Mesh(new THREE.RingGeometry(.12,.19,28),footMat); foot.rotation.x=-Math.PI/2; scene.add(foot);
+
+/* Sun–Earth line */
+const seGeo=new THREE.BufferGeometry().setFromPoints([new V3(),new V3(1,0,0)]);
+const seMat=new THREE.LineDashedMaterial({color:0xffb547,dashSize:.7,gapSize:.45,transparent:true,opacity:.3,depthWrite:false});
+const seLine=new THREE.Line(seGeo,seMat); scene.add(seLine);
+
+/* ---- Shadow cones ---- */
+function unitCone(rt,rb){ const g=new THREE.CylinderGeometry(rt,rb,1,64,1,true); g.translate(0,-.5,0); return g; }
+function coneMat(color,a,fd){ return new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide, uniforms:{uColor:{value:new THREE.Color(color)},uA:{value:a},uFade:{value:fd}},
+  vertexShader:`varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vY=-position.y; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`uniform vec3 uColor; uniform float uA; uniform float uFade; varying vec3 vN; varying vec3 vV; varying float vY;
+    void main(){ float f=abs(dot(normalize(vN),normalize(vV))); float edge=pow(1.0-f,1.3); float a=uA*(0.16+0.84*edge)*smoothstep(0.0,0.03,vY)*(1.0-smoothstep(uFade,1.0,vY)); gl_FragColor=vec4(uColor,a); }` }); }
+const LP_S=10, LA=4.5, LP_L=14;
+const mUmbra=new THREE.Mesh(unitCone(1,0),coneMat(0xff6b42,.42,.999));
+const mAnt=new THREE.Mesh(unitCone(0,1),coneMat(0xffb547,.26,.55));
+const mPen=new THREE.Mesh(unitCone(1,1+PK_S*LP_S),coneMat(0x7ea9ff,.2,.62));
+const eUmbra=new THREE.Mesh(unitCone(1,0),coneMat(0xff6b42,.32,.4));
+const ePen=new THREE.Mesh(unitCone(1,1+PK_L*LP_L),coneMat(0x7ea9ff,.16,.6));
+[mUmbra,mAnt,mPen,eUmbra,ePen].forEach(m=>{ m.renderOrder=2; scene.add(m); });
+function orient(m,pos,dir,sx,sy){ m.position.copy(pos); m.quaternion.setFromUnitVectors(DOWN,dir); m.scale.set(sx,sy,sx); }
+
+/* ---- Light rays ---- */
+const rayUmb=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffb547,transparent:true,opacity:.75}));
+const rayPen=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7ea9ff,transparent:true,opacity:.75}));
+rayUmb.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3));
+rayPen.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3));
+scene.add(rayUmb,rayPen);
+function setRays(c2,r2,L){
+  const r1=SUN_R, d=c2.length(), u=c2.clone().divideScalar(d); let n=new V3().crossVectors(u,UP); if(n.lengthSq()<1e-6) n.set(1,0,0); n.normalize();
+  const fill=(attr,external)=>{ let o=0; for(const s of [1,-1]){ const k=external?(r1-r2)/d:(r1+r2)/d, q=Math.sqrt(Math.max(0,1-k*k));
+      const m=u.clone().multiplyScalar(k).addScaledVector(n,s*q); const P1=m.clone().multiplyScalar(r1); const P2=c2.clone().addScaledVector(m,external?r2:-r2);
+      const end=P2.clone().addScaledVector(P2.clone().sub(P1).normalize(),L);
+      attr.setXYZ(o++,P1.x,P1.y,P1.z); attr.setXYZ(o++,end.x,end.y,end.z); } attr.needsUpdate=true; };
+  fill(rayUmb.geometry.attributes.position,true); fill(rayPen.geometry.attributes.position,false);
+  rayUmb.geometry.computeBoundingSphere(); rayPen.geometry.computeBoundingSphere();
+}
+
+/* ---- Post-processing ---- */
+let composer=null, bloom=null;
+try{ if(THREE.EffectComposer && THREE.UnrealBloomPass){ composer=new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(scene,camera));
+  bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),1.0,.62,.72); composer.addPass(bloom); } }catch(e){ composer=null; }
+
+/* ---------------- State vectors ---------------- */
+const E=new V3(), M=new V3(), M0=new V3(), tmp=new V3(), tmp2=new V3(), tmp3=new V3();
+let moonPhi=0;
+
+/* ---- Dragging (registered before OrbitControls so it wins) ---- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), flatPlane=new THREE.Plane(UP.clone(),0), oPlane=new THREE.Plane();
+let drag=null, controls=null;
+function setNDC(e){ const r=canvas.getBoundingClientRect(); ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); }
+function pick(){ ray.setFromCamera(ndc,camera); const h=ray.intersectObjects([moonHit,earthHit]); if(!h.length) return null; return h.some(x=>x.object===moonHit)?'moon':'earth'; }
+function hideHint(){ $('#hint').classList.add('gone'); }
+canvas.addEventListener('pointerdown',e=>{ setNDC(e); const p=pick(); if(!p) return; drag=p; controls.enabled=false; S.snapping=false; camAnim=null;
+  try{ canvas.setPointerCapture(e.pointerId); }catch(_){} canvas.style.cursor='grabbing'; hideHint(); e.preventDefault(); });
+canvas.addEventListener('pointermove',e=>{ setNDC(e);
+  if(!drag){ if(!coarse) canvas.style.cursor=pick()?'grab':''; return; }
+  ray.setFromCamera(ndc,camera); const p=new V3();
+  if(drag==='earth'){ if(!ray.ray.intersectPlane(flatPlane,p)) return; S.thetaE=Math.atan2(p.z,p.x)/DEG; return; }
+  const i=tiltAng(), n=new V3(0,Math.cos(i),-Math.sin(i)); oPlane.setFromNormalAndCoplanarPoint(n,E); let lon;
+  if(Math.abs(ray.ray.direction.dot(n))>0.12 && ray.ray.intersectPlane(oPlane,p)){ p.sub(E); const phi=Math.atan2(p.y*Math.sin(i)+p.z*Math.cos(i),p.x); lon=Math.atan2(Math.sin(phi)*Math.cos(i),Math.cos(phi))/DEG; }
+  else { flatPlane.constant=0; if(!ray.ray.intersectPlane(flatPlane,p)) return; lon=Math.atan2(p.z-E.z,p.x-E.x)/DEG; }
+  S.offset=wrap180(lon-baseAngle()); });
+function endDrag(){ if(drag==='moon' && S.snap && Math.abs(S.offset)<4 && Math.abs(S.offset)>0) S.snapping=true; drag=null; controls.enabled=true; canvas.style.cursor=''; }
+canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointercancel',endDrag);
+
+controls=new THREE.OrbitControls(camera,canvas); controls.enableDamping=true; controls.dampingFactor=.08; controls.enablePan=false;
+controls.minDistance=4; controls.maxDistance=420; controls.rotateSpeed=.7; controls.zoomSpeed=.9;
+let userAdjusted=false, camAnim=null, zoomTarget=null;
+controls.addEventListener('start',()=>{ hideHint(); camAnim=null; zoomTarget=null; userAdjusted=true; });
+
+/* ---------------- Camera framing ---------------- */
+const obsEl=$('#observer'), toolsEl=$('#tools'), tlEl=$('#timeline');
+let FR={x:0,y:0,w:1,h:1,W:1,H:1};
+function computeFree(){
+  const vr=vp.getBoundingClientRect(), W=Math.max(1,vr.width), H=Math.max(1,vr.height); let l=0,r=0,t=0,b=0;
+  for(const el of [obsEl,toolsEl,tlEl]){ if(el.classList.contains('big')||(el===obsEl&&mqMobile.matches)) continue; const rc=el.getBoundingClientRect(); if(!rc.width||!rc.height) continue;
+    const fh=rc.height/H, fw=rc.width/W, cx=(rc.left+rc.right)/2-vr.left, cy=(rc.top+rc.bottom)/2-vr.top;
+    if(fh<=fw){ if(cy<H/2) t=Math.max(t,rc.bottom-vr.top); else b=Math.max(b,vr.bottom-rc.top); }
+    else { if(cx<W/2) l=Math.max(l,rc.right-vr.left); else r=Math.max(r,vr.right-rc.left); } }
+  const pad=8; FR={x:l+pad,y:t+pad,w:Math.max(40,W-l-r-pad*2),h:Math.max(40,H-t-b-pad*2),W,H};
+  camera.setViewOffset(W,H,-((FR.x+FR.w/2)-W/2),-((FR.y+FR.h/2)-H/2),W,H);
+  camera.updateProjectionMatrix();
+}
+function baseCenter(out){ earthPos(out); if(S.focus==='system'){ const k=(ORBIT_R+rM()+1-SUN_R*1.25)/2; out.normalize().multiplyScalar(k); } return out; }
+function viewDir(){
+  const Eh=earthPos(new V3()).normalize(), asp=FR.w/FR.h;
+  if(S.focus==='system' && asp<0.95){ const el=60*DEG; return Eh.clone().multiplyScalar(-Math.cos(el)).addScaledVector(UP,Math.sin(el)).normalize(); }
+  const az=(S.focus==='system'?30:34)*DEG, el=(S.focus==='system'?22:20)*DEG;
+  const make=sg=>{ const perp=new V3(-Eh.z,0,Eh.x).multiplyScalar(sg); const h=perp.multiplyScalar(Math.cos(az)).addScaledVector(Eh,-Math.sin(az)).normalize(); return h.multiplyScalar(Math.cos(el)).addScaledVector(UP,Math.sin(el)).normalize(); };
+  let d=make(1); const right=new V3().crossVectors(d.clone().negate(),UP); if(right.dot(Eh)<0) d=make(-1); return d;
+}
+function fitPoints(){
+  earthPos(E); const pts=[], r=rM()+1.1;
+  for(let k=0;k<20;k++) pts.push(orbitPoint(new V3(),E,k/20*Math.PI*2,r));
+  pts.push(E.clone().add(new V3(0,EARTH_R+1.3,0)), E.clone().add(new V3(0,-EARTH_R-.4,0)));
+  if(S.focus==='system'){ const R=SUN_R*1.1; for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; pts.push(new V3(Math.cos(a)*R,0,Math.sin(a)*R)); pts.push(new V3(Math.cos(a)*R*.7,R*.7,Math.sin(a)*R*.7)); pts.push(new V3(Math.cos(a)*R*.7,-R*.7,Math.sin(a)*R*.7)); } pts.push(new V3(0,R+1.6,0),new V3(0,-R,0)); }
+  return pts;
+}
+const tc=new THREE.PerspectiveCamera();
+function placeTC(c,dir,dist){ tc.position.copy(c).addScaledVector(dir,dist); tc.lookAt(c); tc.updateMatrixWorld(); }
+function fits(c,dir,dist,pts){ placeTC(c,dir,dist); for(const p of pts){ tmp.copy(p).project(tc); if(tmp.z>1||tmp.z<-1) return false;
+  const x=(tmp.x*.5+.5)*FR.W, y=(-tmp.y*.5+.5)*FR.H; if(x<FR.x||x>FR.x+FR.w||y<FR.y||y>FR.y+FR.h) return false; } return true; }
+function solveFit(){
+  computeFree(); tc.copy(camera); tc.updateProjectionMatrix();
+  const dir=viewDir(), pts=fitPoints(), c=baseCenter(new V3()); let dist=60;
+  for(let pass=0;pass<3;pass++){
+    let lo=2,hi=900; for(let k=0;k<26;k++){ const m=(lo+hi)/2; if(fits(c,dir,m,pts)) hi=m; else lo=m; } dist=hi;
+    placeTC(c,dir,dist); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const p of pts){ tmp.copy(p).project(tc); const x=(tmp.x*.5+.5)*FR.W, y=(-tmp.y*.5+.5)*FR.H; x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }
+    const dx=(x0+x1)/2-(FR.x+FR.w/2), dy=(y0+y1)/2-(FR.y+FR.h/2); if(Math.abs(dx)<1.5&&Math.abs(dy)<1.5) break;
+    const wpp=2*dist*Math.tan(tc.fov*DEG/2)/FR.H, fwd=dir.clone().negate(), right=new V3().crossVectors(fwd,UP).normalize(), up=new V3().crossVectors(right,fwd).normalize();
+    c.addScaledVector(right,dx*wpp*.9).addScaledVector(up,-dy*wpp*.9);
+  }
+  return {target:c,pos:c.clone().addScaledVector(dir,dist*1.02)};
+}
+const followC=new V3();
+function fitView(animate){
+  const f=solveFit(); baseCenter(followC); zoomTarget=null; userAdjusted=false;
+  if(!animate||reduceMotion){ controls.target.copy(f.target); camera.position.copy(f.pos); camAnim=null; controls.update(); }
+  else camAnim={t:0,start:performance.now(),p0:camera.position.clone(),t0:controls.target.clone(),p1:f.pos,t1:f.target};
+}
+function stepCamAnim(dt){
+  const a=camAnim; a.t=Math.min(1,(performance.now()-a.start)/900); const k=a.t<.5?4*a.t*a.t*a.t:1-Math.pow(-2*a.t+2,3)/2;
+  const tgt=a.t0.clone().lerp(a.t1,k), o0=a.p0.clone().sub(a.t0), o1=a.p1.clone().sub(a.t1), len=lerp(o0.length(),o1.length(),k);
+  const q=new THREE.Quaternion().setFromUnitVectors(o0.clone().normalize(),o1.clone().normalize()), qt=new THREE.Quaternion().slerp(q,k);
+  controls.target.copy(tgt); camera.position.copy(tgt).add(o0.normalize().applyQuaternion(qt).multiplyScalar(len));
+  if(a.t>=1) camAnim=null;
+}
+function zoomBy(f){ camAnim=null; userAdjusted=true; const d=camera.position.distanceTo(controls.target); zoomTarget=clamp((zoomTarget||d)*f,controls.minDistance,controls.maxDistance); hideHint(); }
+$('#zoomIn').addEventListener('click',()=>zoomBy(.75));
+$('#zoomOut').addEventListener('click',()=>zoomBy(1.33));
+$('#zoomFit').addEventListener('click',()=>fitView(true));
+
+/* ---- Labels ---- */
+const labelsEl=$('#labels');
+function mkLabel(html,cls){ const el=document.createElement('div'); el.className='lbl '+(cls||''); el.innerHTML=html; el.hidden=true; labelsEl.appendChild(el); return el; }
+const ICON={
+  new:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#151829" stroke="#8a90b0" stroke-width="1.5"/></svg>',
+  fq:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#151829" stroke="#8a90b0" stroke-width="1.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="#e8e6df"/></svg>',
+  full:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e8e6df"/></svg>',
+  lq:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#151829" stroke="#8a90b0" stroke-width="1.5"/><path d="M12 3a9 9 0 0 0 0 18z" fill="#e8e6df"/></svg>'
+};
+const L={ sun:mkLabel('Sun'), earth:mkLabel('Earth'), moon:mkLabel('Moon'), umbra:mkLabel('Umbra','u'), pen:mkLabel('Penumbra','p'), ant:mkLabel('Antumbra','u'),
+  node1:mkLabel('Ascending node','n'), node2:mkLabel('Descending node','n'), orbit:mkLabel("Moon's orbit",'orb'),
+  ph:[mkLabel(ICON.new+'New Moon','ph'),mkLabel(ICON.fq+'First quarter','ph'),mkLabel(ICON.full+'Full Moon','ph'),mkLabel(ICON.lq+'Last quarter','ph')] };
+let nodeShort=null;
+function setNodeText(sh){ if(sh===nodeShort) return; nodeShort=sh; L.node1.textContent=sh?'Node':'Ascending node'; L.node2.textContent=sh?'Node':'Descending node'; }
+function placeLabel(el,pos,show,anchorBelow){ if(!show||!S.labels){ el.hidden=true; return; } tmp.copy(pos).project(camera);
+  if(tmp.z>1||tmp.z<-1||Math.abs(tmp.x)>1.05||Math.abs(tmp.y)>1.05){ el.hidden=true; return; }
+  el.hidden=false; const w=vp.clientWidth,h=vp.clientHeight; el.style.transform=`translate(${(tmp.x*.5+.5)*w}px,${(-tmp.y*.5+.5)*h}px) translate(-50%,${anchorBelow?'0':'-100%'})`; }
+
+/* ---------------- Eclipse geometry ---------------- */
+const R={};
+function computeSolar(){
+  const dir=M.clone().normalize();
+  const dir0=M0.clone().normalize(); const sc0=E.clone().sub(M0).dot(dir0); const Q0=M0.clone().addScaledVector(dir0,sc0); const v0=Q0.clone().sub(E); const dist0=v0.length();
+  let O; if(dist0<EARTH_R){ const back=Math.sqrt(EARTH_R*EARTH_R-dist0*dist0); O=Q0.addScaledVector(dir0,-back); } else O=E.clone().addScaledVector(v0.normalize(),EARTH_R);
+  const rel=O.clone().sub(M), s=rel.dot(dir), rS=.2666, ratio=clamp(LU/(M.distanceTo(E)-EARTH_R),.8,1.3), rMo=rS*ratio;
+  R.dirS=dir; R.rS=rS; R.ratio=ratio; R.rMo=rMo;
+  if(s<=.05){ Object.assign(R,{type:'none',d:9,ang:0,obsc:0,mag:0}); return; }
+  const pp=rel.clone().addScaledVector(dir,-s), dd=pp.length();
+  const rU=MOON_R*(1-s/LU), rP=MOON_R*(1+PK_S*s), aru=Math.abs(rU), inner=Math.abs(rS-rMo), outer=rS+rMo;
+  let d; if(dd<=aru) d=aru>1e-6?dd/aru*inner:0; else if(dd<=rP) d=inner+(dd-aru)/(rP-aru)*(outer-inner); else d=outer+(dd-rP)*.55;
+  const t=new V3().crossVectors(dir,UP).normalize(), vert=new V3().crossVectors(t,dir);
+  const ang=Math.atan2(-pp.dot(vert),-pp.dot(t));
+  const obsc=overlap(rS,rMo,d)/(Math.PI*rS*rS);
+  let type='partial'; if(d>=outer-1e-9) type='none'; else if(d<=inner) type=ratio>=1?'total':'annular';
+  Object.assign(R,{type,d,ang,obsc,mag:Math.max(0,(outer-d)/(2*rS))});
+}
+function computeLunar(){
+  const dir=E.clone().normalize(), rel=M.clone().sub(E), s=rel.dot(dir);
+  if(s<=0){ Object.assign(R,{type:'none',umag:-1,pmag:-1,s:0}); return; }
+  const pp=rel.clone().addScaledVector(dir,-s), dd=pp.length(), rU=EARTH_R*(1-s/LUE), rP=EARTH_R*(1+PK_L*s);
+  let type='none'; if(dd+MOON_R<=rU) type='total'; else if(dd-MOON_R<rU) type='partial'; else if(dd-MOON_R<rP) type='penumbral';
+  const t=new V3().crossVectors(dir,UP).normalize(), vert=new V3().crossVectors(t,dir);
+  Object.assign(R,{type,s,dd,rU,rP,sx:-pp.dot(t),sy:-pp.dot(vert),umag:(rU+MOON_R-dd)/(2*MOON_R),pmag:(rP+MOON_R-dd)/(2*MOON_R)});
+}
+function overlap(Ra,r,d){ if(d>=Ra+r) return 0; if(d<=Math.abs(Ra-r)) return Math.PI*Math.min(Ra,r)**2;
+  const a=Math.acos(clamp((d*d+Ra*Ra-r*r)/(2*d*Ra),-1,1)), b=Math.acos(clamp((d*d+r*r-Ra*Ra)/(2*d*r),-1,1));
+  return Ra*Ra*a+r*r*b-.5*Math.sqrt(Math.max(0,(-d+r+Ra)*(d+r-Ra)*(d-r+Ra)*(d+r+Ra))); }
+
+/* ---------------- Eyepiece (straight view) ---------------- */
+const ob=$('#obCanvas'), octx=ob.getContext('2d'); const lc=mkCanvas(ob.width), lctx=lc.getContext('2d');
+const sunDisc=makeSunDisc(), coronaImg=makeCorona(), moonDisc=makeMoonDisc(), starImg=makeStarField();
+function hud(){ const W=ob.width,c=W/2; octx.strokeStyle='rgba(200,208,255,.28)'; octx.lineWidth=2; octx.beginPath(); octx.arc(c,c,c-3,0,7); octx.stroke();
+  octx.strokeStyle='rgba(200,208,255,.32)'; octx.lineWidth=1.5; for(let i=0;i<24;i++){ const a=i/24*Math.PI*2, l=i%6===0?14:7; octx.beginPath(); octx.moveTo(c+Math.cos(a)*(c-4),c+Math.sin(a)*(c-4)); octx.lineTo(c+Math.cos(a)*(c-4-l),c+Math.sin(a)*(c-4-l)); octx.stroke(); } }
+function clipCircle(){ const c=ob.width/2; octx.save(); octx.beginPath(); octx.arc(c,c,c-4,0,7); octx.clip(); }
+const badgeEl=$('#obBadge');
+function setBadge(t,c,sh){ if(mqMobile.matches&&!obsEl.classList.contains('big')&&sh) t=sh; if(badgeEl.textContent!==t) badgeEl.textContent=t; if(badgeEl.className!==c) badgeEl.className=c; }
+function drawSolarView(){
+  const W=ob.width,c=W/2,sunPx=W*.2,k=sunPx/R.rS; octx.clearRect(0,0,W,W); clipCircle();
+  const total=R.type==='total', near=R.ratio>=1 && R.obsc>.985 && !total, unfiltered=total||near;
+  if(unfiltered){ const sky=octx.createRadialGradient(c,c,0,c,c,c); sky.addColorStop(0,'#13183a'); sky.addColorStop(1,'#05071a'); octx.fillStyle=sky; octx.fillRect(0,0,W,W);
+    octx.globalAlpha=total?.85:.3; octx.drawImage(starImg,0,0,W,W); octx.globalAlpha=total?1:clamp((R.obsc-.985)/.015,0,1)*.7;
+    const cs=sunPx/.125; octx.drawImage(coronaImg,c-cs/2,c-cs/2,cs,cs); octx.globalAlpha=1; }
+  else { octx.fillStyle='#060504'; octx.fillRect(0,0,W,W); octx.drawImage(sunDisc,c-sunPx,c-sunPx,sunPx*2,sunPx*2); }
+  const mx=c+Math.cos(R.ang)*R.d*k, my=c-Math.sin(R.ang)*R.d*k, mr=R.rMo*k;
+  if(total){ octx.strokeStyle='rgba(255,90,130,.9)'; octx.lineWidth=2.5; for(let i=0;i<6;i++){ const a=i*1.13+.4, x=c+Math.cos(a)*sunPx, y=c+Math.sin(a)*sunPx; octx.beginPath(); octx.arc(x,y,4+i%3*2,a+Math.PI*.6,a-Math.PI*.6,true); octx.stroke(); } }
+  if(near){ octx.fillStyle='#fffaf0'; octx.beginPath(); octx.arc(c,c,sunPx,0,7); octx.fill(); }
+  octx.fillStyle=unfiltered?'#030409':'#060504'; octx.beginPath(); octx.arc(mx,my,mr,0,7); octx.fill();
+  if(near||(total&&R.d>R.rMo-R.rS-.004)){
+    let ux=c-mx, uy=c-my; const l=Math.hypot(ux,uy)||1; ux/=l; uy/=l; const bx=c+ux*sunPx, by=c+uy*sunPx;
+    const s=near?clamp((1-R.obsc)/.015,0,1):.25; const gl=octx.createRadialGradient(bx,by,0,bx,by,sunPx*(.5+s)); gl.addColorStop(0,'rgba(255,255,255,1)'); gl.addColorStop(.12,'rgba(255,250,235,.8)'); gl.addColorStop(1,'rgba(255,240,220,0)');
+    octx.fillStyle=gl; octx.beginPath(); octx.arc(bx,by,sunPx*(.5+s),0,7); octx.fill();
+    octx.fillStyle='#fff'; const ba=Math.atan2(uy,ux); for(let i=-3;i<=3;i++){ if(i===0) continue; const a=ba+i*.09; octx.beginPath(); octx.arc(c+Math.cos(a)*sunPx,c+Math.sin(a)*sunPx,1.6+(3-Math.abs(i))*.6,0,7); octx.fill(); } }
+  octx.restore(); hud();
+  if(unfiltered) setBadge('Filter off · totality only','badge off','Totality'); else setBadge('Solar filter on','badge on','Filter on');
+}
+function drawLunarView(){
+  const W=ob.width,c=W/2,mr=W*.17,k=mr/MOON_R; octx.clearRect(0,0,W,W); clipCircle();
+  const sky=octx.createRadialGradient(c,c,0,c,c,c); sky.addColorStop(0,'#0a0d22'); sky.addColorStop(1,'#03040c'); octx.fillStyle=sky; octx.fillRect(0,0,W,W);
+  octx.globalAlpha=R.type==='total'?.95:R.type==='partial'?.55:.3; octx.drawImage(starImg,0,0,W,W); octx.globalAlpha=1;
+  const bright=R.type==='total'?.12:R.type==='partial'?.5:1;
+  const halo=octx.createRadialGradient(c,c,mr,c,c,mr*2.4); halo.addColorStop(0,`rgba(220,226,245,${.22*bright})`); halo.addColorStop(1,'rgba(220,226,245,0)'); octx.fillStyle=halo; octx.fillRect(0,0,W,W);
+  lctx.globalCompositeOperation='source-over'; lctx.clearRect(0,0,W,W); lctx.drawImage(moonDisc,c-mr,c-mr,mr*2,mr*2);
+  if(R.s>0){ const sx=c+R.sx*k, sy=c-R.sy*k, rp=R.rP*k, ru=R.rU*k, kk=clamp(ru/rp,.05,.95);
+    const g=lctx.createRadialGradient(sx,sy,0,sx,sy,rp); const stops=[[0,'rgb(84,24,12)'],[kk*.7,'rgb(118,38,18)'],[kk-.012,'rgb(182,74,36)'],[kk+.028,'rgb(150,148,158)'],[kk+(1-kk)*.5,'rgb(214,212,218)'],[1,'rgb(255,255,255)']];
+    let last=-1; stops.forEach(([o,col])=>{ o=clamp(Math.max(o,last+.001),0,1); last=o; g.addColorStop(o,col); });
+    lctx.globalCompositeOperation='multiply'; lctx.fillStyle=g; lctx.fillRect(c-mr-2,c-mr-2,mr*2+4,mr*2+4);
+    lctx.globalCompositeOperation='destination-in'; lctx.drawImage(moonDisc,c-mr,c-mr,mr*2,mr*2); lctx.globalCompositeOperation='source-over';
+    octx.drawImage(lc,0,0);
+    if(S.labels){ octx.setLineDash([5,5]); octx.lineWidth=1.5; octx.strokeStyle='rgba(255,107,66,.75)'; octx.beginPath(); octx.arc(sx,sy,ru,0,7); octx.stroke();
+      octx.strokeStyle='rgba(126,169,255,.6)'; octx.beginPath(); octx.arc(sx,sy,rp,0,7); octx.stroke(); octx.setLineDash([]); }
+  } else octx.drawImage(lc,0,0);
+  octx.restore(); hud(); setBadge('Safe to watch','badge','Safe');
+}
+
+/* ---------------- Content ---------------- */
+const NAMES={solar:{none:'No eclipse',partial:'Partial solar eclipse',annular:'Annular solar eclipse',total:'Total solar eclipse'},
+             lunar:{none:'No eclipse',penumbral:'Penumbral lunar eclipse',partial:'Partial lunar eclipse',total:'Total lunar eclipse'}};
+const PILL={solar:{partial:'t-partial',annular:'t-annular',total:'t-total'},lunar:{penumbral:'t-pen',partial:'t-lt',total:'t-lt'}};
+const DOTC={solar:{none:'#717899',partial:'#ffd28f',annular:'#ffb547',total:'#ffffff'},lunar:{none:'#717899',penumbral:'#7ea9ff',partial:'#ffb08e',total:'#d8673a'}};
+function phaseName(el){ if(el<12) return 'New Moon'; if(el<80) return 'Crescent'; if(el<100) return 'Quarter'; if(el<168) return 'Gibbous'; return 'Full Moon'; }
+function fmtTime(h){ const t=Math.round(Math.abs(h)*60), sgn=t===0?'':h<0?'−':'+'; return `${sgn}${Math.floor(t/60)}h ${String(t%60).padStart(2,'0')}m`; }
+function explain(lat,nodeDist){
+  const t=R.type, above=lat>0?'above':'below';
+  if(S.mode==='solar'){
+    if(t==='total') return "Earth is inside the Moon's umbra, its darkest shadow. From the centre line the Moon hides the Sun's bright disc completely, and the faint pearly corona appears around it. The sky darkens and bright stars and planets come out.";
+    if(t==='annular') return "The Moon is near apogee, so it looks slightly smaller than the Sun. Its umbra runs out before reaching Earth, and the antumbra beyond it falls on us instead. A bright ring of sunlight stays visible around the Moon.";
+    if(t==='partial') return "The observer is in the Moon's penumbra, the lighter outer shadow. The Moon covers only part of the Sun, which looks like a bite taken out of it. Eclipse glasses are needed for the whole event.";
+    if(S.tilt && Math.abs(S.offset)<8 && Math.abs(lat)>.4) return `The Moon is lined up with the Sun from above, but its tilted orbit carries it ${above} the Sun, so the shadow misses Earth. Follow the dashed drop line: the Moon is far from the plane. That's why most New Moons give no eclipse. We are ${Math.round(nodeDist)}° from a node.`;
+    return "The Moon isn't between the Sun and Earth yet, so its shadow falls into space. Drag the Moon towards the Sun–Earth line, or press play.";
+  }
+  if(t==='total') return "The whole Moon is inside Earth's umbra. It doesn't vanish: Earth's atmosphere bends sunlight into the shadow and filters out the blue, so the Moon glows red. Everyone on Earth's night side sees the same eclipse.";
+  if(t==='partial') return "Part of the Moon has entered Earth's umbra. A dark, curved bite moves across it. The curve of the shadow's edge shows that Earth is round, as Aristotle noticed over 2,300 years ago.";
+  if(t==='penumbral') return "The Moon is in Earth's penumbra, where only part of the Sun is blocked. The Moon dims slightly, and many people don't notice anything has changed.";
+  if(S.tilt && Math.abs(S.offset)<8 && Math.abs(lat)>.4) return `It is Full Moon, but the Moon's tilted orbit carries it ${above} Earth's shadow. Follow the dashed drop line: the Moon is far from the plane. We are ${Math.round(nodeDist)}° from a node.`;
+  return "The Moon is outside Earth's shadow. Drag it behind Earth, opposite the Sun, or press play to send it through the shadow.";
+}
+const FACTS={
+  solar:["The Sun is about 400 times wider than the Moon and also about 400 times farther away. That's why the two look almost the same size in our sky.",
+    "Totality never lasts more than about 7½ minutes at any one place on Earth.",
+    "The Moon's umbra sweeps across Earth's surface at well over 1,700 km/h.",
+    "During totality the air can cool by several degrees, and birds and animals often behave as if dusk has fallen.",
+    "The Moon drifts about 3.8 cm farther from Earth every year. In the distant future it will look too small to cause total eclipses.",
+    "On 12 August 2026 a total solar eclipse crossed Greenland, Iceland and northern Spain.",
+    "On 2 August 2027 a total eclipse will cross Spain, North Africa and the Middle East, with up to about 6 minutes 23 seconds of totality near Luxor."],
+  lunar:["A total lunar eclipse can be seen from the entire night side of Earth at the same time.",
+    "Totality in a lunar eclipse can last up to about 1 hour 46 minutes.",
+    "The Danjon scale rates how dark a totally eclipsed Moon looks, from L0 (almost invisible) to L4 (bright copper-orange).",
+    "Lunar eclipses are completely safe to watch with the naked eye, binoculars or a telescope.",
+    "On 7 September 2025 a total lunar eclipse was visible across India, with about 82 minutes of totality.",
+    "Volcanic ash and dust high in Earth's atmosphere can make an eclipsed Moon look much darker than usual."]
+};
+const STEPS={
+  solar:[{t:'Line them up',d:'A solar eclipse needs the Sun, Moon and Earth in a straight line, with the Moon in the middle. This can only happen at New Moon. Watch the dashed Sun–Earth line glow when they line up.',p:{tilt:false,thetaE:180,offset:0,dist:.22}},
+    {t:'Follow the shadow',d:"The Moon casts two shadows. Inside the dark umbra the Sun is completely hidden. Inside the lighter penumbra only part of it is covered. Press play and watch the shadow cross Earth while the view from Earth changes.",p:{tilt:false,thetaE:180,offset:-11,dist:.22,play:true,focus:'earth'}},
+    {t:'The ring of fire',d:"The Moon's orbit is an ellipse. Near apogee the Moon looks a little smaller than the Sun, so its umbra ends in space before reaching Earth. The result is an annular eclipse.",p:{tilt:false,thetaE:180,offset:0,dist:.95,focus:'earth'}},
+    {t:'Why not every month?',d:"Now the tilt is on. The Moon's orbit is tilted about 5° to Earth's orbital plane. The gold half of the orbit is above the plane and the blue half is below. At most New Moons the Moon passes above or below the Sun, and its shadow misses Earth.",p:{tilt:true,thetaE:90,offset:0,dist:.22}},
+    {t:'Eclipse season',d:"Eclipses happen only when the Sun lines up with the nodes, the two green points where the Moon's orbit crosses the plane. That happens about twice a year. Drag Earth along its orbit and watch the alignment meter.",p:{tilt:true,thetaE:180,offset:0,dist:.22}}],
+  lunar:[{t:'Full Moon alignment',d:'A lunar eclipse needs the Sun, Earth and Moon in a straight line, with Earth in the middle. This can only happen at Full Moon.',p:{tilt:false,thetaE:180,offset:0}},
+    {t:'Into the penumbra',d:"First the Moon enters Earth's faint outer shadow. The dimming is so slight that many people don't notice it.",p:{tilt:false,thetaE:180,offset:-19,focus:'earth'}},
+    {t:'Into the umbra',d:"Press play. As the Moon slides into the umbra a dark bite appears, and once it is fully inside the eclipse is total.",p:{tilt:false,thetaE:180,offset:-16,play:true,focus:'earth'}},
+    {t:'Why the Moon turns red',d:"Earth's atmosphere bends sunlight into the shadow. The blue light is scattered away and the red light that remains reaches the Moon. It is the light of every sunrise and sunset on Earth at once.",p:{tilt:false,thetaE:180,offset:0,focus:'earth'}},
+    {t:'Why not every month?',d:"With the tilt on, most Full Moons pass above or below Earth's shadow. Drag Earth along its orbit until a green node lines up with the Sun–Earth line again.",p:{tilt:true,thetaE:90,offset:0}}]
+};
+const PRESETS={
+  solar:[['Total',{tilt:true,thetaE:180,offset:0,dist:.2}],['Annular',{tilt:true,thetaE:180,offset:0,dist:.95}],['Partial',{tilt:true,thetaE:204,offset:0,dist:.3}],['Missed',{tilt:true,thetaE:232,offset:0,dist:.3}]],
+  lunar:[['Total',{tilt:true,thetaE:180,offset:0}],['Partial',{tilt:true,thetaE:200,offset:0}],['Penumbral',{tilt:true,thetaE:216,offset:0}],['Missed',{tilt:true,thetaE:240,offset:0}]]
+};
+const QUIZ={
+  solar:[{q:'A solar eclipse can only happen at which Moon phase?',o:['New Moon','Full Moon','First quarter','Waning gibbous'],a:0,e:'The Moon must sit between the Sun and Earth, which is the New Moon position.'},
+    {q:'Why does an annular eclipse leave a ring of sunlight?',o:['The Moon is farther away and looks smaller than the Sun','Earth\'s atmosphere bends the light','The Sun is bigger in summer','The Moon\'s shadow is see-through'],a:0,e:'Near apogee the Moon\'s disc is slightly too small to cover the Sun.'},
+    {q:'Which part of the Moon\'s shadow gives a total eclipse?',o:['Penumbra','Umbra','Antumbra','Corona'],a:1,e:'Only inside the umbra is the whole Sun hidden.'},
+    {q:'Why don\'t we get a solar eclipse every month?',o:['The Moon is too small','The Moon\'s orbit is tilted about 5°','Earth spins too fast','The Sun moves away'],a:1,e:'Most months the Moon passes just above or below the Sun.'},
+    {q:'When is it safe to look at the Sun without eclipse glasses?',o:['When 90% is covered','During an annular eclipse','Only during totality','Through dark sunglasses'],a:2,e:'Even a thin sliver of the Sun can damage your eyes. Only totality is safe.'}],
+  lunar:[{q:'A lunar eclipse can only happen at which Moon phase?',o:['New Moon','Full Moon','First quarter','Crescent'],a:1,e:'Earth must sit between the Sun and Moon, which is the Full Moon position.'},
+    {q:'Why does the Moon turn red during totality?',o:['It heats up','Earth\'s atmosphere bends red sunlight into the shadow','The Sun turns red','Mars reflects light on it'],a:1,e:'Our atmosphere scatters blue light and bends the remaining red light onto the Moon.'},
+    {q:'Who can see a total lunar eclipse?',o:['Only people on a narrow path','Everyone on Earth\'s night side','Only people near the equator','Only with a telescope'],a:1,e:'Anyone who can see the Moon at that time can watch it.'},
+    {q:'What happens during a penumbral lunar eclipse?',o:['The Moon disappears','The Moon dims only slightly','The Moon turns deep red','The Moon looks bigger'],a:1,e:'The penumbra blocks only part of the sunlight, so the dimming is subtle.'},
+    {q:'Is it safe to watch a lunar eclipse with the naked eye?',o:['Yes, completely','Only with eclipse glasses','Only during totality','No, never'],a:0,e:'You are looking at moonlight, which is safe at every stage.'}]
+};
+
+/* ---------------- UI wiring ---------------- */
+const tiltT=$('#tiltT'), snapT=$('#snapT'), labelT=$('#labelT'), rayT=$('#rayT'), distR=$('#distR'), scrub=$('#scrub'), sideEl=$('#side');
+$('#hint').innerHTML = coarse ? 'Drag the <b>Moon</b> or <b>Earth</b> · pinch to zoom · drag space to turn' : 'Drag the <b>Moon</b> or <b>Earth</b> along their orbits · drag empty space to turn the view · scroll to zoom';
+tiltT.addEventListener('change',()=>{ S.tilt=tiltT.checked; });
+snapT.addEventListener('change',()=>{ S.snap=snapT.checked; });
+labelT.addEventListener('change',()=>{ S.labels=labelT.checked; });
+rayT.addEventListener('change',()=>{ S.rays=rayT.checked; });
+distR.addEventListener('input',()=>{ S.dist=+distR.value; });
+let scrubbing=false;
+scrub.addEventListener('input',()=>{ S.offset=+scrub.value; S.snapping=false; scrubbing=true; hideHint(); });
+scrub.addEventListener('change',()=>{ scrubbing=false; });
+function segSet(sel,attr,val){ $$(sel+' button').forEach(x=>{ const on=x.dataset[attr]===val; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); }
+function segWire(sel,attr,fn){ $$(sel+' button').forEach(b=>b.addEventListener('click',()=>{ segSet(sel,attr,b.dataset[attr]); fn(b.dataset[attr]); })); }
+function setFocus(v){ S.focus=v; segSet('#focusSeg','f',v); const fb=$('#focusBtn'), t=v==='system'?'Focus on Earth and Moon':'Show the Sun, Earth and Moon'; fb.setAttribute('aria-label',t); fb.title=t; fb.classList.toggle('on',v==='earth'); }
+segWire('#focusSeg','f',v=>{ setFocus(v); fitView(true); });
+$('#focusBtn').addEventListener('click',()=>{ setFocus(S.focus==='system'?'earth':'system'); fitView(true); });
+segWire('#qualSeg','q',v=>{ S.quality=v; resize(); });
+const speeds=[1,3,8]; $('#speedBtn').addEventListener('click',()=>{ S.speed=speeds[(speeds.indexOf(S.speed)+1)%speeds.length]; $('#speedBtn').textContent=S.speed+'×'; });
+function setPlaying(p){ S.playing=p; $('#playIcon').setAttribute('d',p?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5v14l11-7z'); $('#playBtn').setAttribute('aria-label',p?'Pause':'Play'); }
+$('#playBtn').addEventListener('click',()=>{ if(!S.playing && S.offset>RANGE()-.5) S.offset=-RANGE(); S.snapping=false; setPlaying(!S.playing); hideHint(); });
+document.addEventListener('keydown',e=>{ if(e.code==='Space' && !/INPUT|BUTTON|SUMMARY/.test(document.activeElement.tagName) && $('#quiz').hidden){ e.preventDefault(); $('#playBtn').click(); } });
+
+function applyPreset(p){
+  if('tilt' in p){ S.tilt=p.tilt; tiltT.checked=p.tilt; }
+  if('thetaE' in p) S.thetaE=p.thetaE; if('offset' in p) S.offset=p.offset; if('dist' in p){ S.dist=p.dist; distR.value=p.dist; }
+  setFocus(p.focus||'system');
+  S.snapping=false; setPlaying(!!p.play); fitView(true);
+}
+function renderPresets(){ const box=$('#presets'); box.innerHTML=''; PRESETS[S.mode].forEach(([n,p])=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=n; b.addEventListener('click',()=>applyPreset(p)); box.appendChild(b); }); }
+function renderStep(){ const st=STEPS[S.mode], s=st[S.step]; $('#stepN').textContent=`Step ${S.step+1} of ${st.length}`; $('#stepT').textContent=s.t; $('#stepD').textContent=s.d;
+  $('#stepDots').innerHTML=st.map((_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join(''); $('#stepPrev').disabled=S.step===0; $('#stepNext').disabled=S.step===st.length-1; }
+$('#stepPrev').addEventListener('click',()=>{ if(S.step>0){ S.step--; renderStep(); applyPreset(STEPS[S.mode][S.step].p); } });
+$('#stepNext').addEventListener('click',()=>{ if(S.step<STEPS[S.mode].length-1){ S.step++; renderStep(); applyPreset(STEPS[S.mode][S.step].p); } });
+$('#stepShow').addEventListener('click',()=>applyPreset(STEPS[S.mode][S.step].p));
+function showFact(){ const f=FACTS[S.mode]; $('#factText').textContent=f[S.factI%f.length]; }
+$('#factNext').addEventListener('click',()=>{ S.factI++; showFact(); });
+
+function setPane(p){ $$('.stab').forEach(b=>{ const on=b.dataset.p===p; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
+  ['live','controls','learn'].forEach(k=>{ $('#pane-'+k).hidden=k!==p; }); $('#panes').scrollTop=0; }
+$$('.stab').forEach(b=>b.addEventListener('click',()=>setPane(b.dataset.p)));
+$('#peek').addEventListener('click',()=>{ const o=!sideEl.classList.contains('open'); sideEl.classList.toggle('open',o); $('#peek').setAttribute('aria-expanded',o); });
+
+function setTab(m){
+  S.mode=m; $$('.tab').forEach(t=>{ const on=t.dataset.m===m; t.classList.toggle('on',on); t.setAttribute('aria-selected',on); });
+  $('#statusCard').classList.toggle('lunar',m==='lunar'); $('#safetyCard').hidden=m!=='solar'; $('#distRow').hidden=m!=='solar';
+  S.factI=0; S.step=0; showFact(); renderPresets(); renderStep();
+  scrub.min=-RANGE(); scrub.max=RANGE();
+  const labels=m==='solar'?['Magnitude','Sun covered','Moon vs Sun size','Moon phase']:['Umbral magnitude','Penumbral magnitude','Moon phase','Visible from'];
+  ['#s1l','#s2l','#s3l','#s4l'].forEach((s,i)=>$(s).textContent=labels[i]);
+  applyPreset(PRESETS[m][0][1]);
+}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>setTab(t.dataset.m)));
+
+/* Eyepiece enlarge */
+const scrim=$('#scrim');
+function setBig(b){ obsEl.classList.toggle('big',b); scrim.hidden=!b; obsEl.setAttribute('aria-label',b?'View from Earth. Tap to shrink.':'View from Earth. Tap to enlarge.'); }
+obsEl.addEventListener('click',()=>setBig(!obsEl.classList.contains('big')));
+scrim.addEventListener('click',()=>setBig(false));
+
+/* Fullscreen (house standard) */
+(function(){ const btn=$('#fsBtn'), path=$('#fsPath'), root=document.documentElement;
+  if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled)) return; btn.hidden=false;
+  const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  const sync=()=>{ const f=isFs(); path.setAttribute('d',f?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); const l=f?'Exit full screen':'Full screen'; btn.setAttribute('aria-label',l); btn.title=l; };
+  btn.addEventListener('click',()=>{ try{ if(isFs()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { const r=(root.requestFullscreen||root.webkitRequestFullscreen).call(root); if(r&&r.catch) r.catch(()=>{}); } }catch(e){} });
+  document.addEventListener('fullscreenchange',sync); document.addEventListener('webkitfullscreenchange',sync); })();
+
+/* Quiz */
+let qi=0, qs=0;
+function renderQ(){ const set=QUIZ[S.mode];
+  if(qi>=set.length){ $('#qHead').textContent='Result'; $('#qQ').innerHTML=`<span class="score">${qs}/${set.length}</span>`; $('#qOpts').innerHTML='';
+    $('#qExp').textContent=qs===set.length?'Perfect score. You understand eclipses.':qs>=3?'Good work. Try the guided lesson to fill the gaps.':'Try the guided lesson, then take the quiz again.';
+    $('#qScore').textContent=''; const n=$('#qNext'); n.textContent='Try again'; n.disabled=false; return; }
+  const q=set[qi]; $('#qHead').textContent=`Question ${qi+1} of ${set.length}`; $('#qQ').textContent=q.q; $('#qExp').textContent=''; $('#qScore').textContent=`Score ${qs}`;
+  const n=$('#qNext'); n.textContent=qi===set.length-1?'See result':'Next'; n.disabled=true;
+  const box=$('#qOpts'); box.innerHTML='';
+  q.o.forEach((o,i)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o; b.addEventListener('click',()=>{
+    $$('#qOpts .opt').forEach((x,j)=>{ x.disabled=true; if(j===q.a) x.classList.add('right'); }); if(i===q.a) qs++; else b.classList.add('wrong');
+    $('#qExp').textContent=(i===q.a?'Correct. ':'Not quite. ')+q.e; $('#qScore').textContent=`Score ${qs}`; n.disabled=false; n.focus(); }); box.appendChild(b); });
+}
+$('#qNext').addEventListener('click',()=>{ if(qi>=QUIZ[S.mode].length){ qi=0; qs=0; } else qi++; renderQ(); });
+$('#quizBtn').addEventListener('click',()=>{ qi=0; qs=0; $('#quiz').hidden=false; renderQ(); });
+$('#qClose').addEventListener('click',()=>{ $('#quiz').hidden=true; });
+$('#quiz').addEventListener('click',e=>{ if(e.target.id==='quiz') $('#quiz').hidden=true; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ $('#quiz').hidden=true; setBig(false); } });
+
+/* ---------------- Resize ---------------- */
+let fitTimer=0, booted=false;
+function resize(){
+  const w=Math.max(1,vp.clientWidth), h=Math.max(1,vp.clientHeight);
+  const cap=mqMobile.matches?1.5:1.75, pr=S.quality==='high'?Math.min(devicePixelRatio||1,cap):1;
+  renderer.setPixelRatio(pr); renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.fov=w/h<.9?26:38; camera.updateProjectionMatrix();
+  if(composer){ composer.setPixelRatio(pr); composer.setSize(w,h); }
+  starMat.uniforms.uPR.value=pr; pMat.uniforms.uPR.value=pr;
+  computeFree();
+  if(booted){ clearTimeout(fitTimer); fitTimer=setTimeout(()=>{ if(!userAdjusted) fitView(true); },140); }
+}
+new ResizeObserver(resize).observe(vp);
+
+/* ---------------- Per-frame ---------------- */
+function updateScene(dt){
+  S.tiltF+=((S.tilt?1:0)-S.tiltF)*Math.min(1,dt*4);
+  if(S.snapping){ S.offset+=(0-S.offset)*Math.min(1,dt*7); if(Math.abs(S.offset)<.01){ S.offset=0; S.snapping=false; } }
+  if(S.playing && !drag && !scrubbing){ const solarM=S.mode==='solar', slow=solarM?clamp(Math.abs(S.offset)/4,.03,1):1; S.offset+=dt*(solarM?1.1:2.4)*S.speed*slow; if(S.offset>RANGE()){ S.offset=RANGE(); setPlaying(false); } }
+  earthPos(E); moonPos(M,E,S.offset); moonPos(M0,E,0);
+  moonPhi=phiFromLon(baseAngle()+S.offset);
+  earthGroup.position.copy(E); earthHit.position.copy(E); moonMesh.position.copy(M); moonHit.position.copy(M); moonMesh.lookAt(E);
+  earthMesh.rotation.y+=dt*.12; clouds.rotation.y+=dt*.16; sunMesh.rotation.y+=dt*.02;
+
+  // Moon's orbit visuals
+  const r=rM(), i=tiltAng();
+  orbitGroup.position.copy(E); orbitGroup.rotation.set(-i,0,0); orbitGroup.scale.setScalar(r);
+  orbitU.uMoonPhi.value=((moonPhi%(Math.PI*2))+Math.PI*2)%(Math.PI*2); orbitU.uTilt.value=S.tiltF;
+  eclDisc.position.copy(E); eclDisc.scale.setScalar(r*1.32); planeU.uTilt.value=S.tiltF;
+  const pulse=1+.18*Math.sin(T.value*2.4);
+  nodes.forEach(n=>{ n.position.set(E.x+n.userData.s*r,0,E.z); n.visible=S.tiltF>.05; n.userData.halo.scale.setScalar(pulse); n.children.forEach(c=>c.material.opacity=(c===n.userData.halo?.4:.95)*S.tiltF); });
+  const showDrop=S.tiltF>.05 && Math.abs(M.y)>.08; dropLine.visible=foot.visible=showDrop;
+  if(showDrop){ const a=dropGeo.attributes.position; a.setXYZ(0,M.x,M.y,M.z); a.setXYZ(1,M.x,0,M.z); a.needsUpdate=true; dropGeo.computeBoundingSphere(); dropLine.computeLineDistances();
+    const c=M.y>0?0xffd9a0:0x9ab9ff; dropMat.color.setHex(c); footMat.color.setHex(c); foot.position.set(M.x,0.002,M.z); }
+
+  // shadows
+  const solar=S.mode==='solar';
+  shU.uSolarOn.value=solar?1:0; shU.uLunarOn.value=solar?0:1;
+  const dS=M.clone().normalize(), dL=E.clone().normalize();
+  shU.uMoonPos.value.copy(M); shU.uDirS.value.copy(dS); shU.uEarthPos.value.copy(E); shU.uDirL.value.copy(dL);
+  mUmbra.visible=mPen.visible=solar; eUmbra.visible=ePen.visible=!solar;
+  if(solar){ orient(mUmbra,M,dS,MOON_R,LU); orient(mPen,M,dS,MOON_R,LP_S);
+    const tip=M.clone().addScaledVector(dS,LU); mAnt.visible=E.clone().sub(M).dot(dS)-EARTH_R*.95>LU; orient(mAnt,tip,dS,MOON_R*LA/LU,LA); }
+  else { mAnt.visible=false; orient(eUmbra,E,dL,EARTH_R,LUE); orient(ePen,E,dL,EARTH_R,LP_L); }
+  rayUmb.visible=rayPen.visible=S.rays; if(S.rays){ if(solar) setRays(M,MOON_R,10); else setRays(E,EARTH_R,14); }
+
+  // Sun–Earth line
+  const sa=seGeo.attributes.position; sa.setXYZ(0,dL.x*SUN_R*1.15,0,dL.z*SUN_R*1.15); const end=E.clone().addScaledVector(dL,r+3.5); sa.setXYZ(1,end.x,0,end.z); sa.needsUpdate=true; seGeo.computeBoundingSphere(); seLine.computeLineDistances();
+
+  atmoU.uSunV.value.copy(E).negate().normalize().transformDirection(camera.matrixWorldInverse);
+  corona.quaternion.copy(camera.quaternion);
+  proms.forEach(p=>{ p.t+=dt; if(p.t>p.life) makeProm(p); const k=p.t/p.life; p.u.uGrow.value=.25+.75*Math.min(1,k/.3); p.u.uAlpha.value=Math.min(1,k/.12)*(1-Math.max(0,(k-.78)/.22)); });
+  updateParticles(dt);
+
+  // camera
+  if(camAnim) stepCamAnim(dt);
+  else if(drag!=='earth'){ const bc=baseCenter(tmp3), d=bc.sub(followC).multiplyScalar(Math.min(1,dt*5)); followC.add(d); controls.target.add(d); camera.position.add(d); }
+  if(zoomTarget!==null){ const off=camera.position.clone().sub(controls.target), len=off.length(), nl=len+(zoomTarget-len)*Math.min(1,dt*6); off.setLength(nl); camera.position.copy(controls.target).add(off); if(Math.abs(nl-zoomTarget)<.03) zoomTarget=null; }
+  controls.update();
+
+  if(solar) computeSolar(); else computeLunar();
+
+  // labels
+  const mob=mqMobile.matches, sys=S.focus==='system', busy=mob&&sys;
+  placeLabel(L.sun,tmp2.set(0,SUN_R+1.6,0),true);
+  placeLabel(L.earth,E.clone().add(new V3(0,EARTH_R+.9,0)),true);
+  placeLabel(L.moon,M.clone().add(new V3(0,MOON_R+.55,0)),true);
+  if(solar){ placeLabel(L.umbra,M.clone().addScaledVector(dS,LU*.5).add(new V3(0,-.5,0)),!sys,true); placeLabel(L.pen,M.clone().addScaledVector(dS,3.2).add(new V3(0,1.9,0)),!mob&&!sys); placeLabel(L.ant,M.clone().addScaledVector(dS,LU+1.6).add(new V3(0,.7,0)),mAnt.visible); }
+  else { placeLabel(L.umbra,E.clone().addScaledVector(dL,r*.5).add(new V3(0,-EARTH_R*.55,0)),!sys,true); placeLabel(L.pen,E.clone().addScaledVector(dL,4.5).add(new V3(0,3.3,0)),!mob&&!sys); L.ant.hidden=true; }
+  setNodeText(mob);
+  const mLon=baseAngle()+S.offset, nearN1=Math.abs(wrap180(mLon))<14, nearN2=Math.abs(wrap180(mLon-180))<14;
+  placeLabel(L.node1,E.clone().add(new V3(r,nearN1?-1.3:-.35,0)),S.tiltF>.5&&!busy,true); placeLabel(L.node2,E.clone().add(new V3(-r,nearN2?-1.3:-.35,0)),S.tiltF>.5&&!busy,true);
+  { const cd=camera.position.clone().sub(E), i2=tiltAng(); let ph=Math.atan2(cd.y*Math.sin(i2)+cd.z*Math.cos(i2),cd.x)+0.7; const dd=Math.abs(wrap180((ph-moonPhi)/DEG)); if(dd<50) ph+=1.3;
+    placeLabel(L.orbit,orbitPoint(tmp2,E,ph,r).add(new V3(0,-.3,0)),!busy,true); }
+  const sunLon=S.thetaE+180;
+  [0,90,180,270].forEach((o,k)=>{ const phi=phiFromLon(sunLon+o); orbitPoint(tmp2,E,phi,r+1.25); tmp2.y+=.2; placeLabel(L.ph[k],tmp2,!sys&&(!mob||k%2===0)&&Math.abs(wrap180(mLon-(sunLon+o)))>25); });
+}
+
+function updateUI(){
+  const solar=S.mode==='solar';
+  const lon=baseAngle()+S.offset, lat=5.1*S.tiltF*Math.sin(moonPhi);
+  const nodeDist=Math.min(Math.abs(wrap180(lon)),Math.abs(wrap180(lon-180)));
+  const mis=Math.hypot(S.offset,lat);
+  const pct=Math.max(0,100*(1-mis/40)); $('#alPct').textContent=Math.round(pct)+'%'; $('#alBar').style.width=pct+'%'; $('#alMeter').classList.toggle('locked',mis<.6);
+  seMat.opacity=mis<.6?.9:.28; orbitU.uLock.value=mis<.6?1:0;
+  let note=mis<.6?'Lined up. ':`The Moon is ${mis.toFixed(1)}° off the line. `;
+  note+= S.tilt ? `Its orbit puts it ${Math.abs(lat).toFixed(1)}° ${lat>=0?'above':'below'} Earth's orbital plane, ${Math.round(nodeDist)}° from a node.` : 'Orbit tilt is off, so the Moon stays in Earth\'s orbital plane.';
+  $('#alNote').textContent=note;
+  const name=NAMES[S.mode][R.type]; $('#eType').textContent=name; $('#peekType').textContent=name; $('#peekDot').style.background=DOTC[S.mode][R.type];
+  const elong=Math.abs(wrap180(lon-(S.thetaE+180)));
+  const pills=[]; if(R.type!=='none') pills.push(`<span class="pill ${PILL[S.mode][R.type]}">${R.type[0].toUpperCase()+R.type.slice(1)}</span>`);
+  pills.push(`<span class="pill">${phaseName(elong)}</span>`);
+  if(S.tilt && nodeDist<(solar?34:42)) pills.push('<span class="pill season">Eclipse season</span>');
+  $('#ePills').innerHTML=pills.join('');
+  if(solar){ $('#s1v').textContent=R.mag>0?R.mag.toFixed(3):'0'; $('#s2v').textContent=(R.obsc*100).toFixed(R.obsc>.995&&R.obsc<1?1:0)+'%'; $('#s3v').textContent=(R.ratio*100).toFixed(1)+'%'; $('#s4v').textContent=phaseName(elong);
+    $('#peekStat').textContent=R.type==='none'?phaseName(elong):`${Math.round(R.obsc*100)}% covered`; }
+  else { $('#s1v').textContent=R.umag>0?R.umag.toFixed(3):'—'; $('#s2v').textContent=R.pmag>0?R.pmag.toFixed(3):'—'; $('#s3v').textContent=phaseName(elong); $('#s4v').textContent=R.type==='none'?'—':'Night side';
+    $('#peekStat').textContent=R.type==='none'?phaseName(elong):R.umag>0?`Umbral ${R.umag.toFixed(2)}`:`Penumbral ${R.pmag.toFixed(2)}`; }
+  $('#explain').textContent=explain(lat,nodeDist);
+  $('#distV').textContent=Math.round(356500+S.dist*50200).toLocaleString('en-IN')+' km';
+  $('#tlTime').textContent=fmtTime(S.offset*(solar?.17:.115));
+  if(!scrubbing) scrub.value=clamp(S.offset,-RANGE(),RANGE());
+}
+
+/* ---------------- Loop ---------------- */
+let prev=performance.now(), first=true, lastUI=0;
+function frame(now){
+  const dt=Math.min(.05,(now-prev)/1000); prev=now; T.value+=dt*(reduceMotion?.3:1);
+  updateScene(dt);
+  if(composer && bloom && S.quality==='high') composer.render(); else renderer.render(scene,camera);
+  if(S.mode==='solar') drawSolarView(); else drawLunarView();
+  if(now-lastUI>110||first){ updateUI(); lastUI=now; }
+  if(first){ first=false; loaderEl.classList.add('done'); setTimeout(()=>loaderEl.remove(),700); }
+  requestAnimationFrame(frame);
+}
+resize();
+setTab('solar');
+fitView(false);
+booted=true;
+setTimeout(hideHint,10000);
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
