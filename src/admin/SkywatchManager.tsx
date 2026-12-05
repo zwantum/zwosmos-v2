@@ -17,6 +17,8 @@ import {
   saveSkywatchEdition,
   deleteSkywatchEdition,
   updateSkywatchEditionStatus,
+  checkSkywatchTableReady,
+  SKYWATCH_TABLE_SQL,
   quickCheckWeekJson,
   normalizeWeekKey,
   SkywatchEditionIndexItem,
@@ -38,6 +40,8 @@ export default function SkywatchManager() {
   const [editions, setEditions] = useState<SkywatchEditionIndexItem[]>([]);
   const [loadedMap, setLoadedMap] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
+  const [dbReady, setDbReady] = useState<boolean>(true);
+  const [dbError, setDbError] = useState<string | null>(null);
 
   // Upload modal state
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -58,6 +62,10 @@ export default function SkywatchManager() {
   const fetchEditions = async () => {
     setLoading(true);
     try {
+      const dbCheck = await checkSkywatchTableReady();
+      setDbReady(dbCheck.ready);
+      setDbError(dbCheck.error || null);
+
       const list = await getSkywatchIndex();
       setEditions(list);
       const map: Record<string, boolean> = {};
@@ -155,10 +163,7 @@ export default function SkywatchManager() {
         },
       };
       const res = await saveSkywatchEdition(payload);
-      pushNotify(
-        `Saved ${res.item.edition_id}${res.syncedToSupabase ? ' (synced to Supabase)' : ' (saved locally)'}!`,
-        { type: 'success' }
-      );
+      pushNotify(`Saved ${res.item.edition_id} to database!`, { type: 'success' });
       closeUploadModal();
       await fetchEditions();
     } catch (err: any) {
@@ -235,6 +240,74 @@ export default function SkywatchManager() {
           <span>Upload New Week JSON</span>
         </button>
       </div>
+
+      {!dbReady && (
+        <div
+          style={{
+            marginBottom: '18px',
+            padding: '14px 16px',
+            borderRadius: '10px',
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#991b1b',
+            fontSize: '13px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', maxWidth: '760px' }}>
+            <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div>
+              <div style={{ fontWeight: 700, marginBottom: '2px' }}>
+                Supabase table <code>public.skywatch_editions</code> is not set up yet
+              </div>
+              <div style={{ color: '#b91c1c' }}>
+                {dbError || 'Run the SQL migration in Supabase SQL Editor so uploaded weeks save to the database for all visitors.'}
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(SKYWATCH_TABLE_SQL);
+                pushNotify('Copied SQL to clipboard! Paste & Run in Supabase SQL Editor.', { type: 'success' });
+              }}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '6px',
+                border: '1px solid #fca5a5',
+                background: '#ffffff',
+                color: '#991b1b',
+                fontWeight: 600,
+                fontSize: '12.5px',
+                cursor: 'pointer',
+              }}
+            >
+              Copy SQL Migration
+            </button>
+            <button
+              type="button"
+              onClick={fetchEditions}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '6px',
+                border: 'none',
+                background: '#dc2626',
+                color: '#ffffff',
+                fontWeight: 600,
+                fontSize: '12.5px',
+                cursor: 'pointer',
+              }}
+            >
+              Re-check Database
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Week-wise Table */}
       <div

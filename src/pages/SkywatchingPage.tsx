@@ -2530,7 +2530,9 @@ export const SkywatchingPage: React.FC = () => {
       if (m) S.page = +m[1];
       try {
         const idx = await getSkywatchIndex();
-        S.rows = idx.filter((x) => PREVIEW || x.status === 'published').sort((a, b) => b.week_start.localeCompare(a.week_start));
+        S.rows = idx
+          .filter((x) => PREVIEW || (x.status || 'published').toLowerCase() === 'published')
+          .sort((a, b) => (b.week_start || '').localeCompare(a.week_start || ''));
       } catch {
         const g = $('#grid');
         if (g) g.innerHTML = '<div class="none">Could not load the editions list.</div>';
@@ -2604,6 +2606,13 @@ export const SkywatchingPage: React.FC = () => {
     renderGlance();
     loadEvents();
     boot();
+    on(window, 'storage', (ev) => {
+      const e = ev as StorageEvent;
+      if (!e.key || e.key.startsWith('zw_skywatch_')) boot();
+    });
+    on(window, 'focus', () => {
+      boot();
+    });
 
     return () => {
       destroyed = true;
