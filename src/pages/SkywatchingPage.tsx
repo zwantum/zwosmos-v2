@@ -4,7 +4,7 @@ import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSEO } from '../lib/seoService';
-import { getSkywatchIndex, normalizeWeekKey } from '../lib/skywatchService';
+import { getSkywatchIndex } from '../lib/skywatchService';
 import './SkywatchingPage.css';
 
 export const SkywatchingPage: React.FC = () => {
@@ -40,7 +40,7 @@ export const SkywatchingPage: React.FC = () => {
     };
 
     /* ---------- config ---------- */
-    const WEEK_URL = (slug: string) => `/skywatching/${encodeURIComponent(normalizeWeekKey(slug))}`;
+    const WEEK_URL = (slug: string) => `/skywatching/${encodeURIComponent(slug)}`;
     const IMG_URL = (id: string) => `/images/${id}.webp`;
     const PAGE_SIZE = 12;
     const PREVIEW = (() => {

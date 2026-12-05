@@ -17,10 +17,13 @@ import {
   saveSkywatchEdition,
   deleteSkywatchEdition,
   updateSkywatchEditionStatus,
+  bulkDeleteSkywatchEditions,
+  bulkUpdateSkywatchStatus,
   checkSkywatchTableReady,
   SKYWATCH_TABLE_SQL,
   quickCheckWeekJson,
   normalizeWeekKey,
+  toSkywatchSlug,
   SkywatchEditionIndexItem,
   SkywatchEditionData,
 } from '../lib/skywatchService';
@@ -42,11 +45,15 @@ export default function SkywatchManager() {
   const [loading, setLoading] = useState(true);
   const [dbReady, setDbReady] = useState<boolean>(true);
   const [dbError, setDbError] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   // Upload modal state
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [targetWeekHint, setTargetWeekHint] = useState<string | null>(null);
   const [weekTitle, setWeekTitle] = useState('');
+  const [slugInput, setSlugInput] = useState('');
+  const [slugEdited, setSlugEdited] = useState(false);
   const [editionIdInput, setEditionIdInput] = useState('');
   const [weekStartInput, setWeekStartInput] = useState('');
   const [weekEndInput, setWeekEndInput] = useState('');
@@ -87,19 +94,43 @@ export default function SkywatchManager() {
     fetchEditions();
   }, []);
 
-  const openUploadModal = (weekHint: string | null = null) => {
+  const openUploadModal = async (weekHint: string | null = null) => {
     const existing = weekHint ? editions.find((e) => e.edition_id === weekHint) : null;
     setTargetWeekHint(weekHint);
-    setWeekTitle(existing?.title || '');
+    const initialTitle = existing?.title || '';
+    const initialSlug = existing?.slug || (initialTitle ? toSkywatchSlug(initialTitle) : '');
+    setWeekTitle(initialTitle);
+    setSlugInput(initialSlug);
+    setSlugEdited(!!existing?.slug);
     setEditionIdInput(existing?.edition_id || '');
     setWeekStartInput(existing?.week_start || '');
     setWeekEndInput(existing?.week_end || '');
-    setStatusInput('published');
+    setStatusInput((existing?.status as 'published' | 'in_review' | 'draft') || 'published');
     setPendingJson(null);
     setPendingWarnings([]);
     setUploadError(null);
     setIsUploadOpen(true);
     if (fileInputRef.current) fileInputRef.current.value = '';
+
+    if (weekHint) {
+      try {
+        const existingData = await getSkywatchEdition(weekHint);
+        if (existingData) {
+          setPendingJson(existingData);
+          setPendingWarnings(quickCheckWeekJson(existingData));
+          if (!initialTitle && existingData.edition?.title) {
+            setWeekTitle(existingData.edition.title);
+          }
+          if (!initialSlug) {
+            setSlugInput(
+              existingData.edition?.slug ||
+                toSkywatchSlug(existingData.edition?.title || '') ||
+                normalizeWeekKey(existingData.edition?.edition_id || '')
+            );
+          }
+        }
+      } catch {}
+    }
   };
 
   const closeUploadModal = () => {
@@ -110,10 +141,19 @@ export default function SkywatchManager() {
     setUploadError(null);
     setTargetWeekHint(null);
     setWeekTitle('');
+    setSlugInput('');
+    setSlugEdited(false);
     setEditionIdInput('');
     setWeekStartInput('');
     setWeekEndInput('');
     setStatusInput('published');
+  };
+
+  const handleTitleChange = (val: string) => {
+    setWeekTitle(val);
+    if (!slugEdited) {
+      setSlugInput(toSkywatchSlug(val));
+    }
   };
 
   const handleFile = (file: File) => {
@@ -132,8 +172,12 @@ export default function SkywatchManager() {
         const ed = parsed.edition;
         setPendingJson(parsed as SkywatchEditionData);
         setPendingWarnings(warnings);
+        const nextTitle = weekTitle.trim() || ed.title || formatRange(ed.week_start, ed.week_end) || '';
         if (!weekTitle.trim()) {
-          setWeekTitle(ed.title || formatRange(ed.week_start, ed.week_end) || '');
+          setWeekTitle(nextTitle);
+        }
+        if (!slugEdited && !slugInput.trim()) {
+          setSlugInput(toSkywatchSlug(nextTitle) || toSkywatchSlug(ed.slug || '') || normalizeWeekKey(ed.edition_id));
         }
         setEditionIdInput(ed.edition_id || '');
         setWeekStartInput(ed.week_start || '');
@@ -151,15 +195,24 @@ export default function SkywatchManager() {
     setIsSaving(true);
     setUploadError(null);
     try {
+      const resolvedTitle =
+        weekTitle.trim() || pendingJson.edition.title || formatRange(pendingJson.edition.week_start, pendingJson.edition.week_end);
+      const resolvedEditionId = editionIdInput.trim() || pendingJson.edition.edition_id;
+      const resolvedSlug =
+        toSkywatchSlug(slugInput) ||
+        toSkywatchSlug(resolvedTitle) ||
+        normalizeWeekKey(resolvedEditionId);
+
       const payload: SkywatchEditionData = {
         ...pendingJson,
         edition: {
           ...pendingJson.edition,
-          edition_id: editionIdInput.trim() || pendingJson.edition.edition_id,
+          edition_id: resolvedEditionId,
+          slug: resolvedSlug,
           week_start: weekStartInput.trim() || pendingJson.edition.week_start,
           week_end: weekEndInput.trim() || pendingJson.edition.week_end,
           status: statusInput,
-          title: weekTitle.trim() || pendingJson.edition.title || formatRange(pendingJson.edition.week_start, pendingJson.edition.week_end),
+          title: resolvedTitle,
         },
       };
       const res = await saveSkywatchEdition(payload);
@@ -193,6 +246,54 @@ export default function SkywatchManager() {
       pushNotify(`Status updated to ${nextStatus === 'in_review' ? 'In Review' : nextStatus}`, { type: 'success' });
     } catch (err: any) {
       pushNotify(`Failed to update status: ${err.message}`, { type: 'error' });
+    }
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === editions.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(editions.map((e) => e.edition_id));
+    }
+  };
+
+  const toggleSelectOne = (editionId: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(editionId) ? prev.filter((id) => id !== editionId) : [...prev, editionId]
+    );
+  };
+
+  const handleBulkStatus = async (nextStatus: 'published' | 'in_review' | 'draft') => {
+    if (!selectedIds.length) return;
+    setBulkBusy(true);
+    try {
+      await bulkUpdateSkywatchStatus(selectedIds, nextStatus);
+      pushNotify(
+        `Updated ${selectedIds.length} week(s) to ${nextStatus === 'in_review' ? 'In Review' : nextStatus}`,
+        { type: 'success' }
+      );
+      setSelectedIds([]);
+      await fetchEditions();
+    } catch (err: any) {
+      pushNotify(`Bulk status update failed: ${err.message}`, { type: 'error' });
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (!selectedIds.length) return;
+    if (!window.confirm(`Delete ${selectedIds.length} selected weekly edition(s)?`)) return;
+    setBulkBusy(true);
+    try {
+      await bulkDeleteSkywatchEditions(selectedIds);
+      pushNotify(`Deleted ${selectedIds.length} week(s)`, { type: 'info' });
+      setSelectedIds([]);
+      await fetchEditions();
+    } catch (err: any) {
+      pushNotify(`Bulk delete failed: ${err.message}`, { type: 'error' });
+    } finally {
+      setBulkBusy(false);
     }
   };
 
@@ -309,6 +410,94 @@ export default function SkywatchManager() {
         </div>
       )}
 
+      {selectedIds.length > 0 && (
+        <div
+          style={{
+            marginBottom: '12px',
+            padding: '10px 16px',
+            borderRadius: '10px',
+            background: '#f8fafc',
+            border: '1px solid #cbd5e1',
+            color: '#0f172a',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '10px',
+            fontSize: '13px',
+            boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span style={{ fontWeight: 700, color: '#0f172a' }}>{selectedIds.length} selected</span>
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: '#64748b',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+              }}
+            >
+              Clear
+            </button>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <select
+              defaultValue=""
+              disabled={bulkBusy}
+              onChange={(e) => {
+                const v = e.target.value as 'published' | 'in_review' | 'draft' | '';
+                if (v) handleBulkStatus(v);
+                e.target.value = '';
+              }}
+              style={{
+                padding: '6px 10px',
+                borderRadius: '6px',
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: '#0f172a',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <option value="" disabled>
+                Change Status...
+              </option>
+              <option value="published">Set Published</option>
+              <option value="in_review">Set In Review</option>
+              <option value="draft">Set Draft</option>
+            </select>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={handleBulkDelete}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '6px 12px',
+                borderRadius: '6px',
+                border: '1px solid #fecaca',
+                background: '#fef2f2',
+                color: '#dc2626',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                cursor: bulkBusy ? 'not-allowed' : 'pointer',
+              }}
+            >
+              <Trash2 size={14} />
+              Delete Selected
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Week-wise Table */}
       <div
         style={{
@@ -336,9 +525,18 @@ export default function SkywatchManager() {
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13.5px' }}>
               <thead>
                 <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', fontSize: '12px' }}>
+                  <th style={{ padding: '12px 12px 12px 16px', width: '36px' }}>
+                    <input
+                      type="checkbox"
+                      aria-label="Select all editions"
+                      checked={editions.length > 0 && selectedIds.length === editions.length}
+                      onChange={toggleSelectAll}
+                      style={{ cursor: 'pointer', width: '15px', height: '15px' }}
+                    />
+                  </th>
                   <th style={{ padding: '12px 16px', fontWeight: 600 }}>Week</th>
                   <th style={{ padding: '12px 16px', fontWeight: 600 }}>Coverage (IST)</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 600 }}>Edition ID</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 600 }}>Edition ID / Slug</th>
                   <th style={{ padding: '12px 16px', fontWeight: 600 }}>JSON Content</th>
                   <th style={{ padding: '12px 16px', fontWeight: 600 }}>Status</th>
                   <th style={{ padding: '12px 16px', fontWeight: 600, textAlign: 'right' }}>Actions</th>
@@ -347,9 +545,26 @@ export default function SkywatchManager() {
               <tbody>
                 {editions.map((item) => {
                   const hasData = !!loadedMap[item.edition_id];
-                  const viewPath = `/skywatching/${encodeURIComponent(normalizeWeekKey(item.slug || item.edition_id))}`;
+                  const resolvedSlug = item.slug || normalizeWeekKey(item.edition_id);
+                  const viewPath = `/skywatching/${encodeURIComponent(resolvedSlug)}`;
+                  const isSelected = selectedIds.includes(item.edition_id);
                   return (
-                    <tr key={item.edition_id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                    <tr
+                      key={item.edition_id}
+                      style={{
+                        borderBottom: '1px solid #f1f5f9',
+                        background: isSelected ? '#f8fafc' : 'transparent',
+                      }}
+                    >
+                      <td style={{ padding: '14px 12px 14px 16px' }}>
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${item.edition_id}`}
+                          checked={isSelected}
+                          onChange={() => toggleSelectOne(item.edition_id)}
+                          style={{ cursor: 'pointer', width: '15px', height: '15px' }}
+                        />
+                      </td>
                       <td style={{ padding: '14px 16px', fontWeight: 600, color: '#0f172a' }}>
                         {formatRange(item.week_start, item.week_end)}
                         {item.title && (
@@ -362,7 +577,10 @@ export default function SkywatchManager() {
                         {item.week_start} → {item.week_end}
                       </td>
                       <td style={{ padding: '14px 16px', fontFamily: 'monospace', fontSize: '12.5px', color: '#334155' }}>
-                        {item.edition_id}
+                        <div>{item.edition_id}</div>
+                        <div style={{ fontSize: '11.5px', color: '#0284c7', marginTop: '2px' }}>
+                          /{resolvedSlug}
+                        </div>
                       </td>
                       <td style={{ padding: '14px 16px' }}>
                         {hasData ? (
@@ -563,36 +781,73 @@ export default function SkywatchManager() {
             </div>
 
             <div style={{ padding: '20px' }}>
-              <div style={{ marginBottom: '14px' }}>
-                <label
-                  htmlFor="skywatch-week-name"
-                  style={{
-                    display: 'block',
-                    fontSize: '12.5px',
-                    fontWeight: 600,
-                    color: '#334155',
-                    marginBottom: '6px',
-                  }}
-                >
-                  Week Name / Title
-                </label>
-                <input
-                  id="skywatch-week-name"
-                  type="text"
-                  value={weekTitle}
-                  onChange={(e) => setWeekTitle(e.target.value)}
-                  placeholder="e.g. 7–13 Dec 2026 · Geminids Peak"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    fontSize: '13.5px',
-                    color: '#0f172a',
-                    background: '#ffffff',
-                    boxSizing: 'border-box',
-                  }}
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div>
+                  <label
+                    htmlFor="skywatch-week-name"
+                    style={{
+                      display: 'block',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      color: '#334155',
+                      marginBottom: '6px',
+                    }}
+                  >
+                    Week Name / Title
+                  </label>
+                  <input
+                    id="skywatch-week-name"
+                    type="text"
+                    value={weekTitle}
+                    onChange={(e) => handleTitleChange(e.target.value)}
+                    placeholder="e.g. 7–13 December 2026"
+                    style={{
+                      width: '100%',
+                      padding: '9px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #cbd5e1',
+                      fontSize: '13.5px',
+                      color: '#0f172a',
+                      background: '#ffffff',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="skywatch-week-slug"
+                    style={{
+                      display: 'block',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      color: '#334155',
+                      marginBottom: '6px',
+                    }}
+                  >
+                    Slug (URL: /skywatching/...)
+                  </label>
+                  <input
+                    id="skywatch-week-slug"
+                    type="text"
+                    value={slugInput}
+                    onChange={(e) => {
+                      setSlugEdited(true);
+                      setSlugInput(e.target.value);
+                    }}
+                    placeholder="7-13-december-2026"
+                    style={{
+                      width: '100%',
+                      padding: '9px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #cbd5e1',
+                      fontSize: '13.5px',
+                      fontFamily: 'monospace',
+                      color: '#0f172a',
+                      background: '#ffffff',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
               </div>
 
               <input

@@ -82,6 +82,15 @@ export function normalizeWeekKey(raw: string): string {
     .replace(/^skywatch-/, '');
 }
 
+export function toSkywatchSlug(raw: string): string {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\u2012\u2013\u2014\u2015]/g, '-')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export function quickCheckWeekJson(d: any): string[] {
   const w: string[] = [];
   if (!d || typeof d !== 'object') return ['Invalid JSON object'];
@@ -186,17 +195,31 @@ export async function getSkywatchEdition(slugOrId: string): Promise<SkywatchEdit
   // 1. Supabase skywatch_editions table (shared database)
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      const cleanParam = String(slugOrId || '').trim();
+      let { data, error } = await supabase
         .from('skywatch_editions')
         .select('edition_id, slug, status, title, data')
-        .or(`edition_id.ilike.%${norm}%,slug.ilike.%${norm}%`)
+        .or(`slug.ilike.${cleanParam},edition_id.ilike.${cleanParam}`)
         .limit(1)
         .maybeSingle();
+
+      if (!data && !error) {
+        const fallback = await supabase
+          .from('skywatch_editions')
+          .select('edition_id, slug, status, title, data')
+          .or(`edition_id.ilike.%${norm}%,slug.ilike.%${norm}%`)
+          .limit(1)
+          .maybeSingle();
+        data = fallback.data;
+        error = fallback.error;
+      }
+
       if (!error && data?.data) {
         const d = data.data as SkywatchEditionData;
         if (d.edition) {
           if (data.status) d.edition.status = data.status;
           if (data.title) d.edition.title = data.title;
+          if (data.slug) d.edition.slug = data.slug;
         }
         return d;
       }
@@ -239,10 +262,11 @@ export async function saveSkywatchEdition(
   }
 
   const editionId = ed.edition_id;
-  const slug = ed.slug || `skywatching-${normalizeWeekKey(editionId)}`;
+  const slug = toSkywatchSlug(ed.slug || '') || toSkywatchSlug(ed.title || '') || normalizeWeekKey(editionId);
   const nowIso = new Date().toISOString();
   const status = (ed.status as any) || 'published';
   const title = ed.title || 'Weekly Night Sky Guide';
+  ed.slug = slug;
 
   const { error } = await supabase.from('skywatch_editions').upsert(
     {
@@ -318,4 +342,27 @@ export async function updateSkywatchEditionStatus(
   if (error) {
     throw new Error(`Database error updating status: ${error.message}`);
   }
+}
+
+export async function bulkDeleteSkywatchEditions(editionIds: string[]): Promise<void> {
+  if (!supabase) {
+    throw new Error('Supabase is not configured.');
+  }
+  if (!editionIds.length) return;
+  const { error } = await supabase.from('skywatch_editions').delete().in('edition_id', editionIds);
+  if (error) {
+    throw new Error(`Database error bulk deleting: ${error.message}`);
+  }
+}
+
+export async function bulkUpdateSkywatchStatus(
+  editionIds: string[],
+  status: 'published' | 'in_review' | 'draft'
+): Promise<void> {
+  if (!supabase) {
+    throw new Error('Supabase is not configured.');
+  }
+  if (!editionIds.length) return;
+
+  await Promise.all(editionIds.map((id) => updateSkywatchEditionStatus(id, status)));
 }
