@@ -17,18 +17,20 @@ import {
   Image as ImageIcon,
   SlidersHorizontal,
   Telescope,
+  Orbit,
 } from 'lucide-react';
 import BlogsManager from './BlogsManager';
 import { BlogAdminView } from './blog-admin/index';
 import FactsManager from './FactsManager';
 import BooksManager from './BooksManager';
 import SkywatchManager from './SkywatchManager';
+import InteractivesManager from './InteractivesManager';
 import SettingsManager from './SettingsManager';
 import { PushNotificationContainer } from './PushNotification';
 import './Admin.css';
 
-type AdminTab = 'blogs' | 'facts' | 'books' | 'skywatch' | 'settings';
-const VALID_TABS: AdminTab[] = ['blogs', 'facts', 'books', 'skywatch', 'settings'];
+type AdminTab = 'blogs' | 'facts' | 'books' | 'skywatch' | 'interactives' | 'settings';
+const VALID_TABS: AdminTab[] = ['blogs', 'facts', 'books', 'skywatch', 'interactives', 'settings'];
 
 type BlogSubView = 'overview' | 'posts' | 'categories' | 'tags' | 'authors' | 'media' | 'settings';
 const VALID_BLOG_VIEWS: BlogSubView[] = ['overview', 'posts', 'categories', 'tags', 'authors', 'media', 'settings'];
@@ -645,7 +647,49 @@ export default function AdminDashboard() {
             {!isCollapsed && <span>Skywatch</span>}
           </button>
 
-          {/* 5. SETTINGS */}
+          {/* 5. INTERACTIVES */}
+          <button
+            type="button"
+            onClick={() => handleTabChange('interactives')}
+            title="Interactives"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: isCollapsed ? 'center' : 'flex-start',
+              gap: isCollapsed ? '0px' : '12px',
+              padding: isCollapsed ? '10px 0' : '10px 14px',
+              width: isCollapsed ? '46px' : '100%',
+              height: isCollapsed ? '46px' : 'auto',
+              background: activeTab === 'interactives' ? '#ffcc00' : 'transparent',
+              color: activeTab === 'interactives' ? '#0f172a' : '#64748b',
+              border: 'none',
+              borderRadius: '10px',
+              cursor: 'pointer',
+              textAlign: 'left',
+              fontSize: '14px',
+              fontWeight: activeTab === 'interactives' ? 600 : 500,
+              boxShadow: activeTab === 'interactives' ? '0 2px 8px rgba(255, 204, 0, 0.35)' : 'none',
+              transition: 'all 0.15s ease',
+              boxSizing: 'border-box',
+            }}
+            onMouseEnter={(e) => {
+              if (activeTab !== 'interactives') {
+                e.currentTarget.style.background = '#f8fafc';
+                e.currentTarget.style.color = '#0f172a';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (activeTab !== 'interactives') {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.color = '#64748b';
+              }
+            }}
+          >
+            <Orbit size={20} strokeWidth={2} />
+            {!isCollapsed && <span>Interactives</span>}
+          </button>
+
+          {/* 6. SETTINGS */}
           <button
             type="button"
             onClick={() => handleTabChange('settings')}
@@ -760,6 +804,7 @@ export default function AdminDashboard() {
         )}
         {activeTab === 'books' && <BooksManager />}
         {activeTab === 'skywatch' && <SkywatchManager />}
+        {activeTab === 'interactives' && <InteractivesManager />}
         {activeTab === 'settings' && <SettingsManager />}
       </main>
     </div>

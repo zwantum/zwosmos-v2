@@ -1,0 +1,1899 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Anatomy of a Black Hole</title>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   ZWOSMOS SIMULATION UI · v3 — ONE FILE
+   Theme + behaviour for every Zwosmos simulation: Noto Sans fonts, tokens,
+   frosted-glass header / drawers / panel / view bar / toast, and the
+   7-button tool row. No other files, no dependencies.
+   (See ZwosmosUI.js in the project for the full usage notes.)
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+
+  const CSS = `
+/* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --space-950: #08071a; --space-900: #0e0d23; --space-850: #181028;
+  --ink: #eef0f8; --ink-soft: #cdd2e0; --muted: #999abc; --on-accent: #12102a;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --accent-cyan: #42e2ff; --accent-lavender: #a2afff; --accent-pink: #f466b6;
+  --highlight-teal: #1d445b; --highlight-plum: #4b2144;
+  --warn: #ffb35c;
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+  --frost: linear-gradient(160deg, rgba(60, 56, 120, 0.20) 0%, rgba(14, 13, 35, 0.26) 60%, rgba(30, 14, 44, 0.30) 100%);
+  --frost-blur: blur(9px) saturate(160%);
+  --frost-edge: rgba(255, 255, 255, 0.18);
+  --frost-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.30);
+  --frost-fill: rgba(20, 16, 44, 0.32);
+  --frost-solid: rgba(14, 13, 35, 0.82);
+  --zw-scrim: linear-gradient(180deg, rgba(8,7,26,.78) 0%, rgba(8,7,26,.45) 60%, rgba(8,7,26,0) 100%);
+  --zw-stage-bg: transparent;
+  --panel-w: 344px;
+  --tool-w: 46px;
+  --tool-h: 46px;
+  color-scheme: dark;
+}
+
+/* ── 2. Page + full-bleed stage (no background of its own) ─────────────── */
+html, body { height: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.zw-app { position: relative; height: 100%; overflow: hidden; background: var(--zw-stage-bg); --head-h: 96px; --pane: calc(var(--panel-w) + 24px); --gap: 12px; }
+.zw-app:fullscreen { width: 100%; height: 100%; }
+.zw-app.panel-off { --pane: 0px; }
+.zw-stage { position: absolute; inset: 0; overflow: hidden; background: var(--zw-stage-bg); touch-action: none; }
+.zw-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.zw-app.zw-fill { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; z-index: 2147483000 !important; margin: 0 !important; border-radius: 0 !important; }
+html.zw-fill-lock, html.zw-fill-lock body { overflow: hidden !important; }
+
+/* ── 3. Floating header (fades into the scene) ─────────────────────────── */
+.zw-header { position: absolute; z-index: 9; top: 0; left: 0; right: 0; box-sizing: border-box; padding: 12px 340px 22px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; background: var(--zw-scrim); transition: opacity .25s var(--zw-ease); }
+.zw-brand { order: -1; font: 700 10.5px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.zw-brand b { color: var(--accent-lavender); font-weight: 700; }
+.zw-title { margin: 0; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; text-wrap: balance; }
+.zw-intro { margin: 2px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+/* ── 4. Glass surface (shared by every floating card) ──────────────────── */
+.zw-glass { background: var(--frost); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); text-shadow: 0 1px 2px rgba(8,7,26,.55); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .zw-glass { background: var(--frost-solid); } }
+
+/* ── 5. Tool row ───────────────────────────────────────────────────────── */
+.zw-toolbar { position: absolute; z-index: 12; display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 5px; border-radius: 14px; box-sizing: border-box; }
+.zw-app[data-tools-pos="top-right"]    .zw-toolbar { top: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="top-left"]     .zw-toolbar { top: var(--gap); left: var(--gap); }
+.zw-app[data-tools-pos="bottom-right"] .zw-toolbar { bottom: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="bottom-left"]  .zw-toolbar { bottom: var(--gap); left: var(--gap); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar { flex-direction: column; }
+.zw-icon-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[aria-pressed="true"] { color: var(--accent-cyan); border-color: rgba(66,226,255,.45); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-toolbar .sep { flex: none; width: 1px; align-self: stretch; margin: 4px 2px; background: var(--frost-edge); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar .sep { width: auto; height: 1px; margin: 2px 4px; }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-right"] .zw-panel { top: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] { --pane: calc(var(--panel-w) + 24px + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"].panel-off { --pane: calc(var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] .zw-panel { right: calc(var(--gap) + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-right"] .zw-panel { bottom: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-left"] .zw-header { padding-top: calc(var(--gap) + var(--tool-h) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-header { padding-left: calc(var(--gap) + var(--tool-w) + 16px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-hud { left: calc(var(--gap) + var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-left"] .zw-viewbar { bottom: calc(var(--gap) + var(--tool-h) + 10px); }
+.zw-app:not([data-tools-pos="top-right"]) .zw-header { padding-right: calc(var(--pane) + 16px); }
+
+/* ── 6. Controls panel ─────────────────────────────────────────────────── */
+.zw-panel { position: absolute; z-index: 10; top: var(--gap); right: var(--gap); bottom: var(--gap); width: var(--panel-w); box-sizing: border-box; display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden; transition: transform .35s var(--zw-ease), opacity .25s var(--zw-ease), height .3s var(--zw-ease); }
+.zw-app.panel-off .zw-panel { transform: translateX(calc(100% + 80px)); opacity: 0; pointer-events: none; }
+.zw-panel__handle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex: none; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; color: var(--ink); font: 700 11px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.zw-panel__handle em { font-style: normal; color: var(--accent-cyan); letter-spacing: .08em; }
+.zw-panel__handle:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; }
+.zw-panel__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.zw-sec { display: flex; flex-direction: column; gap: 10px; }
+.zw-sec + .zw-sec { padding-top: 14px; border-top: 1px solid var(--hairline); }
+.zw-sec h2 { margin: 0; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* ── 7. Info drawers ───────────────────────────────────────────────────── */
+.zw-hud { position: absolute; z-index: 11; top: calc(var(--head-h) + 2px); left: 16px; width: min(300px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; transition: opacity .25s var(--zw-ease); }
+.zw-drawer { pointer-events: auto; width: 100%; box-sizing: border-box; border-radius: var(--radius-md); overflow: hidden; }
+.zw-drawer__head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px 9px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.zw-drawer__head .zw-eyebrow { flex: 1; }
+.zw-drawer__head:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; border-radius: var(--radius-md); }
+.zw-drawer__chev { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--zw-ease); }
+.zw-drawer__body { padding: 0 12px 10px; }
+.zw-drawer__mini { display: none; white-space: nowrap; font: 700 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.zw-drawer.collapsed { width: auto; }
+.zw-drawer.collapsed .zw-drawer__head { width: auto; }
+.zw-drawer.collapsed .zw-drawer__chev { transform: rotate(-90deg); }
+.zw-drawer.collapsed .zw-drawer__body { display: none; }
+.zw-drawer.collapsed .zw-drawer__mini { display: inline; }
+
+/* ── 8. View bar ───────────────────────────────────────────────────────── */
+.zw-viewbar { position: absolute; z-index: 11; bottom: 16px; left: calc((100% - var(--pane, 0px)) / 2); transform: translateX(-50%); max-width: calc(100% - var(--pane, 0px) - 24px); transition: left .35s var(--zw-ease), opacity .25s var(--zw-ease), bottom .3s var(--zw-ease); }
+.zw-viewbar .zw-seg { border-radius: 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.zw-viewbar button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 38px; padding: 6px 14px; }
+.zw-viewbar button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.zw-viewbar button b { font-weight: inherit; }
+.zw-viewbar button[disabled] { opacity: .4; pointer-events: none; }
+
+/* ── 9. Toast ──────────────────────────────────────────────────────────── */
+.zw-toast { position: absolute; z-index: 20; left: calc((100% - var(--pane, 0px)) / 2); top: calc(var(--head-h) + 4px); transform: translate(-50%, -8px); opacity: 0; pointer-events: none; max-width: min(460px, calc(100% - 140px)); padding: 9px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.4; text-align: center; transition: opacity .25s var(--zw-ease), transform .25s var(--zw-ease); }
+.zw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 10. Hide-interface mode ───────────────────────────────────────────── */
+.zw-app.clean .zw-header, .zw-app.clean .zw-hud, .zw-app.clean .zw-panel, .zw-app.clean .zw-viewbar, .zw-app.clean [data-zw-overlay] { opacity: 0 !important; pointer-events: none !important; }
+.zw-app.clean .zw-panel { transform: translateX(calc(100% + 80px)); }
+
+/* ── 11. Controls that live inside glass ───────────────────────────────── */
+.zw-eyebrow { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.zw-seg { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-md); }
+.zw-seg button { flex: 1; min-height: 34px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-seg button:hover { background: var(--zw-grad-highlight); color: var(--ink); }
+.zw-seg button[aria-pressed="true"] { background: var(--zw-grad-accent); color: var(--on-accent); text-shadow: none; }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.zw-viewbar .zw-seg button { flex: none; }
+.zw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--frost-fill); color: var(--ink); font: 700 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { background: var(--zw-grad-highlight); border-color: rgba(255,255,255,.22); }
+.zw-btn:focus-visible { outline: none; box-shadow: var(--shadow-glow); }
+.zw-btn--primary { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-btn--primary:hover { background: var(--zw-grad-accent); filter: brightness(1.08); box-shadow: 0 0 18px rgba(244,102,182,.35); }
+.zw-btn[disabled] { opacity: .45; pointer-events: none; }
+.zw-field { display: flex; flex-direction: column; gap: 4px; }
+.zw-field__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.zw-field__head output { font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zw-scale { display: flex; justify-content: space-between; font: 500 10.5px var(--font-sans); color: var(--muted); }
+.zw-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.zw-hint b { color: var(--ink-soft); }
+.zw-app input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.zw-app input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); box-shadow: 0 0 0 1px var(--hairline); }
+.zw-app input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); }
+.zw-app input[type=range]:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 6px; }
+.zw-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.zw-sw:last-child { border-bottom: 0; }
+.zw-sw strong { font-size: 13.5px; font-weight: 600; }
+.zw-sw small { grid-column: 1; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.zw-sw input { grid-row: 1 / span 2; grid-column: 2; appearance: none; -webkit-appearance: none; margin: 0; width: 42px; height: 24px; border-radius: var(--radius-pill); background: var(--space-950); border: 1px solid var(--hairline); position: relative; cursor: pointer; transition: background .2s var(--zw-ease); }
+.zw-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.zw-sw input:checked { background: var(--zw-grad-accent); border-color: transparent; }
+.zw-sw input:checked::after { transform: translateX(18px); background: var(--on-accent); }
+.zw-sw input:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-select { width: 100%; min-height: 38px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--frost-fill); color: var(--ink); border: 1px solid var(--hairline); font: 600 13px var(--font-sans); }
+.zw-select option { background: var(--space-900); }
+.zw-select:focus-visible { outline: 2px solid var(--accent-cyan); }
+.zw-tag { display: inline-block; white-space: nowrap; font: 700 11px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--ink-soft); }
+.zw-tag.hot { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-tour { border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; background: linear-gradient(135deg, rgba(29,68,91,.28), rgba(75,33,68,.28)); display: flex; flex-direction: column; gap: 8px; }
+.zw-tour h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.zw-tour p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+details.zw-more { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: rgba(255,255,255,.025); }
+details.zw-more summary { cursor: pointer; padding: 10px 12px; font: 700 13px/1.3 var(--font-sans); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.zw-more summary::-webkit-details-marker { display: none; }
+details.zw-more summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--accent-cyan); }
+details.zw-more[open] summary::after { content: "−"; }
+details.zw-more > div { padding: 0 12px 12px; }
+
+/* ── 12. Phones ────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .zw-app, .zw-app.panel-off { --pane: 0px !important; --gap: 10px; }
+  .zw-header, .zw-app[data-tools-dir][data-tools-pos] .zw-header { padding: 10px 14px 12px; }
+  .zw-title { font-size: 26px; }
+  .zw-intro { font-size: 12.5px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .zw-brand { display: none; }
+  .zw-app[data-tools-dir][data-tools-pos] .zw-toolbar { top: calc(var(--head-h) + 2px); right: 10px; bottom: auto; left: auto; gap: 4px; padding: 4px; }
+  .zw-toolbar .zw-icon-btn { width: 30px; height: 30px; border-radius: 9px; }
+  .zw-toolbar .zw-icon-btn svg { width: 16px; height: 16px; }
+  .zw-toolbar [data-zw="panel"] { display: none; }
+  .zw-toolbar .sep { display: none; }
+  .zw-hud, .zw-app[data-tools-dir][data-tools-pos] .zw-hud { left: 10px; top: calc(var(--head-h) + 2px); width: calc(100% - 20px); }
+  .zw-app[data-tools-dir="horizontal"] .zw-hud .zw-drawer.collapsed { max-width: calc(100% - 232px); }
+  .zw-app[data-tools-dir="vertical"][data-tools-pos] .zw-hud { width: calc(100% - 70px); }
+  .zw-drawer__head { padding: 8px 10px; gap: 6px; }
+  .zw-drawer.collapsed .zw-drawer__head .zw-eyebrow { display: none; }
+  .zw-app[data-tools-dir="horizontal"] .zw-drawer:not(.collapsed) { margin-top: 44px; }
+  .zw-panel, .zw-app[data-tools-dir][data-tools-pos] .zw-panel { top: auto; right: 8px; left: 8px; bottom: 8px; width: auto; height: 50%; }
+  .zw-panel.collapsed, .zw-app[data-tools-dir][data-tools-pos] .zw-panel.collapsed { height: 42px; }
+  .zw-app.panel-off .zw-panel { transform: none; opacity: 1; pointer-events: auto; }
+  .zw-panel__handle { padding: 12px 14px; }
+  .zw-panel__handle::before { content: ""; width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); order: 2; }
+  .zw-panel__handle span { order: 1; } .zw-panel__handle em { order: 3; }
+  .zw-viewbar, .zw-app[data-tools-dir][data-tools-pos] .zw-viewbar { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(var(--sheet-h, 42px) + 14px); }
+  .zw-viewbar .zw-seg { justify-content: center; }
+  .zw-viewbar .zw-seg button { flex: 1; justify-content: center; padding: 6px 10px; font-size: 12px; min-height: 34px; gap: 5px; }
+  .zw-viewbar button b { display: none; }
+  .zw-toast { left: 50%; top: calc(var(--head-h) + 48px); max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zw-seg button, .zw-btn, .zw-icon-btn, .zw-panel, .zw-toast, .zw-viewbar, .zw-drawer__chev { transition: none; }
+}
+`;
+
+  (function injectStyles() {
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('zw-ui-fonts')) {
+      const pre = document.createElement('link'); pre.rel = 'preconnect'; pre.href = 'https://fonts.googleapis.com';
+      const f = document.createElement('link'); f.id = 'zw-ui-fonts'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap';
+      head.appendChild(pre); head.appendChild(f);
+    }
+    if (!document.getElementById('zw-ui-style')) {
+      const s = document.createElement('style'); s.id = 'zw-ui-style'; s.textContent = CSS;
+      head.insertBefore(s, head.firstChild);
+    }
+  })();
+
+  const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+  const FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+  const ICONS = {
+    fullscreen: '<path d="' + FS_IN + '"/>',
+    'zoom-in': '<path d="M12 5v14M5 12h14"/>',
+    'zoom-out': '<path d="M5 12h14"/>',
+    fit: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    clean: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'
+  };
+  const LABELS = { fullscreen: 'Full screen', 'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', fit: 'Fit to screen', reset: 'Reset', clean: 'Hide interface', panel: 'Hide controls' };
+  const DIRS = ['horizontal', 'vertical'];
+  const POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
+
+  function iconBtn(name) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zw-icon-btn'; b.dataset.zw = name;
+    b.setAttribute('aria-label', LABELS[name]); b.title = LABELS[name];
+    if (name === 'clean') b.setAttribute('aria-pressed', 'false');
+    if (name === 'panel') b.setAttribute('aria-pressed', 'true');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+    return b;
+  }
+
+  function init(opts = {}) {
+    const app = document.querySelector('.zw-app');
+    if (!app) { console.warn('ZwUI: no .zw-app element found'); return null; }
+    const header = app.querySelector('.zw-header');
+    const panel = app.querySelector('.zw-panel');
+    const handle = app.querySelector('.zw-panel__handle');
+    const btn = name => app.querySelector(`[data-zw="${name}"]`);
+    const isMobile = () => innerWidth <= 760;
+    const call = (fn, ...a) => typeof fn === 'function' && fn(...a);
+    const tb = opts.toolbar === false ? null : (opts.toolbar || {});
+
+    let toolbar = app.querySelector('.zw-toolbar');
+    if (!toolbar && tb) {
+      toolbar = document.createElement('div');
+      toolbar.className = 'zw-toolbar zw-glass';
+      toolbar.setAttribute('role', 'toolbar'); toolbar.setAttribute('aria-label', 'View tools');
+      const names = ['fullscreen'];
+      if (opts.onZoom) names.push('zoom-out', 'zoom-in');
+      if (opts.onFit) names.push('fit');
+      if (opts.onReset) names.push('reset');
+      names.forEach(n => toolbar.appendChild(iconBtn(n)));
+      const sep = document.createElement('span'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true');
+      toolbar.appendChild(sep);
+      toolbar.appendChild(iconBtn('clean'));
+      if (panel) toolbar.appendChild(iconBtn('panel'));
+      app.appendChild(toolbar);
+    }
+
+    function orderZoom() {
+      const zi = btn('zoom-in'), zo = btn('zoom-out');
+      if (!zi || !zo || zi.parentNode !== zo.parentNode) return;
+      if (app.dataset.toolsDir === 'vertical') zi.parentNode.insertBefore(zi, zo);
+      else zo.parentNode.insertBefore(zo, zi);
+    }
+    function setToolbar(o = {}) {
+      if (o.direction !== undefined) app.dataset.toolsDir = DIRS.includes(o.direction) ? o.direction : 'horizontal';
+      if (o.position !== undefined) app.dataset.toolsPos = POSITIONS.includes(o.position) ? o.position : 'top-right';
+      if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+      orderZoom(); relayout();
+    }
+    if (!DIRS.includes(app.dataset.toolsDir)) app.dataset.toolsDir = 'horizontal';
+    if (!POSITIONS.includes(app.dataset.toolsPos)) app.dataset.toolsPos = 'top-right';
+    if (tb && tb.direction) app.dataset.toolsDir = DIRS.includes(tb.direction) ? tb.direction : 'horizontal';
+    if (tb && tb.position) app.dataset.toolsPos = POSITIONS.includes(tb.position) ? tb.position : 'top-right';
+    if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+    orderZoom();
+
+    let panelOpen = !isMobile();
+    let clean = false;
+    let wasMobile = isMobile();
+
+    function freeSpace() {
+      if (clean || !panel) return { right: 0, bottom: 0 };
+      if (isMobile()) return { right: 0, bottom: panel.offsetHeight + 62 };
+      if (!panelOpen) {
+        const vRight = app.dataset.toolsDir === 'vertical' && app.dataset.toolsPos.endsWith('right');
+        return { right: vRight && toolbar ? toolbar.offsetWidth + 12 : 0, bottom: 0 };
+      }
+      const a = app.getBoundingClientRect(), p = panel.getBoundingClientRect();
+      return { right: Math.max(0, Math.round(a.right - p.left + 12)), bottom: 0 };
+    }
+    function layout() {
+      if (header) app.style.setProperty('--head-h', header.offsetHeight + 'px');
+      if (panel) app.style.setProperty('--sheet-h', panel.offsetHeight + 'px');
+      call(opts.onLayout, freeSpace());
+    }
+    function relayout() { layout(); setTimeout(layout, 380); }
+
+    function applyPanel() {
+      if (!panel) return;
+      const m = isMobile();
+      app.classList.toggle('panel-off', !panelOpen && !m);
+      panel.classList.toggle('collapsed', !panelOpen && m);
+      if (handle) {
+        handle.setAttribute('aria-expanded', panelOpen);
+        const em = handle.querySelector('em'); if (em) em.textContent = panelOpen ? 'Hide' : 'Show';
+      }
+      const pb = btn('panel');
+      if (pb) { pb.setAttribute('aria-pressed', panelOpen); const l = panelOpen ? 'Hide controls' : 'Show controls'; pb.setAttribute('aria-label', l); pb.title = l; }
+      relayout();
+    }
+    function togglePanel(force) { panelOpen = typeof force === 'boolean' ? force : !panelOpen; if (clean) setClean(false); applyPanel(); }
+
+    function setClean(on) {
+      clean = !!on; app.classList.toggle('clean', clean);
+      const b = btn('clean');
+      if (b) {
+        b.setAttribute('aria-pressed', clean); const l = clean ? 'Show interface' : 'Hide interface';
+        b.setAttribute('aria-label', l); b.title = clean ? l + ' (Esc)' : l;
+        const slash = b.querySelector('.slash'); if (slash) slash.style.display = clean ? '' : 'none';
+      }
+      if (clean) toast('Interface hidden. Press the eye button or Esc to bring it back.');
+      call(opts.onClean, clean);
+      relayout();
+    }
+
+    function setDrawer(d, open) {
+      d.classList.toggle('collapsed', !open);
+      const h = d.querySelector('.zw-drawer__head'); if (h) h.setAttribute('aria-expanded', open);
+    }
+    const drawers = [...app.querySelectorAll('.zw-drawer')];
+    drawers.forEach(d => {
+      const h = d.querySelector('.zw-drawer__head');
+      if (h) h.addEventListener('click', () => setDrawer(d, d.classList.contains('collapsed')));
+    });
+
+    const fsBtn = btn('fullscreen');
+    let filled = false;
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const nativeOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(app.requestFullscreen || app.webkitRequestFullscreen);
+    const isFull = () => !!nativeEl() || filled;
+    function syncFs() {
+      const on = isFull();
+      if (fsBtn) {
+        const path = fsBtn.querySelector('path'); if (path) path.setAttribute('d', on ? FS_OUT : FS_IN);
+        const l = on ? 'Exit full screen' : 'Full screen'; fsBtn.setAttribute('aria-label', l); fsBtn.title = l;
+        fsBtn.setAttribute('aria-pressed', on);
+      }
+      call(opts.onFullscreen, on);
+      relayout();
+    }
+    function setFill(on) {
+      filled = on; app.classList.toggle('zw-fill', on);
+      document.documentElement.classList.toggle('zw-fill-lock', on);
+      syncFs();
+    }
+    function setFullscreen(on) {
+      if (on === isFull()) return;
+      if (!on) {
+        if (filled) setFill(false);
+        else if (nativeEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+      }
+      if (!nativeOK()) { setFill(true); return; }
+      try {
+        const p = (app.requestFullscreen || app.webkitRequestFullscreen).call(app);
+        if (p && p.catch) p.catch(() => setFill(true));
+      } catch (e) { setFill(true); }
+    }
+    if (fsBtn) { fsBtn.hidden = false; fsBtn.addEventListener('click', () => setFullscreen(!isFull())); }
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+
+    const on = (name, fn) => { const b = btn(name); if (b) b.addEventListener('click', fn); };
+    on('zoom-in', () => call(opts.onZoom, 1));
+    on('zoom-out', () => call(opts.onZoom, -1));
+    on('fit', () => call(opts.onFit));
+    on('reset', () => call(opts.onReset));
+    on('clean', () => setClean(!clean));
+    on('panel', () => togglePanel());
+    if (handle) handle.addEventListener('click', () => togglePanel());
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (clean) setClean(false);
+      else if (filled) setFill(false);
+    });
+
+    const viewBtns = [...app.querySelectorAll('.zw-viewbar [data-view]')];
+    function setView(name) { viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name)); }
+    viewBtns.forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); call(opts.onView, b.dataset.view); }));
+
+    let toastEl = app.querySelector('.zw-toast'); let toastT;
+    if (!toastEl) {
+      toastEl = document.createElement('div'); toastEl.className = 'zw-toast zw-glass';
+      toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); app.appendChild(toastEl);
+    }
+    function toast(msg, ms = 4200) {
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    function applyViewOffset(cam, w, h) {
+      const f = freeSpace();
+      if (f.right) cam.setViewOffset(w + f.right, h, f.right, 0, w, h);
+      else if (f.bottom) cam.setViewOffset(w, h + f.bottom * 0.6, 0, f.bottom * 0.6, w, h);
+      else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+    }
+
+    function applyBreakpoint() {
+      const m = isMobile(); panelOpen = !m; drawers.forEach(d => setDrawer(d, !m)); applyPanel();
+    }
+    addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; applyBreakpoint(); } else layout(); });
+    if (window.ResizeObserver) {
+      if (header) new ResizeObserver(layout).observe(header);
+      if (panel) new ResizeObserver(layout).observe(panel);
+    }
+    applyBreakpoint();
+
+    return {
+      toast, setView, togglePanel, setClean, setDrawer, setFullscreen, setToolbar,
+      freeSpace, applyViewOffset, layout,
+      get fullscreen() { return isFull(); }, get panelOpen() { return panelOpen; }, get clean() { return clean; }
+    };
+  }
+
+  global.ZwUI = { init, version: '3.0' };
+})(window);
+
+</script>
+<style>
+  /* Zwosmos UI kit v3 supplies every token. This sim: one dark world, the scene paints its own sky. */
+  :root { color-scheme: dark; --bh-void: #04030c; }
+  [hidden] { display: none !important; }
+  html, body { background: var(--bh-void); }
+  .zw-app { --zw-stage-bg: var(--bh-void); }
+
+  /* Loader shown while the star sky is being built */
+  .bh-loader { position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 16px; background: var(--bh-void); color: var(--muted); font: 600 13px/1.4 var(--font-sans); letter-spacing: .04em; transition: opacity .9s var(--zw-ease); }
+  .bh-loader.gone { opacity: 0; pointer-events: none; }
+  .bh-loader__ring { width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, var(--bh-void) 52%, transparent 54%), conic-gradient(from 0deg, var(--accent-cyan), var(--accent-lavender), var(--accent-pink), transparent 70%, var(--accent-cyan)); filter: drop-shadow(0 0 18px rgba(244,102,182,.45)); animation: bhspin 1.6s linear infinite; }
+  @keyframes bhspin { to { transform: rotate(360deg); } }
+  .bh-loader p { margin: 0; max-width: 34ch; text-align: center; }
+
+
+  /* Text colour: the page host's reset paints dark text, so restate the kit's ink */
+  html body, .zw-app { color: var(--ink); font-size: 16px; }
+  .zw-app h3, .zw-app strong, .zw-app b, .zw-app label, .zw-app summary { color: inherit; }
+  .zw-tour h3, .ex-title { color: var(--ink); }
+  .zw-sw strong { color: var(--ink); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Black hole dock: sits just above the view bar, centred on the free area */
+  .bh-dock { position: absolute; z-index: 11; left: calc((100% - var(--pane, 0px)) / 2); bottom: 74px; transform: translateX(-50%); max-width: calc(100% - var(--pane, 0px) - 24px); display: flex; flex-direction: column; align-items: center; transition: left .35s var(--zw-ease), opacity .25s var(--zw-ease); }
+  .bh-dock__row { display: flex; gap: 3px; padding: 4px; border-radius: 14px; max-width: 100%; overflow-x: auto; scrollbar-width: none; box-sizing: border-box; }
+  .bh-dock__row::-webkit-scrollbar { display: none; }
+  .bh-chip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding: 5px 8px 6px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--ink-soft); font: 600 11px/1.15 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), color .2s var(--zw-ease); }
+  .bh-chip svg { width: 30px; height: 30px; }
+  .bh-chip span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bh-chip:hover { background: var(--zw-grad-highlight); color: var(--ink); }
+  .bh-chip[aria-pressed="true"] { border-color: rgba(66,226,255,.55); background: linear-gradient(135deg, rgba(29,68,91,.65), rgba(75,33,68,.65)); color: #fff; box-shadow: 0 0 14px rgba(66,226,255,.2); }
+  .bh-chip:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+
+  /* Popovers (custom mass, render quality) */
+  .bh-pop { box-sizing: border-box; border-radius: var(--radius-lg); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--ink); background: linear-gradient(160deg, rgba(40,36,90,.62), rgba(10,9,28,.78) 60%, rgba(24,10,36,.8)); }
+  #massPop { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: min(380px, calc(100vw - 24px)); }
+  .mp-head { display: flex; justify-content: space-between; align-items: center; }
+  .mp-x { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--hairline); background: transparent; color: var(--ink); font: 400 20px/1 var(--font-sans); cursor: pointer; }
+  .mp-x:hover, .mp-x:focus-visible { border-color: var(--accent-cyan); color: var(--accent-cyan); outline: none; }
+  .mp-val { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mp-val strong { font: 800 22px/1.1 var(--font-sans); font-variant-numeric: tabular-nums; }
+  .mp-desc, .mp-near { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+  .mp-near { color: var(--accent-lavender); }
+  .mp-err { margin: 0; font-size: 12px; color: var(--warn); min-height: 0; }
+  .mp-err:empty { display: none; }
+  .mp-track { position: relative; display: flex; flex-direction: column; gap: 4px; }
+  .mp-bands { display: flex; gap: 2px; height: 6px; border-radius: 4px; overflow: hidden; }
+  .mp-bands i { display: block; }
+  .mp-bands i:nth-child(1) { background: #42e2ff; } .mp-bands i:nth-child(2) { background: #6f8fe8; } .mp-bands i:nth-child(3) { background: #a2afff; } .mp-bands i:nth-child(4) { background: #f466b6; }
+  .mp-ticks { display: flex; font: 600 10.5px/1.2 var(--font-sans); color: var(--muted); }
+  .mp-ticks span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .mp-jumps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mp-jumps button { padding: 6px 10px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); background: var(--frost-fill); color: var(--ink-soft); font: 600 12px var(--font-sans); cursor: pointer; }
+  .mp-jumps button:hover, .mp-jumps button:focus-visible { border-color: var(--accent-cyan); color: var(--ink); outline: none; }
+  .mp-form { display: flex; gap: 6px; }
+  .mp-form input { flex: 1; min-width: 0; }
+  .mp-form input::placeholder { color: var(--muted); }
+
+  .bh-qpop { position: absolute; z-index: 25; width: 230px; gap: 4px; padding: 10px; }
+  .bh-qpop button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+  .bh-qpop button b { font: 700 13px var(--font-sans); }
+  .bh-qpop button small { font-size: 11.5px; color: var(--muted); }
+  .bh-qpop button:hover, .bh-qpop button:focus-visible { background: var(--zw-grad-highlight); outline: none; }
+  .bh-qpop button[aria-pressed="true"] { border-color: rgba(66,226,255,.55); }
+  .bh-qbtn { position: relative; }
+  .bh-qbtn::after { content: attr(data-q); position: absolute; right: -3px; bottom: -3px; min-width: 13px; height: 13px; padding: 0 2px; border-radius: 7px; background: var(--zw-grad-accent); color: var(--on-accent); font: 800 8.5px/13px var(--font-mono); text-align: center; text-shadow: none; }
+
+  /* Scene labels */
+  .bh-labels { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; transition: opacity .25s var(--zw-ease); }
+  .bh-label { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 12px/1 var(--font-sans); cursor: pointer; white-space: nowrap; will-change: transform; }
+  .bh-label i { flex: none; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--accent-cyan); background: rgba(8,7,26,.55); box-shadow: 0 0 10px rgba(66,226,255,.7); }
+  .bh-label span { padding: 5px 9px; border-radius: var(--radius-pill); background: rgba(14,13,35,.55); border: 1px solid var(--frost-edge); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: border-color .2s var(--zw-ease), color .2s var(--zw-ease); }
+  .bh-label.left { flex-direction: row-reverse; }
+  .bh-label:hover span, .bh-label:focus-visible span, .bh-label.on span { border-color: var(--accent-pink); color: #fff; }
+  .bh-label.on i { border-color: var(--accent-pink); box-shadow: 0 0 12px rgba(244,102,182,.8); }
+  .bh-label:focus-visible { outline: none; }
+
+  /* Drawers */
+  .zw-hud .zw-drawer { background: linear-gradient(160deg, rgba(40, 36, 90, 0.42) 0%, rgba(10, 9, 28, 0.55) 60%, rgba(24, 10, 36, 0.58) 100%); }
+  .zw-drawer__body { max-height: max(120px, calc((100vh - var(--head-h) - 250px) / 2)); overflow-y: auto; scrollbar-width: thin; }
+  .rd { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 12.5px; align-items: baseline; }
+  .rd dt { color: var(--muted); }
+  .rd dd { margin: 0; text-align: right; font: 600 12.5px/1.35 var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+  .rd .sub { grid-column: 1 / -1; margin: -4px 0 2px; text-align: right; font-size: 11.5px; line-height: 1.4; color: var(--accent-lavender); }
+  .rd .stage { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px; }
+  .rd-f { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--hairline); font: 500 11.5px/1.6 var(--font-mono); color: var(--accent-lavender); }
+  .tidal { display: block; width: 100%; height: 70px; margin-top: 8px; }
+  .ex-title { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+  .ex-text { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }
+
+  /* Panel bits */
+  .tour-hint { font-size: 12px !important; color: var(--accent-cyan) !important; }
+  .tour-nav { display: flex; gap: 6px; }
+  .tour-nav .zw-btn { flex: 1; }
+  .legend { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--ink-soft); }
+  .legend li { display: flex; gap: 8px; align-items: center; }
+  .legend i { flex: none; width: 18px; height: 3px; border-radius: 2px; }
+  .preset-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .eq { margin: 0; font: 500 12px/1.7 var(--font-mono); color: var(--ink-soft); }
+  .eq b { color: var(--accent-cyan); font-weight: 600; }
+  .row2 { display: flex; gap: 6px; }
+  .row2 .zw-btn { flex: 1; }
+
+  /* View bar: scroll on narrow screens rather than squash */
+  @media (max-width: 760px) {
+    .bh-dock, .zw-app[data-tools-dir][data-tools-pos] .bh-dock { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(var(--sheet-h, 42px) + 14px + 46px + 6px); }
+    .bh-chip { min-width: 54px; padding: 4px 6px 5px; font-size: 10.5px; }
+    .bh-chip svg { width: 24px; height: 24px; }
+    .bh-dock__row { margin-inline: auto; }
+    #massPop { left: 0; right: 0; transform: none; width: auto; }
+    .zw-viewbar .zw-seg { justify-content: flex-start; }
+    .zw-viewbar .zw-seg button { flex: none; }
+    .bh-label { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bh-loader__ring { animation: none; } }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<div class="zw-app" id="app">
+  <main class="zw-stage" id="stage" aria-label="Black hole simulation. Drag to orbit, scroll or pinch to zoom."><canvas id="scene"></canvas></main>
+
+  <div class="bh-labels" id="labels" data-zw-overlay></div>
+
+  <div class="bh-loader" id="loader" role="status">
+    <div class="bh-loader__ring" aria-hidden="true"></div>
+    <p id="loaderText">Building the star field behind the black hole…</p>
+  </div>
+
+  <header class="zw-header">
+    <h1 class="zw-title">Anatomy of a Black Hole</h1>
+    <p class="zw-intro">Every pixel here follows a ray of light as gravity bends it. Squeeze a star until it collapses, fire light at the edge, and dive toward the event horizon.</p>
+    <div class="zw-brand"><b>Zwosmos</b> · Interactives</div>
+  </header>
+
+  <div class="zw-hud">
+    <div class="zw-drawer zw-glass" id="drReadings">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow" id="rdEyebrow">Live readings</span>
+        <span class="zw-drawer__mini" id="rdMini" style="color:var(--accent-cyan)">4.3M M☉</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body">
+        <dl class="rd" id="readings"></dl>
+        <canvas class="tidal" id="tidal" width="560" height="140" hidden aria-label="How much a 2 metre astronaut is stretched"></canvas>
+        <p class="rd-f" id="rdFormula" hidden></p>
+      </div>
+    </div>
+    <div class="zw-drawer zw-glass" id="drExplain">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow">What am I looking at?</span>
+        <span class="zw-drawer__mini" id="exMini" style="color:var(--accent-pink)">Guide</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body">
+        <h3 class="ex-title" id="exTitle"></h3>
+        <p class="ex-text" id="exText"></p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="zw-viewbar" aria-label="Views">
+    <div class="zw-seg zw-glass" role="group" aria-label="View">
+      <button data-view="overview" aria-pressed="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="3.6"/><circle cx="12" cy="12" r="4"/></svg><span>Overview</span></button>
+      <button data-view="edge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 13h20"/><circle cx="12" cy="13" r="3.5"/><path d="M6 9.5a7 5 0 0 1 12 0"/></svg><span>Edge-on</span></button>
+      <button data-view="top" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="10"/></svg><span>Top-down</span></button>
+      <button data-view="squeeze" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12h5M5 10l2 2-2 2M22 12h-5M19 10l-2 2 2 2M12 2v5M10 5l2 2 2-2M12 22v-5M10 19l2-2 2 2"/></svg><span>Squeeze<b> a star</b></span></button>
+      <button data-view="light" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="16" cy="12" r="3"/><path d="M2 5c7 0 11 2 12 5M2 19c6 0 9-1 11-4M2 12h9"/></svg><span>Light<b> beams</b></span></button>
+      <button data-view="fall" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="17" r="4"/><path d="M12 2v9M8.5 7.5 12 11l3.5-3.5"/></svg><span>Fall in</span></button>
+      <button data-view="telescope" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 15a8 8 0 0 0 9 3L6 8a8 8 0 0 0-1 7z"/><path d="M10 13l5-5M15 8l2.5-2.5M8 22h8M12 18v4"/></svg><span>Telescope<b> view</b></span></button>
+    </div>
+  </nav>
+
+
+  <div class="bh-dock" id="dock" data-zw-overlay>
+    <div class="bh-pop zw-glass" id="massPop" hidden role="dialog" aria-label="Choose any mass">
+      <div class="mp-head"><span class="zw-eyebrow">Choose any mass</span><button type="button" class="mp-x" id="mpClose" aria-label="Close">×</button></div>
+      <div class="mp-val"><strong id="mpVal">4.3 million Suns</strong><span class="zw-tag hot" id="mpClass">Supermassive</span></div>
+      <p class="mp-desc" id="mpDesc"></p>
+      <div class="mp-track">
+        <div class="mp-bands" aria-hidden="true"><i style="flex:1.52"></i><i style="flex:3"></i><i style="flex:5"></i><i style="flex:.7"></i></div>
+        <input type="range" id="mpSlider" min="0" max="1" step="0.001" value="0.5" aria-label="Mass, from 3 to 50 billion Suns">
+        <div class="mp-ticks" aria-hidden="true"><span style="flex:1.52">Stellar</span><span style="flex:3">Intermediate</span><span style="flex:5">Supermassive</span><span style="flex:.7"></span></div>
+      </div>
+      <div class="mp-jumps" id="mpJumps" role="group" aria-label="Quick picks">
+        <button type="button" data-m="10">10</button><button type="button" data-m="1000">1,000</button><button type="button" data-m="1e6">1 million</button><button type="button" data-m="1e9">1 billion</button><button type="button" data-m="3e10">30 billion</button>
+      </div>
+      <form class="mp-form" id="mpForm" autocomplete="off">
+        <label class="visually-hidden" for="mpInput">Type a mass in Suns</label>
+        <input id="mpInput" class="zw-select" inputmode="decimal" placeholder="Type Suns: 50, 2 million, 3e9">
+        <button class="zw-btn zw-btn--primary" type="submit">Set</button>
+      </form>
+      <p class="mp-err" id="mpErr" role="status"></p>
+      <p class="mp-near" id="mpNear"></p>
+    </div>
+    <div class="bh-dock__row zw-glass" id="dockRow" role="group" aria-label="Choose a black hole"></div>
+  </div>
+
+  <div class="bh-pop bh-qpop zw-glass" id="qualPop" hidden role="menu" aria-label="Render quality" data-zw-overlay>
+    <span class="zw-eyebrow">Render quality</span>
+    <button type="button" data-q="auto" role="menuitemradio"><b>Automatic</b><small>Adapts to keep motion smooth</small></button>
+    <button type="button" data-q="high" role="menuitemradio"><b>High detail</b><small>Sharpest; for strong graphics</small></button>
+    <button type="button" data-q="fast" role="menuitemradio"><b>Fast</b><small>For older phones and laptops</small></button>
+  </div>
+
+  <aside class="zw-panel zw-glass" aria-label="Controls">
+    <button class="zw-panel__handle" aria-expanded="true"><span>Controls</span><em>Hide</em></button>
+    <div class="zw-panel__scroll">
+
+      <section class="zw-sec">
+        <h2>Explain it for</h2>
+        <div class="zw-seg" role="group" aria-label="Explanation level" id="level">
+          <button data-v="simple" aria-pressed="true">Everyone</button><button data-v="curious" aria-pressed="false">Curious</button><button data-v="physicist" aria-pressed="false">Physicist</button>
+        </div>
+      </section>
+
+      <div class="zw-tour" id="tour">
+        <span class="zw-eyebrow" id="tourStep">Guided tour · 1 of 8</span>
+        <h3 id="tourTitle"></h3>
+        <p id="tourText"></p>
+        <p class="tour-hint" id="tourHint"></p>
+        <div class="tour-nav"><button class="zw-btn" id="tourBack" disabled>Back</button><button class="zw-btn zw-btn--primary" id="tourNext">Next</button></div>
+      </div>
+
+      <section class="zw-sec" data-for="squeeze" hidden>
+        <h2>Squeeze a star</h2>
+        <div class="zw-seg" role="group" aria-label="Object to squeeze" id="sqObj">
+          <button data-v="sun" aria-pressed="true">The Sun</button><button data-v="earth" aria-pressed="false">Earth</button>
+        </div>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="squeeze">Squeeze</label><output id="squeezeOut">real size</output></div>
+          <input type="range" id="squeeze" min="0" max="1" step="0.001" value="0">
+          <div class="zw-scale"><span>Real size</span><span>Black hole</span></div>
+        </div>
+        <div class="row2"><button class="zw-btn zw-btn--primary" id="sqGo">Squeeze it</button><button class="zw-btn" id="sqBack">Start again</button></div>
+        <p class="zw-hint">Sizes above 8 horizon radii are drawn compressed so the star stays on screen. The readings use real sizes.</p>
+      </section>
+
+      <section class="zw-sec" data-for="light" hidden>
+        <h2>Light beams</h2>
+        <ul class="legend">
+          <li><i style="background:#42e2ff"></i>Escapes, bent on the way past</li>
+          <li><i style="background:#a2afff"></i>Skims the photon sphere and loops around</li>
+          <li><i style="background:#f466b6"></i>Aimed too close: falls in</li>
+        </ul>
+        <button class="zw-btn zw-btn--primary" id="fire">Fire the beams again</button>
+      </section>
+
+      <section class="zw-sec" data-for="fall" hidden>
+        <h2>Fall in</h2>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="fallR">Your distance from the centre</label><output id="fallOut">14 R<sub>s</sub></output></div>
+          <input type="range" id="fallR" min="0" max="1" step="0.001" value="0.75">
+          <div class="zw-scale"><span>At the horizon</span><span>30 R<sub>s</sub></span></div>
+        </div>
+        <div class="row2"><button class="zw-btn zw-btn--primary" id="dive">Dive</button><button class="zw-btn" id="lookReset">Look ahead</button></div>
+        <p class="zw-hint">You hover with rockets at each distance. Drag the view to look around: close to the horizon the whole sky squeezes into a small bright patch overhead.</p>
+      </section>
+
+      <section class="zw-sec" data-for="telescope" hidden>
+        <h2>Telescope view</h2>
+        <div class="zw-seg" role="group" aria-label="Black hole to observe" id="ehtSrc">
+          <button data-v="m87" aria-pressed="true">M87*</button><button data-v="sgra" aria-pressed="false">Sagittarius A*</button>
+        </div>
+        <label class="zw-sw"><strong>Telescope blur</strong><small>Match the sharpness of the Event Horizon Telescope. Off: the full-detail render.</small><input type="checkbox" id="sw_eht" checked></label>
+      </section>
+
+      <section class="zw-sec" id="secDisc">
+        <h2>Accretion disc</h2>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="feed">Feeding rate</label><output id="feedOut">Active</output></div>
+          <input type="range" id="feed" min="0" max="1" step="0.01" value="0.55">
+          <div class="zw-scale"><span>Quiet</span><span>Quasar</span></div>
+        </div>
+        <div class="zw-seg" role="group" aria-label="Disc colours" id="discCol">
+          <button data-v="cinematic" aria-pressed="true">Visible colours</button><button data-v="true" aria-pressed="false">True temperature</button>
+        </div>
+        <label class="zw-sw"><strong>Doppler beaming</strong><small>Gas rushing toward you looks brighter and bluer.</small><input type="checkbox" id="sw_doppler" checked></label>
+        <label class="zw-sw"><strong>Gravitational redshift</strong><small>Light climbing out of the pit loses energy and reddens.</small><input type="checkbox" id="sw_redshift" checked></label>
+        <label class="zw-sw"><strong>Jets</strong><small>Particle beams from the poles. Illustration: real jets need a spinning black hole.</small><input type="checkbox" id="sw_jets"></label>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="tspeed">Time flow</label><output id="tspeedOut">1.00×</output></div>
+          <input type="range" id="tspeed" min="0" max="3" step="0.05" value="1">
+        </div>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Light and view</h2>
+        <label class="zw-sw"><strong>Bend light</strong><small>Gravity curves every ray. Off: light travels in straight lines.</small><input type="checkbox" id="sw_lens" checked></label>
+        <label class="zw-sw"><strong>Labels</strong><small>Name the parts. Tap a label to read about it.</small><input type="checkbox" id="sw_labels" checked></label>
+        <label class="zw-sw"><strong>Orbit rings</strong><small>Photon sphere (lavender, 1.5 R<sub>s</sub>) and inner disc edge (cyan, 3 R<sub>s</sub>), bent by gravity like everything else.</small><input type="checkbox" id="sw_zones"></label>
+        <label class="zw-sw"><strong>Sky grid</strong><small>A grid painted on the distant sky shows how lensing warps it.</small><input type="checkbox" id="sw_grid"></label>
+        <label class="zw-sw"><strong>Auto-orbit</strong><small>Slowly circle the black hole.</small><input type="checkbox" id="sw_orbit" checked></label>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Under the hood</h2>
+        <details class="zw-more"><summary>How the picture is made</summary><div>
+          <p class="zw-hint">Each pixel launches a light ray from your eye and steps it backwards through curved spacetime around a non-spinning (Schwarzschild) black hole. Rays that reach the horizon are black; rays that cross the disc pick up its glow; rays that escape fetch the star colour from the direction they leave in.</p>
+          <p class="zw-hint" style="margin-top:8px">Distances are in horizon radii, R<sub>s</sub>. The disc is thin and starts at the innermost stable orbit, 3 R<sub>s</sub>. Its brightness and colour include Doppler beaming and gravitational redshift. Not modelled: spin, a thick hot flow, magnetic fields. The jets are illustrative.</p>
+          <p class="zw-hint" style="margin-top:8px"><b>Visible colours</b> maps the disc onto a 4,600 K star-like palette so you can see the temperature pattern. <b>True temperature</b> uses the real value, millions of kelvin, which glows blue-white to the eye and mostly in X-rays and ultraviolet.</p>
+        </div></details>
+        <details class="zw-more"><summary>Equations</summary><div>
+          <p class="eq"><b>Horizon</b> R<sub>s</sub> = 2GM/c²<br><b>Photon sphere</b> r = 1.5 R<sub>s</sub><br><b>Shadow edge</b> b = (√27/2) R<sub>s</sub> ≈ 2.6 R<sub>s</sub><br><b>Inner disc edge</b> r = 3 R<sub>s</sub><br><b>Light path</b> d²u/dφ² + u = 1.5 R<sub>s</sub>u²<br><b>Clock rate</b> dτ/dt = √(1 − R<sub>s</sub>/r)<br><b>Shift</b> g = √(1 − R<sub>s</sub>/r) / γ(1 − β cos θ)<br><b>Brightness</b> I ∝ g⁴<br><b>Disc</b> T ∝ r<sup>−3/4</sup>(1 − √(r<sub>in</sub>/r))<sup>1/4</sup><br><b>Tides</b> Δa = 2GML/r³</p>
+        </div></details>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isPhone = () => innerWidth <= 760;
+
+/* ───────────────────────── Physics constants + formatting ───────────────────────── */
+const G = 6.674e-11, C = 2.998e8, MSUN = 1.989e30, LSUN = 3.828e26, AU = 1.496e11, LY = 9.461e15;
+const BC = Math.sqrt(27) / 2;              // shadow edge, in horizon radii
+const SUPS = '⁻⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup = n => String(n).replace(/[-0-9]/g, c => SUPS['-0123456789'.indexOf(c)]);
+function sig(v) { const a = Math.abs(v); const s = a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(2); return s.includes('.') ? s.replace(/\.?0+$/, '') : s; }
+function sci(x) { if (!x) return '0'; const e = Math.floor(Math.log10(Math.abs(x))); return sig(x / 10 ** e) + '×10' + sup(e); }
+function words(x) {
+  const a = Math.abs(x);
+  if (a >= 1e15) return sci(x);
+  if (a >= 1e12) return sig(x / 1e12) + ' trillion';
+  if (a >= 1e9) return sig(x / 1e9) + ' billion';
+  if (a >= 1e6) return sig(x / 1e6) + ' million';
+  if (a >= 1e4) return Math.round(x).toLocaleString('en-US');
+  if (a >= 1e-2) return sig(x);
+  return sci(x);
+}
+function fmtLen(m) {
+  if (m < 1e-6) return sci(m) + ' m';
+  if (m < 1e-2) return sig(m * 1e3) + ' mm';
+  if (m < 1) return sig(m * 100) + ' cm';
+  if (m < 1e3) return sig(m) + ' m';
+  if (m < 1e12) return words(m / 1e3) + ' km';
+  if (m < 0.05 * LY) return words(m / AU) + ' AU';
+  return words(m / LY) + ' light-years';
+}
+function fmtTime(s) {
+  if (s < 1e-3) return sig(s * 1e6) + ' µs';
+  if (s < 1) return sig(s * 1e3) + ' ms';
+  if (s < 120) return sig(s) + ' s';
+  if (s < 7200) return sig(s / 60) + ' min';
+  if (s < 172800) return sig(s / 3600) + ' hours';
+  if (s < 2 * 3.156e7) return sig(s / 86400) + ' days';
+  return words(s / 3.156e7) + ' years';
+}
+const fmtTemp = K => words(K) + ' K';
+const bandOf = K => K > 1e6 ? 'glows mostly in X-rays' : K > 1e4 ? 'glows mostly in ultraviolet' : K > 2500 ? 'glows in visible light' : 'glows in infrared';
+const fmtDensity = r => words(r) + ' kg/m³';
+function densityWords(r) {
+  if (r < 1.2) return sig(1.2 / r) + '× thinner than air';
+  if (r < 1000) return 'heavier than air, lighter than water';
+  if (r < 11340) return sig(r / 1000) + '× denser than water';
+  if (r < 1e9) return words(r / 11340) + '× denser than lead';
+  if (r < 2.3e17) return words(r / 1e9) + '× denser than a white dwarf star';
+  return words(r / 2.3e17) + '× denser than an atomic nucleus';
+}
+const fmtMass = kg => kg < 1000 ? sig(kg) + ' kg' : words(kg / 1000) + ' tonnes';
+const massText = m => m < 1.995 ? sig(m) + ' Sun' : words(m) + ' Suns';
+function shortMass(m) {
+  if (m >= 1e9) return sig(m / 1e9) + 'B M☉';
+  if (m >= 1e6) return sig(m / 1e6) + 'M M☉';
+  if (m >= 1e3) return sig(m / 1e3) + 'k M☉';
+  return sig(m) + ' M☉';
+}
+const SIZES = [[1.5e4, 'a small town'], [1.2e5, 'a big city'], [1.27e7, 'Earth'], [1.39e9, 'the Sun'], [1.16e11, "Mercury's orbit"], [2.99e11, "Earth's orbit"], [9.0e12, "Neptune's orbit"]];
+function sizeCompare(D) {
+  let best = null;
+  for (const s of SIZES) if (s[0] <= D * 1.3) best = s;
+  if (!best) return 'about ' + sig(SIZES[0][0] / D) + '× narrower than ' + SIZES[0][1];
+  const r = D / best[0];
+  return r < 1.3 ? 'about as wide as ' + best[1] : 'about ' + sig(r) + '× wider than ' + best[1];
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+/* ───────────────────────── Real black holes ───────────────────────── */
+const PRESETS = {
+  gaia1: { m: 9.6, dist: 1560 * LY, note: 'The closest known black hole, about 1,560 light-years away. Found in 2022 by watching a Sun-like star wobble around something invisible.' },
+  cyg:   { m: 21.2, dist: 7200 * LY, note: 'The first object widely accepted as a black hole. It pulls gas off a giant blue companion star, and that gas shines in X-rays.' },
+  gaia3: { m: 33, dist: 1926 * LY, note: 'The heaviest stellar black hole known in our galaxy, found in 2024 by the Gaia space telescope.' },
+  sgra:  { m: 4.3e6, dist: 26700 * LY, note: 'The black hole at the centre of our Milky Way, 26,700 light-years away. Imaged by the Event Horizon Telescope in 2022.' },
+  m87:   { m: 6.5e9, dist: 54.8e6 * LY, note: 'At the heart of galaxy M87, 55 million light-years away. The first black hole ever photographed, in 2019.' },
+  ton:   { m: 4.0e10, dist: null, note: 'One of the most massive black holes known. It powers a quasar whose light has travelled about 10 billion years. The mass estimate is uncertain.' },
+  custom:{ m: null, dist: null, note: 'Pick any mass. Stellar black holes weigh a few to about 100 Suns; supermassive ones, millions to billions.' }
+};
+const OBJ = {
+  sun:   { M: MSUN, R: 6.957e8, name: 'The Sun', mass: '1 Sun', temp: 5800, kind: 0 },
+  earth: { M: 5.972e24, R: 6.371e6, name: 'Earth', mass: '1/333,000 of a Sun', temp: 0, kind: 1 }
+};
+
+/* ───────────────────────── Explanations at three levels ───────────────────────── */
+const TOPICS = {
+  howto: { title: 'How to read this picture', short: 'Guide',
+    simple: 'The black circle is the shadow: light from there never reaches you. The thin bright ring hugging it is light that skimmed past the black hole. The glowing band is a disc of hot gas. The part arching over the top is the far side of that disc, bent into view by gravity.',
+    curious: 'Three things to spot. The shadow, about 2.6 times wider than the event horizon. The photon ring at its edge, made of light that half-circled the hole. And the disc, which looks folded because light from its far side curves over and under the black hole. Tap any label for more.',
+    physicist: 'Shadow: the set of rays with impact parameter below b_c = (√27/2)R_s, all of which end on the horizon. Photon ring: higher-order images of the disc from rays with b just above b_c. The arc above the shadow is the secondary image of the far disc, deflected by about π. Tap a label for details.' },
+  intro: { title: 'Meet a black hole', short: 'Intro',
+    simple: 'A black hole is a place where gravity is so strong that nothing, not even light, can climb back out. The black circle is not a hole in space; it is the region light cannot escape from. The glowing ring is hot gas swirling around it.',
+    curious: 'This is not a painting. A computer follows a ray of light for every pixel and bends it with gravity, just as Einstein\'s theory says. The dark centre is the shadow of the black hole. The bright ring is an accretion disc of gas heated to millions of degrees.',
+    physicist: 'Each pixel integrates a null geodesic of the Schwarzschild metric (non-spinning, uncharged). Lengths are in units of R_s = 2GM/c². The disc is geometrically thin and optically thick, from the ISCO at 3R_s outward, shaded with relativistic Doppler and gravitational shifts.' },
+  squeeze: { title: 'Squeeze a star', short: 'Squeeze',
+    simple: 'Anything becomes a black hole if you squeeze it small enough. The Sun would need to shrink into a ball about 6 km across; Earth, into something the size of a marble. As it shrinks, its light gets dimmer and redder. Once it is smaller than its horizon, no light gets out at all.',
+    curious: 'Escape speed rises as a star shrinks: v = c√(R_s/R). When the radius reaches R_s, the escape speed equals the speed of light and an event horizon forms. The Sun will never do this on its own. Only stars born with roughly 20 or more Suns of mass leave black holes when they die.',
+    physicist: 'Outside any spherical mass the spacetime is exactly Schwarzschild (Birkhoff\'s theorem), so the lensing around the shrinking star is the same as around a black hole. Surface light is redshifted by √(1 − R_s/R) and dimmed as g⁴. Below R = 1.5R_s the star sits inside its own photon sphere.' },
+  horizon: { title: 'The event horizon', short: 'Horizon',
+    simple: 'The event horizon is the point of no return. It is not a surface you could touch, just an invisible boundary. Picture space flowing inward like a river toward a waterfall: at the horizon the river flows faster than light can swim, so nothing gets back out.',
+    curious: 'The horizon size depends only on mass: R_s = 2GM/c², about 3 km for every Sun of mass. Change the mass in the panel. The picture keeps exactly the same shape; only the numbers in the readings change, because every black hole is a scaled copy of every other.',
+    physicist: 'R_s = 2GM/c². The horizon is a null surface; inside it the radial coordinate is timelike, so moving inward is as unavoidable as moving forward in time. Its area A = 16πG²M²/c⁴ sets the Bekenstein–Hawking entropy S = kc³A/(4Għ).' },
+  shadow: { title: 'Shadow and photon ring', short: 'Shadow',
+    simple: 'The dark patch looks about 2.6 times wider than the horizon itself, because gravity bends light around it like a lens. Right at the edge, light can circle the black hole before escaping, which draws the thin bright ring.',
+    curious: 'At 1.5 times the horizon radius light can travel in a circle: the photon sphere. Light aimed closer than 2.6 R_s falls in; light aimed farther away escapes. That critical distance is exactly the edge of the shadow you see.',
+    physicist: 'Critical impact parameter b_c = 3√3 GM/c² = (√27/2)R_s. The circular photon orbit is unstable, so the photon ring is a stack of sub-images n = 1, 2, … each about e^π ≈ 23 times thinner than the last. The EHT ring of M87* matched this prediction to about 10%.' },
+  photonring: { title: 'Photon ring', short: 'Photon ring',
+    simple: 'This thin bright line is light that went partly or fully around the black hole before reaching you. It marks where light can just barely escape.',
+    curious: 'Light passing very close to 2.6 R_s whips around the black hole, sometimes more than once. Each extra loop adds a thinner, fainter copy of the disc, all piling up at the shadow edge.',
+    physicist: 'Rays with b → b_c⁺ wind around the unstable photon orbit; the winding number grows as −ln(b − b_c)/2π, and successive images shrink by the Lyapunov factor e^π.' },
+  disc: { title: 'The accretion disc', short: 'Disc',
+    simple: 'Gas swirling around a black hole rubs against itself and heats up until it glows. One side looks brighter because that gas is rushing toward us. The disc stops at an inner edge: closer than that, gas falls straight in.',
+    curious: 'Gas near the inner edge orbits at about half the speed of light. Light from gas moving toward us is brightened and blueshifted; light from gas moving away is dimmed and reddened. Close to the hole, gravity reddens the light as well. No stable orbit exists inside 3 R_s, so the disc ends there.',
+    physicist: 'Thin-disc temperature T ∝ r^(−3/4)(1 − √(r_in/r))^(1/4) with a zero-torque inner edge at r_ISCO = 6GM/c². Observed shift g = √(1 − R_s/r)/[γ(1 − β·n̂)]; bolometric intensity scales as g⁴. Radiative efficiency is about 5.7% for a non-spinning hole.' },
+  doppler: { title: 'Why one side is brighter', short: 'Beaming',
+    simple: 'Gas on this side is racing toward you, which squeezes and boosts its light. Gas on the far side is moving away, so it looks dimmer and redder. Turn off Doppler beaming to see the disc evenly lit.',
+    curious: 'At the inner edge the gas moves at half the speed of light. Light from approaching gas is blueshifted and beamed forward, so it looks many times brighter. Here the bright side can outshine the dim side more than 50 times.',
+    physicist: 'At r = 3R_s, β = 0.5 and γ = 1.155. Including the gravitational factor √(2/3), g runs from about 0.47 to 1.41 for an edge-on view, a g⁴ contrast of roughly 80:1.' },
+  isco: { title: 'Inner edge of the disc', short: 'ISCO',
+    simple: 'Gas cannot circle forever too close to a black hole. Inside this ring every orbit becomes unstable and the gas spirals in, so the disc has an inner edge.',
+    curious: 'For a non-spinning black hole the innermost stable circular orbit (ISCO) sits at 3 horizon radii. Gas there orbits at half the speed of light. For Sagittarius A*, one lap takes about half an hour; check the readings for other masses.',
+    physicist: 'The effective potential for massive particles has no minimum below r = 6GM/c² = 3R_s. The binding energy at the ISCO, 1 − √(8/9) ≈ 5.7% of rest mass, is the radiative efficiency of a thin disc.' },
+  singularity: { title: 'The singularity', short: 'Centre',
+    simple: 'At the very centre, our maths says all the mass is crushed to a point. Scientists think this really means our theories stop working there. Nobody knows what is truly inside, and we can never see it from outside.',
+    curious: 'Einstein\'s theory predicts infinite density at the centre. Most physicists expect a future theory of quantum gravity to replace that. Because nothing escapes the horizon, the inside cannot be observed directly.',
+    physicist: 'r = 0 of the Schwarzschild interior is a spacelike curvature singularity: the Kretschmann scalar 12R_s²/r⁶ diverges. Penrose\'s theorem guarantees geodesic incompleteness once a trapped surface forms; resolving it needs quantum gravity.' },
+  lensing: { title: 'Gravitational lensing', short: 'Lensing',
+    simple: 'Gravity bends light, so the black hole acts like a giant, warped magnifying glass. The far side of the disc appears to rise over the top and wrap under the bottom. The sky grid shows how the stars behind are stretched.',
+    curious: 'You can see the back of the disc because its light curves over the black hole toward you. Turn off Bend light to see how it would look if light travelled straight. Stars directly behind the black hole get smeared into a ring: an Einstein ring.',
+    physicist: 'For large b the deflection is α ≈ 2R_s/b. Near b_c it diverges logarithmically, so every source has an infinite sequence of images converging on the critical curve. The arc above the shadow is the secondary image of the far side of the disc.' },
+  jets: { title: 'Jets', short: 'Jets',
+    simple: 'Some black holes fire beams of particles out of their poles at nearly the speed of light. Twisted magnetic fields around a spinning black hole launch them.',
+    curious: 'Jets can carry energy far beyond their galaxy; the jet from M87 is about 5,000 light-years long. They need spin and strong magnetic fields, so treat the jet here as an illustration on a non-spinning model.',
+    physicist: 'Blandford–Znajek: frame-dragged magnetic field lines tap the hole\'s rotational energy, with power ∝ a²Φ². The Schwarzschild metric used here has a = 0, so the jet is drawn schematically with a Doppler-boosted profile for β = 0.9.' },
+  fall: { title: 'Falling in: time and tides', short: 'Fall in',
+    simple: 'Near a black hole time runs slower. Hover close and one hour for you could be many hours for your friends far away. Gravity also pulls harder on your feet than your head, stretching you like spaghetti. Near small black holes that is deadly; near giant ones you would barely notice.',
+    curious: 'A hovering clock ticks at √(1 − R_s/r) of the far-away rate. The stretch across your body grows as M/r³; at the horizon that works out as 1/M², so the bigger the black hole, the gentler its horizon. Try a stellar black hole and then M87* in the mass picker.',
+    physicist: 'Static observers exist only for r > R_s. Their sky contracts: for r < 1.5R_s only an outward cone survives, with sin ψ = (√27/2)(R_s/r)√(1 − R_s/r), and incoming light is blueshifted by 1/√(1 − R_s/r). Radial tidal acceleration across length L is Δa = 2GML/r³.' },
+  eht: { title: 'What telescopes see', short: 'Telescope',
+    simple: 'In 2019 astronomers photographed the black hole in galaxy M87 using radio telescopes spread across Earth. In 2022 they did the same for Sagittarius A*, at the centre of our galaxy. Their pictures are blurrier, but show the same dark shadow and bright ring.',
+    curious: 'Linking radio dishes across the planet makes one virtual telescope the size of Earth. Even so, the M87* ring spans just 42 micro-arcseconds, like spotting an orange on the Moon. This view blurs our render to that sharpness.',
+    physicist: 'The EHT observes at 1.3 mm (230 GHz) with about 20 µas resolution. M87*\'s ring diameter, 42 ± 3 µas, is consistent with M ≈ 6.5×10⁹ M☉ and the GR shadow size. Later campaigns found the ring persists while its brightest region shifts from year to year.' },
+  light: { title: 'Light beams', short: 'Beams',
+    simple: 'Each line is a beam of light fired from the left. Beams aimed far from the black hole barely bend. Beams aimed close are swallowed. In between, a few beams loop around the black hole before escaping.',
+    curious: 'Whether light escapes depends only on how close it is aimed, its impact parameter. Aim within 2.6 horizon radii and it falls in. Aim just outside and it can wrap around once or more. That critical distance is exactly the edge of the shadow.',
+    physicist: 'Orbit equation d²u/dφ² + u = (3/2)R_s u², u = 1/r. Photons with b < b_c = (√27/2)R_s are captured. Near b_c the deflection diverges as −ln(b − b_c), which is why the lavender rays loop.' }
+};
+
+const TOUR = [
+  { topic: 'intro', hint: 'Drag to orbit, scroll or pinch to zoom. Tap the labels.', go() { setView('overview'); setToggles({ labels: true, zones: false, grid: false, lens: true }); } },
+  { topic: 'squeeze', hint: 'Press Squeeze it, or drag the Squeeze slider.', go() { setView('squeeze'); } },
+  { topic: 'horizon', hint: 'Change the mass in the panel: the shape stays, the readings change.', go() { setView('overview'); setToggles({ labels: true, zones: false, grid: false }); setTopic('horizon', true); } },
+  { topic: 'shadow', hint: 'The lavender ring is the photon sphere; cyan marks the inner disc edge.', go() { setView('top'); setToggles({ zones: true, labels: true, grid: false }); } },
+  { topic: 'disc', hint: 'Switch Doppler beaming and Gravitational redshift off and on.', go() { setView('overview'); tgt.phi = 1.45; setToggles({ zones: false, doppler: true, redshift: true }); } },
+  { topic: 'lensing', hint: 'Turn Bend light off and on to compare.', go() { setView('edge'); setToggles({ grid: true, lens: true, zones: false }); } },
+  { topic: 'fall', hint: 'Press Dive, or drag your distance. Drag the view to look around.', go() { setToggles({ grid: false }); setView('fall'); } },
+  { topic: 'eht', hint: 'Compare M87* with Sagittarius A*, and switch the telescope blur off.', go() { setView('telescope'); } }
+];
+
+/* ───────────────────────── State ───────────────────────── */
+const S = {
+  level: 'simple', view: 'overview', massSun: 4.3e6, preset: 'sgra',
+  feed: 0.55, colour: 'cinematic', doppler: true, redshift: true, jets: false,
+  lens: true, labels: true, zones: false, grid: false, orbit: !RM, timeSpeed: 1,
+  sqObj: 'sun', squeeze: 0, fallR: 14, eht: true, quality: 'auto', tour: 0, topic: 'howto'
+};
+const VIEWS = {
+  overview:  { dist: 22, phi: 1.33, fov: 46 },
+  edge:      { dist: 19, phi: 1.535, fov: 46 },
+  top:       { dist: 24, phi: 0.09, fov: 46 },
+  squeeze:   { dist: 20, phi: 1.25, fov: 46 },
+  light:     { dist: 30, phi: 0.5, fov: 46, theta: Math.PI / 2 },
+  fall:      { dist: 14, phi: 1.47, fov: 64 },
+  telescope: { dist: 40, phi: 0.30, fov: 22 }
+};
+const cam = { dist: 90, theta: 0.9, phi: 1.05, fov: 46, yaw: 0, pitch: 0 };
+const tgt = { dist: 22, theta: 0.9, phi: 1.33, fov: 46, yaw: 0, pitch: 0 };
+let free = { right: 0, bottom: 0 };
+let introT = RM ? 99 : 0, ready = false, lookManual = false, diving = false, sqAnim = null, orbitPause = 0;
+let simT = 0, discFade = RM ? 1 : 0, ehtMix = 0;
+
+/* ───────────────────────── UI kit ───────────────────────── */
+const ui = ZwUI.init({
+  toolbar: { direction: 'horizontal', position: 'top-right' },
+  onLayout: f => { free = f; },
+  onZoom: d => zoomBy(d),
+  onFit: () => fitView(),
+  onReset: () => resetAll(),
+  onView: v => setView(v)
+});
+
+/* ───────────────────────── three.js setup ───────────────────────── */
+const canvas = $('scene');
+let renderer;
+try {
+  if (!window.THREE) throw new Error('three');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+} catch (e) {
+  $('loaderText').textContent = 'This simulation needs WebGL, which this browser or device has turned off. Try a recent Chrome, Edge, Firefox or Safari.';
+  return;
+}
+renderer.setPixelRatio(1);
+renderer.autoClear = false;
+const GL2 = renderer.capabilities.isWebGL2;
+const HDR = GL2 ? THREE.HalfFloatType : THREE.UnsignedByteType;
+
+const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const NOISE = `
+float hash13(vec3 p3){ p3 = fract(p3*.1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y)*p3.z); }
+vec3 hash33(vec3 p3){ p3 = fract(p3*vec3(.1031,.1030,.0973)); p3 += dot(p3, p3.yxz + 33.33); return fract((p3.xxy + p3.yxx)*p3.zyx); }
+float vnoise(vec3 p){
+  vec3 i = floor(p); vec3 f = fract(p); f = f*f*(3. - 2.*f);
+  return mix(mix(mix(hash13(i), hash13(i+vec3(1.,0.,0.)), f.x), mix(hash13(i+vec3(0.,1.,0.)), hash13(i+vec3(1.,1.,0.)), f.x), f.y),
+             mix(mix(hash13(i+vec3(0.,0.,1.)), hash13(i+vec3(1.,0.,1.)), f.x), mix(hash13(i+vec3(0.,1.,1.)), hash13(i+vec3(1.,1.,1.)), f.x), f.y), f.z);
+}`;
+
+/* Sky: soft plum / teal nebula, crisp stars, rendered once into a cube map */
+const SKY_FRAG = `
+varying vec3 vDir; uniform float uPix;
+${NOISE}
+float fbm4(vec3 p){ float s = 0., a = .5; for(int i = 0; i < 4; i++){ s += a*vnoise(p); p = p*2.02 + vec3(3.1, 7.4, 1.9); a *= .5; } return s/.9375; }
+vec3 stars(vec3 d, float sc, float dens, float sz, float gain){
+  vec3 p = d*sc; vec3 c = floor(p); vec3 f = fract(p); vec3 o = step(.5, f) - 1.;
+  vec3 acc = vec3(0.);
+  for(int x = 0; x < 2; x++) for(int y = 0; y < 2; y++) for(int z = 0; z < 2; z++){
+    vec3 cell = c + o + vec3(float(x), float(y), float(z));
+    if(hash13(cell) < dens){
+      vec3 sp = normalize(cell + hash33(cell))*sc;
+      float dd = length(p - sp);
+      float w = max(sz, uPix*sc*.75);
+      float br = pow(hash13(cell + 3.7), 3.)*gain*(sz*sz)/(w*w);
+      float t = hash13(cell + 9.1);
+      vec3 tint = t < .22 ? vec3(1., .78, .58) : (t < .78 ? vec3(1., .96, .92) : vec3(.70, .80, 1.));
+      acc += tint*br*exp(-dd*dd/(w*w));
+    }
+  }
+  return acc;
+}
+void main(){
+  vec3 d = normalize(vDir);
+  float n1 = fbm4(d*1.6 + vec3(2., 5., 1.));
+  float n2 = fbm4(d*2.2 + vec3(9., 1., 4.));
+  float n3 = fbm4(d*3.0 + vec3(4., 8., 6.));
+  vec3 plum = vec3(.34, .10, .32), teal = vec3(.05, .24, .32);
+  vec3 neb = plum*pow(smoothstep(.40, .86, n1), 1.7)*.40 + teal*pow(smoothstep(.44, .88, n2), 1.7)*.38;
+  neb *= .55 + .45*smoothstep(.3, .8, n3);
+  vec3 bn = normalize(vec3(.25, 1., .35));
+  float band = exp(-pow(dot(d, bn), 2.)*9.);
+  neb += vec3(.20, .15, .25)*band*(.25 + .6*smoothstep(.35, .85, fbm4(d*4.5 + 2.)))*.32;
+  vec3 col = neb*.55 + stars(d, 430., .035, .2, .5) + stars(d, 150., .05, .2, 1.1) + stars(d, 46., .06, .14, 2.6)*(1. + band);
+  gl_FragColor = vec4(sqrt(col), 1.);
+}`;
+
+/* The black hole: per-pixel Schwarzschild ray tracing */
+const BH_FRAG = `
+varying vec2 vUv;
+uniform vec2 uRes; uniform vec2 uCenter; uniform float uTanF;
+uniform vec3 uCamPos; uniform vec3 uCamR; uniform vec3 uCamU; uniform vec3 uCamF;
+uniform samplerCube uSky; uniform float uSkyLod; uniform float uSkyGain;
+uniform float uTime, uLens, uDoppler, uRedshift, uDisc, uDiscBright, uDiscTemp, uDiscOut, uJets, uGrid, uZones, uStepK, uCamG, uPixAng;
+uniform float uStarR, uStarKind, uStarTemp, uStarG, uStarBright;
+uniform int uMaxSteps;
+#define PI 3.14159265
+${NOISE}
+float fbm3(vec3 p){ float s = 0., a = .5; for(int i = 0; i < 3; i++){ s += a*vnoise(p); p = p*2.13 + vec3(5.1, 1.3, 7.7); a *= .5; } return s/.875; }
+vec3 blackbody(float T){
+  float t = clamp(T, 1000., 40000.)/100.;
+  float r = t <= 66. ? 1. : clamp(1.29293618606*pow(t - 60., -.1332047592), 0., 1.);
+  float g = t <= 66. ? clamp(.39008157876*log(t) - .63184144378, 0., 1.) : clamp(1.12989086089*pow(t - 60., -.0755148492), 0., 1.);
+  float b = t >= 66. ? 1. : (t <= 19. ? 0. : clamp(.54320678911*log(t - 10.) - 1.19625408914, 0., 1.));
+  return pow(vec3(r, g, b), vec3(2.2));
+}
+vec4 discAt(vec3 pc, vec3 vel, float L){
+  float rc = length(pc.xz);
+  vec3 em = vec3(0.); float al = 0.;
+  float ang = atan(pc.z, pc.x);
+  if(uZones > 0.){
+    float w = max(.018, L*uPixAng*0.9);
+    float iz = exp(-pow((rc - 3.)/w, 2.));
+    float ps = exp(-pow((rc - 1.5)/w, 2.))*step(.45, fract(ang*24./6.2831853));
+    em += (vec3(.26, .88, 1.)*iz + vec3(.64, .69, 1.)*ps)*1.1*uZones;
+  }
+  if(uDisc > 0. && rc > 3. && rc < uDiscOut){
+    float tn = pow(rc, -.75)*pow(max(1. - sqrt(3./rc), 0.), .25)/.2142;
+    float beta = sqrt(.5/(rc - 1.));
+    float gam = 1./sqrt(1. - beta*beta);
+    vec3 vd = vec3(pc.z, 0., -pc.x)/rc;
+    float cs = dot(vd, -normalize(vel));
+    float dop = 1./(gam*(1. - beta*cs));
+    float g = mix(1., dop, uDoppler)*mix(1., sqrt(1. - 1./rc)*uCamG, uRedshift);
+    float om = .7071/(rc*sqrt(rc));
+    float P = 64.;
+    float t1 = mod(uTime, P), t2 = mod(uTime + P*.5, P);
+    float w1 = 1. - abs(2.*t1/P - 1.);
+    float a1 = ang + om*t1, a2 = ang + om*t2 + 2.1;
+    float lr = rc*1.3;
+    float n1 = fbm3(vec3(cos(a1)*3.4, sin(a1)*3.4, lr));
+    float n2 = fbm3(vec3(cos(a2)*3.4, sin(a2)*3.4, lr + 17.));
+    float n = mix(n2, n1, w1);
+    n = (n - .5)*(1.25 + .35*abs(w1 - .5)*2.) + .5;
+    float dens = .22 + 1.2*n;
+    dens *= .8 + .2*sin(rc*7.5 + n*5.);
+    float edge = smoothstep(3., 3.22, rc)*(1. - smoothstep(uDiscOut*.45, uDiscOut, rc));
+    float T = uDiscTemp*tn*g;
+    float I = pow(tn, 4.)*pow(g, 4.)*uDiscBright*max(dens, 0.)*edge;
+    em += blackbody(T)*I*3.2;
+    al = clamp(dens*edge*1.15, 0., .96);
+  }
+  return vec4(em, al);
+}
+vec3 starAt(vec3 n, vec3 vel){
+  float mu = clamp(dot(n, -normalize(vel)), 0., 1.);
+  float g = uStarG*uCamG;
+  float ca = cos(uTime*.01), sa = sin(uTime*.01);
+  vec3 q = vec3(ca*n.x - sa*n.z, n.y, sa*n.x + ca*n.z);
+  if(uStarKind < .5){
+    float gr = fbm3(q*24. + uTime*.03);
+    float spot = smoothstep(.66, .72, fbm3(q*3. + 9.));
+    float T = uStarTemp*g*(.92 + .14*gr)*(1. - .22*spot);
+    float ld = .3 + .7*pow(mu, .55);
+    return blackbody(T)*pow(g, 4.)*ld*uStarBright*(.85 + .3*gr);
+  }
+  float land = smoothstep(.5, .54, fbm3(q*2.4 + 3.));
+  vec3 base = mix(vec3(.01, .05, .17), vec3(.10, .17, .05), land);
+  float cl = smoothstep(.52, .72, fbm3(q*4.5 + 11.));
+  base = mix(base, vec3(.78), cl*.75);
+  float lit = max(dot(n, normalize(vec3(-.6, .35, .7))), 0.);
+  float rim = pow(1. - mu, 3.)*.35;
+  return (base*(.025 + 1.5*lit) + vec3(.3, .5, 1.)*rim*lit)*pow(g, 4.)*uStarBright;
+}
+vec3 skyCol(vec3 d){
+  vec3 s = textureCubeLodEXT(uSky, d, uSkyLod).rgb; s *= s;
+  s *= uSkyGain;
+  float bs = clamp((uCamG - 1.)*.6, 0., 1.);
+  s = mix(s, s*vec3(.55, .8, 1.7), bs)*min(pow(uCamG, 3.), 40.);
+  if(uGrid > 0.){
+    float lon = atan(d.z, d.x), lat = asin(clamp(d.y, -1., 1.));
+    float st = PI/12.;
+    float dl = abs(fract(lon/st + .5) - .5)*st*cos(lat);
+    float dt = abs(fract(lat/st + .5) - .5)*st;
+    float w = uPixAng*1.4;
+    float gl = max(1. - smoothstep(0., w, dl), 1. - smoothstep(0., w, dt));
+    s += vec3(.26, .88, 1.)*gl*.55*uGrid;
+  }
+  return s;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - uCenter)/(uRes.y*.5);
+  vec3 dir = normalize(uCamF + uv.x*uTanF*uCamR + uv.y*uTanF*uCamU);
+  vec3 pos = uCamPos;
+  float r0 = length(pos);
+  vec3 vel = dir;
+  if(uLens > .5){
+    vec3 rh = pos/r0; float c = dot(dir, rh); vec3 t = dir - c*rh; float s2 = dot(t, t);
+    if(s2 > 1e-8){
+      float sp2 = s2/((1. - 1./r0) + s2/r0);
+      vel = sign(c)*sqrt(max(1. - sp2, 0.))*rh + sqrt(sp2)*(t/sqrt(s2));
+    }
+  }
+  vec3 hv = cross(pos, vel); float h2 = dot(hv, hv);
+  vec3 col = vec3(0.); float T = 1.; float L = 0.;
+  float rEsc = max(60., r0*1.3);
+  for(int i = 0; i < 420; i++){
+    if(i >= uMaxSteps) break;
+    float r = length(pos);
+    float dt = clamp(uStepK*r, .008, 3.);
+    vec3 p0 = pos;
+    vec3 a = -1.5*h2*pos/pow(r, 5.)*uLens;
+    vel += a*(dt*.5); pos += vel*dt;
+    float r1 = length(pos);
+    a = -1.5*h2*pos/pow(r1, 5.)*uLens; vel += a*(dt*.5);
+    L += dt;
+    if(uJets > 0.){
+      float ay = abs(pos.y); float rho = length(pos.xz); float w = .16 + .085*ay;
+      float j = exp(-rho*rho/(w*w))*smoothstep(1.3, 3., ay)*exp(-ay/16.);
+      if(j > .002){
+        float kn = .4 + 1.2*vnoise(vec3(rho*2.5, ay*.9 - uTime*.35*sign(pos.y), sign(pos.y)*3.));
+        float cb = dot(vec3(0., sign(pos.y), 0.), -normalize(vel));
+        float dj = 1./(2.294*(1. - .9*cb));
+        col += T*vec3(.5, .6, 1.)*j*kn*min(pow(dj, 2.5), 12.)*dt*.55*uJets;
+      }
+    }
+    if(p0.y*pos.y <= 0. && p0.y != pos.y){
+      float tt = p0.y/(p0.y - pos.y);
+      vec4 ds = discAt(mix(p0, pos, tt), vel, L);
+      col += T*ds.rgb; T *= 1. - ds.a;
+      if(T < .02) break;
+    }
+    if(uStarR > 0. && r1 < uStarR){ col += T*starAt(normalize(pos), vel); T = 0.; break; }
+    if(r1 < 1.){ T = 0.; break; }
+    if(r1 > rEsc && dot(pos, vel) > 0.) break;
+  }
+  if(T > 0.) col += T*skyCol(normalize(vel));
+  gl_FragColor = vec4(col, 1.);
+}`;
+
+const DOWN_FRAG = `varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uThr;
+void main(){
+  vec3 c = texture2D(tSrc, vUv + uTexel*vec2(-1., -1.)).rgb + texture2D(tSrc, vUv + uTexel*vec2(1., -1.)).rgb
+         + texture2D(tSrc, vUv + uTexel*vec2(-1., 1.)).rgb + texture2D(tSrc, vUv + uTexel*vec2(1., 1.)).rgb;
+  c *= .25;
+  if(uThr > 0.){ float l = dot(c, vec3(.2126, .7152, .0722)); c *= max(l - uThr, 0.)/max(l, 1e-4); }
+  gl_FragColor = vec4(c, 1.);
+}`;
+const BLUR_FRAG = `varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uDir;
+void main(){
+  vec3 c = texture2D(tSrc, vUv).rgb*.227027;
+  c += (texture2D(tSrc, vUv + uDir*1.3846).rgb + texture2D(tSrc, vUv - uDir*1.3846).rgb)*.316216;
+  c += (texture2D(tSrc, vUv + uDir*3.2308).rgb + texture2D(tSrc, vUv - uDir*3.2308).rgb)*.070270;
+  gl_FragColor = vec4(c, 1.);
+}`;
+const COMP_FRAG = `varying vec2 vUv; uniform sampler2D tScene, tB1, tB2, tEht; uniform float uBloom, uExpo, uEht, uEhtGain, uTime;
+float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx)*.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y)*p3.z); }
+vec3 aces(vec3 x){ return clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.); }
+void main(){
+  vec3 c = texture2D(tScene, vUv).rgb;
+  vec3 b = texture2D(tB1, vUv).rgb*.55 + texture2D(tB2, vUv).rgb*.85;
+  vec3 m = aces((c + b*uBloom)*uExpo);
+  if(uEht > 0.){
+    float l = dot(texture2D(tEht, vUv).rgb, vec3(.2126, .7152, .0722))*uEhtGain;
+    l = 1. - exp(-l);
+    vec3 af = clamp(vec3(2.*l, 2.*l - .5, 2.*l - 1.), 0., 1.);
+    m = mix(m, af*af, uEht);
+  }
+  vec2 q = vUv - .5; m *= 1. - dot(q, q)*.38;
+  m = pow(m, vec3(1./2.2));
+  m += (h12(gl_FragCoord.xy + fract(uTime)*91.) - .5)/255.;
+  gl_FragColor = vec4(m, 1.);
+}`;
+
+const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); quad.frustumCulled = false; quadScene.add(quad);
+const mat = (frag, uniforms, ext) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false, extensions: ext || {} });
+
+const bhU = {
+  uRes: { value: new THREE.Vector2() }, uCenter: { value: new THREE.Vector2() }, uTanF: { value: 0.4 },
+  uCamPos: { value: new THREE.Vector3() }, uCamR: { value: new THREE.Vector3() }, uCamU: { value: new THREE.Vector3() }, uCamF: { value: new THREE.Vector3() },
+  uSky: { value: null }, uSkyLod: { value: 0 }, uSkyGain: { value: 0.9 },
+  uTime: { value: 0 }, uLens: { value: 1 }, uDoppler: { value: 1 }, uRedshift: { value: 1 }, uDisc: { value: 1 }, uDiscBright: { value: 1 },
+  uDiscTemp: { value: 6200 }, uDiscOut: { value: 13 }, uJets: { value: 0 }, uGrid: { value: 0 }, uZones: { value: 0 }, uStepK: { value: .05 },
+  uCamG: { value: 1 }, uPixAng: { value: .002 }, uStarR: { value: 0 }, uStarKind: { value: 0 }, uStarTemp: { value: 5800 }, uStarG: { value: 1 }, uStarBright: { value: 1.3 },
+  uMaxSteps: { value: 260 }
+};
+const bhMat = mat(BH_FRAG, bhU, { shaderTextureLOD: true });
+const downMat = mat(DOWN_FRAG, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uThr: { value: 0 } });
+const blurMat = mat(BLUR_FRAG, { tSrc: { value: null }, uDir: { value: new THREE.Vector2() } });
+const compU = { tScene: { value: null }, tB1: { value: null }, tB2: { value: null }, tEht: { value: null }, uBloom: { value: .9 }, uExpo: { value: 1.05 }, uEht: { value: 0 }, uEhtGain: { value: 2.2 }, uTime: { value: 0 } };
+const compMat = mat(COMP_FRAG, compU);
+
+/* Sky cube, built one face per frame so slow GPUs never stall */
+const SKY_N = isPhone() ? 768 : 1024;
+const skyRT = new THREE.WebGLCubeRenderTarget(SKY_N, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+const cubeCam = new THREE.CubeCamera(0.1, 10, skyRT);
+const skyScene = new THREE.Scene();
+skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(5, 64, 32), new THREE.ShaderMaterial({
+  vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
+  fragmentShader: SKY_FRAG, uniforms: { uPix: { value: (Math.PI / 2) / SKY_N } }, side: THREE.BackSide, depthWrite: false
+})));
+bhU.uSky.value = skyRT.texture;
+cubeCam.updateMatrixWorld(true);
+let skyFace = 0;
+function buildSkyFace() {
+  const gm = skyRT.texture.generateMipmaps;
+  skyRT.texture.generateMipmaps = skyFace === 5;
+  renderer.setRenderTarget(skyRT, skyFace);
+  renderer.clear();
+  renderer.render(skyScene, cubeCam.children[skyFace]);
+  skyRT.texture.generateMipmaps = gm;
+  renderer.setRenderTarget(null);
+  skyFace++;
+}
+
+/* Overlay scene: light-beam paths (rendered into the HDR buffer so they bloom) */
+const ovScene = new THREE.Scene();
+const ovCam = new THREE.PerspectiveCamera(46, 1, 0.05, 500);
+const occluder = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshBasicMaterial({ colorWrite: false }));
+ovScene.add(occluder);
+const beams = new THREE.Group(); ovScene.add(beams);
+let photons = [], photonT = 0, headPts = null;
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+})();
+function integratePhoton(b) {
+  let x = -17, z = b, vx = 1, vz = 0;
+  const h2 = b * b, pts = [x, 0, z], cum = [0];
+  const acc = (x, z) => { const r2 = x * x + z * z, r = Math.sqrt(r2), k = -1.5 * h2 / (r2 * r2 * r); return [k * x, k * z]; };
+  let len = 0, captured = false;
+  for (let i = 0; i < 9000; i++) {
+    const r = Math.hypot(x, z);
+    const dt = clamp(0.012 * r, 0.003, 0.25);
+    const k1 = acc(x, z), k1x = vx, k1z = vz;
+    const k2 = acc(x + k1x * dt / 2, z + k1z * dt / 2), k2x = vx + k1[0] * dt / 2, k2z = vz + k1[1] * dt / 2;
+    const k3 = acc(x + k2x * dt / 2, z + k2z * dt / 2), k3x = vx + k2[0] * dt / 2, k3z = vz + k2[1] * dt / 2;
+    const k4 = acc(x + k3x * dt, z + k3z * dt), k4x = vx + k3[0] * dt, k4z = vz + k3[1] * dt;
+    const nx = x + dt / 6 * (k1x + 2 * k2x + 2 * k3x + k4x), nz = z + dt / 6 * (k1z + 2 * k2z + 2 * k3z + k4z);
+    vx += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); vz += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    len += Math.hypot(nx - x, nz - z); x = nx; z = nz;
+    if (i % 2 === 0) { pts.push(x, 0, z); cum.push(len); }
+    if (Math.hypot(x, z) < 1.0) { captured = true; pts.push(x, 0, z); cum.push(len); break; }
+    if (Math.hypot(x, z) > 26 && x * vx + z * vz > 0) { pts.push(x, 0, z); cum.push(len); break; }
+  }
+  return { pts: new Float32Array(pts), cum, len, captured };
+}
+function buildPhotons() {
+  while (beams.children.length) { const o = beams.children.pop(); o.geometry.dispose(); o.material.dispose(); }
+  photons = [];
+  const bs = [0.6, 1.4, 2.1, 2.45, 2.565, 2.59, 2.606, 2.63, 2.75, 3.2, 4.2, 5.6, 7.5];
+  for (const sg of [1, -1]) for (const b of bs) {
+    const p = integratePhoton(sg * b);
+    const near = Math.abs(b - BC) < 0.09;
+    const col = p.captured && !near ? [2.2, .55, 1.0] : near ? [1.3, 1.4, 2.4] : [.45, 1.6, 2.0];
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p.pts, 3)); geo.setDrawRange(0, 1);
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: new THREE.Color(col[0], col[1], col[2]), transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false }));
+    beams.add(line);
+    photons.push({ ...p, line, col, idx: 0 });
+  }
+  const hp = new Float32Array(photons.length * 3), hc = new Float32Array(photons.length * 3);
+  photons.forEach((p, i) => { hc.set(p.col.map(v => v * 1.6), i * 3); });
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
+  headPts = new THREE.Points(hg, new THREE.PointsMaterial({ size: 14, sizeAttenuation: false, map: glowTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  beams.add(headPts);
+  photonT = 0;
+}
+function updatePhotons(dt) {
+  if (!photons.length) return;
+  photonT += dt * 7;
+  const hp = headPts.geometry.attributes.position.array;
+  let maxLen = 0;
+  photons.forEach((p, i) => {
+    maxLen = Math.max(maxLen, p.len);
+    const s = Math.min(photonT, p.len);
+    while (p.idx < p.cum.length - 1 && p.cum[p.idx + 1] <= s) p.idx++;
+    p.line.geometry.setDrawRange(0, p.idx + 1);
+    const done = photonT > p.len;
+    hp[i * 3] = done ? 0 : p.pts[p.idx * 3]; hp[i * 3 + 1] = done ? 1e5 : 0; hp[i * 3 + 2] = done ? 0 : p.pts[p.idx * 3 + 2];
+  });
+  headPts.geometry.attributes.position.needsUpdate = true;
+  if (photonT > maxLen + 18) { photonT = 0; photons.forEach(p => { p.idx = 0; }); }
+}
+
+/* Render targets */
+let cssW = 1, cssH = 1, q = isPhone() ? 0.55 : 0.8, rts = null;
+const dprC = () => Math.min(devicePixelRatio || 1, 1.5);
+function makeRTs() {
+  if (rts) Object.values(rts).forEach(r => r.dispose());
+  const sw = Math.max(64, Math.round(cssW * q)), sh = Math.max(64, Math.round(cssH * q));
+  const mk = (w, h, d) => new THREE.WebGLRenderTarget(Math.max(4, w | 0), Math.max(4, h | 0), { type: HDR, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: !!d, stencilBuffer: false });
+  rts = { scene: mk(sw, sh, true), a: mk(sw / 4, sh / 4), b: mk(sw / 4, sh / 4), c: mk(sw / 8, sh / 8), d: mk(sw / 8, sh / 8), e: mk(sw / 8, sh / 8), f: mk(sw / 8, sh / 8) };
+}
+function resize() {
+  const r = $('stage').getBoundingClientRect();
+  cssW = Math.max(1, r.width); cssH = Math.max(1, r.height);
+  renderer.setSize(Math.round(cssW * dprC()), Math.round(cssH * dprC()), false);
+  makeRTs();
+}
+new ResizeObserver(resize).observe($('stage'));
+resize();
+
+/* ───────────────────────── Camera ───────────────────────── */
+const V = THREE.Vector3;
+const camPos = new V(), camF = new V(), camR = new V(), camU = new V(), UP = new V(0, 1, 0);
+let centerX = 0, centerY = 0, tanF = 0.4;
+function computeCamera() {
+  const sp = Math.sin(cam.phi);
+  camPos.set(sp * Math.cos(cam.theta), Math.cos(cam.phi), sp * Math.sin(cam.theta)).multiplyScalar(cam.dist);
+  const f0 = camPos.clone().negate().normalize();
+  const r0 = new V().crossVectors(f0, UP).normalize();
+  const u0 = new V().crossVectors(r0, f0);
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cpt = Math.cos(cam.pitch), spt = Math.sin(cam.pitch);
+  camF.copy(f0).multiplyScalar(cy * cpt).addScaledVector(r0, sy * cpt).addScaledVector(u0, spt).normalize();
+  camR.crossVectors(camF, UP).normalize();
+  camU.crossVectors(camR, camF);
+  tanF = Math.tan(cam.fov * Math.PI / 360);
+  centerX = cssW / 2 - free.right / 2;
+  centerY = cssH / 2 + free.bottom * 0.3;          // from the bottom, GL style
+  // overlay camera with the identical off-centre projection
+  ovCam.position.copy(camPos);
+  ovCam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(camR, camU, camF.clone().negate()));
+  ovCam.updateMatrixWorld();
+  const hw = cssH / 2, n = 0.05;
+  const L = (0 - centerX) / hw * tanF, R = (cssW - centerX) / hw * tanF, B = (0 - centerY) / hw * tanF, T = (cssH - centerY) / hw * tanF;
+  ovCam.projectionMatrix.makePerspective(L * n, R * n, T * n, B * n, n, 500);
+  ovCam.projectionMatrixInverse.copy(ovCam.projectionMatrix).invert();
+}
+
+/* Pointer: drag to orbit (or look around while hovering), wheel / pinch to zoom */
+const ptrs = new Map(); let pinch0 = 0;
+const stage = $('stage');
+stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); } });
+stage.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const p = ptrs.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch0 > 0) zoomFactor(pinch0 / d); pinch0 = d; return;
+  }
+  orbitPause = performance.now() + 5000;
+  if (S.view === 'fall') { lookManual = true; tgt.yaw += dx * 0.004; tgt.pitch = clamp(tgt.pitch + dy * 0.004, -1.3, 1.3); }
+  else if (S.view !== 'light' && S.view !== 'telescope') { tgt.theta += dx * 0.005; tgt.phi = clamp(tgt.phi - dy * 0.005, 0.06, Math.PI - 0.06); }
+  else if (S.view === 'telescope') { tgt.theta += dx * 0.004; tgt.phi = clamp(tgt.phi - dy * 0.004, 0.06, 1.2); }
+  else { tgt.phi = clamp(tgt.phi - dy * 0.004, 0.08, 1.5); }
+});
+const endPtr = e => { ptrs.delete(e.pointerId); pinch0 = 0; };
+stage.addEventListener('pointerup', endPtr); stage.addEventListener('pointercancel', endPtr);
+stage.addEventListener('wheel', e => { e.preventDefault(); zoomFactor(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+function zoomFactor(f) {
+  if (S.view === 'fall' || S.view === 'telescope') tgt.fov = clamp(tgt.fov * f, 8, 90);
+  else tgt.dist = clamp(tgt.dist * f, 2.2, 95);
+}
+function zoomBy(d) { zoomFactor(d > 0 ? 0.8 : 1.25); }
+function viewDist() { return S.view === 'squeeze' ? sqCamDist() : S.view === 'fall' ? S.fallR : VIEWS[S.view].dist; }
+function fitView() {
+  const P = VIEWS[S.view];
+  tgt.dist = viewDist(); tgt.phi = P.phi; tgt.fov = P.fov; tgt.pitch = 0;
+  if (P.theta != null) tgt.theta = P.theta;
+  if (S.view === 'fall') lookManual = false; else tgt.yaw = 0;
+}
+
+/* ───────────────────────── Views ───────────────────────── */
+const VIEW_TOAST = {
+  overview: 'Overview. Drag to orbit, scroll or pinch to zoom.',
+  edge: 'Edge-on. The disc behind the black hole is bent up over the top and down under the bottom.',
+  top: 'Top-down. Looking straight down the spin axis at a perfectly round shadow.',
+  squeeze: 'Squeeze the Sun until its gravity traps its own light.',
+  light: 'Light beams fired from the left. Watch which ones escape.',
+  fall: 'You are hovering with rockets. Press Dive to lower yourself toward the horizon.',
+  telescope: 'A simulated Event Horizon Telescope image, blurred to the real telescope\'s sharpness.'
+};
+function setView(v) {
+  const prev = S.view; S.view = v; ui.setView(v);
+  document.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== v; });
+  $('dock').hidden = v === 'squeeze'; closePops();
+  diving = false; $('dive').textContent = 'Dive';
+  if (sqAnim && v !== 'squeeze') sqAnim = null;
+  const P = VIEWS[v];
+  if (v === 'squeeze') { setSqueeze(0); }
+  if (v === 'fall') { S.fallR = 14; syncFallSlider(); lookManual = false; }
+  if (v === 'light') buildPhotons(); else if (prev === 'light') { while (beams.children.length) { const o = beams.children.pop(); o.geometry.dispose(); o.material.dispose(); } photons = []; }
+  if (v === 'telescope' && S.preset !== 'm87' && S.preset !== 'sgra') selectPreset('m87');
+  tgt.dist = viewDist(); tgt.phi = P.phi; tgt.fov = P.fov; tgt.pitch = 0; tgt.yaw = 0;
+  if (P.theta != null) tgt.theta = P.theta;
+  if (v === 'light') setTopic('light'); else if (v === 'telescope') setTopic('eht'); else if (v === 'fall') setTopic('fall'); else if (v === 'squeeze') setTopic('squeeze');
+  else if (['light', 'telescope', 'fall', 'squeeze'].includes(prev)) setTopic('howto');
+  if (ready) ui.toast(VIEW_TOAST[v], 3600);
+  updateReadings(true);
+}
+
+/* ───────────────────────── Squeeze a star ───────────────────────── */
+const sqX = () => { const o = OBJ[S.sqObj]; const x0 = o.R / (2 * G * o.M / C / C); return Math.pow(x0, 1 - S.squeeze) * Math.pow(0.6, S.squeeze); };
+const dispR = x => x <= 8 ? x : 8 * (1 + 0.42 * Math.log10(x / 8));
+const sqCamDist = () => dispR(sqX()) * 3.1 + 6.5;
+let sqStage = '';
+function sqStageOf(x) {
+  const o = OBJ[S.sqObj], Rs = 2 * G * o.M / C / C, R = x * Rs;
+  if (x < 1) return ['Black hole', 'An event horizon has formed. Nothing, not even light, can leave.'];
+  if (x < 1.5) return ['Inside its photon sphere', 'Smaller than its own photon sphere: light skimming the surface would circle it.'];
+  if (S.sqObj === 'sun') {
+    if (R < 2e4) return ['Neutron-star size', 'As small as a neutron star, about 20 km across. Light leaving the surface is noticeably reddened.'];
+    if (R < 1.2e7) return ['White-dwarf size', 'Now Earth-sized, like a white dwarf. A teaspoon would weigh tonnes.'];
+    return ['Ordinary star', ''];
+  }
+  if (R < 0.05) return ['Ping-pong ball size', 'Earth crushed to the size of a ping-pong ball.'];
+  if (R < 2e4) return ['City-sized', 'All of Earth squeezed into a ball a few kilometres wide.'];
+  return ['Ordinary planet', ''];
+}
+function setSqueeze(v, quiet) {
+  S.squeeze = v; $('squeeze').value = v;
+  const x = sqX(), st = sqStageOf(x);
+  if (st[0] !== sqStage) { if (sqStage && st[1] && !quiet) ui.toast(st[1], 4200); sqStage = st[0]; }
+  if (S.view === 'squeeze') tgt.dist = sqCamDist();
+  const o = OBJ[S.sqObj];
+  $('squeezeOut').textContent = v === 0 ? 'real size' : fmtLen(x * 2 * G * o.M / C / C) + ' radius';
+}
+$('squeeze').addEventListener('input', e => { sqAnim = null; setSqueeze(+e.target.value); });
+$('sqGo').addEventListener('click', () => { if (S.squeeze >= 0.999) setSqueeze(0, true); sqAnim = { from: S.squeeze, t: 0, dur: 11 * (1 - S.squeeze) + 1 }; });
+$('sqBack').addEventListener('click', () => { sqAnim = null; sqStage = ''; setSqueeze(0, true); });
+segGroup('sqObj', v => { S.sqObj = v; sqStage = ''; setSqueeze(0, true); updateReadings(true); });
+
+/* ───────────────────────── Falling in ───────────────────────── */
+const FALL_MIN = 1.03, FALL_MAX = 30;
+const fallFromSlider = v => FALL_MIN * Math.pow(FALL_MAX / FALL_MIN, v);
+function syncFallSlider() { $('fallR').value = Math.log(S.fallR / FALL_MIN) / Math.log(FALL_MAX / FALL_MIN); $('fallOut').innerHTML = S.fallR.toFixed(S.fallR < 2 ? 2 : 1) + ' R<sub>s</sub>'; }
+let fallMarks = new Set();
+$('fallR').addEventListener('input', e => { diving = false; $('dive').textContent = 'Dive'; S.fallR = fallFromSlider(+e.target.value); syncFallSlider(); tgt.dist = S.fallR; });
+$('dive').addEventListener('click', () => {
+  if (diving) { diving = false; $('dive').textContent = 'Dive'; return; }
+  if (S.fallR < 1.06) { S.fallR = 14; syncFallSlider(); }
+  diving = true; fallMarks = new Set(); $('dive').textContent = 'Stop';
+});
+$('lookReset').addEventListener('click', () => { lookManual = false; tgt.pitch = 0; });
+function fallToasts(r) {
+  const marks = [[3, 'Passing the inner edge of the disc. Below here, gas can no longer orbit and plunges in.'], [1.5, 'Below the photon sphere. Look around: the sky is shrinking into a patch overhead.'], [1.1, 'A breath above the horizon. Your clock runs at under a third of the far-away rate.']];
+  for (const [m, t] of marks) if (r < m && !fallMarks.has(m)) { fallMarks.add(m); ui.toast(t, 4600); }
+}
+
+/* ───────────────────────── Controls ───────────────────────── */
+function segGroup(id, fn) {
+  const g = $(id); const bs = [...g.querySelectorAll('button')];
+  bs.forEach(b => b.addEventListener('click', () => { bs.forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); }));
+  return v => bs.forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v));
+}
+const setLevelSeg = segGroup('level', v => { S.level = v; renderTour(); setTopic(S.topic); updateReadings(true); });
+const setDiscSeg = segGroup('discCol', v => { S.colour = v; updateReadings(true); });
+const setEhtSeg = segGroup('ehtSrc', v => selectPreset(v));
+const SW = ['lens', 'labels', 'zones', 'grid', 'orbit', 'doppler', 'redshift', 'jets', 'eht'];
+SW.forEach(k => { const el = $('sw_' + k); el.checked = S[k]; el.addEventListener('change', () => { S[k] = el.checked; if (k === 'lens' && !el.checked && ready) ui.toast('Light now travels in straight lines. The shadow shrinks to the horizon itself and the disc stops folding.', 4800); }); });
+function setToggles(o) { for (const k in o) { S[k] = o[k]; const el = $('sw_' + k); if (el) el.checked = o[k]; } }
+
+/* ── Black hole dock (above the view bar) + custom-mass picker ── */
+const DOCK = [
+  ['gaia1', 'Gaia BH1'], ['cyg', 'Cygnus X-1'], ['gaia3', 'Gaia BH3'], ['sgra', 'Sgr A*'], ['m87', 'M87*'], ['ton', 'TON 618'], ['custom', 'Any mass']
+];
+const NAMES = { gaia1: 'Gaia BH1', cyg: 'Cygnus X-1', gaia3: 'Gaia BH3', sgra: 'Sagittarius A*', m87: 'M87*', ton: 'TON 618' };
+const MASS_MIN = 3, MASS_MAX = 5e10;
+function massClass(m) {
+  if (m < 100) return ['Stellar', 'Left behind when a giant star collapses.'];
+  if (m < 1e5) return ['Intermediate', 'A rare middle class: a few candidates, none confirmed beyond doubt.'];
+  if (m < 1e10) return ['Supermassive', 'Sits at the centre of a galaxy.'];
+  return ['Ultramassive', 'The heaviest class known, powering the brightest quasars.'];
+}
+function dockIcon(m, custom) {
+  // the shadow grows with log(mass); a gradient ring stands for the disc
+  const r = custom ? 5 : 3 + 6 * (Math.log10(m) - 0.9) / 9.7;
+  const ring = custom ? '<path d="M4 16a12 5 0 0 0 24 0" stroke-dasharray="2 3"/>' : '<ellipse cx="16" cy="16" rx="13" ry="4.6"/>';
+  return `<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="dg${custom ? 'c' : Math.round(r * 10)}" x1="0" x2="1"><stop offset="0" stop-color="#42e2ff"/><stop offset=".5" stop-color="#a2afff"/><stop offset="1" stop-color="#f466b6"/></linearGradient></defs>`
+    + `<g fill="none" stroke="url(#dg${custom ? 'c' : Math.round(r * 10)})" stroke-width="1.8">${ring}</g>`
+    + `<circle cx="16" cy="16" r="${r.toFixed(1)}" fill="#04030c" stroke="#ffd9a8" stroke-width="1.2"/>`
+    + (custom ? '<path d="M16 12v8M12 16h8" stroke="#eef0f8" stroke-width="1.8" stroke-linecap="round"/>' : '') + '</svg>';
+}
+const dockRow = $('dockRow');
+DOCK.forEach(([id, label]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'bh-chip'; b.dataset.id = id;
+  b.setAttribute('aria-pressed', id === S.preset);
+  b.title = id === 'custom' ? 'Choose any mass' : NAMES[id] + ' · ' + massText(PRESETS[id].m);
+  b.innerHTML = dockIcon(PRESETS[id].m || 1, id === 'custom') + '<span></span>';
+  b.querySelector('span').textContent = label;
+  b.addEventListener('click', () => {
+    if (id === 'custom') { toggleMassPop(); return; }
+    closePops(); selectPreset(id); if (ready) ui.toast(NAMES[id] + ': ' + PRESETS[id].note, 5200);
+  });
+  dockRow.appendChild(b);
+});
+function syncDock() {
+  dockRow.querySelectorAll('.bh-chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === S.preset || (b.dataset.id === 'custom' && $('massPop').hidden === false && S.preset === 'custom')));
+  const cb = dockRow.querySelector('[data-id="custom"]');
+  cb.querySelector('span').textContent = S.preset === 'custom' ? shortMass(S.massSun) : 'Any mass';
+  if (S.preset === 'custom') cb.setAttribute('aria-pressed', 'true');
+  const on = dockRow.querySelector('[aria-pressed="true"]');
+  if (on) dockRow.scrollTo({ left: on.offsetLeft - (dockRow.clientWidth - on.offsetWidth) / 2, behavior: RM ? 'auto' : 'smooth' });
+}
+function selectPreset(id) {
+  S.preset = id;
+  const P = PRESETS[id];
+  if (P.m) S.massSun = P.m;
+  setEhtSeg(id);
+  syncDock(); syncMassPop();
+  updateReadings(true);
+}
+/* custom mass popover */
+const MLOG0 = Math.log10(MASS_MIN), MLOG1 = Math.log10(MASS_MAX);
+function syncMassPop() {
+  const m = S.massSun, c = massClass(m);
+  $('mpVal').textContent = massText(m);
+  $('mpClass').textContent = c[0];
+  $('mpDesc').textContent = c[1];
+  $('mpSlider').value = (Math.log10(m) - MLOG0) / (MLOG1 - MLOG0);
+  // nearest real black holes on either side
+  const known = Object.entries(PRESETS).filter(([, p]) => p.m).map(([k, p]) => [NAMES[k], p.m]).sort((a, b) => a[1] - b[1]);
+  const lo = [...known].reverse().find(k => k[1] <= m), hi = known.find(k => k[1] > m);
+  let near;
+  if (lo && Math.abs(Math.log10(m / lo[1])) < 0.05) near = 'About the same as ' + lo[0] + '.';
+  else if (lo && hi) near = 'Between ' + lo[0] + ' and ' + hi[0] + '.';
+  else if (hi) near = 'Lighter than ' + hi[0] + ', the lightest one in the dock.';
+  else near = 'Heavier than ' + lo[0] + ', the heaviest one in the dock.';
+  const Rs = 2 * G * m * MSUN / C / C;
+  $('mpNear').textContent = near + ' Horizon: ' + fmtLen(Rs) + ' radius, ' + sizeCompare(2 * Rs) + '.';
+}
+function setCustomMass(m, fromTyping) {
+  const mm = clamp(m, MASS_MIN, MASS_MAX);
+  S.massSun = mm; S.preset = 'custom'; setEhtSeg('custom');
+  syncDock(); syncMassPop(); updateReadings(true);
+  if (fromTyping && mm !== m) $('mpErr').textContent = 'This picker covers ' + massText(MASS_MIN) + ' to ' + words(MASS_MAX) + ' Suns, so it used ' + massText(mm) + '.';
+  if (!massHintShown && ready) { massHintShown = true; ui.toast('Same shape at every mass. Only the size changes, so watch the readings.', 4200); }
+}
+let massHintShown = false;
+$('mpSlider').addEventListener('input', e => { $('mpErr').textContent = ''; setCustomMass(Math.pow(10, MLOG0 + (+e.target.value) * (MLOG1 - MLOG0))); });
+document.querySelectorAll('#mpJumps button').forEach(b => b.addEventListener('click', () => { $('mpErr').textContent = ''; setCustomMass(+b.dataset.m); }));
+function parseMass(t) {
+  const s = t.trim().toLowerCase().replace(/,/g, '').replace(/suns?|m☉|solar masses?|msun/g, '').trim();
+  const m = s.match(/^(\d*\.?\d+(?:e[+-]?\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion|t|tn|trillion)?$/);
+  if (!m) return null;
+  const mult = { k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, million: 1e6, b: 1e9, bn: 1e9, billion: 1e9, t: 1e12, tn: 1e12, trillion: 1e12 }[m[2]] || 1;
+  return parseFloat(m[1]) * mult;
+}
+$('mpForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = parseMass($('mpInput').value);
+  if (v == null || !(v > 0)) { $('mpErr').textContent = 'Type a number of Suns, like 50, 2 million or 3e9.'; return; }
+  $('mpErr').textContent = ''; setCustomMass(v, true); $('mpInput').value = '';
+});
+function toggleMassPop(force) {
+  const p = $('massPop'); const open = typeof force === 'boolean' ? force : p.hidden;
+  closePops(); p.hidden = !open;
+  if (open) { if (S.preset !== 'custom') setCustomMass(S.massSun); syncMassPop(); }
+  syncDock();
+}
+$('mpClose').addEventListener('click', () => toggleMassPop(false));
+
+/* render quality: a tool-row button with a small menu */
+const QUAL = { auto: ['Automatic', 'A', 'Adapts resolution to keep motion smooth on your device.'], high: ['High detail', 'H', 'Sharpest image and longest light paths. Best on a desktop graphics card.'], fast: ['Fast', 'F', 'Lower resolution for older phones and laptops.'] };
+const tbar = document.querySelector('.zw-toolbar');
+const qBtn = document.createElement('button');
+qBtn.type = 'button'; qBtn.className = 'zw-icon-btn bh-qbtn'; qBtn.dataset.zw = 'quality'; qBtn.setAttribute('aria-haspopup', 'true'); qBtn.setAttribute('aria-expanded', 'false');
+qBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></svg>';
+tbar.insertBefore(qBtn, tbar.querySelector('.sep'));
+function setQuality(v) {
+  S.quality = v;
+  q = v === 'high' ? Math.min(1.25, dprC()) : v === 'fast' ? 0.45 : (isPhone() ? 0.55 : 0.8);
+  makeRTs();
+  qBtn.dataset.q = QUAL[v][1]; qBtn.title = 'Render quality: ' + QUAL[v][0]; qBtn.setAttribute('aria-label', qBtn.title);
+  document.querySelectorAll('#qualPop [data-q]').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === v));
+}
+document.querySelectorAll('#qualPop [data-q]').forEach(b => b.addEventListener('click', () => { setQuality(b.dataset.q); closePops(); ui.toast('Render quality: ' + QUAL[b.dataset.q][0] + '. ' + QUAL[b.dataset.q][2], 3600); }));
+qBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const p = $('qualPop'), open = p.hidden; closePops(); if (!open) return;
+  const a = $('app').getBoundingClientRect(), r = qBtn.getBoundingClientRect();
+  p.hidden = false; qBtn.setAttribute('aria-expanded', 'true');
+  const w = p.offsetWidth, h = p.offsetHeight;
+  let left = clamp(r.left + r.width / 2 - w / 2 - a.left, 8, a.width - w - 8);
+  let top = r.bottom - a.top + 8;
+  if (top + h > a.height - 8) top = r.top - a.top - h - 8;
+  p.style.left = left + 'px'; p.style.top = top + 'px';
+});
+function closePops() {
+  $('qualPop').hidden = true; qBtn.setAttribute('aria-expanded', 'false');
+  if (!$('massPop').hidden) { $('massPop').hidden = true; }
+}
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('#qualPop, .bh-qbtn, #massPop, .bh-chip[data-id="custom"]')) { $('qualPop').hidden = true; qBtn.setAttribute('aria-expanded', 'false'); $('massPop').hidden = true; syncDock(); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') { closePops(); syncDock(); } });
+const feedFrac = () => Math.pow(10, -4 + 4 * S.feed);
+$('feed').addEventListener('input', e => { S.feed = +e.target.value; $('feedOut').textContent = S.feed < 0.3 ? 'Quiet' : S.feed < 0.75 ? 'Active' : 'Quasar'; updateReadings(true); });
+$('tspeed').addEventListener('input', e => { S.timeSpeed = +e.target.value; $('tspeedOut').textContent = S.timeSpeed.toFixed(2) + '×'; });
+$('fire').addEventListener('click', () => { photonT = 0; photons.forEach(p => { p.idx = 0; }); });
+
+/* ───────────────────────── Tour + explainer ───────────────────────── */
+function renderTour() {
+  const st = TOUR[S.tour], T = TOPICS[st.topic];
+  $('tourStep').textContent = 'Guided tour · ' + (S.tour + 1) + ' of ' + TOUR.length;
+  $('tourTitle').textContent = T.title;
+  $('tourText').textContent = T[S.level];
+  $('tourHint').textContent = st.hint;
+  $('tourBack').disabled = S.tour === 0;
+  $('tourNext').textContent = S.tour === TOUR.length - 1 ? 'Start again' : 'Next';
+}
+function goTour(i) { S.tour = (i + TOUR.length) % TOUR.length; renderTour(); TOUR[S.tour].go(); }
+$('tourNext').addEventListener('click', () => goTour(S.tour + 1));
+$('tourBack').addEventListener('click', () => goTour(S.tour - 1));
+
+function setTopic(k, open) {
+  S.topic = k; const T = TOPICS[k];
+  $('exTitle').textContent = T.title; $('exText').textContent = T[S.level]; $('exMini').textContent = T.short;
+  labelEls.forEach((el, key) => el.classList.toggle('on', key === k));
+  if (open) ui.setDrawer($('drExplain'), true);
+}
+
+/* ───────────────────────── Scene labels ───────────────────────── */
+const LABELS = [
+  ['shadow', 'Shadow', 'right'], ['photonring', 'Photon ring', 'left'], ['horizon', 'Event horizon, hidden inside', 'left'],
+  ['singularity', 'Singularity', 'right'], ['isco', 'Inner edge of disc', 'right'], ['disc', 'Accretion disc', 'left'],
+  ['doppler', 'Bright side: gas coming toward you', 'right'], ['jets', 'Jet', 'right']
+];
+const labelEls = new Map();
+LABELS.forEach(([k, txt, side]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'bh-label' + (side === 'left' ? ' left' : '');
+  b.innerHTML = '<i></i><span></span>'; b.querySelector('span').textContent = txt; b.dataset.side = side;
+  b.setAttribute('aria-label', txt + ': explain');
+  b.addEventListener('click', () => setTopic(k, true));
+  $('labels').appendChild(b); labelEls.set(k, b);
+});
+const tmpV = new V();
+function project(p) { tmpV.copy(p).project(ovCam); return tmpV.z < 1 && tmpV.z > -1 ? [(tmpV.x + 1) / 2 * cssW, (1 - tmpV.y) / 2 * cssH] : null; }
+function placeLabel(k, xy, show) {
+  const el = labelEls.get(k);
+  if (!show || !xy || xy[0] < 8 || xy[0] > cssW - 8 || xy[1] < 8 || xy[1] > cssH - 8) { el.hidden = true; return; }
+  el.hidden = false;
+  el.style.transform = el.dataset.side === 'left'
+    ? `translate(${xy[0].toFixed(1)}px,${xy[1].toFixed(1)}px) translate(calc(-100% + 5px),-50%)`
+    : `translate(${xy[0].toFixed(1)}px,${xy[1].toFixed(1)}px) translate(-5px,-50%)`;
+}
+function updateLabels() {
+  const on = S.labels && ready && introT > 3.2 && ['overview', 'edge', 'top'].includes(S.view);
+  $('labels').style.opacity = on ? 1 : 0;
+  if (!on) { labelEls.forEach(el => { el.hidden = true; }); return; }
+  const c = project(new V(0, 0, 0));
+  const r = cam.dist;
+  const alpha = S.lens ? Math.asin(clamp(BC * Math.sqrt(1 - 1 / r) / r, 0, 1)) : Math.asin(clamp(1 / r, 0, 1));
+  const rp = Math.tan(alpha) / tanF * (cssH / 2);
+  const off = (ang, f) => c ? [c[0] + Math.cos(ang) * rp * f, c[1] + Math.sin(ang) * rp * f] : null;
+  placeLabel('shadow', off(-0.75, 1.0), true);
+  placeLabel('photonring', off(Math.PI + 0.55, 1.02), S.lens);
+  placeLabel('horizon', off(Math.PI * 0.72, 0.42), true);
+  placeLabel('singularity', c, true);
+  const hz = new V(camPos.x, 0, camPos.z); const hl = hz.length();
+  if (hl > 0.5 && cam.phi > 0.35) {
+    hz.divideScalar(hl);
+    placeLabel('isco', project(hz.clone().multiplyScalar(3.05).applyAxisAngle(UP, 0.35)), true);
+    placeLabel('disc', project(hz.clone().multiplyScalar(9.5).applyAxisAngle(UP, -0.55)), true);
+  } else {
+    placeLabel('isco', project(new V(3.05, 0, 0).applyAxisAngle(UP, -cam.theta + 0.7)), true);
+    placeLabel('disc', project(new V(9.5, 0, 0).applyAxisAngle(UP, -cam.theta + 2.4)), true);
+  }
+  // approaching side of the disc at r = 6
+  let best = null, bd = -2;
+  for (let i = 0; i < 48; i++) {
+    const a = i / 48 * Math.PI * 2, p = new V(6 * Math.cos(a), 0, 6 * Math.sin(a));
+    const vd = new V(Math.sin(a), 0, -Math.cos(a)); const toCam = camPos.clone().sub(p).normalize();
+    const d = vd.dot(toCam); if (d > bd) { bd = d; best = p; }
+  }
+  placeLabel('doppler', bd > 0.35 && S.doppler ? project(best) : null, true);
+  placeLabel('jets', project(new V(0, 6.5, 0)), S.jets);
+}
+
+/* ───────────────────────── Readings ───────────────────────── */
+const tidalCv = $('tidal'), tctx = tidalCv.getContext('2d');
+let lastRd = 0;
+function row(rows, k, v, sub) { rows.push(`<dt>${k}</dt><dd>${v}</dd>` + (sub ? `<p class="sub">${sub}</p>` : '')); }
+function updateReadings(force) {
+  const now = performance.now(); if (!force && now - lastRd < 220) return; lastRd = now;
+  const rows = []; const phys = S.level === 'physicist'; let formula = '';
+  tidalCv.hidden = true;
+  if (S.view === 'squeeze') {
+    const o = OBJ[S.sqObj], Rs = 2 * G * o.M / C / C, x = sqX(), R = x * Rs, st = sqStageOf(x);
+    const rho = o.M / (4 / 3 * Math.PI * R ** 3);
+    rows.push(`<p class="stage"><span class="zw-eyebrow">${o.name}</span><span class="zw-tag${x < 1 ? ' hot' : ''}">${st[0]}</span></p>`);
+    row(rows, 'Radius now', fmtLen(R), R / o.R < 0.999 ? (R / o.R < 1e-3 ? '1/' + words(o.R / R) : sig(100 * R / o.R) + '%') + ' of its real size' : 'its real size');
+    row(rows, 'Horizon would be', fmtLen(Rs) + ' radius');
+    row(rows, 'Average density', fmtDensity(rho), densityWords(rho));
+    row(rows, 'A teaspoon weighs', fmtMass(rho * 5e-6));
+    row(rows, 'Escape speed', x > 1 ? words(C / Math.sqrt(x) / 1000) + ' km/s' : 'more than light', x > 1 ? sig(100 / Math.sqrt(x)) + '% of light speed' : 'nothing can get out');
+    row(rows, 'Light keeps', x > 1 ? sig(100 * Math.sqrt(1 - 1 / x)) + '% of its energy' : '0%', x > 1 && x < 20 ? 'the rest is lost climbing out' : '');
+    $('rdMini').textContent = st[0];
+    formula = 'v_esc = c√(R_s/R)  ·  R_s = 2GM/c²  ·  g = √(1 − R_s/R)';
+  } else {
+    const M = S.massSun * MSUN, Rs = 2 * G * M / C / C;
+    row(rows, 'Mass', massText(S.massSun));
+    row(rows, 'Horizon radius', fmtLen(Rs), sizeCompare(2 * Rs));
+    const rho = M / (4 / 3 * Math.PI * Rs ** 3);
+    row(rows, 'Average density', fmtDensity(rho), densityWords(rho));
+    row(rows, 'Inner-edge orbit', fmtTime(2 * Math.PI * Math.sqrt((3 * Rs) ** 3 / (G * M))), 'one lap at half the speed of light');
+    const f = feedFrac(), Tmax = 1e7 * Math.pow(f, .25) * Math.pow(S.massSun / 10, -.25);
+    row(rows, 'Hottest gas', fmtTemp(Tmax), bandOf(Tmax));
+    row(rows, 'Disc shines like', words(f * 1.26e31 * S.massSun / LSUN) + ' Suns');
+    const P = PRESETS[S.preset];
+    if (P.dist && S.view === 'telescope') { const uas = 2 * BC * Rs / P.dist * 206265e6; row(rows, 'Ring seen from Earth', sig(uas) + ' µas', uas > 1 ? 'micro-arcseconds' : 'far too small to image'); }
+    const r = Math.max(cam.dist, 1.0001), clk = Math.sqrt(1 - 1 / r);
+    row(rows, 'Your distance', r.toFixed(r < 2 ? 2 : 1) + ' R<sub>s</sub>', fmtLen(r * Rs) + ' from the centre');
+    row(rows, 'Your clock runs at', sig(100 * clk) + '%', '1 hour for you = ' + sig(1 / clk) + ' hours far away');
+    if (S.view === 'fall') {
+      const tg = 4 * G * M / (r * Rs) ** 3 / 9.81;
+      row(rows, 'Stretch on a 2 m body', (tg < 0.01 ? sci(tg) : words(tg)) + ' g', tg < 0.05 ? 'unnoticeable' : tg < 3 ? 'a gentle tug' : tg < 50 ? 'painful' : tg < 1000 ? 'deadly' : 'spaghettified');
+      drawTidal(tg); tidalCv.hidden = false;
+    }
+    $('rdMini').textContent = shortMass(S.massSun);
+    formula = 'R_s = 2GM/c²  ·  ρ̄ = 3c⁶/(32πG³M²)  ·  P_ISCO = 2π√((3R_s)³/GM)  ·  dτ/dt = √(1 − R_s/r)';
+  }
+  $('readings').innerHTML = rows.join('');
+  $('rdFormula').hidden = !phys; $('rdFormula').textContent = formula;
+}
+function drawTidal(tg) {
+  const w = tidalCv.width, h = tidalCv.height, x = tctx;
+  x.clearRect(0, 0, w, h);
+  const s = 1 + clamp(Math.log10(Math.max(tg, 1e-6)) + 1, 0, 9) * 0.32;   // visual stretch
+  const thin = 1 / Math.sqrt(s);
+  const cx = w * 0.5, cy = h * 0.5, L = h * 0.17 * s;
+  const grad = x.createLinearGradient(cx - L * 2.4, 0, cx + L * 2.4, 0);
+  grad.addColorStop(0, '#42e2ff'); grad.addColorStop(.5, '#a2afff'); grad.addColorStop(1, '#f466b6');
+  x.strokeStyle = grad; x.fillStyle = grad; x.lineCap = 'round'; x.lineWidth = 9 * thin;
+  // body lies along the radial direction (horizontal): feet toward the black hole on the left
+  x.beginPath(); x.moveTo(cx - L * 1.4, cy); x.lineTo(cx + L * 0.9, cy); x.stroke();
+  x.beginPath(); x.ellipse(cx + L * 1.25, cy, L * 0.32, 14 * thin, 0, 0, Math.PI * 2); x.fill();
+  x.lineWidth = 6 * thin;
+  x.beginPath(); x.moveTo(cx - L * 1.4, cy); x.lineTo(cx - L * 2.2, cy - 16 * thin); x.moveTo(cx - L * 1.4, cy); x.lineTo(cx - L * 2.2, cy + 16 * thin);
+  x.moveTo(cx + L * 0.55, cy); x.lineTo(cx - L * 0.1, cy - 20 * thin); x.moveTo(cx + L * 0.55, cy); x.lineTo(cx - L * 0.1, cy + 20 * thin); x.stroke();
+  x.fillStyle = '#999abc'; x.font = '600 20px "Noto Sans", sans-serif';
+  x.fillText('← toward the black hole', 10, h - 10);
+}
+
+/* ───────────────────────── Reset ───────────────────────── */
+function resetAll() {
+  Object.assign(S, { feed: 0.55, colour: 'cinematic', timeSpeed: 1, sqObj: 'sun', squeeze: 0, fallR: 14, eht: true, tour: 0 });
+  setToggles({ lens: true, labels: true, zones: false, grid: false, orbit: !RM, doppler: true, redshift: true, jets: false, eht: true });
+  $('feed').value = 0.55; $('feedOut').textContent = 'Active'; $('tspeed').value = 1; $('tspeedOut').textContent = '1.00×';
+  setDiscSeg('cinematic');
+  selectPreset('sgra');
+  renderTour(); setTopic('howto');
+  setView('overview'); tgt.theta = 0.9;
+  ui.toast('Back to the start.', 2500);
+}
+
+/* ───────────────────────── Frame loop ───────────────────────── */
+let last = performance.now(), ema = 16, frames = 0, adaptAt = performance.now() + 2500;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (skyFace < 6) {
+    buildSkyFace();
+    if (skyFace === 6) { $('loader').classList.add('gone'); start(); }
+    requestAnimationFrame(frame); return;
+  }
+  // adaptive resolution
+  ema = ema * 0.92 + dt * 1000 * 0.08; frames++;
+  if (S.quality === 'auto' && now > adaptAt && !document.hidden) {
+    const maxQ = Math.min(1.2, dprC());
+    if (ema > 26 && q > 0.36) { q = Math.max(0.36, q * 0.86); makeRTs(); adaptAt = now + 1200; }
+    else if (ema < 17.5 && q < maxQ && frames > 90) { q = Math.min(maxQ, q * 1.07); makeRTs(); adaptAt = now + 1500; frames = 0; }
+  }
+  update(dt, now);
+  render();
+  requestAnimationFrame(frame);
+}
+function update(dt, now) {
+  simT += dt * S.timeSpeed * (RM ? 0.35 : 1) * 6;
+  introT += dt;
+  discFade = Math.min(1, discFade + dt / 3);
+  // intro glide
+  const k = introT < 5 ? 1 - Math.exp(-dt * 1.0) : 1 - Math.exp(-dt * 3.2);
+  if (S.orbit && now > orbitPause && ['overview', 'edge', 'top', 'squeeze'].includes(S.view)) tgt.theta += dt * 0.035;
+  if (sqAnim) {
+    sqAnim.t += dt; const u = clamp(sqAnim.t / sqAnim.dur, 0, 1); const e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    setSqueeze(sqAnim.from + (1 - sqAnim.from) * e); if (u >= 1) sqAnim = null; updateReadings();
+  }
+  if (S.view === 'fall') {
+    if (diving) {
+      S.fallR = 1 + (S.fallR - 1) * Math.exp(-dt / 4.2);
+      if (S.fallR < 1.04) { S.fallR = 1.04; diving = false; $('dive').textContent = 'Dive'; }
+      syncFallSlider(); fallToasts(S.fallR); tgt.dist = S.fallR;
+    }
+    if (!lookManual) { tgt.yaw = 0.32 + 1.95 * sstep(3.0, 1.08, cam.dist); tgt.pitch = 0; }
+  }
+  for (const key of ['dist', 'theta', 'phi', 'fov', 'yaw', 'pitch']) {
+    const kk = key === 'dist' && S.view === 'fall' ? 1 - Math.exp(-dt * 6) : k;
+    cam[key] += (tgt[key] - cam[key]) * kk;
+  }
+  if (S.view === 'light') updatePhotons(dt);
+  ehtMix += ((S.view === 'telescope' && S.eht ? 1 : 0) - ehtMix) * (1 - Math.exp(-dt * 4));
+  computeCamera();
+  updateLabels();
+  updateReadings();
+}
+function pass(m, target) { quad.material = m; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); }
+function blurPass(src, tmp, spread, iters) {
+  for (let i = 0; i < iters; i++) {
+    blurMat.uniforms.tSrc.value = src.texture; blurMat.uniforms.uDir.value.set(spread / src.width, 0); pass(blurMat, tmp);
+    blurMat.uniforms.tSrc.value = tmp.texture; blurMat.uniforms.uDir.value.set(0, spread / src.height); pass(blurMat, src);
+  }
+}
+function render() {
+  const sw = rts.scene.width, sh = rts.scene.height, sc = sw / cssW;
+  const U = bhU, v = S.view;
+  U.uRes.value.set(sw, sh); U.uCenter.value.set(centerX * sc, centerY * sc); U.uTanF.value = tanF;
+  U.uCamPos.value.copy(camPos); U.uCamR.value.copy(camR); U.uCamU.value.copy(camU); U.uCamF.value.copy(camF);
+  U.uTime.value = simT; U.uLens.value = S.lens ? 1 : 0;
+  U.uDoppler.value = S.doppler ? 1 : 0; U.uRedshift.value = S.redshift ? 1 : 0;
+  const discOn = v !== 'squeeze' && v !== 'light';
+  U.uDisc.value = discOn ? 1 : 0;
+  U.uDiscBright.value = (0.22 + 1.25 * S.feed) * discFade;
+  const Tmax = 1e7 * Math.pow(feedFrac(), .25) * Math.pow(S.massSun / 10, -.25);
+  U.uDiscTemp.value = S.colour === 'true' ? Tmax : 4600;
+  U.uDiscOut.value = v === 'telescope' ? 7 : 13;
+  U.uJets.value = S.jets && v !== 'telescope' ? (0.5 + S.feed) : 0;
+  U.uGrid.value = S.grid ? 1 : 0;
+  U.uZones.value = (S.zones || v === 'light') ? 1 : 0;
+  const QS = { auto: [0.05, 260], high: [0.034, 400], fast: [0.085, 150] }[S.quality];
+  U.uStepK.value = QS[0]; U.uMaxSteps.value = QS[1];
+  const rc = Math.max(cam.dist, 1.0005);
+  U.uCamG.value = S.redshift && S.lens ? 1 / Math.sqrt(1 - 1 / rc) : 1;
+  U.uPixAng.value = 2 * tanF / sh;
+  U.uSkyLod.value = Math.max(0, Math.log2((2 * tanF / sh) / ((Math.PI / 2) / SKY_N)));
+  if (v === 'squeeze') {
+    const x = sqX(), o = OBJ[S.sqObj];
+    U.uStarR.value = x < 1 ? 0 : dispR(x); U.uStarKind.value = o.kind; U.uStarTemp.value = o.temp || 5800;
+    U.uStarG.value = x > 1 ? Math.sqrt(1 - 1 / x) : 0; U.uStarBright.value = o.kind ? 0.9 : 0.5;
+  } else U.uStarR.value = 0;
+
+  renderer.setRenderTarget(rts.scene); renderer.clear();
+  pass(bhMat, rts.scene);
+  if (v === 'light' && photons.length) {
+    headPts.material.size = 13 * sc;
+    renderer.setRenderTarget(rts.scene); renderer.clearDepth(); renderer.render(ovScene, ovCam);
+  }
+  // bloom
+  downMat.uniforms.tSrc.value = rts.scene.texture; downMat.uniforms.uTexel.value.set(1 / sw, 1 / sh); downMat.uniforms.uThr.value = 0.75; pass(downMat, rts.a);
+  blurPass(rts.a, rts.b, 1.0, 1);
+  downMat.uniforms.tSrc.value = rts.a.texture; downMat.uniforms.uTexel.value.set(1 / rts.a.width, 1 / rts.a.height); downMat.uniforms.uThr.value = 0; pass(downMat, rts.c);
+  blurPass(rts.c, rts.d, 1.6, 2);
+  // telescope blur: Gaussian beam of about 20 µas against a 42 µas ring
+  if (ehtMix > 0.01) {
+    downMat.uniforms.tSrc.value = rts.scene.texture; downMat.uniforms.uTexel.value.set(1 / sw, 1 / sh); downMat.uniforms.uThr.value = 0; pass(downMat, rts.e);
+    const alpha = Math.asin(clamp(BC * Math.sqrt(1 - 1 / rc) / rc, 0, 1));
+    const ringPx = 2 * Math.tan(alpha) / tanF * (rts.e.height / 2);
+    const sigma = ringPx * (20 / 42) / 2.355;
+    blurPass(rts.e, rts.f, Math.max(0.5, sigma / 2.94), 3);
+  }
+  compU.tScene.value = rts.scene.texture; compU.tB1.value = rts.a.texture; compU.tB2.value = rts.c.texture; compU.tEht.value = rts.e.texture;
+  compU.uEht.value = ehtMix; compU.uTime.value = simT; compU.uBloom.value = 0.9;
+  quad.material = compMat; renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
+}
+
+/* ───────────────────────── Start ───────────────────────── */
+function start() {
+  ready = true;
+  ui.toast(isPhone() ? 'Drag to orbit, pinch to zoom. Open Controls for the guided tour.' : 'Drag to orbit, scroll to zoom. The guided tour in the panel walks through everything.', 5200);
+}
+selectPreset('sgra'); setQuality('auto');
+renderTour(); setTopic('howto');
+['overview'].forEach(v => document.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== v; }));
+computeCamera();
+requestAnimationFrame(frame);
+})();
+
+</script>
+
+</body></html>

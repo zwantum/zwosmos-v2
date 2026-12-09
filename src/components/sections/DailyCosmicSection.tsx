@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { getActiveCosmicData, DailyCosmicData, getCachedCosmicData, getFormattedTodayIST } from '../../lib/cosmicService';
 import { ShareCosmicModal } from '../common/ShareCosmicModal';
+import { CosmicCardBackground } from './CosmicCardBackground';
 
 export const DailyCosmicSection: React.FC = () => {
   const { isLight, isSepia, isDark } = useTheme();
@@ -210,6 +211,7 @@ export const DailyCosmicSection: React.FC = () => {
           {/* 3-COLUMN ROW: THIS DAY IN ASTRONOMY | ONE FACT, EVERYDAY | NEW TERMINOLOGY, EVERYDAY     */}
           {/* ========================================================================================= */}
           <div
+            data-zw-theme={isSepia ? 'sepia' : isLight ? 'light' : 'dark'}
             style={{
               display: 'grid',
               gridTemplateColumns: gridTemplateCols,
@@ -256,6 +258,7 @@ export const DailyCosmicSection: React.FC = () => {
                     : '0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(147, 51, 234, 0.2)';
                 }}
               >
+                <CosmicCardBackground variant="n1" />
                 {/* Signature Floating Sidebar Tabs on the Left Border */}
                 <div
                   style={{
@@ -352,6 +355,7 @@ export const DailyCosmicSection: React.FC = () => {
                 </div>
 
                 {/* Dynamic Title */}
+                <div className="zw-card-body-layer" style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
                 <h3
                   style={{
                     margin: '0 0 8px',
@@ -399,6 +403,7 @@ export const DailyCosmicSection: React.FC = () => {
                   }}
                   dangerouslySetInnerHTML={{ __html: cosmic.astronomyContent }}
                 />
+                </div>
               </div>
             </div>
 
@@ -441,6 +446,7 @@ export const DailyCosmicSection: React.FC = () => {
                     : '0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(147, 51, 234, 0.2)';
                 }}
               >
+                <CosmicCardBackground variant="n2" />
                 {/* Signature Floating Sidebar Tabs on the Left Border */}
                 <div
                   style={{
@@ -537,6 +543,7 @@ export const DailyCosmicSection: React.FC = () => {
                 </div>
 
                 {/* Title: Space Fact of the Day */}
+                <div className="zw-card-body-layer" style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
                 <h3
                   style={{
                     margin: '0 0 8px',
@@ -587,6 +594,7 @@ export const DailyCosmicSection: React.FC = () => {
                   }}
                   dangerouslySetInnerHTML={{ __html: cosmic.factContent || '' }}
                 />
+                </div>
               </div>
             </div>
 
@@ -629,6 +637,7 @@ export const DailyCosmicSection: React.FC = () => {
                     : '0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(147, 51, 234, 0.2)';
                 }}
               >
+                <CosmicCardBackground variant="n3" />
                 {/* Signature Floating Sidebar Tabs on the Left Border */}
                 <div
                   style={{
@@ -723,6 +732,7 @@ export const DailyCosmicSection: React.FC = () => {
                 </div>
 
                 {/* Title: Space Terminologies */}
+                <div className="zw-card-body-layer" style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
                 <h3
                   style={{
                     margin: '0 0 8px',
@@ -773,6 +783,7 @@ export const DailyCosmicSection: React.FC = () => {
                   }}
                   dangerouslySetInnerHTML={{ __html: terminologyContent }}
                 />
+                </div>
               </div>
             </div>
           </div>

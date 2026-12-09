@@ -1,0 +1,1405 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Newton's Cannon</title>
+<!-- ═══ ZWOSMOS THEME v1 — CSS ═══ -->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap");
+
+/* Zwosmos Simulation Theme v1 — tokens + kit. Load before your own styles. */
+:root {
+  --space-950: #08071a;
+  --space-900: #0e0d23;
+  --space-850: #181028;
+  --glass: rgba(14, 13, 35, 0.62);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --ink: #eef0f8;
+  --ink-soft: #cdd2e0;
+  --muted: #999abc;
+  --on-accent: #12102a;
+  --accent-cyan: #42e2ff;
+  --accent-lavender: #a2afff;
+  --accent-pink: #f466b6;
+  --highlight-teal: #1d445b;
+  --highlight-plum: #4b2144;
+  --font-sans: "Noto Sans", system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --control-size: 38px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-glass: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+}
+
+/* ── Zwosmos simulation kit ──────────────────────────────────────────── */
+:root {
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+}
+.zw-root, body.zw-root { margin: 0; background: var(--space-950); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.zw-title { margin: 0; font-family: var(--font-sans); font-size: clamp(36px, 6vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; }
+.zw-intro { margin: var(--space-2) 0 0; max-width: 60ch; font-size: 17px; line-height: 1.55; color: var(--muted); }
+.zw-seg { display: inline-flex; gap: var(--space-1); padding: var(--space-1); background: var(--space-850); border: 1px solid var(--hairline); border-radius: var(--radius-lg); }
+.zw-seg button { appearance: none; border: 0; margin: 0; padding: 9px 16px; border-radius: var(--radius-md); background: transparent; color: var(--ink-soft); font: 600 14px/1.3 var(--font-sans); cursor: pointer; transition: color .2s var(--zw-ease), background-color .2s var(--zw-ease); }
+.zw-seg button:hover { color: var(--ink); background: rgba(255, 255, 255, .05); }
+.zw-seg button[aria-pressed="true"], .zw-seg button[aria-selected="true"] { background: var(--zw-grad-accent); color: var(--on-accent); }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-btn { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); padding: 9px 16px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--glass); color: var(--ink); font: 600 14px/1.3 var(--font-sans); cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: border-color .2s var(--zw-ease), color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); }
+.zw-btn--primary { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; }
+.zw-btn--primary:hover { color: var(--on-accent); border-color: transparent; box-shadow: var(--shadow-glow); }
+.zw-btn:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-btn svg { width: 16px; height: 16px; }
+.zw-controls { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 20; display: flex; flex-direction: column; gap: var(--space-2); }
+.zw-controls__group { display: flex; flex-direction: column; gap: var(--space-2); }
+.zw-controls__group + .zw-controls__group { margin-top: var(--space-1); }
+.zw-icon-btn { appearance: none; width: var(--control-size); height: var(--control-size); padding: 0; display: grid; place-items: center; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--glass); color: var(--ink); box-shadow: var(--shadow-glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[disabled] { opacity: .4; pointer-events: none; }
+.zw-icon-btn[hidden] { display: none; }
+.zw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.zw-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); border: 1px solid transparent; color: var(--ink-soft); font: 600 14px/1.3 var(--font-sans); cursor: pointer; transition: background-color .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-row__value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.zw-row:hover, .zw-row[aria-selected="true"], .zw-row.is-active { background: var(--zw-grad-highlight); border-color: var(--hairline); color: var(--ink); }
+.zw-row:hover .zw-row__value, .zw-row[aria-selected="true"] .zw-row__value, .zw-row.is-active .zw-row__value { color: var(--ink); }
+.zw-panel { background: var(--space-900); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--shadow-glass); }
+@media (prefers-reduced-motion: reduce) { .zw-seg button, .zw-btn, .zw-icon-btn, .zw-row { transition: none; } }
+</style>
+
+<style>
+/* Newton's Cannon — full-bleed scene, frosted glass panels floating over space.
+   Colours, fonts and controls come from the Zwosmos theme above. */
+:root {
+  color-scheme: dark;
+  --frost: rgba(16, 14, 38, 0.44);
+  --frost-strong: rgba(16, 14, 38, 0.6);
+  --frost-edge: rgba(255, 255, 255, 0.14);
+  --tone-fall: var(--accent-pink);
+  --tone-orbit: var(--accent-cyan);
+  --tone-escape: var(--accent-lavender);
+  --track-idle: rgba(255, 255, 255, 0.14);
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--space-950); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+
+.stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--space-950); }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#canvas.dragging { cursor: grabbing; }
+
+/* Frosted glass for every panel */
+.zw-panel, .zw-seg {
+  background: var(--frost);
+  border-color: var(--frost-edge);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.zw-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Left column: header text floats directly on the scene, panel below it */
+.left { position: absolute; top: 0; left: 0; bottom: 0; z-index: 10; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; pointer-events: none; max-width: 100%; }
+.left > * { pointer-events: auto; }
+.hero { max-width: 34rem; text-shadow: 0 2px 18px rgba(8, 7, 26, .7); }
+.hero .zw-title { text-shadow: none; }
+.hero .zw-intro { max-width: 46ch; font-size: 15.5px; }
+.hero .zw-seg { margin-top: 16px; }
+
+.sheet { width: 344px; box-sizing: border-box; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.data { position: absolute; right: 16px; bottom: 16px; z-index: 10; width: 300px; box-sizing: border-box; max-height: calc(100% - 292px); overflow-y: auto; display: flex; flex-direction: column; gap: 18px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+
+.eyebrow { margin: 0; font: 700 11px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* Planet picker */
+.planet-block { order: 1; display: flex; flex-direction: column; gap: 10px; }
+.planets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.chip { appearance: none; border: 1px solid transparent; background: rgba(255,255,255,.035); border-radius: var(--radius-md); padding: 8px 2px 7px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ink-soft); font: 600 11px/1.1 var(--font-sans); cursor: pointer; transition: background-color .2s var(--zw-ease), color .2s var(--zw-ease), border-color .2s var(--zw-ease); min-width: 0; }
+.chip:hover { color: var(--ink); background: rgba(255,255,255,.07); }
+.chip[aria-selected="true"] { background: var(--zw-grad-highlight); border-color: var(--hairline); color: var(--ink); }
+.chip:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.chip__ball { position: relative; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset -4px -4px 8px rgba(0,0,0,.55), 0 0 10px rgba(255,255,255,.06); }
+.chip__ball.ringed::after { content: ""; position: absolute; left: -7px; right: -7px; top: 50%; height: 7px; margin-top: -3.5px; border-radius: 50%; border: 2px solid rgba(230, 210, 160, .75); transform: rotate(-18deg); }
+.chip__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pfacts { margin: 0; font: 500 12px/1.5 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.pfacts b { color: var(--ink); font-weight: 600; }
+.pfact { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+/* Quick block: outcome, speed, actions */
+.quick { order: 2; display: flex; flex-direction: column; gap: 12px; }
+.status-row { display: flex; align-items: center; gap: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 7px; min-width: 0; flex: 0 1 auto; padding: 6px 12px; border-radius: 14px; font: 700 13px/1.25 var(--font-sans); border: 1px solid currentColor; background: rgba(255,255,255,.04); }
+.badge::before { flex: none; }
+.badge #badgeText { min-width: 0; overflow-wrap: anywhere; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.badge[data-tone="fall"] { color: var(--tone-fall); }
+.badge[data-tone="orbit"] { color: var(--tone-orbit); }
+.badge[data-tone="escape"] { color: var(--tone-escape); }
+.badge__pre { color: var(--muted); font-weight: 600; }
+.status { margin: 0; min-height: 2.9em; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.planet-pill, .sheet-toggle { display: none; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.field__head label { font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.field__head output { font: 600 13px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.field__head output small { color: var(--muted); font-weight: 500; }
+.field--speed .field__head label { font-size: 14px; color: var(--ink); }
+.field--speed .field__head output { font-size: 22px; letter-spacing: -.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.field--speed .field__head output small { -webkit-text-fill-color: var(--muted); font-size: 13px; letter-spacing: 0; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background: transparent; cursor: pointer; --track: var(--track-idle); }
+input[type=range]:focus { outline: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--track); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; border: 0; background: radial-gradient(circle, #ffffff 0 34%, transparent 37%), var(--zw-grad-accent); box-shadow: 0 0 0 3px rgba(8,7,26,.6), 0 0 14px rgba(66,226,255,.45); }
+input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 0; background: radial-gradient(circle, #ffffff 0 34%, transparent 37%), var(--zw-grad-accent); box-shadow: 0 0 0 3px rgba(8,7,26,.6), 0 0 14px rgba(66,226,255,.45); }
+input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--accent-cyan), 0 0 18px rgba(66,226,255,.7); }
+input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--accent-cyan), 0 0 18px rgba(66,226,255,.7); }
+
+.ticks { position: relative; height: 34px; margin: -2px 10px 0; }
+.tick { position: absolute; top: 0; transform: translateX(-50%); appearance: none; border: 0; background: transparent; padding: 2px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 600 11px/1.15 var(--font-sans); white-space: nowrap; }
+.tick::before { content: ""; width: 2px; height: 8px; border-radius: 1px; background: currentColor; }
+.tick span { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tick--orbit { color: var(--tone-orbit); }
+.tick--escape { color: var(--tone-escape); }
+.tick:hover { filter: brightness(1.25); }
+.tick:focus-visible { outline: 2px solid var(--accent-cyan); border-radius: 6px; }
+
+.actions { display: flex; gap: 8px; }
+.actions .zw-btn { padding: 9px 12px; justify-content: center; }
+.actions #fire { flex: 1; font-size: 15px; }
+
+/* Tabs (mobile sheet only) */
+.tabs { order: 3; display: none; gap: 4px; padding: 4px; border-radius: var(--radius-md); background: rgba(255,255,255,.04); border: 1px solid var(--hairline); }
+.tabs button { flex: 1; appearance: none; border: 0; padding: 8px; border-radius: 9px; background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--zw-grad-highlight); color: var(--ink); }
+
+.more { order: 5; display: flex; flex-direction: column; gap: 14px; }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.switch { display: flex; align-items: center; gap: 9px; cursor: pointer; font: 500 13px/1.25 var(--font-sans); color: var(--ink-soft); }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch__ui { flex: none; position: relative; width: 32px; height: 18px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid var(--hairline); transition: background .2s var(--zw-ease); }
+.switch__ui::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-soft); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.switch input:checked + .switch__ui { background: var(--zw-grad-accent); border-color: transparent; }
+.switch input:checked + .switch__ui::after { transform: translateX(14px); background: var(--on-accent); }
+.switch input:focus-visible + .switch__ui { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.switch input:disabled ~ * { opacity: .45; }
+.switch:has(input:disabled) { cursor: not-allowed; }
+.note { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+
+/* Tour card */
+.tour { order: 0; display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+.tour__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.dots i.on { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
+.dots i.done { background: var(--accent-lavender); }
+.tour__title { margin: 0; font: 800 20px/1.2 var(--font-sans); letter-spacing: -.2px; color: var(--ink); text-wrap: balance; }
+.tour__text { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.tour__nav { display: flex; gap: 8px; }
+.tour__nav .zw-btn { padding: 8px 12px; }
+.tour__nav #tourNext { margin-left: auto; }
+.tour__peek { display: none; align-self: flex-start; }
+.mode-tour .planet-block, .mode-tour .more, .mode-tour .tabs [data-tab="launch"] { display: none; }
+
+/* Live data */
+.block { display: flex; flex-direction: column; gap: 10px; border-radius: var(--radius-md); transition: box-shadow .3s var(--zw-ease); }
+.block h2 { margin: 0; font: 700 11px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.block.is-highlight { box-shadow: 0 0 0 1px rgba(66,226,255,.55), 0 0 24px rgba(66,226,255,.25); padding: 10px; margin: -10px; }
+.tele { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 13px; }
+.tele dt { color: var(--muted); }
+.tele dd { margin: 0; text-align: right; font: 600 13px/1.35 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.tele dd small { color: var(--muted); font-weight: 500; }
+
+.ebar { position: relative; height: 14px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.ebar__pe, .ebar__ke { position: absolute; top: 0; bottom: 0; transition: width .12s linear; }
+.ebar__pe { right: 50%; background: linear-gradient(270deg, var(--accent-pink), rgba(244,102,182,.35)); border-radius: 999px 0 0 999px; }
+.ebar__ke { left: 50%; background: linear-gradient(90deg, var(--accent-cyan), rgba(66,226,255,.35)); border-radius: 0 999px 999px 0; }
+.ebar__zero { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(255,255,255,.5); }
+.ebar__total { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 8px #fff; transition: left .12s linear; }
+.elegend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 11.5px; color: var(--muted); }
+.elegend b { display: block; font: 600 13px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; }
+.elegend .k b { color: var(--accent-cyan); }
+.elegend .p b { color: var(--accent-pink); }
+.elegend .t { text-align: right; }
+.elegend .t b { color: var(--ink); }
+.elegend .p { text-align: center; }
+
+.cbars { display: flex; flex-direction: column; gap: 8px; }
+.cbar { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; font-size: 12.5px; color: var(--ink-soft); }
+.cbar output { font: 600 12.5px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.cbar__track { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.cbar__fill { height: 100%; border-radius: 999px; width: 0; transition: width .15s linear; }
+.cbar--fall .cbar__fill { background: linear-gradient(90deg, rgba(244,102,182,.4), var(--accent-pink)); }
+.cbar--curve .cbar__fill { background: linear-gradient(90deg, rgba(66,226,255,.4), var(--accent-cyan)); }
+.verdict { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+.verdict b { color: var(--ink); }
+
+/* Labels that follow the force arrows */
+.tag { position: absolute; z-index: 5; left: 0; top: 0; pointer-events: none; padding: 3px 8px; border-radius: 999px; font: 700 11px/1.2 var(--font-sans); letter-spacing: .02em; background: rgba(14,13,35,.55); border: 1px solid currentColor; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); white-space: nowrap; will-change: transform; }
+.tag--v { color: var(--accent-cyan); }
+.tag--g { color: var(--accent-pink); }
+
+.loading { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: var(--space-950); color: var(--muted); font: 600 14px/1.4 var(--font-sans); transition: opacity .5s var(--zw-ease); }
+.loading.gone { opacity: 0; pointer-events: none; }
+
+/* Mid-size desktops */
+@media (max-width: 1180px) and (min-width: 901px) {
+  .data { width: 272px; }
+  .sheet { width: 320px; }
+}
+
+/* Phones and tablets: header on top, controls in a bottom sheet */
+@media (max-width: 900px) {
+  .left { inset: 0; padding: 14px 16px; }
+  .hero { max-width: calc(100% - 60px); }
+  .hero .zw-title { font-size: 30px; }
+  .hero .zw-intro { font-size: 13.5px; line-height: 1.45; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hero .zw-seg { margin-top: 10px; }
+  .hero .zw-seg button { padding: 7px 13px; font-size: 13px; }
+
+  .sheet { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: min(52%, calc(100% - 262px - env(safe-area-inset-bottom, 0px))); padding: 12px 14px; gap: 12px; border-radius: 20px; }
+  /* Top edge always stays below the fullscreen / zoom / reset stack (242px tall + gap) */
+  .sheet.expanded { max-height: calc(100% - 262px - env(safe-area-inset-bottom, 0px)); }
+  .status { min-height: 0; font-size: 12.5px; }
+  .badge__pre { display: none; }
+  .planet-pill, .sheet-toggle { flex: none; }
+  .planet-pill { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; appearance: none; border: 1px solid var(--hairline); background: rgba(255,255,255,.05); color: var(--ink); border-radius: 999px; padding: 5px 10px 5px 6px; font: 600 13px/1.2 var(--font-sans); cursor: pointer; }
+  .planet-pill .chip__ball { width: 18px; height: 18px; }
+  .planet-pill .chip__ball.ringed::after { left: -5px; right: -5px; height: 5px; margin-top: -2.5px; border-width: 1.5px; }
+  .sheet-toggle { display: grid; place-items: center; appearance: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.05); color: var(--ink); cursor: pointer; flex: none; }
+  .sheet-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--zw-ease); }
+  .sheet.expanded .sheet-toggle svg { transform: rotate(180deg); }
+  .quick { order: 1; gap: 10px; }
+  .tour { order: 0; padding-bottom: 12px; gap: 8px; }
+  .tour__title { font-size: 17px; }
+  .tour__text { font-size: 13.5px; }
+  .tour__peek { display: inline-flex; }
+  .tabs { order: 2; }
+  .planet-block { order: 3; }
+  .more { order: 4; }
+  .data { order: 5; position: static; width: auto; max-height: none; overflow: visible; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .sheet:not(.expanded) .tabs, .sheet:not(.expanded) .planet-block, .sheet:not(.expanded) .more, .sheet:not(.expanded) .data { display: none; }
+  .sheet.expanded .tabs { display: flex; }
+  .sheet.expanded[data-tab="launch"] .data { display: none; }
+  .sheet.expanded[data-tab="data"] .planet-block, .sheet.expanded[data-tab="data"] .more { display: none; }
+  .mode-tour .sheet.expanded .data { display: flex; }
+  /* All ten worlds visible at once: 5 × 2 grid, nothing hidden off-screen */
+  .planets { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .chip { padding: 8px 0 7px; font-size: 10.5px; }
+  .planet-pill svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
+  .ticks { height: 32px; }
+  .block.is-highlight { margin: 0; }
+}
+@media (max-width: 420px) {
+  .actions .zw-btn span.lbl { display: none; }
+  .actions #fire span.lbl { display: inline; }
+  .toggles { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip, .switch__ui, .switch__ui::after, .ebar__pe, .ebar__ke, .ebar__total, .cbar__fill, .block { transition: none; }
+}
+</style>
+
+<div class="stage" id="stage">
+  <canvas id="canvas" aria-label="3D view of the planet, Newton's mountain and the cannonball's path. Drag to turn the view, scroll or pinch to zoom."></canvas>
+  <div class="tag tag--v" id="tagV" hidden>velocity</div>
+  <div class="tag tag--g" id="tagG" hidden>gravity</div>
+
+  <div class="left" id="left">
+    <header class="hero" id="hero">
+      <h1 class="zw-title">Newton's Cannon</h1>
+      <p class="zw-intro">Fire a cannonball from a mountaintop and turn up the speed. It lands short, then farther, then falls all the way around the planet without ever landing. Faster still, it leaves for good.</p>
+      <div class="zw-seg" id="mode" role="group" aria-label="Mode">
+        <button type="button" data-value="explore">Explore</button>
+        <button type="button" data-value="tour">Guided tour</button>
+      </div>
+    </header>
+
+    <section class="zw-panel sheet" id="sheet" data-tab="launch" aria-label="Cannon controls">
+      <div class="tour" id="tour" hidden>
+        <div class="tour__head">
+          <p class="eyebrow" id="tourCount">Step 1 of 8</p>
+          <div class="dots" id="tourDots" aria-hidden="true"></div>
+        </div>
+        <h2 class="tour__title" id="tourTitle"></h2>
+        <p class="tour__text" id="tourText"></p>
+        <button type="button" class="zw-btn tour__peek" id="tourPeek">Show the numbers</button>
+        <div class="tour__nav">
+          <button type="button" class="zw-btn" id="tourBack">Back</button>
+          <button type="button" class="zw-btn" id="tourReplay">Fire again</button>
+          <button type="button" class="zw-btn zw-btn--primary" id="tourNext">Next</button>
+        </div>
+      </div>
+
+      <div class="planet-block" id="planetBlock">
+        <p class="eyebrow">Choose a world · 10 to try</p>
+        <div class="planets" id="planets" role="listbox" aria-label="Planet"></div>
+        <p class="pfacts" id="pfacts"></p>
+        <p class="pfact" id="pfact"></p>
+      </div>
+
+      <div class="quick" id="quick">
+        <div class="status-row">
+          <span class="badge" id="badge" data-tone="orbit"><span class="badge__pre">Prediction</span><span id="badgeText">Circular orbit</span></span>
+          <button type="button" class="planet-pill" id="planetPill" aria-label="Change planet"><span class="chip__ball" id="pillBall"></span><span id="pillName">Earth</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false" aria-label="More settings and live data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+        </div>
+        <p class="status" id="status" aria-live="polite">Ready.</p>
+        <div class="field field--speed">
+          <div class="field__head"><label for="speed">Launch speed</label><output id="speedOut" for="speed">0.00 <small>km/s</small></output></div>
+          <input type="range" id="speed" min="0" max="16000" step="1" value="7500">
+          <div class="ticks" id="ticks">
+            <button type="button" class="tick tick--orbit" id="tickOrbit" title="Set exactly to orbit speed">Orbit <span id="tickOrbitV">7.54</span></button>
+            <button type="button" class="tick tick--escape" id="tickEscape" title="Set exactly to escape speed">Escape <span id="tickEscapeV">10.66</span></button>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="zw-btn zw-btn--primary" id="fire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h4M16 12h4M12 4v4M12 16v4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M6.3 17.7l2.8-2.8M14.9 9.1l2.8-2.8"/></svg><span class="lbl">Fire</span></button>
+          <button type="button" class="zw-btn" id="pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pauseIcon" d="M9 5v14M15 5v14"/></svg><span class="lbl" id="pauseLbl">Pause</span></button>
+          <button type="button" class="zw-btn" id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg><span class="lbl">Clear</span></button>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs" role="tablist" aria-label="Sheet sections">
+        <button type="button" role="tab" data-tab="launch" aria-selected="true">Settings</button>
+        <button type="button" role="tab" data-tab="data" aria-selected="false">Live data</button>
+      </div>
+
+      <div class="more" id="more">
+        <div class="field">
+          <div class="field__head"><label for="angle">Launch angle</label><output id="angleOut" for="angle">0°</output></div>
+          <input type="range" id="angle" min="-20" max="60" step="1" value="0">
+        </div>
+        <div class="field">
+          <div class="field__head"><label for="height">Mountain height</label><output id="heightOut" for="height">510 km</output></div>
+          <input type="range" id="height" min="0.02" max="0.6" step="0.005" value="0.08">
+        </div>
+        <div class="field">
+          <div class="field__head"><label for="warp">Time warp</label><output id="warpOut" for="warp">×800</output></div>
+          <input type="range" id="warp" min="0" max="100" step="1" value="50">
+        </div>
+        <div class="toggles">
+          <label class="switch"><input type="checkbox" role="switch" id="tDrag"><span class="switch__ui"></span><span id="tDragLbl">Air drag</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tArrows" checked><span class="switch__ui"></span><span>Force arrows</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tPredict" checked><span class="switch__ui"></span><span>Predicted path</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tGhosts" checked><span class="switch__ui"></span><span>Keep old shots</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tFollow" checked><span class="switch__ui"></span><span>Keep ball in view</span></label>
+        </div>
+        <p class="note">Newton's mountain is impossibly tall, and the air layer is drawn far thicker than it really is, so you can see what each one does. Drag the view to turn it, scroll or pinch to zoom. Keys: Space fires, P pauses.</p>
+      </div>
+    </section>
+  </div>
+
+  <aside class="zw-panel data" id="data" aria-label="Live data">
+    <section class="block">
+      <h2>Telemetry</h2>
+      <dl class="tele">
+        <dt>Speed</dt><dd id="tSpeed">—</dd>
+        <dt>Altitude</dt><dd id="tAlt">—</dd>
+        <dt>Distance around</dt><dd id="tRange">—</dd>
+        <dt>Flight time</dt><dd id="tTime">—</dd>
+        <dt>Orbit period</dt><dd id="tPeriod">—</dd>
+        <dt>Low / high point</dt><dd id="tLowHigh">—</dd>
+      </dl>
+    </section>
+    <section class="block" id="energyPanel">
+      <h2>Energy per kilogram</h2>
+      <div class="ebar" aria-hidden="true"><div class="ebar__pe" id="ebPE"></div><div class="ebar__ke" id="ebKE"></div><div class="ebar__zero"></div><div class="ebar__total" id="ebTot"></div></div>
+      <div class="elegend">
+        <div class="k">Motion<b id="eKE">—</b></div>
+        <div class="p">Gravity<b id="ePE">—</b></div>
+        <div class="t">Total<b id="eTot">—</b></div>
+      </div>
+      <p class="verdict" id="eVerdict"></p>
+    </section>
+    <section class="block" id="curvePanel">
+      <h2>In one second</h2>
+      <div class="cbars">
+        <div class="cbar cbar--fall"><span>The ball falls</span><output id="cFall">—</output><div class="cbar__track"><div class="cbar__fill" id="cbFall"></div></div></div>
+        <div class="cbar cbar--curve"><span>The ground curves away</span><output id="cCurve">—</output><div class="cbar__track"><div class="cbar__fill" id="cbCurve"></div></div></div>
+      </div>
+      <p class="verdict" id="cVerdict"></p>
+    </section>
+  </aside>
+
+  <div class="loading" id="loading">Building the planet…</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- ═══ ZWOSMOS THEME v1 — JS ═══ -->
+<script>
+/* Zwosmos Simulation Theme v1 — controls + segmented switch. No dependencies. */
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var ICONS = {
+    enterFull: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+    exitFull: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
+    zoomIn: "M12 5v14M5 12h14",
+    zoomOut: "M5 12h14",
+    fit: "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+    reset: "M3 12a9 9 0 1 0 2.64-6.36L3 8.3M3 3v5.3h5.3"
+  };
+  function icon(d) { var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); var p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svg.appendChild(p); return svg; }
+  function button(label, d, onClick) { var b = document.createElement("button"); b.type = "button"; b.className = "zw-icon-btn"; b.setAttribute("aria-label", label); b.title = label; b.appendChild(icon(d)); if (onClick) b.addEventListener("click", onClick); return b; }
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported(el) { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(el.requestFullscreen || el.webkitRequestFullscreen); }
+  function controls(stage, options) {
+    options = options || {};
+    var target = options.fullscreenTarget || stage;
+    if (getComputedStyle(stage).position === "static") stage.style.position = "relative";
+    var wrap = document.createElement("div"); wrap.className = "zw-controls";
+    var top = document.createElement("div"); top.className = "zw-controls__group";
+    var fsBtn = button("Full screen", ICONS.enterFull, function () {
+      try {
+        if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else { var r = (target.requestFullscreen || target.webkitRequestFullscreen).call(target); if (r && r.catch) r.catch(function () {}); }
+      } catch (e) {}
+    });
+    if (!fsSupported(target)) fsBtn.hidden = true;
+    function syncFs() { var on = fsElement() === target; fsBtn.querySelector("path").setAttribute("d", on ? ICONS.exitFull : ICONS.enterFull); fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); fsBtn.title = on ? "Exit full screen" : "Full screen"; }
+    document.addEventListener("fullscreenchange", syncFs); document.addEventListener("webkitfullscreenchange", syncFs);
+    top.appendChild(fsBtn);
+    var z = options.zoom;
+    if (z) { top.appendChild(button("Zoom in", ICONS.zoomIn, z.onIn)); top.appendChild(button("Zoom out", ICONS.zoomOut, z.onOut)); if (z.onFit) top.appendChild(button("Fit to screen", ICONS.fit, z.onFit)); }
+    wrap.appendChild(top);
+    var resetBtn = null;
+    if (options.onReset) { var bottom = document.createElement("div"); bottom.className = "zw-controls__group"; resetBtn = button("Reset", ICONS.reset, options.onReset); bottom.appendChild(resetBtn); wrap.appendChild(bottom); }
+    stage.appendChild(wrap);
+    if (options.keys !== false) {
+      document.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        var k = e.key;
+        if ((k === "f" || k === "F") && !fsBtn.hidden) fsBtn.click();
+        else if ((k === "r" || k === "R") && resetBtn) resetBtn.click();
+        else if (z && (k === "+" || k === "=")) z.onIn && z.onIn();
+        else if (z && (k === "-" || k === "_")) z.onOut && z.onOut();
+        else if (z && k === "0" && z.onFit) z.onFit();
+      });
+    }
+    return { element: wrap, fullscreenButton: fsBtn, resetButton: resetBtn };
+  }
+  function segmented(el, options) {
+    options = options || {};
+    var buttons = Array.prototype.slice.call(el.querySelectorAll("button"));
+    function select(v) { buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.value === v)); }); if (options.onChange) options.onChange(v); }
+    buttons.forEach(function (b) { b.addEventListener("click", function () { select(b.dataset.value); }); });
+    if (options.value) select(options.value);
+    return { select: select };
+  }
+  window.Zwosmos = { controls: controls, segmented: segmented, ICONS: ICONS, icon: icon };
+})();
+</script>
+
+<script>
+(function () {
+'use strict';
+document.body.classList.add('zw-root');
+const $ = (s) => document.querySelector(s);
+const DEG = Math.PI / 180;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═══════════════ Worlds ═══════════════ */
+const PLANETS = [
+  { id: 'mercury', name: 'Mercury', GM: 2.2032e13, R: 2.4397e6, kd: 0, glow: 0xb8b0a6, glowI: 0.18, rock: [0x4a4643, 0x8f8981], snow: false,
+    chip: 'radial-gradient(circle at 35% 30%, #d9d3ca, #8d8780 55%, #3a3632)',
+    fact: 'No air at all, so a ball skimming the ground at orbit speed would circle forever.' },
+  { id: 'venus', name: 'Venus', GM: 3.24859e14, R: 6.0518e6, kd: 0.012, glow: 0xf6dca2, glowI: 0.9, rock: [0x5a3e26, 0xa57b4a], snow: false,
+    chip: 'radial-gradient(circle at 35% 30%, #fbefcf, #d9b679 55%, #6b4a22)',
+    fact: 'Its air presses down about 90 times harder than Earth’s. Turn on air drag here and watch orbits die fast.' },
+  { id: 'earth', name: 'Earth', GM: 3.986004418e14, R: 6.371e6, kd: 0.002, glow: 0x62b6ff, glowI: 1.0, rock: [0x3b3530, 0x7d7062], snow: true,
+    chip: 'radial-gradient(circle at 35% 30%, #bfe6ff, #3a7fc4 45%, #2f6b38 62%, #0b2149)',
+    fact: 'Newton drew this cannon on a mountain in A Treatise of the System of the World, published in 1728.' },
+  { id: 'moon', name: 'Moon', GM: 4.9048695e12, R: 1.7374e6, kd: 0, glow: 0xc4c4ca, glowI: 0.14, rock: [0x55555a, 0x9e9da2], snow: false,
+    chip: 'radial-gradient(circle at 35% 30%, #f0efec, #a5a39e 55%, #47464b)',
+    fact: 'Orbit speed at the surface is only about 1.7 km/s, roughly twice the speed of a rifle bullet.' },
+  { id: 'mars', name: 'Mars', GM: 4.282837e13, R: 3.3895e6, kd: 0.0008, glow: 0xf3a27a, glowI: 0.5, rock: [0x5e2a18, 0xb8643c], snow: false,
+    chip: 'radial-gradient(circle at 35% 30%, #f6c09a, #c0603a 55%, #4d1f12)',
+    fact: 'About half Earth’s width with a tenth of its mass, so orbit takes less than half the speed.' },
+  { id: 'jupiter', name: 'Jupiter', GM: 1.26686534e17, R: 7.1492e7, kd: 0.002, glow: 0xf2dab2, glowI: 0.65, rock: [0x5b4636, 0xb08a66], snow: false,
+    chip: 'repeating-linear-gradient(170deg, #efe3cb 0 3px, #c08a5c 3px 6px, #e6d2ae 6px 8px), #d9b88d',
+    fact: 'No solid surface. The cannon stands on an imaginary platform at the cloud tops.' },
+  { id: 'saturn', name: 'Saturn', GM: 3.7931187e16, R: 6.0268e7, kd: 0.002, glow: 0xf3e2b8, glowI: 0.55, rock: [0x6a5a3e, 0xc4ab78], snow: false, rings: true,
+    chip: 'repeating-linear-gradient(170deg, #f1e3bb 0 3px, #cfa86d 3px 6px), #e4cc98',
+    fact: 'Less dense than water, so its surface gravity is close to Earth’s despite its huge size.' },
+  { id: 'uranus', name: 'Uranus', GM: 5.793939e15, R: 2.5559e7, kd: 0.002, glow: 0xa5f2f6, glowI: 0.75, rock: [0x3e6870, 0x8fc4cc], snow: false,
+    chip: 'radial-gradient(circle at 35% 30%, #e2fbfd, #96d3dc 55%, #2f6a72)',
+    fact: 'It spins tipped on its side, but gravity only cares about mass and distance.' },
+  { id: 'neptune', name: 'Neptune', GM: 6.836529e15, R: 2.4764e7, kd: 0.002, glow: 0x76a2ff, glowI: 0.85, rock: [0x24356f, 0x5675c8], snow: false,
+    chip: 'radial-gradient(circle at 35% 30%, #bcd0ff, #4a6fd0 55%, #15215a)',
+    fact: 'A little smaller than Uranus but heavier, so orbiting it takes more speed.' },
+  { id: 'pluto', name: 'Pluto', GM: 8.696e11, R: 1.1883e6, kd: 0, glow: 0xdac6b2, glowI: 0.16, rock: [0x5a4034, 0xc4a689], snow: true,
+    chip: 'radial-gradient(circle at 60% 45%, #f3e8d8 0 22%, transparent 30%), radial-gradient(circle at 35% 30%, #d8b897, #8d5f45 60%, #3b241b)',
+    fact: 'A dwarf planet. Its orbit speed is under 1 km/s, slower than some jet aircraft.' }
+];
+const byId = Object.fromEntries(PLANETS.map((p) => [p.id, p]));
+
+/* ═══════════════ State ═══════════════ */
+const DEFAULTS = { planet: 'earth', h: 0.08, angle: 0, warp: 50, drag: false, arrows: true, predict: true, ghosts: true, follow: true };
+const S = {
+  planet: byId.earth, speed: 7500, angle: 0, h: 0.08, rate: 1, drag: false, arrows: true, predict: true, ghosts: true, follow: true,
+  paused: false, mode: 'explore', yaw: 0, pitch: 0, zoom: 1, viewR: 2, camDist: 8, live: false
+};
+
+/*PHYS-START*/
+const HS = 0.035;     // air scale height in planet radii (exaggerated)
+const ESC_R = 40;     // radius at which an unbound ball counts as gone
+function P() { return S.planet; }
+function vcs() { return Math.sqrt(P().GM / P().R); }        // circular speed at the surface, m/s
+function Tunit() { return P().R / vcs(); }                   // seconds per simulation time unit
+function mBase() { return 0.035 + S.h * 0.75; }
+function mRho(yy) {                                          // mountain half-width at height yy above the surface
+  if (yy < 0) return mBase() * (1 - yy * 0.8);
+  const t = Math.min(yy / S.h, 1);
+  return mBase() * Math.pow(1 - 0.93 * t, 1.5);
+}
+function muzzle() { const a = S.angle * DEG; return { x: Math.cos(a) * 0.07, y: 1 + S.h + 0.018 + Math.sin(a) * 0.07 }; }
+function r0() { const m = muzzle(); return Math.hypot(m.x, m.y); }
+function vCircAt(r) { return vcs() / Math.sqrt(r); }
+function vEscAt(r) { return vcs() * Math.sqrt(2 / r); }
+function launchState() {
+  const m = muzzle(); const r = Math.hypot(m.x, m.y);
+  const rx = m.x / r, ry = m.y / r; const tx = ry, ty = -rx;   // local horizontal, moving clockwise
+  const a = S.angle * DEG, u = S.speed / vcs();
+  return { x: m.x, y: m.y, vx: u * (Math.cos(a) * tx + Math.sin(a) * rx), vy: u * (Math.cos(a) * ty + Math.sin(a) * ry), r };
+}
+const A = { ax: 0, ay: 0 };
+function accel(x, y, vx, vy, drag) {
+  const r2 = x * x + y * y, r = Math.sqrt(r2), inv = 1 / (r2 * r);
+  let ax = -x * inv, ay = -y * inv;
+  if (drag && P().kd > 0) {
+    const k = P().kd * Math.exp(-(r - 1) / HS);
+    if (k > 1e-10) { const v = Math.hypot(vx, vy); ax -= k * v * vx; ay -= k * v * vy; }
+  }
+  A.ax = ax; A.ay = ay;
+}
+function step(f, dt) {                                        // velocity Verlet: orbits stay closed
+  accel(f.x, f.y, f.vx, f.vy, f.drag);
+  f.vx += A.ax * dt * 0.5; f.vy += A.ay * dt * 0.5;
+  f.x += f.vx * dt; f.y += f.vy * dt;
+  accel(f.x, f.y, f.vx, f.vy, f.drag);
+  f.vx += A.ax * dt * 0.5; f.vy += A.ay * dt * 0.5;
+}
+function dtFor(r) { return Math.min(0.0025 * Math.pow(r, 1.5), 0.08); }
+function makeFlight(drag) {
+  const L = launchState();
+  return { x: L.x, y: L.y, vx: L.vx, vy: L.vy, t: 0, theta: 0, lastAng: Math.atan2(L.x, L.y), revs: 0, maxR: L.r, minR: L.r, done: null, period: null, drag: drag && P().kd > 0 };
+}
+function tick(f, dt) {
+  step(f, dt); f.t += dt;
+  const r = Math.hypot(f.x, f.y);
+  const ang = Math.atan2(f.x, f.y);
+  let d = ang - f.lastAng; if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+  f.theta += d; f.lastAng = ang;
+  if (r > f.maxR) f.maxR = r; if (r < f.minR) f.minR = r;
+  if (Math.abs(f.theta) >= 2 * Math.PI * (f.revs + 1)) { f.revs++; if (f.revs === 1) f.period = f.t; }
+  if (r <= 1) { f.done = 'ground'; f.x /= r; f.y /= r; }
+  else if (f.y > 0 && f.y < 1 + S.h && Math.abs(f.x) < mRho(f.y - 1)) f.done = 'mountain';
+  else if (r > ESC_R && 0.5 * (f.vx * f.vx + f.vy * f.vy) - 1 / r >= 0) f.done = 'escape';
+  return r;
+}
+function elements(f) {
+  const r = Math.hypot(f.x, f.y), v2 = f.vx * f.vx + f.vy * f.vy, E = 0.5 * v2 - 1 / r;
+  const hh = f.x * f.vy - f.y * f.vx, e = Math.sqrt(Math.max(0, 1 + 2 * E * hh * hh));
+  if (E >= 0) return { E, e, bound: false };
+  const a = -1 / (2 * E); return { E, e, a, rp: a * (1 - e), ra: a * (1 + e), bound: true };
+}
+function predict() {
+  const f = makeFlight(S.drag); const el = elements(f);
+  const pts = [[f.x, f.y]]; let lx = f.x, ly = f.y, steps = 0;
+  const maxRev = f.drag ? 14 : 1;
+  while (!f.done && steps < 120000) {
+    const r = tick(f, dtFor(Math.hypot(f.x, f.y)) * 1.5); steps++;
+    const minD = 0.012 * Math.max(1, r / 2);
+    if (Math.hypot(f.x - lx, f.y - ly) > minD) { pts.push([f.x, f.y]); lx = f.x; ly = f.y; }
+    if (f.revs >= maxRev || r > 60) break;
+  }
+  pts.push([f.x, f.y]);
+  let kind, tone;
+  if (f.done === 'ground' || f.done === 'mountain') {
+    tone = 'fall';
+    kind = f.revs >= 1 ? 'Orbit decays' : (Math.abs(f.theta) < 0.3 ? 'Falls short' : 'Long arc');
+  } else if (!el.bound || f.done === 'escape') { kind = 'Escapes'; tone = 'escape'; }
+  else { tone = 'orbit'; kind = el.e < 0.03 ? 'Circular orbit' : 'Elliptical orbit'; if (f.drag) kind = 'Decaying orbit'; }
+  return { pts, kind, tone, f, el };
+}
+/*PHYS-END*/
+
+/* ═══════════════ Formatting ═══════════════ */
+const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const kmh = (radii) => nf0.format(radii * P().R / 1000);
+function fmtKmS(ms) { const k = ms / 1000; return k < 10 ? k.toFixed(2) : k < 100 ? k.toFixed(1) : k.toFixed(0); }
+function fmtTime(s) {
+  if (s < 60) return Math.round(s) + ' s';
+  if (s < 3600) { const m = Math.floor(s / 60); return m + ' min ' + String(Math.round(s % 60)).padStart(2, '0') + ' s'; }
+  if (s < 86400 * 2) { const h = Math.floor(s / 3600); return h + ' h ' + String(Math.round((s % 3600) / 60)).padStart(2, '0') + ' min'; }
+  return (s / 86400).toFixed(1) + ' days';
+}
+function fmtM(m) { return m < 10 ? m.toFixed(2) + ' m' : m < 1000 ? m.toFixed(1) + ' m' : (m / 1000).toFixed(2) + ' km'; }
+function fmtMJ(j) { const v = j / 1e6; const a = Math.abs(v); const s = a < 10 ? v.toFixed(2) : a < 100 ? v.toFixed(1) : v.toFixed(0); return (v > 0 ? '+' : v < 0 ? '−' : '') + s.replace('-', ''); }
+
+/* ═══════════════ Procedural textures ═══════════════ */
+const perm = new Uint8Array(512);
+(function () { let s = 1337; const p = Array.from({ length: 256 }, (_, i) => i); for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); const t = p[i]; p[i] = p[j]; p[j] = t; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; })();
+function vnoise(x, y, z) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+  const fx = x - X, fy = y - Y, fz = z - Z;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  const xi = X & 255, yi = Y & 255, zi = Z & 255;
+  const a = perm[xi] + yi, b = perm[xi + 1] + yi;
+  const aa = perm[a] + zi, ab = perm[a + 1] + zi, ba = perm[b] + zi, bb = perm[b + 1] + zi;
+  const x1 = perm[aa] + (perm[ba] - perm[aa]) * u, x2 = perm[ab] + (perm[bb] - perm[ab]) * u;
+  const x3 = perm[aa + 1] + (perm[ba + 1] - perm[aa + 1]) * u, x4 = perm[ab + 1] + (perm[bb + 1] - perm[ab + 1]) * u;
+  const y1 = x1 + (x2 - x1) * v, y2 = x3 + (x4 - x3) * v;
+  return (y1 + (y2 - y1) * w) / 255;
+}
+function fbm(x, y, z, oct) { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < oct; i++) { s += a * vnoise(x * f, y * f, z * f); n += a; f *= 2.03; a *= 0.5; } return s / n; }
+const C = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+const mix = (a, b, t) => { t = t < 0 ? 0 : t > 1 ? 1 : t; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const st = (n, k) => (n - 0.5) * k + 0.5;
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+
+const EA = { deep: C(0x0a2149), shallow: C(0x1f629f), green: C(0x3d6b34), olive: C(0x7b8048), desert: C(0xc9a86a), rock: C(0x6e604f), tundra: C(0x8a8f7c), ice: C(0xeef3f7) };
+const PAINT = {
+  earth(x, y, z, lat) {
+    const n = st(fbm(x * 1.7 + 2.3, y * 1.7 + 1.1, z * 1.7 - 0.7, 6), 2.3);
+    const alat = Math.abs(lat) / DEG, ice = alat + (fbm(x * 6, y * 6, z * 6, 3) - 0.5) * 14, sea = 0.55;
+    if (n < sea) { let c = mix(EA.shallow, EA.deep, Math.sqrt(Math.min(1, (sea - n) / sea * 2.4))); if (ice > 76) c = mix(c, EA.ice, ss(76, 80, ice)); return c; }
+    const hgt = (n - sea) / (1 - sea), dry = fbm(x * 3.1 + 7, y * 3.1, z * 3.1 + 4, 4);
+    let c = mix(EA.green, EA.olive, ss(0, 0.5, hgt) + (dry - 0.5));
+    if (alat < 38) c = mix(c, EA.desert, ss(0.48, 0.6, dry) * (1 - ss(28, 38, alat)));
+    c = mix(c, EA.rock, ss(0.45, 0.85, hgt));
+    if (alat > 55) c = mix(c, EA.tundra, ss(55, 66, alat));
+    if (ice > 70) c = mix(c, EA.ice, ss(70, 74, ice));
+    return c;
+  },
+  mars(x, y, z, lat) {
+    const n = st(fbm(x * 2.2, y * 2.2, z * 2.2, 6), 2), m = fbm(x * 1.1 + 5, y * 1.1, z * 1.1, 4);
+    let c = mix(C(0xd98f60), C(0xae522c), n); c = mix(c, C(0x5a2a1a), ss(0.54, 0.66, m) * 0.75);
+    const alat = Math.abs(lat) / DEG + (fbm(x * 7, y * 7, z * 7, 3) - 0.5) * 10;
+    return mix(c, C(0xf3ece6), ss(78, 82, alat));
+  },
+  mercury(x, y, z) { const n = st(fbm(x * 3, y * 3, z * 3, 6), 2); return mix(C(0x4e4a46), C(0xaaa49c), n); },
+  moon(x, y, z) {
+    const m = fbm(x * 1.4 + 3, y * 1.4, z * 1.4, 4), n = st(fbm(x * 4, y * 4, z * 4, 5), 1.8);
+    return mix(mix(C(0x8b8a88), C(0xc6c4bf), n), C(0x4d4c50), ss(0.52, 0.6, m) * 0.75);
+  },
+  venus(x, y, z) {
+    const q = fbm(x * 1.2, y * 1.2, z * 1.2, 4), n = st(fbm(x * 2 + q * 1.8, y * 3.5 + q, z * 2 - q, 5), 2);
+    return mix(mix(C(0xa26b34), C(0xf2deb0), n), C(0xe6c48a), ss(0.4, 0.85, Math.abs(y)) * 0.4);
+  },
+  jupiter(x, y, z, lat, lon) {
+    const t = fbm(x * 2.5, y * 10, z * 2.5, 4) - 0.5, b = y * 9 + t * 1.6 + Math.sin(y * 23) * 0.15;
+    const k = 0.5 + 0.5 * Math.cos(b * Math.PI);
+    let c = mix(C(0xefe3cb), C(0xb47a51), Math.pow(k, 1.3));
+    c = mix(c, C(0xd6a76b), ss(0.35, 0.7, fbm(x * 1.5 + 4, y * 6, z * 1.5, 3)) * 0.35);
+    c = mix(c, C(0x8d7f73), ss(0.68, 0.96, Math.abs(y)));
+    const dl = angDiff(lon, 1.1), dy = lat + 22 * DEG, e = (dl / 0.30) ** 2 + (dy / 0.11) ** 2;
+    if (e < 1.5) c = mix(c, C(0xc2553b), (1 - ss(0.5, 1.5, e)) * 0.85);
+    return c;
+  },
+  saturn(x, y, z) {
+    const t = fbm(x * 2, y * 10, z * 2, 3) - 0.5, k = 0.5 + 0.5 * Math.cos((y * 11 + t * 0.7) * Math.PI);
+    return mix(mix(C(0xefe0b5), C(0xc49a5e), k * 0.75), C(0xa39678), ss(0.7, 0.97, Math.abs(y)));
+  },
+  uranus(x, y, z) {
+    const n = fbm(x * 2, y * 8, z * 2, 3);
+    return mix(C(0x93cfd9), C(0xc0ecf1), n * 0.6 + ss(0.3, 1, Math.abs(y)) * 0.35 + Math.sin(y * 14) * 0.03);
+  },
+  neptune(x, y, z, lat, lon) {
+    const t = fbm(x * 2.5, y * 9, z * 2.5, 4), b = 0.5 + 0.5 * Math.cos((y * 7 + t * 1.2) * Math.PI);
+    let c = mix(C(0x2f4fb4), C(0x5e86e0), b * 0.7);
+    const dl = angDiff(lon, 2.0); const e = (dl / 0.25) ** 2 + ((lat + 20 * DEG) / 0.09) ** 2;
+    if (e < 1.4) c = mix(c, C(0x1d2c6e), (1 - ss(0.5, 1.4, e)) * 0.9);
+    const e2 = (angDiff(lon, 2.12) / 0.22) ** 2 + ((lat + 11 * DEG) / 0.025) ** 2;
+    if (e2 < 1.5) c = mix(c, C(0xe6eeff), (1 - ss(0.3, 1.5, e2)) * 0.75);
+    return c;
+  },
+  pluto(x, y, z, lat, lon) {
+    const n = st(fbm(x * 2.4, y * 2.4, z * 2.4, 5), 1.8);
+    let c = mix(C(0x7a4f3a), C(0xd1b08f), n);
+    const hx = Math.cos(10 * DEG) * Math.cos(3.0), hy = Math.sin(10 * DEG), hz = Math.cos(10 * DEG) * Math.sin(3.0);
+    const d = Math.acos(Math.max(-1, Math.min(1, x * hx + y * hy + z * hz))) + (fbm(x * 5, y * 5, z * 5, 3) - 0.5) * 0.3;
+    const heart = 1 - ss(0.38, 0.52, d);
+    const belt = ss(-32, -26, lat / DEG) * (1 - ss(-8, -3, lat / DEG)) * (1 - heart) * ss(0.45, 0.6, fbm(x * 3 + 9, y * 3, z * 3, 3));
+    c = mix(c, C(0x43271e), belt * 0.85);
+    return mix(c, C(0xf1e6d6), heart * 0.9);
+  }
+};
+const CRATERS = { mercury: 260, moon: 190, pluto: 40 };
+function srand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function drawCraters(g, W, H, n) {
+  const rnd = srand(4242);
+  for (let k = 0; k < n; k++) {
+    const u = rnd() * W, v = (0.08 + rnd() * 0.84) * H, lat = (0.5 - v / H) * Math.PI;
+    const rad = (2 + Math.pow(rnd(), 3) * 20) * (W / 768), sx = 1 / Math.max(0.3, Math.cos(lat));
+    for (const off of [0, -W, W]) {
+      if (off && Math.abs(u + off - W / 2) > W / 2 + rad * sx) continue;
+      g.save(); g.translate(u + off, v); g.scale(sx, 1);
+      const gr = g.createRadialGradient(-rad * 0.15, -rad * 0.15, 0, 0, 0, rad);
+      gr.addColorStop(0, 'rgba(0,0,0,0.30)'); gr.addColorStop(0.65, 'rgba(0,0,0,0.12)'); gr.addColorStop(0.84, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2); g.fill(); g.restore();
+    }
+  }
+}
+function paintPlanet(id) {
+  const W = id === 'earth' ? 1024 : 768, H = W / 2;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); const img = g.createImageData(W, H); const d = img.data; const fn = PAINT[id];
+  for (let j = 0; j < H; j++) {
+    const lat = (0.5 - (j + 0.5) / H) * Math.PI, cl = Math.cos(lat), sl = Math.sin(lat);
+    for (let i = 0; i < W; i++) {
+      const lon = (i + 0.5) / W * 2 * Math.PI, c = fn(cl * Math.cos(lon), sl, cl * Math.sin(lon), lat, lon), o = (j * W + i) * 4;
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  if (CRATERS[id]) drawCraters(g, W, H, CRATERS[id]);
+  return cv;
+}
+function paintClouds() {
+  const W = 1024, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); const img = g.createImageData(W, H); const d = img.data;
+  for (let j = 0; j < H; j++) {
+    const lat = (0.5 - (j + 0.5) / H) * Math.PI, cl = Math.cos(lat), y = Math.sin(lat);
+    for (let i = 0; i < W; i++) {
+      const lon = (i + 0.5) / W * 2 * Math.PI, x = cl * Math.cos(lon), z = cl * Math.sin(lon);
+      const w = fbm(x * 1.3 + 3, y * 1.3, z * 1.3, 3) * 1.4;
+      const n = st(fbm(x * 2.2 + 11 + w, y * 4.2, z * 2.2 + w, 5), 1.9);
+      const o = (j * W + i) * 4; d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = ss(0.52, 0.74, n) * 225;
+    }
+  }
+  g.putImageData(img, 0, 0); return cv;
+}
+function paintRing() {
+  const W = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = 4;
+  const g = cv.getContext('2d'); const img = g.createImageData(W, 4); const d = img.data;
+  for (let i = 0; i < W; i++) {
+    const t = i / (W - 1), n = vnoise(t * 60, 0.5, 0.5) * 0.6 + vnoise(t * 180, 3.5, 1.5) * 0.4;
+    let a = 0.18 + 0.15 * n;
+    if (t > 0.22 && t < 0.68) a = 0.7 + 0.25 * n;
+    if (t >= 0.68 && t < 0.72) a = 0.06;
+    if (t >= 0.72 && t < 0.97) a = 0.5 + 0.2 * n;
+    if (t > 0.91 && t < 0.925) a = 0.08;
+    if (t >= 0.97) a = 0.5 * (1 - (t - 0.97) / 0.03);
+    a *= ss(0, 0.04, t);
+    const c = mix(C(0xb99a6c), C(0xf3e4c0), n * 0.8 + (t > 0.22 && t < 0.68 ? 0.2 : 0));
+    for (let r = 0; r < 4; r++) { const o = (r * W + i) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = a * 255; }
+  }
+  g.putImageData(img, 0, 0); return cv;
+}
+function blobCanvas() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  for (let i = 0; i <= 16; i++) { const t = i / 16; gr.addColorStop(t, 'rgba(255,255,255,' + (Math.exp(-t * t * 4.5) * (1 - t)).toFixed(4) + ')'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return cv;
+}
+
+/* ═══════════════ Renderer, scene, camera ═══════════════ */
+const stage = $('#stage'), canvas = $('#canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.setClearColor(0x08071a, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 2000);
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const blobTex = new THREE.CanvasTexture(blobCanvas());
+
+// Sky: twinkling stars + soft plum/teal nebula, pinned to the camera so it sits at infinity
+const sky = new THREE.Group(); scene.add(sky);
+(function buildStars() {
+  const N = 2600, pos = new Float32Array(N * 3), size = new Float32Array(N), phase = new Float32Array(N), col = new Float32Array(N * 3);
+  const rnd = srand(99);
+  const tints = [[1, 1, 1], [0.8, 0.9, 1], [1, 0.92, 0.85], [0.75, 0.95, 1], [1, 0.85, 0.95]];
+  for (let i = 0; i < N; i++) {
+    const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    pos.set([s * Math.cos(th) * 600, u * 600, s * Math.sin(th) * 600], i * 3);
+    const r = rnd(); size[i] = r < 0.9 ? 0.9 + rnd() * 1.3 : 2.2 + rnd() * 1.6; phase[i] = rnd();
+    const t = tints[Math.floor(rnd() * tints.length)], b = 0.55 + rnd() * 0.45; col.set([t[0] * b, t[1] * b, t[2] * b], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1)); g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: 'attribute float aSize; attribute float aPhase; attribute vec3 aColor; varying vec3 vColor; varying float vTw; uniform float uTime; uniform float uPR;' +
+      'void main(){ vColor=aColor; vTw=0.62+0.38*sin(uTime*(0.5+aPhase*1.1)+aPhase*31.0); vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=aSize*uPR*(0.75+0.25*vTw); }',
+    fragmentShader: 'varying vec3 vColor; varying float vTw; void main(){ vec2 c=gl_PointCoord-0.5; float d=length(c); float a=pow(smoothstep(0.5,0.0,d),1.8); gl_FragColor=vec4(vColor*vTw*a, a); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
+  });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; sky.add(pts); sky.userData.stars = m;
+})();
+const nebula = [];
+(function buildNebula() {
+  const rnd = srand(7);
+  const clouds = [[-0.55, 0.25, -1], [0.7, -0.3, -0.9], [0.05, -0.65, -1], [-1, -0.2, 0.2], [1, 0.4, 0.3], [0.2, 0.7, 0.8]];
+  clouds.forEach((cdir, ci) => {
+    const base = new THREE.Vector3(...cdir).normalize();
+    for (let k = 0; k < 5; k++) {
+      const p = base.clone().add(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.28)).normalize().multiplyScalar(500);
+      const m = new THREE.SpriteMaterial({ map: blobTex, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.16 + rnd() * 0.12, toneMapped: false });
+      const s = new THREE.Sprite(m); s.position.copy(p); const sc = 90 + rnd() * 120; s.scale.set(sc * (1 + rnd() * 0.5), sc, 1);
+      s.userData = { phase: ci * 1.3 + k * 0.4 + rnd() * 2, speed: 0.04 + rnd() * 0.04 };
+      sky.add(s); nebula.push(s);
+    }
+  });
+})();
+const TEAL = new THREE.Color(0x1f7096), PLUM = new THREE.Color(0x7c2c6c);
+
+// Lights
+const SUN_DIR = new THREE.Vector3(-0.75, 0.55, 0.9).normalize();
+const sun = new THREE.DirectionalLight(0xfff4e6, 2.1); sun.position.copy(SUN_DIR).multiplyScalar(10); scene.add(sun);
+scene.add(new THREE.AmbientLight(0x2a2c4a, 0.35));
+scene.add(new THREE.HemisphereLight(0x3b6f8f, 0x4b2144, 0.22));
+
+// Planet
+const planetRoot = new THREE.Group(); scene.add(planetRoot);
+const tilt = new THREE.Group(); tilt.rotation.x = 50 * DEG; planetRoot.add(tilt);
+const sphereGeo = new THREE.SphereGeometry(1, 128, 96);
+const surfMat = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0 });
+const surface = new THREE.Mesh(sphereGeo, surfMat); tilt.add(surface);
+const cloudMat = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, roughness: 1, metalness: 0 });
+const clouds = new THREE.Mesh(sphereGeo, cloudMat); clouds.scale.setScalar(1.007); clouds.visible = false; tilt.add(clouds);
+let rings = null;
+const texCache = {};
+function texFor(id) {
+  if (!texCache[id]) { const t = new THREE.CanvasTexture(paintPlanet(id)); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; texCache[id] = t; }
+  return texCache[id];
+}
+let cloudTex = null;
+
+const glowVS = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }';
+function glowMaterial(back) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(0x62b6ff) }, uInt: { value: 1 }, uSun: { value: new THREE.Vector3() }, uEdge: { value: 0.45 } },
+    vertexShader: glowVS,
+    fragmentShader: back
+      ? 'uniform vec3 uColor; uniform float uInt; uniform vec3 uSun; uniform float uEdge; varying vec3 vN; varying vec3 vV; void main(){ float d=-dot(vN,vV); float a=pow(clamp(d/uEdge,0.0,1.0),2.2); float lit=0.3+0.7*smoothstep(-0.4,0.6,dot(-vN,uSun)); a*=uInt*lit*0.8; gl_FragColor=vec4(uColor*a,a); }'
+      : 'uniform vec3 uColor; uniform float uInt; uniform vec3 uSun; varying vec3 vN; varying vec3 vV; void main(){ float f=1.0-max(dot(vN,vV),0.0); float lit=0.25+0.75*smoothstep(-0.3,0.7,dot(vN,uSun)); float a=pow(f,3.0)*uInt*lit; gl_FragColor=vec4(uColor*a,a); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: back ? THREE.BackSide : THREE.FrontSide, toneMapped: false
+  });
+}
+const glowFront = new THREE.Mesh(sphereGeo, glowMaterial(false)); glowFront.scale.setScalar(1.01); planetRoot.add(glowFront);
+const glowBack = new THREE.Mesh(sphereGeo, glowMaterial(true)); glowBack.scale.setScalar(1.12); planetRoot.add(glowBack);
+const airMat = glowMaterial(true); airMat.uniforms.uEdge.value = 0.42;
+const airShell = new THREE.Mesh(sphereGeo, airMat); airShell.scale.setScalar(1 + HS * 3.2); airShell.visible = false; planetRoot.add(airShell);
+const airFront = new THREE.Mesh(sphereGeo, glowMaterial(false)); airFront.scale.setScalar(1 + HS * 3.2); airFront.visible = false; planetRoot.add(airFront);
+
+// Mountain + cannon
+const mountainGrp = new THREE.Group(); scene.add(mountainGrp);
+const mountMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, flatShading: true });
+let mountain = null;
+const cannon = new THREE.Group(); mountainGrp.add(cannon);
+const metal = new THREE.MeshStandardMaterial({ color: 0x3a3f5a, metalness: 0.65, roughness: 0.35 });
+const cBase = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.026, 0.018, 24), metal); cBase.position.y = 0.009; cannon.add(cBase);
+const pivot = new THREE.Group(); pivot.position.y = 0.018; cannon.add(pivot);
+const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0105, 0.072, 20), metal); barrel.rotation.z = -Math.PI / 2; barrel.position.x = 0.034; pivot.add(barrel);
+const muzzleRing = new THREE.Mesh(new THREE.TorusGeometry(0.0085, 0.0022, 8, 24), new THREE.MeshBasicMaterial({ color: 0x42e2ff, toneMapped: false })); muzzleRing.rotation.y = Math.PI / 2; muzzleRing.position.x = 0.069; pivot.add(muzzleRing);
+const hub = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 12), metal); pivot.add(hub);
+function buildMountain() {
+  if (mountain) { mountainGrp.remove(mountain); mountain.geometry.dispose(); }
+  const h = S.h, pts = [new THREE.Vector2(0.0001, -0.09)], N = 30;
+  for (let i = 0; i <= N; i++) { const yy = -0.07 + (h + 0.07) * i / N; pts.push(new THREE.Vector2(Math.max(0.001, mRho(yy)), yy)); }
+  pts.push(new THREE.Vector2(0.0001, h));
+  const geo = new THREE.LatheGeometry(pts, 60).toNonIndexed();
+  const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), p = P();
+  const dark = C(p.rock[0]), light = C(p.rock[1]);
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i); const y = pos.getY(i); let z = pos.getZ(i);
+    const rr = Math.hypot(x, z), t = Math.min(1, Math.max(0, y / h));
+    if (rr > 0.002 && y < h - 1e-4) { const k = 1 + (fbm(x * 28 + 5, y * 28, z * 28, 3) - 0.5) * 0.55 * (1 - t * 0.6); x *= k; z *= k; }
+    pos.setXYZ(i, x, y, z);
+    let c = mix(dark, light, 0.2 + 0.7 * fbm(x * 40 + 2, y * 40, z * 40, 2) + t * 0.15);
+    if (p.snow) c = mix(c, [240, 244, 250], ss(0.6, 0.72, t + (fbm(x * 50, y * 50, z * 50, 2) - 0.5) * 0.25));
+    cols[i * 3] = Math.pow(c[0] / 255, 2.2); cols[i * 3 + 1] = Math.pow(c[1] / 255, 2.2); cols[i * 3 + 2] = Math.pow(c[2] / 255, 2.2);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+  mountain = new THREE.Mesh(geo, mountMat); mountain.position.y = 1; mountainGrp.add(mountain);
+  cannon.position.set(0, 1 + h, 0);
+}
+function aimCannon() { pivot.rotation.z = S.angle * DEG; }
+
+// Ball, flashes, arrows
+const ball = new THREE.Group(); scene.add(ball);
+ball.add(new THREE.Mesh(new THREE.SphereGeometry(0.013, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })));
+const ballGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color: 0x6fe9ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+ballGlow.scale.setScalar(0.14); ball.add(ballGlow); ball.visible = false;
+function makeFlash(color) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0 })); s.visible = false; scene.add(s); return s; }
+const flash = makeFlash(0xfff1d6);
+const bursts = [];
+function arrow(color) {
+  const a = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.2, color, 0.04, 0.025);
+  a.line.material.toneMapped = false; a.cone.material.toneMapped = false; a.line.material.linewidth = 2; a.renderOrder = 5;
+  a.line.material.depthTest = false; a.cone.material.depthTest = false; scene.add(a); return a;
+}
+const arrV = arrow(0x42e2ff), arrG = arrow(0xf466b6);
+
+// Trails
+class Ribbon {
+  constructor(max, width) {
+    this.max = max; this.w = width; this.n = 0; this.px = new Float32Array(max); this.py = new Float32Array(max);
+    this.pos = new Float32Array(max * 6); this.col = new Float32Array(max * 6);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
+    const idx = new Uint32Array((max - 1) * 6);
+    for (let i = 0; i < max - 1; i++) { const a = i * 2; idx[i * 6] = a; idx[i * 6 + 1] = a + 1; idx[i * 6 + 2] = a + 2; idx[i * 6 + 3] = a + 1; idx[i * 6 + 4] = a + 3; idx[i * 6 + 5] = a + 2; }
+    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0); this.geo = g;
+    this.mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 2; scene.add(this.mesh);
+  }
+  vertex(i) {
+    const n = this.n, i0 = Math.max(0, i - 1), i1 = Math.min(n - 1, i + 1);
+    const tx = this.px[i1] - this.px[i0], ty = this.py[i1] - this.py[i0], L = Math.hypot(tx, ty) || 1;
+    const nx = -ty / L * this.w * 0.5, ny = tx / L * this.w * 0.5, o = i * 6, x = this.px[i], y = this.py[i];
+    this.pos[o] = x + nx; this.pos[o + 1] = y + ny; this.pos[o + 2] = 0; this.pos[o + 3] = x - nx; this.pos[o + 4] = y - ny; this.pos[o + 5] = 0;
+  }
+  add(x, y) {
+    if (this.n >= this.max) { const k = Math.floor(this.max * 0.15); this.px.copyWithin(0, k); this.py.copyWithin(0, k); this.n -= k; for (let i = 0; i < this.n; i++) this.vertex(i); }
+    this.px[this.n] = x; this.py[this.n] = y; this.n++;
+    this.vertex(this.n - 1); if (this.n > 1) this.vertex(this.n - 2);
+    this.geo.setDrawRange(0, Math.max(0, (this.n - 1) * 6)); this.geo.attributes.position.needsUpdate = true;
+  }
+  paint(fn) { for (let i = 0; i < this.n; i++) { const c = fn(i, this.n), o = i * 6; this.col[o] = this.col[o + 3] = c[0]; this.col[o + 1] = this.col[o + 4] = c[1]; this.col[o + 2] = this.col[o + 5] = c[2]; } this.geo.attributes.color.needsUpdate = true; }
+  dispose() { scene.remove(this.mesh); this.geo.dispose(); this.mat.dispose(); }
+}
+const TONE_RGB = { fall: [0.96, 0.4, 0.71], orbit: [0.26, 0.89, 1], escape: [0.64, 0.69, 1] };
+const GRAD = [[0.92, 1, 1], [0.26, 0.89, 1], [0.64, 0.69, 1], [0.96, 0.4, 0.71]];
+function gradAt(t) { const s = Math.min(0.999, Math.max(0, t)) * (GRAD.length - 1), i = Math.floor(s), f = s - i, a = GRAD[i], b = GRAD[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+function ghostPaint(r, tone) { const c = TONE_RGB[tone]; r.paint((i, n) => { const k = 0.22 + 0.2 * (i / n); return [c[0] * k, c[1] * k, c[2] * k]; }); }
+
+const ghosts = [];  // { ribbon, marker }
+let F = null;       // live flight { f, ribbon, pred, escale, finished }
+const predLineMat = new THREE.LineDashedMaterial({ color: 0xa2afff, dashSize: 0.045, gapSize: 0.035, transparent: true, opacity: 0.6, toneMapped: false, depthWrite: false });
+let predLine = null, pred = null;
+
+function impactMarker(x, y, tone) {
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color: tone === 'fall' ? 0xf466b6 : 0xa2afff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.9 }));
+  m.position.set(x, y, 0.001); m.scale.setScalar(0.07); scene.add(m); return m;
+}
+function addBurst(x, y) {
+  const s = makeFlash(0xf466b6); s.position.set(x, y, 0.002); s.visible = true; bursts.push({ s, t: 0 });
+}
+
+/* ═══════════════ Camera control ═══════════════ */
+const insets = { l: 0, r: 0, t: 0, b: 0 };
+let W = 1, H = 1;
+function fitR() { let r = Math.max(1.85, 1 + S.h + 0.78); if (P().rings) r = Math.max(r, 2.4); return r; }
+function distFor(viewR) {
+  const sw = Math.max(120, W - insets.l - insets.r), sh = Math.max(120, H - insets.t - insets.b);
+  return viewR * (H / 2) / (Math.min(sw, sh) / 2 * 0.94) / Math.tan(camera.fov * DEG / 2);
+}
+function targetDist() { return distFor(S.viewR) / S.zoom; }
+function applyView() {
+  const dx = (insets.l - insets.r) / 2, dy = (insets.t - insets.b) / 2;
+  camera.aspect = W / H; camera.setViewOffset(W, H, -dx, -dy, W, H); camera.updateProjectionMatrix();
+}
+function zoomBy(k) { S.zoom = Math.min(8, Math.max(0.12, S.zoom * k)); }
+function fit() { S.zoom = 1; S.viewR = fitR(); }
+const pointers = new Map(); let pinch0 = 0, zoom0 = 1;
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.classList.add('dragging'); if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = S.zoom; } });
+canvas.addEventListener('pointermove', (e) => {
+  const p = pointers.get(e.pointerId); if (!p) return;
+  if (pointers.size === 1) { S.yaw -= (e.clientX - p.x) * 0.005; S.pitch += (e.clientY - p.y) * 0.005; S.yaw = Math.max(-1.25, Math.min(1.25, S.yaw)); S.pitch = Math.max(-1.25, Math.min(1.25, S.pitch)); }
+  p.x = e.clientX; p.y = e.clientY;
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0) S.zoom = Math.min(8, Math.max(0.12, zoom0 * d / pinch0)); }
+});
+function endPointer(e) { pointers.delete(e.pointerId); if (!pointers.size) canvas.classList.remove('dragging'); }
+canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
+
+/* ═══════════════ UI wiring ═══════════════ */
+const ui = {
+  speed: $('#speed'), speedOut: $('#speedOut'), angle: $('#angle'), angleOut: $('#angleOut'), height: $('#height'), heightOut: $('#heightOut'),
+  warp: $('#warp'), warpOut: $('#warpOut'), badge: $('#badge'), badgeText: $('#badgeText'), status: $('#status'),
+  tickOrbit: $('#tickOrbit'), tickEscape: $('#tickEscape'), tickOrbitV: $('#tickOrbitV'), tickEscapeV: $('#tickEscapeV'),
+  tDrag: $('#tDrag'), tDragLbl: $('#tDragLbl'), tArrows: $('#tArrows'), tPredict: $('#tPredict'), tGhosts: $('#tGhosts'), tFollow: $('#tFollow'),
+  sheet: $('#sheet'), data: $('#data'), planets: $('#planets'), pfacts: $('#pfacts'), pfact: $('#pfact'), pillBall: $('#pillBall'), pillName: $('#pillName'),
+  tagV: $('#tagV'), tagG: $('#tagG')
+};
+PLANETS.forEach((p) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('role', 'option'); b.dataset.id = p.id;
+  b.innerHTML = '<span class="chip__ball' + (p.rings ? ' ringed' : '') + '" style="background:' + p.chip + '"></span><span class="chip__name">' + p.name + '</span>';
+  b.addEventListener('click', () => { selectPlanet(p.id, true); fire(); });
+  ui.planets.appendChild(b);
+});
+
+function setStatus(t) { ui.status.textContent = t; }
+function setWarpFromSlider() { S.rate = 0.25 * Math.pow(16, ui.warp.value / 100); ui.warpOut.textContent = '×' + nf0.format(S.rate * Tunit()); }
+
+function updateSpeedUI() {
+  const r = r0(), vc = vCircAt(r), ve = vEscAt(r), max = vEscAt(1) * 1.4;
+  ui.speed.max = Math.round(max);
+  if (S.speed > max) S.speed = max;
+  ui.speed.value = Math.round(S.speed);
+  ui.speedOut.innerHTML = fmtKmS(S.speed) + ' <small>km/s</small>';
+  const pc = vc / max * 100, pe = ve / max * 100;
+  ui.speed.style.setProperty('--track', 'linear-gradient(90deg, rgba(244,102,182,.55) 0%, rgba(244,102,182,.8) ' + pc + '%, rgba(66,226,255,.9) ' + pc + '%, rgba(66,226,255,.75) ' + pe + '%, rgba(162,175,255,.9) ' + pe + '%, rgba(162,175,255,.55) 100%)');
+  ui.tickOrbit.style.left = pc + '%'; ui.tickEscape.style.left = pe + '%';
+  ui.tickOrbitV.textContent = fmtKmS(vc); ui.tickEscapeV.textContent = fmtKmS(ve);
+  ui.speed.setAttribute('aria-valuetext', fmtKmS(S.speed) + ' kilometres per second');
+}
+function updateHeightUI() { ui.heightOut.innerHTML = kmh(S.h) + ' km <small>' + Math.round(S.h * 100) + '% of radius</small>'; }
+function updateAngleUI() { ui.angleOut.textContent = (S.angle > 0 ? '+' : '') + S.angle + '°'; }
+function syncInputs() {
+  ui.angle.value = S.angle; ui.height.value = S.h; ui.tDrag.checked = S.drag; ui.tArrows.checked = S.arrows; ui.tPredict.checked = S.predict; ui.tGhosts.checked = S.ghosts; ui.tFollow.checked = S.follow;
+  updateSpeedUI(); updateHeightUI(); updateAngleUI(); setWarpFromSlider();
+}
+
+let predictDirty = true, mountainDirty = false;
+function paramsChanged() { predictDirty = true; S.live = false; }
+ui.speed.addEventListener('input', () => { S.speed = +ui.speed.value; updateSpeedUI(); paramsChanged(); });
+ui.angle.addEventListener('input', () => { S.angle = +ui.angle.value; updateAngleUI(); aimCannon(); updateSpeedUI(); paramsChanged(); });
+ui.height.addEventListener('input', () => { const wasFit = S.zoom === 1; S.h = +ui.height.value; updateHeightUI(); updateSpeedUI(); mountainDirty = true; paramsChanged(); if (wasFit) S.viewR = Math.max(fitR(), F && !F.f.done ? S.viewR : 0); });
+ui.warp.addEventListener('input', setWarpFromSlider);
+ui.tDrag.addEventListener('change', () => { S.drag = ui.tDrag.checked; airShell.visible = airFront.visible = S.drag && P().kd > 0; paramsChanged(); });
+ui.tArrows.addEventListener('change', () => { S.arrows = ui.tArrows.checked; });
+ui.tPredict.addEventListener('change', () => { S.predict = ui.tPredict.checked; });
+ui.tGhosts.addEventListener('change', () => { S.ghosts = ui.tGhosts.checked; if (!S.ghosts) clearGhosts(); });
+ui.tFollow.addEventListener('change', () => { S.follow = ui.tFollow.checked; });
+ui.tickOrbit.addEventListener('click', () => { S.speed = vCircAt(r0()); updateSpeedUI(); paramsChanged(); });
+ui.tickEscape.addEventListener('click', () => { S.speed = vEscAt(r0()) * 1.003; updateSpeedUI(); paramsChanged(); });
+$('#fire').addEventListener('click', () => fire());
+$('#pause').addEventListener('click', () => setPaused(!S.paused));
+$('#clear').addEventListener('click', () => { clearGhosts(); endFlight(false); ball.visible = false; S.live = false; setStatus('Cleared. Press Fire to launch again.'); });
+function setPaused(p) {
+  S.paused = p; $('#pause').setAttribute('aria-pressed', String(p));
+  $('#pauseIcon').setAttribute('d', p ? 'M7 5l12 7-12 7z' : 'M9 5v14M15 5v14'); $('#pauseLbl').textContent = p ? 'Play' : 'Pause';
+}
+document.addEventListener('keydown', (e) => {
+  const t = e.target; if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) { if (!(t.tagName === 'INPUT' && t.type === 'range' && e.key === ' ')) return; }
+  if (e.key === ' ') { e.preventDefault(); fire(); } else if (e.key === 'p' || e.key === 'P') setPaused(!S.paused);
+});
+
+// Mobile sheet
+const mq = matchMedia('(max-width: 900px)');
+function placeData() { if (mq.matches) { if (ui.data.parentNode !== ui.sheet) ui.sheet.appendChild(ui.data); } else if (ui.data.parentNode !== stage) stage.insertBefore(ui.data, $('#loading')); measure(); }
+mq.addEventListener ? mq.addEventListener('change', placeData) : mq.addListener(placeData);
+function setTab(tab) { ui.sheet.dataset.tab = tab; $('#tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab))); }
+function setExpanded(on) { ui.sheet.classList.toggle('expanded', on); $('#sheetToggle').setAttribute('aria-expanded', String(on)); }
+$('#sheetToggle').addEventListener('click', () => setExpanded(!ui.sheet.classList.contains('expanded')));
+$('#planetPill').addEventListener('click', () => { setExpanded(true); setTab('launch'); if (S.mode === 'tour') modeSeg.select('explore'); });
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
+$('#tourPeek').addEventListener('click', () => { setExpanded(true); setTab('data'); });
+
+/* ═══════════════ Planet selection ═══════════════ */
+function selectPlanet(id, keepRatio) {
+  const ratio = S.speed / vCircAt(r0());
+  S.planet = byId[id]; const p = S.planet;
+  surfMat.map = texFor(id); surfMat.needsUpdate = true;
+  if (id === 'earth') { if (!cloudTex) { cloudTex = new THREE.CanvasTexture(paintClouds()); cloudTex.encoding = THREE.sRGBEncoding; } cloudMat.map = cloudTex; cloudMat.needsUpdate = true; clouds.visible = true; } else clouds.visible = false;
+  if (rings) { tilt.remove(rings); rings.geometry.dispose(); rings = null; }
+  if (p.rings) {
+    const g = new THREE.RingGeometry(1.24, 2.27, 160, 1), pa = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < pa.count; i++) uv.setXY(i, (Math.hypot(pa.getX(i), pa.getY(i)) - 1.24) / 1.03, 0.5);
+    const t = new THREE.CanvasTexture(paintRing()); t.encoding = THREE.sRGBEncoding;
+    rings = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: 1 })); rings.rotation.x = -Math.PI / 2; tilt.add(rings);
+  }
+  [glowFront, glowBack].forEach((m) => { m.material.uniforms.uColor.value.setHex(p.glow); m.material.uniforms.uInt.value = p.glowI; });
+  airMat.uniforms.uColor.value.setHex(p.glow); airMat.uniforms.uInt.value = 0.55; airFront.material.uniforms.uColor.value.setHex(p.glow); airFront.material.uniforms.uInt.value = 0.6;
+  const hasAir = p.kd > 0; ui.tDrag.disabled = !hasAir; if (!hasAir) { ui.tDrag.checked = false; }
+  S.drag = hasAir && ui.tDrag.checked; airShell.visible = airFront.visible = S.drag;
+  ui.tDragLbl.textContent = hasAir ? 'Air drag' : 'Air drag (no air)';
+  clearGhosts(); endFlight(false); ball.visible = false;
+  buildMountain();
+  if (keepRatio) S.speed = ratio * vCircAt(r0());
+  ui.planets.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === id)));
+  ui.pillBall.style.background = p.chip; ui.pillBall.classList.toggle('ringed', !!p.rings); ui.pillName.textContent = p.name;
+  const g0 = p.GM / (p.R * p.R);
+  ui.pfacts.innerHTML = 'Surface gravity <b>' + g0.toFixed(2) + ' m/s²</b><br>Orbit at the surface <b>' + fmtKmS(vCircAt(1)) + ' km/s</b> · Escape <b>' + fmtKmS(vEscAt(1)) + ' km/s</b>';
+  ui.pfact.textContent = p.fact;
+  syncInputs(); fit(); paramsChanged();
+}
+
+/* ═══════════════ Flights ═══════════════ */
+function ribbonWidth() { return Math.max(0.006, 0.0026 * S.camDist); }
+function endFlight(keepAsGhost) {
+  if (!F) return;
+  if (keepAsGhost && S.ghosts && F.ribbon.n > 1) {
+    ghostPaint(F.ribbon, F.pred.tone);
+    ghosts.push({ ribbon: F.ribbon, marker: F.marker || null });
+    while (ghosts.length > 10) { const g = ghosts.shift(); g.ribbon.dispose(); if (g.marker) scene.remove(g.marker); }
+  } else { F.ribbon.dispose(); if (F.marker) scene.remove(F.marker); }
+  F = null;
+}
+function clearGhosts() { ghosts.forEach((g) => { g.ribbon.dispose(); if (g.marker) scene.remove(g.marker); }); ghosts.length = 0; }
+function fire() {
+  if (mountainDirty) { buildMountain(); mountainDirty = false; }
+  if (predictDirty) runPredict();
+  endFlight(true); setPaused(false);
+  const f = makeFlight(S.drag);
+  const ribbon = new Ribbon(9000, ribbonWidth()); ribbon.add(f.x, f.y);
+  const L = launchState(), v2 = (S.speed) ** 2, pe = P().GM / (L.r * P().R);
+  F = { f, ribbon, pred, lx: f.x, ly: f.y, escale: Math.max(pe, v2 / 2) * 1.12, marker: null, msgRev: 0 };
+  S.live = true;
+  const el = pred.el;
+  S.viewR = fitR();
+  if (el.bound && pred.tone === 'orbit' && el.ra < 9) S.viewR = Math.max(S.viewR, el.ra * 1.12);
+  ball.visible = true; ball.position.set(f.x, f.y, 0);
+  flash.position.set(f.x, f.y, 0.003); flash.visible = true; flash.userData.t = 0;
+  setStatus('In flight at ' + fmtKmS(S.speed) + ' km/s.');
+}
+function finishFlight() {
+  const f = F.f, Tu = Tunit();
+  if (f.done === 'ground' || f.done === 'mountain') {
+    F.marker = impactMarker(f.x, f.y, 'fall'); addBurst(f.x, f.y);
+    const range = Math.abs(f.theta) * P().R / 1000;
+    if (f.revs >= 1) setStatus('The air slowed it down. After ' + f.revs + (f.revs === 1 ? ' orbit' : ' orbits') + ' it came down, ' + fmtTime(f.t * Tu) + ' after launch.');
+    else if (f.done === 'mountain') setStatus('Hit the mountainside after ' + fmtTime(f.t * Tu) + '. Not enough sideways speed to clear the slope.');
+    else setStatus('Landed ' + nf0.format(range) + ' km around the planet after ' + fmtTime(f.t * Tu) + '.');
+  } else if (f.done === 'escape') { setStatus('Escaped. It is ' + nf0.format(ESC_R) + ' planet radii out and will never come back.'); ball.visible = false; }
+}
+function advanceFlight(dtReal) {
+  if (!F || F.f.done || S.paused) return;
+  const f = F.f; let remain = dtReal * S.rate, guard = 0;
+  while (remain > 1e-9 && !f.done && guard++ < 6000) {
+    const r0_ = Math.hypot(f.x, f.y), dt = Math.min(dtFor(r0_), remain); const r = tick(f, dt); remain -= dt;
+    const minD = 0.006 * Math.max(1, r / 2);
+    if (Math.hypot(f.x - F.lx, f.y - F.ly) > minD || f.done) {
+      const bound = !(F.pred.tone === 'escape');
+      if (!(f.revs >= 1 && !f.drag && bound)) F.ribbon.add(f.x, f.y);    // a closed orbit repeats itself: stop drawing after one lap
+      F.lx = f.x; F.ly = f.y;
+    }
+  }
+  if (f.revs > F.msgRev && !f.done) {
+    F.msgRev = f.revs;
+    if (f.revs === 1) setStatus(f.drag ? 'One lap done, but the air is stealing speed. Watch the orbit shrink.' : 'One full orbit in ' + fmtTime(f.period * Tunit()) + '. It keeps falling and keeps missing the ground.');
+    else if (f.drag) setStatus('Lap ' + f.revs + '. The orbit is shrinking.');
+  }
+  if (f.done) finishFlight();
+}
+
+/* ═══════════════ Prediction ═══════════════ */
+function runPredict() {
+  predictDirty = false; pred = predict();
+  if (predLine) { scene.remove(predLine); predLine.geometry.dispose(); }
+  const g = new THREE.BufferGeometry().setFromPoints(pred.pts.map((p) => new THREE.Vector3(p[0], p[1], 0)));
+  predLine = new THREE.Line(g, predLineMat); predLine.computeLineDistances(); predLine.renderOrder = 1; scene.add(predLine);
+  ui.badge.dataset.tone = pred.tone; ui.badgeText.textContent = pred.kind;
+}
+
+/* ═══════════════ Readouts ═══════════════ */
+const out = { tSpeed: $('#tSpeed'), tAlt: $('#tAlt'), tRange: $('#tRange'), tTime: $('#tTime'), tPeriod: $('#tPeriod'), tLowHigh: $('#tLowHigh'),
+  ebPE: $('#ebPE'), ebKE: $('#ebKE'), ebTot: $('#ebTot'), eKE: $('#eKE'), ePE: $('#ePE'), eTot: $('#eTot'), eVerdict: $('#eVerdict'),
+  cFall: $('#cFall'), cCurve: $('#cCurve'), cbFall: $('#cbFall'), cbCurve: $('#cbCurve'), cVerdict: $('#cVerdict') };
+function readouts() {
+  const p = P(), vs = vcs(), Tu = Tunit();
+  let x, y, vx, vy, t = 0, theta = 0, period = null, escale, src;
+  if (S.live && F) { const f = F.f; x = f.x; y = f.y; vx = f.vx; vy = f.vy; t = f.t; theta = f.theta; period = f.period; escale = F.escale; src = F.pred; }
+  else { const L = launchState(); x = L.x; y = L.y; vx = L.vx; vy = L.vy; escale = Math.max(p.GM / (L.r * p.R), S.speed ** 2 / 2) * 1.12; src = pred; }
+  const r = Math.hypot(x, y), v = Math.hypot(vx, vy) * vs;
+  out.tSpeed.innerHTML = fmtKmS(v) + ' <small>km/s</small>';
+  out.tAlt.innerHTML = nf0.format(Math.max(0, (r - 1) * p.R / 1000)) + ' <small>km</small>';
+  out.tRange.innerHTML = nf0.format(Math.abs(theta) * p.R / 1000) + ' <small>km · ' + Math.round(Math.abs(theta) / DEG) + '°</small>';
+  out.tTime.textContent = t > 0 ? fmtTime(t * Tu) : '—';
+  let per = period ? fmtTime(period * Tu) : null;
+  if (!per && src && src.el.bound && src.tone === 'orbit') per = '≈ ' + fmtTime(2 * Math.PI * Math.pow(src.el.a, 1.5) * Tu);
+  out.tPeriod.textContent = per || '—';
+  if (src) {
+    if (src.tone === 'escape') out.tLowHigh.textContent = 'No high point';
+    else if (src.tone === 'orbit' && src.el.bound) out.tLowHigh.innerHTML = kmh(src.el.rp - 1) + ' / ' + kmh(src.el.ra - 1) + ' <small>km</small>';
+    else out.tLowHigh.innerHTML = '0 / ' + kmh(src.f.maxR - 1) + ' <small>km</small>';
+  }
+  // Energy per kilogram
+  const KE = 0.5 * v * v, PE = -p.GM / (r * p.R), TOT = KE + PE, sc = escale || 1;
+  out.ebKE.style.width = Math.min(50, KE / sc * 50) + '%'; out.ebPE.style.width = Math.min(50, -PE / sc * 50) + '%';
+  out.ebTot.style.left = Math.max(0, Math.min(100, 50 + TOT / sc * 50)) + '%';
+  out.eKE.textContent = fmtMJ(KE); out.ePE.textContent = fmtMJ(PE); out.eTot.textContent = fmtMJ(TOT) + ' MJ';
+  out.eVerdict.innerHTML = TOT < 0 ? '<b>Total below zero.</b> Gravity has the upper hand, so the ball must come back down or keep circling.' : '<b>Total above zero.</b> The ball has enough energy of motion to climb out of the planet’s pull for good.';
+  // Fall vs curve in one second
+  const rm = r * p.R, g = p.GM / (rm * rm), fall = 0.5 * g, vt = Math.abs(x * vy - y * vx) / r * vs, curve = vt * vt / (2 * rm), m = Math.max(fall, curve, 1e-9);
+  out.cFall.textContent = fmtM(fall); out.cCurve.textContent = fmtM(curve);
+  out.cbFall.style.width = (fall / m * 100) + '%'; out.cbCurve.style.width = (curve / m * 100) + '%';
+  const ratio = curve / fall;
+  out.cVerdict.innerHTML = 'Moving sideways at <b>' + fmtKmS(vt) + ' km/s</b>, ' + (ratio < 0.97 ? 'the ball drops faster than the ground falls away below it, so it is heading down.' : ratio <= 1.03 ? 'the ground curves away exactly as fast as the ball falls. It keeps falling and never gets closer. That is a circular orbit.' : 'the ground curves away faster than the ball falls, so it climbs away from the surface.');
+}
+
+/* ═══════════════ Guided tour ═══════════════ */
+const ctx = () => ({ vc: fmtKmS(vCircAt(r0())), ve: fmtKmS(vEscAt(r0())), fall: (0.5 * P().GM / (r0() * P().R) ** 2).toFixed(1) });
+const TOUR = [
+  { title: 'A slow shot falls short', set: { planet: 'earth', v: 2700, clear: true },
+    text: () => 'Gravity starts pulling the ball toward the centre of the planet the moment it leaves the barrel. At 2.7 km/s it only just gets past the foot of the mountain before it lands.' },
+  { title: 'Faster goes farther', set: { v: 5200 },
+    text: () => 'Same pull of gravity, more sideways speed. The ball falls just as fast as before, but it covers far more ground before it lands.' },
+  { title: 'The ground curves away', set: { rc: 0.95 }, highlight: 'curvePanel',
+    text: (c) => 'Look at “In one second”. Each second the ball falls about ' + c.fall + ' m. At this speed the round planet also curves away below it by nearly that much, so the ball sails a quarter of the way around.' },
+  { title: 'Falling forever', set: { rc: 1 }, highlight: 'curvePanel',
+    text: (c) => 'At ' + c.vc + ' km/s the ground curves away exactly as fast as the ball falls. It keeps falling and keeps missing. That is an orbit. The Space Station does this at about 7.7 km/s.' },
+  { title: 'Stretched orbits', set: { rc: 1.2 }, highlight: 'energyPanel',
+    text: () => 'A little faster and the ball climbs on the far side, slows near the top, then falls back to where it started. The orbit becomes an ellipse. Watch speed turn into height and back on the energy bar.' },
+  { title: 'Escape', set: { re: 1.06 }, highlight: 'energyPanel',
+    text: (c) => 'Faster still and the ball carries more energy of motion than gravity can ever take back. Total energy goes above zero and it leaves for good. From this height that takes ' + c.ve + ' km/s.' },
+  { title: 'Air gets in the way', set: { h: 0.05, drag: true, rc: 1, clear: true },
+    text: () => 'Air drag is on and the peak is low. Each pass through the upper air steals a little speed, the orbit shrinks, and the ball comes down. This is why satellites fly above most of the air.' },
+  { title: 'Other worlds', set: { planet: 'moon', rc: 1, drag: false, h: 0.08 },
+    text: (c) => 'Orbit speed depends on a world’s mass and size. On the Moon it is only ' + c.vc + ' km/s. On Jupiter it is about 40 km/s. Switch to Explore and try every world.' }
+];
+let tourStep = 0, tourTimer = 0;
+const dotsEl = $('#tourDots'); TOUR.forEach(() => dotsEl.appendChild(document.createElement('i')));
+function clearHighlights() { document.querySelectorAll('.block.is-highlight').forEach((b) => b.classList.remove('is-highlight')); }
+function applyStep(i) {
+  tourStep = Math.max(0, Math.min(TOUR.length - 1, i)); const s = TOUR[tourStep], set = s.set;
+  if (set.planet && set.planet !== P().id) selectPlanet(set.planet, false);
+  else if (set.clear) { clearGhosts(); endFlight(false); }
+  S.angle = 0; aimCannon();
+  const h = set.h != null ? set.h : (set.planet ? 0.08 : S.h);
+  if (h !== S.h) { S.h = h; buildMountain(); }
+  if (set.drag != null) { S.drag = set.drag && P().kd > 0; ui.tDrag.checked = S.drag; airShell.visible = airFront.visible = S.drag; }
+  if (set.v != null) S.speed = set.v; else if (set.rc != null) S.speed = set.rc * vCircAt(r0()); else if (set.re != null) S.speed = set.re * vEscAt(r0());
+  syncInputs(); paramsChanged(); runPredict(); fit();
+  $('#tourCount').textContent = 'Step ' + (tourStep + 1) + ' of ' + TOUR.length;
+  $('#tourTitle').textContent = s.title; $('#tourText').textContent = s.text(ctx());
+  [...dotsEl.children].forEach((d, k) => { d.className = k === tourStep ? 'on' : k < tourStep ? 'done' : ''; });
+  $('#tourBack').disabled = tourStep === 0;
+  $('#tourNext').textContent = tourStep === TOUR.length - 1 ? 'Explore' : 'Next';
+  $('#tourPeek').hidden = !s.highlight;
+  clearHighlights(); if (s.highlight) document.getElementById(s.highlight).classList.add('is-highlight');
+  clearTimeout(tourTimer); tourTimer = setTimeout(() => fire(), 450);
+}
+$('#tourBack').addEventListener('click', () => applyStep(tourStep - 1));
+$('#tourNext').addEventListener('click', () => { if (tourStep === TOUR.length - 1) modeSeg.select('explore'); else applyStep(tourStep + 1); });
+$('#tourReplay').addEventListener('click', () => fire());
+function setMode(v) {
+  S.mode = v; stage.classList.toggle('mode-tour', v === 'tour'); $('#tour').hidden = v !== 'tour';
+  if (v === 'tour') { setTab('data'); applyStep(0); }
+  else { clearTimeout(tourTimer); clearHighlights(); }
+  measure();
+}
+
+/* ═══════════════ Reset / opening scene ═══════════════ */
+function seedGhost(ratio) {
+  S.speed = ratio * vCircAt(r0()); paramsChanged(); runPredict();
+  const r = new Ribbon(Math.max(4, pred.pts.length + 2), ribbonWidth() * 0.8);
+  pred.pts.forEach((p) => r.add(p[0], p[1])); ghostPaint(r, pred.tone);
+  const last = pred.pts[pred.pts.length - 1];
+  ghosts.push({ ribbon: r, marker: pred.tone === 'fall' ? impactMarker(last[0], last[1], 'fall') : null });
+}
+function opening() {
+  S.yaw = DEFAULTS_VIEW.yaw; S.pitch = DEFAULTS_VIEW.pitch;
+  S.h = DEFAULTS.h; S.angle = DEFAULTS.angle; ui.warp.value = DEFAULTS.warp;
+  ui.tDrag.checked = DEFAULTS.drag; S.drag = false; S.arrows = DEFAULTS.arrows; S.predict = DEFAULTS.predict; S.ghosts = DEFAULTS.ghosts; S.follow = DEFAULTS.follow;
+  aimCannon(); selectPlanet(DEFAULTS.planet, false);
+  measure(); S.camDist = targetDist();
+  [0.4, 0.66, 0.88].forEach(seedGhost);
+  S.speed = vCircAt(r0()); syncInputs(); paramsChanged(); runPredict();
+  fire();
+}
+const DEFAULTS_VIEW = { yaw: 0, pitch: 0 };   // face-on to the orbit plane, so paths keep their true shape
+function reset() { if (S.mode === 'tour') { applyStep(0); return; } setExpanded(false); opening(); }
+
+/* ═══════════════ Theme wiring ═══════════════ */
+const modeSeg = Zwosmos.segmented(document.getElementById('mode'), { value: 'explore', onChange: setMode });
+Zwosmos.controls(stage, { zoom: { onIn: () => zoomBy(1.25), onOut: () => zoomBy(1 / 1.25), onFit: fit }, onReset: reset });
+
+/* ═══════════════ Layout measurement ═══════════════ */
+function measure() {
+  const sr = stage.getBoundingClientRect(); W = Math.max(1, sr.width); H = Math.max(1, sr.height);
+  renderer.setSize(W, H, false);
+  if (mq.matches) {
+    const hr = $('#hero').getBoundingClientRect(), sh = ui.sheet.getBoundingClientRect();
+    insets.l = 0; insets.r = 0; insets.t = hr.bottom - sr.top + 6; insets.b = sr.bottom - sh.top + 6;
+  } else {
+    const sh = ui.sheet.getBoundingClientRect(), dr = ui.data.getBoundingClientRect();
+    insets.l = sh.right - sr.left + 8; insets.r = sr.right - dr.left + 8; insets.t = 0; insets.b = 0;
+  }
+  applyView();
+}
+new ResizeObserver(measure).observe(stage);
+new ResizeObserver(measure).observe(ui.sheet);
+
+/* ═══════════════ Frame loop ═══════════════ */
+const tmpV = new THREE.Vector3(), sunView = new THREE.Vector3();
+let last = performance.now(), clock = 0, uiTimer = 0;
+function placeTag(el, v) {
+  tmpV.copy(v).project(camera);
+  if (tmpV.z > 1) { el.hidden = true; return; }
+  el.hidden = false; el.style.transform = 'translate(' + ((tmpV.x * 0.5 + 0.5) * W + 8).toFixed(1) + 'px,' + ((-tmpV.y * 0.5 + 0.5) * H - 10).toFixed(1) + 'px)';
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+  if (mountainDirty) { buildMountain(); mountainDirty = false; }
+  if (predictDirty) runPredict();
+  advanceFlight(dt);
+
+  // camera
+  if (F && S.follow && !F.f.done) { const r = Math.hypot(F.f.x, F.f.y) * 1.12; if (r > S.viewR) S.viewR = Math.min(46, r); }
+  const td = targetDist(); S.camDist += (td - S.camDist) * (1 - Math.exp(-dt * 5));
+  const d = S.camDist;
+  camera.position.set(d * Math.sin(S.yaw) * Math.cos(S.pitch), d * Math.sin(S.pitch), d * Math.cos(S.yaw) * Math.cos(S.pitch));
+  camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+  sky.position.copy(camera.position);
+  sunView.copy(SUN_DIR).transformDirection(camera.matrixWorldInverse);
+  [glowFront, glowBack, airShell, airFront].forEach((m) => m.material.uniforms.uSun.value.copy(sunView));
+
+  // ambience
+  if (!reduceMotion) {
+    sky.userData.stars.uniforms.uTime.value = clock;
+    nebula.forEach((s) => { const k = 0.5 + 0.5 * Math.sin(clock * s.userData.speed + s.userData.phase); s.material.color.copy(TEAL).lerp(PLUM, k); });
+    clouds.rotation.y += dt * 0.012;
+  } else nebula.forEach((s) => { s.material.color.copy(TEAL).lerp(PLUM, 0.5 + 0.5 * Math.sin(s.userData.phase)); });
+
+  // ball + trail colouring
+  const sc = Math.max(1, d / 7);
+  ball.scale.setScalar(sc);
+  if (F) {
+    ball.position.set(F.f.x, F.f.y, 0);
+    const n = F.ribbon.n, fade = 1400;
+    F.ribbon.paint((i) => { const age = (n - 1 - i) / fade, c = gradAt(Math.min(1, age)), b = 1 - 0.62 * Math.min(1, age); return [c[0] * b, c[1] * b, c[2] * b]; });
+    ballGlow.material.opacity = F.f.done ? 0.35 : 0.85 + 0.15 * Math.sin(clock * 12);
+  }
+  if (flash.visible) { flash.userData.t += dt; const k = flash.userData.t / 0.35; flash.material.opacity = Math.max(0, 1 - k); flash.scale.setScalar((0.08 + 0.3 * k) * sc); if (k >= 1) flash.visible = false; }
+  for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i]; b.t += dt; const k = b.t / 0.9; b.s.material.opacity = Math.max(0, 0.9 * (1 - k)); b.s.scale.setScalar((0.05 + 0.4 * k) * sc); if (k >= 1) { scene.remove(b.s); b.s.material.dispose(); bursts.splice(i, 1); } }
+
+  // prediction line
+  if (predLine) predLine.visible = S.predict;
+
+  // force arrows
+  let ax, ay, avx, avy, show = S.arrows;
+  if (F && S.live && !F.f.done) { ax = F.f.x; ay = F.f.y; avx = F.f.vx; avy = F.f.vy; }
+  else if (!F || !S.live) { const L = launchState(); ax = L.x; ay = L.y; avx = L.vx; avy = L.vy; }
+  else show = false;
+  arrV.visible = arrG.visible = !!show;
+  if (show) {
+    const r = Math.hypot(ax, ay), u = Math.hypot(avx, avy), hl = 0.035 * sc, hw = 0.022 * sc;
+    tmpV.set(ax, ay, 0); arrV.position.copy(tmpV); arrG.position.copy(tmpV);
+    const lv = Math.max(0.0001, 0.3 * u * sc), lg = 0.3 * sc / (r * r);
+    if (u > 1e-4) { arrV.setDirection(tmpV.set(avx / u, avy / u, 0)); arrV.setLength(lv + hl, hl, hw); } else arrV.visible = false;
+    arrG.setDirection(tmpV.set(-ax / r, -ay / r, 0)); arrG.setLength(lg + hl, hl, hw);
+    if (arrV.visible) placeTag(ui.tagV, tmpV.set(ax + avx / (u || 1) * (lv + hl), ay + avy / (u || 1) * (lv + hl), 0)); else ui.tagV.hidden = true;
+    placeTag(ui.tagG, tmpV.set(ax - ax / r * (lg + hl), ay - ay / r * (lg + hl), 0));
+  } else { ui.tagV.hidden = true; ui.tagG.hidden = true; }
+
+  renderer.render(scene, camera);
+  uiTimer += dt; if (uiTimer > 0.1) { uiTimer = 0; readouts(); }
+  requestAnimationFrame(frame);
+}
+
+/* ═══════════════ Boot ═══════════════ */
+placeData();
+requestAnimationFrame(() => {
+  setTimeout(() => {
+    opening();
+    $('#loading').classList.add('gone');
+    setTimeout(() => $('#loading').remove(), 600);
+    last = performance.now(); requestAnimationFrame(frame);
+  }, 30);
+});
+})();
+</script>
+
+</body></html>

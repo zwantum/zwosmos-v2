@@ -1,0 +1,2417 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Fabric of Spacetime</title>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   ZWOSMOS SIMULATION UI · v3 — ONE FILE
+   Theme + behaviour for every Zwosmos simulation: Noto Sans fonts, tokens,
+   frosted-glass header / drawers / panel / view bar / toast, and the
+   7-button tool row. No other files, no dependencies.
+   (Inlined copy of ZwosmosUI.js v3 — see the project doc for usage notes.)
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+
+  const CSS = `
+/* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --space-950: #08071a; --space-900: #0e0d23; --space-850: #181028;
+  --ink: #eef0f8; --ink-soft: #cdd2e0; --muted: #999abc; --on-accent: #12102a;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --accent-cyan: #42e2ff; --accent-lavender: #a2afff; --accent-pink: #f466b6;
+  --highlight-teal: #1d445b; --highlight-plum: #4b2144;
+  --warn: #ffb35c;
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+  --frost: linear-gradient(160deg, rgba(60, 56, 120, 0.20) 0%, rgba(14, 13, 35, 0.26) 60%, rgba(30, 14, 44, 0.30) 100%);
+  --frost-blur: blur(9px) saturate(160%);
+  --frost-edge: rgba(255, 255, 255, 0.18);
+  --frost-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.30);
+  --frost-fill: rgba(20, 16, 44, 0.32);
+  --frost-solid: rgba(14, 13, 35, 0.82);
+  --zw-scrim: linear-gradient(180deg, rgba(8,7,26,.78) 0%, rgba(8,7,26,.45) 60%, rgba(8,7,26,0) 100%);
+  --zw-stage-bg: transparent;
+  --panel-w: 344px;
+  --tool-w: 46px;
+  --tool-h: 46px;
+  color-scheme: dark;
+}
+
+/* ── 2. Page + full-bleed stage (no background of its own) ─────────────── */
+html, body { height: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.zw-app { position: relative; height: 100%; overflow: hidden; background: var(--zw-stage-bg); --head-h: 96px; --pane: calc(var(--panel-w) + 24px); --gap: 12px; }
+.zw-app:fullscreen { width: 100%; height: 100%; }
+.zw-app.panel-off { --pane: 0px; }
+.zw-stage { position: absolute; inset: 0; overflow: hidden; background: var(--zw-stage-bg); touch-action: none; }
+.zw-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.zw-app.zw-fill { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; z-index: 2147483000 !important; margin: 0 !important; border-radius: 0 !important; }
+html.zw-fill-lock, html.zw-fill-lock body { overflow: hidden !important; }
+
+/* ── 3. Floating header (fades into the scene) ─────────────────────────── */
+.zw-header { position: absolute; z-index: 9; top: 0; left: 0; right: 0; box-sizing: border-box; padding: 12px 340px 22px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; background: var(--zw-scrim); transition: opacity .25s var(--zw-ease); }
+.zw-brand { order: -1; font: 700 10.5px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.zw-brand b { color: var(--accent-lavender); font-weight: 700; }
+.zw-title { margin: 0; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; text-wrap: balance; }
+.zw-intro { margin: 2px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+/* ── 4. Glass surface (shared by every floating card) ──────────────────── */
+.zw-glass { background: var(--frost); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); text-shadow: 0 1px 2px rgba(8,7,26,.55); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .zw-glass { background: var(--frost-solid); } }
+
+/* ── 5. Tool row: 7 icon buttons — horizontal or vertical, any corner ──── */
+.zw-toolbar { position: absolute; z-index: 12; display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 5px; border-radius: 14px; box-sizing: border-box; }
+.zw-app[data-tools-pos="top-right"]    .zw-toolbar { top: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="top-left"]     .zw-toolbar { top: var(--gap); left: var(--gap); }
+.zw-app[data-tools-pos="bottom-right"] .zw-toolbar { bottom: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="bottom-left"]  .zw-toolbar { bottom: var(--gap); left: var(--gap); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar { flex-direction: column; }
+.zw-icon-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[aria-pressed="true"] { color: var(--accent-cyan); border-color: rgba(66,226,255,.45); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-toolbar .sep { flex: none; width: 1px; align-self: stretch; margin: 4px 2px; background: var(--frost-edge); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar .sep { width: auto; height: 1px; margin: 2px 4px; }
+
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-right"] .zw-panel { top: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] { --pane: calc(var(--panel-w) + 24px + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"].panel-off { --pane: calc(var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] .zw-panel { right: calc(var(--gap) + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-right"] .zw-panel { bottom: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-left"] .zw-header { padding-top: calc(var(--gap) + var(--tool-h) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-header { padding-left: calc(var(--gap) + var(--tool-w) + 16px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-hud { left: calc(var(--gap) + var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-left"] .zw-viewbar { bottom: calc(var(--gap) + var(--tool-h) + 10px); }
+.zw-app:not([data-tools-pos="top-right"]) .zw-header { padding-right: calc(var(--pane) + 16px); }
+
+/* ── 6. Controls panel (desktop dock → phone bottom sheet) ─────────────── */
+.zw-panel { position: absolute; z-index: 10; top: var(--gap); right: var(--gap); bottom: var(--gap); width: var(--panel-w); box-sizing: border-box; display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden; transition: transform .35s var(--zw-ease), opacity .25s var(--zw-ease), height .3s var(--zw-ease); }
+.zw-app.panel-off .zw-panel { transform: translateX(calc(100% + 80px)); opacity: 0; pointer-events: none; }
+.zw-panel__handle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex: none; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; color: var(--ink); font: 700 11px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.zw-panel__handle em { font-style: normal; color: var(--accent-cyan); letter-spacing: .08em; }
+.zw-panel__handle:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; }
+.zw-panel__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.zw-sec { display: flex; flex-direction: column; gap: 10px; }
+.zw-sec + .zw-sec { padding-top: 14px; border-top: 1px solid var(--hairline); }
+.zw-sec h2 { margin: 0; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* ── 7. Info drawers (top-left, collapse to a pill) ────────────────────── */
+.zw-hud { position: absolute; z-index: 11; top: calc(var(--head-h) + 2px); left: 16px; width: min(300px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; transition: opacity .25s var(--zw-ease); }
+.zw-drawer { pointer-events: auto; width: 100%; box-sizing: border-box; border-radius: var(--radius-md); overflow: hidden; }
+.zw-drawer__head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px 9px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.zw-drawer__head .zw-eyebrow { flex: 1; }
+.zw-drawer__head:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; border-radius: var(--radius-md); }
+.zw-drawer__chev { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--zw-ease); }
+.zw-drawer__body { padding: 0 12px 10px; }
+.zw-drawer__mini { display: none; white-space: nowrap; font: 700 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.zw-drawer.collapsed { width: auto; }
+.zw-drawer.collapsed .zw-drawer__head { width: auto; }
+.zw-drawer.collapsed .zw-drawer__chev { transform: rotate(-90deg); }
+.zw-drawer.collapsed .zw-drawer__body { display: none; }
+.zw-drawer.collapsed .zw-drawer__mini { display: inline; }
+
+/* ── 8. View bar (bottom-centre of the free area) ──────────────────────── */
+.zw-viewbar { position: absolute; z-index: 11; bottom: 16px; left: calc((100% - var(--pane, 0px)) / 2); transform: translateX(-50%); max-width: calc(100% - var(--pane, 0px) - 24px); transition: left .35s var(--zw-ease), opacity .25s var(--zw-ease), bottom .3s var(--zw-ease); }
+.zw-viewbar .zw-seg { border-radius: 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.zw-viewbar button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 38px; padding: 6px 14px; }
+.zw-viewbar button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.zw-viewbar button b { font-weight: inherit; }
+.zw-viewbar button[disabled] { opacity: .4; pointer-events: none; }
+
+/* ── 9. Toast ──────────────────────────────────────────────────────────── */
+.zw-toast { position: absolute; z-index: 20; left: calc((100% - var(--pane, 0px)) / 2); top: calc(var(--head-h) + 4px); transform: translate(-50%, -8px); opacity: 0; pointer-events: none; max-width: min(460px, calc(100% - 140px)); padding: 9px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.4; text-align: center; transition: opacity .25s var(--zw-ease), transform .25s var(--zw-ease); }
+.zw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 10. Hide-interface mode (scene + tool row only) ───────────────────── */
+.zw-app.clean .zw-header, .zw-app.clean .zw-hud, .zw-app.clean .zw-panel, .zw-app.clean .zw-viewbar, .zw-app.clean [data-zw-overlay] { opacity: 0 !important; pointer-events: none !important; }
+.zw-app.clean .zw-panel { transform: translateX(calc(100% + 80px)); }
+
+/* ── 11. Controls that live inside glass ───────────────────────────────── */
+.zw-eyebrow { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.zw-seg { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-md); }
+.zw-seg button { flex: 1; min-height: 34px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-seg button:hover { background: var(--zw-grad-highlight); color: var(--ink); }
+.zw-seg button[aria-pressed="true"] { background: var(--zw-grad-accent); color: var(--on-accent); text-shadow: none; }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.zw-viewbar .zw-seg button { flex: none; }
+.zw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--frost-fill); color: var(--ink); font: 700 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { background: var(--zw-grad-highlight); border-color: rgba(255,255,255,.22); }
+.zw-btn:focus-visible { outline: none; box-shadow: var(--shadow-glow); }
+.zw-btn--primary { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-btn--primary:hover { background: var(--zw-grad-accent); filter: brightness(1.08); box-shadow: 0 0 18px rgba(244,102,182,.35); }
+.zw-btn[disabled] { opacity: .45; pointer-events: none; }
+.zw-field { display: flex; flex-direction: column; gap: 4px; }
+.zw-field__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.zw-field__head output { font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zw-scale { display: flex; justify-content: space-between; font: 500 10.5px var(--font-sans); color: var(--muted); }
+.zw-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.zw-hint b { color: var(--ink-soft); }
+.zw-app input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.zw-app input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); box-shadow: 0 0 0 1px var(--hairline); }
+.zw-app input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); }
+.zw-app input[type=range]:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 6px; }
+.zw-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.zw-sw:last-child { border-bottom: 0; }
+.zw-sw strong { font-size: 13.5px; font-weight: 600; }
+.zw-sw small { grid-column: 1; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.zw-sw input { grid-row: 1 / span 2; grid-column: 2; appearance: none; -webkit-appearance: none; margin: 0; width: 42px; height: 24px; border-radius: var(--radius-pill); background: var(--space-950); border: 1px solid var(--hairline); position: relative; cursor: pointer; transition: background .2s var(--zw-ease); }
+.zw-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.zw-sw input:checked { background: var(--zw-grad-accent); border-color: transparent; }
+.zw-sw input:checked::after { transform: translateX(18px); background: var(--on-accent); }
+.zw-sw input:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-select { width: 100%; min-height: 38px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--frost-fill); color: var(--ink); border: 1px solid var(--hairline); font: 600 13px var(--font-sans); }
+.zw-select option { background: var(--space-900); }
+.zw-select:focus-visible { outline: 2px solid var(--accent-cyan); }
+.zw-tag { display: inline-block; white-space: nowrap; font: 700 11px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--ink-soft); }
+.zw-tag.hot { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-tour { border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; background: linear-gradient(135deg, rgba(29,68,91,.28), rgba(75,33,68,.28)); display: flex; flex-direction: column; gap: 8px; }
+.zw-tour h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.zw-tour p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+details.zw-more { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: rgba(255,255,255,.025); }
+details.zw-more summary { cursor: pointer; padding: 10px 12px; font: 700 13px/1.3 var(--font-sans); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.zw-more summary::-webkit-details-marker { display: none; }
+details.zw-more summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--accent-cyan); }
+details.zw-more[open] summary::after { content: "−"; }
+details.zw-more > div { padding: 0 12px 12px; }
+
+/* ── 12. Phones (keep this block last so it wins) ──────────────────────── */
+@media (max-width: 760px) {
+  .zw-app, .zw-app.panel-off { --pane: 0px !important; --gap: 10px; }
+  .zw-header, .zw-app[data-tools-dir][data-tools-pos] .zw-header { padding: 10px 14px 12px; }
+  .zw-title { font-size: 26px; }
+  .zw-intro { font-size: 12.5px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .zw-brand { display: none; }
+  .zw-app[data-tools-dir][data-tools-pos] .zw-toolbar { top: calc(var(--head-h) + 2px); right: 10px; bottom: auto; left: auto; gap: 4px; padding: 4px; }
+  .zw-toolbar .zw-icon-btn { width: 30px; height: 30px; border-radius: 9px; }
+  .zw-toolbar .zw-icon-btn svg { width: 16px; height: 16px; }
+  .zw-toolbar [data-zw="panel"] { display: none; }
+  .zw-toolbar .sep { display: none; }
+  .zw-hud, .zw-app[data-tools-dir][data-tools-pos] .zw-hud { left: 10px; top: calc(var(--head-h) + 2px); width: calc(100% - 20px); }
+  .zw-app[data-tools-dir="horizontal"] .zw-hud .zw-drawer.collapsed { max-width: calc(100% - 232px); }
+  .zw-app[data-tools-dir="vertical"][data-tools-pos] .zw-hud { width: calc(100% - 70px); }
+  .zw-drawer__head { padding: 8px 10px; gap: 6px; }
+  .zw-drawer.collapsed .zw-drawer__head .zw-eyebrow { display: none; }
+  .zw-app[data-tools-dir="horizontal"] .zw-drawer:not(.collapsed) { margin-top: 44px; }
+  .zw-panel, .zw-app[data-tools-dir][data-tools-pos] .zw-panel { top: auto; right: 8px; left: 8px; bottom: 8px; width: auto; height: 50%; }
+  .zw-panel.collapsed, .zw-app[data-tools-dir][data-tools-pos] .zw-panel.collapsed { height: 42px; }
+  .zw-app.panel-off .zw-panel { transform: none; opacity: 1; pointer-events: auto; }
+  .zw-panel__handle { padding: 12px 14px; }
+  .zw-panel__handle::before { content: ""; width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); order: 2; }
+  .zw-panel__handle span { order: 1; } .zw-panel__handle em { order: 3; }
+  .zw-viewbar, .zw-app[data-tools-dir][data-tools-pos] .zw-viewbar { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(var(--sheet-h, 42px) + 14px); }
+  .zw-viewbar .zw-seg { justify-content: center; }
+  .zw-viewbar .zw-seg button { flex: 1; justify-content: center; padding: 6px 10px; font-size: 12px; min-height: 34px; gap: 5px; }
+  .zw-viewbar button b { display: none; }
+  .zw-toast { left: 50%; top: calc(var(--head-h) + 48px); max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zw-seg button, .zw-btn, .zw-icon-btn, .zw-panel, .zw-toast, .zw-viewbar, .zw-drawer__chev { transition: none; }
+}
+`;
+
+  (function injectStyles() {
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('zw-ui-fonts')) {
+      const pre = document.createElement('link'); pre.rel = 'preconnect'; pre.href = 'https://fonts.googleapis.com';
+      const f = document.createElement('link'); f.id = 'zw-ui-fonts'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap';
+      head.appendChild(pre); head.appendChild(f);
+    }
+    if (!document.getElementById('zw-ui-style')) {
+      const s = document.createElement('style'); s.id = 'zw-ui-style'; s.textContent = CSS;
+      head.insertBefore(s, head.firstChild);
+    }
+  })();
+
+  const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+  const FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+  const ICONS = {
+    fullscreen: '<path d="' + FS_IN + '"/>',
+    'zoom-in': '<path d="M12 5v14M5 12h14"/>',
+    'zoom-out': '<path d="M5 12h14"/>',
+    fit: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    clean: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'
+  };
+  const LABELS = { fullscreen: 'Full screen', 'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', fit: 'Fit to screen', reset: 'Reset', clean: 'Hide interface', panel: 'Hide controls' };
+  const DIRS = ['horizontal', 'vertical'];
+  const POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
+
+  function iconBtn(name) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zw-icon-btn'; b.dataset.zw = name;
+    b.setAttribute('aria-label', LABELS[name]); b.title = LABELS[name];
+    if (name === 'clean') b.setAttribute('aria-pressed', 'false');
+    if (name === 'panel') b.setAttribute('aria-pressed', 'true');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+    return b;
+  }
+
+  function init(opts = {}) {
+    const app = document.querySelector('.zw-app');
+    if (!app) { console.warn('ZwUI: no .zw-app element found'); return null; }
+    const header = app.querySelector('.zw-header');
+    const panel = app.querySelector('.zw-panel');
+    const handle = app.querySelector('.zw-panel__handle');
+    const btn = name => app.querySelector(`[data-zw="${name}"]`);
+    const isMobile = () => innerWidth <= 760;
+    const call = (fn, ...a) => typeof fn === 'function' && fn(...a);
+    const tb = opts.toolbar === false ? null : (opts.toolbar || {});
+
+    let toolbar = app.querySelector('.zw-toolbar');
+    if (!toolbar && tb) {
+      toolbar = document.createElement('div');
+      toolbar.className = 'zw-toolbar zw-glass';
+      toolbar.setAttribute('role', 'toolbar'); toolbar.setAttribute('aria-label', 'View tools');
+      const names = ['fullscreen'];
+      if (opts.onZoom) names.push('zoom-out', 'zoom-in');
+      if (opts.onFit) names.push('fit');
+      if (opts.onReset) names.push('reset');
+      names.forEach(n => toolbar.appendChild(iconBtn(n)));
+      const sep = document.createElement('span'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true');
+      toolbar.appendChild(sep);
+      toolbar.appendChild(iconBtn('clean'));
+      if (panel) toolbar.appendChild(iconBtn('panel'));
+      app.appendChild(toolbar);
+    }
+
+    function orderZoom() {
+      const zi = btn('zoom-in'), zo = btn('zoom-out');
+      if (!zi || !zo || zi.parentNode !== zo.parentNode) return;
+      if (app.dataset.toolsDir === 'vertical') zi.parentNode.insertBefore(zi, zo);
+      else zo.parentNode.insertBefore(zo, zi);
+    }
+    function setToolbar(o = {}) {
+      if (o.direction !== undefined) app.dataset.toolsDir = DIRS.includes(o.direction) ? o.direction : 'horizontal';
+      if (o.position !== undefined) app.dataset.toolsPos = POSITIONS.includes(o.position) ? o.position : 'top-right';
+      if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+      orderZoom(); relayout();
+    }
+    if (!DIRS.includes(app.dataset.toolsDir)) app.dataset.toolsDir = 'horizontal';
+    if (!POSITIONS.includes(app.dataset.toolsPos)) app.dataset.toolsPos = 'top-right';
+    if (tb && tb.direction) app.dataset.toolsDir = DIRS.includes(tb.direction) ? tb.direction : 'horizontal';
+    if (tb && tb.position) app.dataset.toolsPos = POSITIONS.includes(tb.position) ? tb.position : 'top-right';
+    if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+    orderZoom();
+
+    let panelOpen = !isMobile();
+    let clean = false;
+    let wasMobile = isMobile();
+
+    function freeSpace() {
+      if (clean || !panel) return { right: 0, bottom: 0 };
+      if (isMobile()) return { right: 0, bottom: panel.offsetHeight + 62 };
+      if (!panelOpen) {
+        const vRight = app.dataset.toolsDir === 'vertical' && app.dataset.toolsPos.endsWith('right');
+        return { right: vRight && toolbar ? toolbar.offsetWidth + 12 : 0, bottom: 0 };
+      }
+      const a = app.getBoundingClientRect(), p = panel.getBoundingClientRect();
+      return { right: Math.max(0, Math.round(a.right - p.left + 12)), bottom: 0 };
+    }
+    function layout() {
+      if (header) app.style.setProperty('--head-h', header.offsetHeight + 'px');
+      if (panel) app.style.setProperty('--sheet-h', panel.offsetHeight + 'px');
+      call(opts.onLayout, freeSpace());
+    }
+    function relayout() { layout(); setTimeout(layout, 380); }
+
+    function applyPanel() {
+      if (!panel) return;
+      const m = isMobile();
+      app.classList.toggle('panel-off', !panelOpen && !m);
+      panel.classList.toggle('collapsed', !panelOpen && m);
+      if (handle) {
+        handle.setAttribute('aria-expanded', panelOpen);
+        const em = handle.querySelector('em'); if (em) em.textContent = panelOpen ? 'Hide' : 'Show';
+      }
+      const pb = btn('panel');
+      if (pb) { pb.setAttribute('aria-pressed', panelOpen); const l = panelOpen ? 'Hide controls' : 'Show controls'; pb.setAttribute('aria-label', l); pb.title = l; }
+      relayout();
+    }
+    function togglePanel(force) { panelOpen = typeof force === 'boolean' ? force : !panelOpen; if (clean) setClean(false); applyPanel(); }
+
+    function setClean(on) {
+      clean = !!on; app.classList.toggle('clean', clean);
+      const b = btn('clean');
+      if (b) {
+        b.setAttribute('aria-pressed', clean); const l = clean ? 'Show interface' : 'Hide interface';
+        b.setAttribute('aria-label', l); b.title = clean ? l + ' (Esc)' : l;
+        const slash = b.querySelector('.slash'); if (slash) slash.style.display = clean ? '' : 'none';
+      }
+      if (clean) toast('Interface hidden. Press the eye button or Esc to bring it back.');
+      call(opts.onClean, clean);
+      relayout();
+    }
+
+    function setDrawer(d, open) {
+      d.classList.toggle('collapsed', !open);
+      const h = d.querySelector('.zw-drawer__head'); if (h) h.setAttribute('aria-expanded', open);
+    }
+    const drawers = [...app.querySelectorAll('.zw-drawer')];
+    drawers.forEach(d => {
+      const h = d.querySelector('.zw-drawer__head');
+      if (h) h.addEventListener('click', () => setDrawer(d, d.classList.contains('collapsed')));
+    });
+
+    const fsBtn = btn('fullscreen');
+    let filled = false;
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const nativeOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(app.requestFullscreen || app.webkitRequestFullscreen);
+    const isFull = () => !!nativeEl() || filled;
+    function syncFs() {
+      const on = isFull();
+      if (fsBtn) {
+        const path = fsBtn.querySelector('path'); if (path) path.setAttribute('d', on ? FS_OUT : FS_IN);
+        const l = on ? 'Exit full screen' : 'Full screen'; fsBtn.setAttribute('aria-label', l); fsBtn.title = l;
+        fsBtn.setAttribute('aria-pressed', on);
+      }
+      call(opts.onFullscreen, on);
+      relayout();
+    }
+    function setFill(on) {
+      filled = on; app.classList.toggle('zw-fill', on);
+      document.documentElement.classList.toggle('zw-fill-lock', on);
+      syncFs();
+    }
+    function setFullscreen(on) {
+      if (on === isFull()) return;
+      if (!on) {
+        if (filled) setFill(false);
+        else if (nativeEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+      }
+      if (!nativeOK()) { setFill(true); return; }
+      try {
+        const p = (app.requestFullscreen || app.webkitRequestFullscreen).call(app);
+        if (p && p.catch) p.catch(() => setFill(true));
+      } catch (e) { setFill(true); }
+    }
+    if (fsBtn) { fsBtn.hidden = false; fsBtn.addEventListener('click', () => setFullscreen(!isFull())); }
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+
+    const on = (name, fn) => { const b = btn(name); if (b) b.addEventListener('click', fn); };
+    on('zoom-in', () => call(opts.onZoom, 1));
+    on('zoom-out', () => call(opts.onZoom, -1));
+    on('fit', () => call(opts.onFit));
+    on('reset', () => call(opts.onReset));
+    on('clean', () => setClean(!clean));
+    on('panel', () => togglePanel());
+    if (handle) handle.addEventListener('click', () => togglePanel());
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (clean) setClean(false);
+      else if (filled) setFill(false);
+    });
+
+    const viewBtns = [...app.querySelectorAll('.zw-viewbar [data-view]')];
+    function setView(name) { viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name)); }
+    viewBtns.forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); call(opts.onView, b.dataset.view); }));
+
+    let toastEl = app.querySelector('.zw-toast'); let toastT;
+    if (!toastEl) {
+      toastEl = document.createElement('div'); toastEl.className = 'zw-toast zw-glass';
+      toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); app.appendChild(toastEl);
+    }
+    function toast(msg, ms = 4200) {
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    function applyViewOffset(cam, w, h) {
+      const f = freeSpace();
+      if (f.right) cam.setViewOffset(w + f.right, h, f.right, 0, w, h);
+      else if (f.bottom) cam.setViewOffset(w, h + f.bottom * 0.6, 0, f.bottom * 0.6, w, h);
+      else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+    }
+
+    function applyBreakpoint() {
+      const m = isMobile(); panelOpen = !m; drawers.forEach(d => setDrawer(d, !m)); applyPanel();
+    }
+    addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; applyBreakpoint(); } else layout(); });
+    if (window.ResizeObserver) {
+      if (header) new ResizeObserver(layout).observe(header);
+      if (panel) new ResizeObserver(layout).observe(panel);
+    }
+    applyBreakpoint();
+
+    return {
+      toast, setView, togglePanel, setClean, setDrawer, setFullscreen, setToolbar,
+      freeSpace, applyViewOffset, layout,
+      get fullscreen() { return isFull(); }, get panelOpen() { return panelOpen; }, get clean() { return clean; }
+    };
+  }
+
+  global.ZwUI = { init, version: '3.0' };
+})(window);
+</script>
+<style>
+  /* The Fabric of Spacetime — layout: full-bleed three.js sheet, kit v3 chrome.
+     Palette and type come from the Zwosmos kit tokens; these are additions only. */
+  :root { color-scheme: dark; }
+  /* The artifact host injects a light reset after the kit's styles; pin the kit's dark text colours back on. */
+  html, html body { background: #06051a; color: var(--ink); font-family: var(--font-sans); font-size: 14px; }
+  .zw-app { --zw-stage-bg: #06051a; color: var(--ink); }
+  .zw-app button, .zw-app select, .zw-app input, .zw-app summary { font-family: var(--font-sans); }
+  .zw-stage canvas { cursor: crosshair; }
+  .zw-stage.grab canvas { cursor: grabbing; }
+
+  /* floating object labels */
+  .labels { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); white-space: nowrap; font: 600 11.5px/1 var(--font-sans); color: var(--ink); padding: 4px 8px; border-radius: 999px; background: rgba(8,7,26,.62); border: 1px solid var(--hairline); text-shadow: none; transition: opacity .2s; }
+  .lbl small { font: 600 10px var(--font-mono); color: var(--ink-soft); margin-left: 5px; }
+  .lbl.sel { border-color: rgba(66,226,255,.6); box-shadow: 0 0 12px rgba(66,226,255,.25); }
+
+  /* view bar: views + the prominent Clear grid action */
+  .zw-viewbar { display: flex; gap: 8px; align-items: stretch; }
+  .vb-clear { display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; border-radius: 14px; color: var(--ink); font: 700 13px var(--font-sans); cursor: pointer; white-space: nowrap; }
+  .vb-clear svg { width: 16px; height: 16px; fill: none; stroke: var(--accent-pink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .vb-clear:hover, .vb-clear:focus-visible { border-color: var(--accent-pink); outline: none; box-shadow: 0 0 0 1px rgba(244,102,182,.55), 0 0 16px rgba(244,102,182,.25); }
+  .vb-clear.undo svg { stroke: var(--accent-cyan); }
+  .vb-clear.undo:hover, .vb-clear.undo:focus-visible { border-color: var(--accent-cyan); box-shadow: var(--shadow-glow); }
+
+  /* tour drawer */
+  .tour-in h3 { margin: 0 0 4px; font: 800 15px/1.3 var(--font-sans); color: var(--ink); }
+  .tour-in p { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+
+  /* object tray */
+  .tray { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .obj { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 7px; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.03); color: var(--ink); font: 600 11.5px/1.2 var(--font-sans); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; min-width: 0; }
+  .obj canvas { width: 34px; height: 34px; pointer-events: none; }
+  .obj span { text-align: center; overflow-wrap: anywhere; color: var(--ink); }
+  .obj small { font: 500 9.5px var(--font-mono); color: var(--ink-soft); }
+  .obj:hover, .obj:focus-visible { border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+  .obj[aria-pressed="true"] { border-color: var(--accent-pink); box-shadow: 0 0 0 1px rgba(244,102,182,.6), 0 0 16px rgba(244,102,182,.3); }
+  .tabs button { font-size: 12px; padding: 6px 4px; }
+
+  /* readouts */
+  .ro { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; margin: 8px 0 2px; font-size: 12.5px; color: var(--ink-soft); }
+  .ro b { font: 600 12px var(--font-mono); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .sel-name { font: 800 18px/1.1 var(--font-sans); margin: 2px 0 4px; color: var(--ink); }
+  .sel-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* profile */
+  .prof { display: block; width: 100%; height: 118px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font: 600 10.5px var(--font-sans); color: var(--ink-soft); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+
+  .row2 { display: flex; gap: 6px; }
+  .row2 > * { flex: 1; min-width: 0; }
+  .lanes { display: flex; flex-direction: column; gap: 6px; }
+  .lane-row { display: flex; gap: 6px; align-items: center; }
+  .lane-row i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+  .lane-row select { flex: 1; min-width: 0; }
+  .lane-row button { flex: none; width: 34px; min-height: 36px; padding: 0; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .presets .zw-btn { font-size: 12px; min-height: 44px; padding: 6px 8px; text-align: center; line-height: 1.25; }
+  .warnbox { border: 1px solid rgba(255,179,92,.35); border-radius: 10px; padding: 10px 12px; background: rgba(255,179,92,.06); }
+  .warnbox p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+  .warnbox b { color: var(--ink); }
+  .eq { font: 600 12px/1.6 var(--font-mono); color: var(--ink); margin: 6px 0; }
+  details.zw-more summary { color: var(--ink); }
+  .zw-more ul { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+  .zw-more li b { color: var(--ink); }
+  .zw-more p + p { margin-top: 8px; }
+  .zw-sw strong { color: var(--ink); }
+  .ghost { position: fixed; z-index: 50; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 18px rgba(255,255,255,.4); }
+  .hidden { display: none !important; }
+  .zw-viewbar button[aria-disabled="true"] { opacity: .45; }
+  .zw-viewbar button[aria-disabled="true"]:hover { background: transparent; color: var(--ink-soft); }
+  .vb-tip { position: absolute; z-index: 25; max-width: 240px; padding: 8px 11px; border-radius: 10px; font: 500 12px/1.45 var(--font-sans); color: var(--ink); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity .15s; }
+  .vb-tip.show { opacity: 1; }
+  .vb-tip b { color: var(--accent-cyan); font-weight: 700; }
+  @media (max-width: 760px) {
+    .lbl { font-size: 10.5px; padding: 3px 6px; } .lbl small { display: none; }
+    .zw-viewbar .zw-seg { flex: 1; min-width: 0; }
+    .vb-clear { padding: 0 11px; } .vb-clear span { display: none; }
+  }
+</style>
+
+<div class="zw-app">
+  <main class="zw-stage" id="stage" aria-label="Spacetime sheet. Drag to turn the view, tap to launch a marble or light.">
+    <canvas id="scene"></canvas>
+    <div class="labels" id="labels" data-zw-overlay></div>
+  </main>
+
+  <header class="zw-header">
+    <h1 class="zw-title">The Fabric of Spacetime</h1>
+    <p class="zw-intro">Drop planets, stars and black holes onto a stretchy grid and watch each one bend it. Roll marbles, bend light, and compare how deep each well really goes.</p>
+    <div class="zw-brand"><b>Zwosmos</b> · Interactives</div>
+  </header>
+
+  <div class="zw-hud">
+    <div class="zw-drawer zw-glass" id="drTour">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow" id="tourStep">Guided tour</span>
+        <span class="zw-drawer__mini" id="tourMini" style="color:var(--accent-lavender)">Tour · 7 steps</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body tour-in">
+        <h3 id="tourTitle">Gravity as curved space</h3>
+        <p id="tourText"></p>
+        <div class="row2"><button class="zw-btn" id="tourBack">Back</button><button class="zw-btn zw-btn--primary" id="tourNext">Start tour</button></div>
+      </div>
+    </div>
+    <div class="zw-drawer zw-glass" id="drSel">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow">Selected object</span>
+        <span class="zw-drawer__mini" id="selMini" style="color:var(--accent-cyan)">Sun</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body" id="selBody"></div>
+    </div>
+    <div class="zw-drawer zw-glass" id="drProf">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow">Well profile</span>
+        <span class="zw-drawer__mini" id="profMini" style="color:var(--accent-pink)">—</span>
+        <span class="zw-tag" id="scaleTag">Compressed</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body">
+        <canvas class="prof" id="prof" aria-label="Cross-section of the well depth"></canvas>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="zw-viewbar" aria-label="Views">
+    <div class="zw-seg zw-glass" role="group" aria-label="Camera view">
+      <button data-view="angled" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 15l9-5 9 5-9 5z"/><path d="M12 10v-6"/></svg><span>Angled</span></button>
+      <button data-view="top" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="3"/></svg><span>Top<b>-down</b></span></button>
+      <button data-view="side" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 9h5c2 0 3 7 5 7s3-7 5-7h5"/></svg><span>Side<b>-on</b></span></button>
+      <button data-view="follow" aria-pressed="false" id="followBtn" aria-describedby="vbTip"><svg viewBox="0 0 24 24"><path d="M4 18c3-1 4-4 6-7s4-5 10-6"/><circle cx="20" cy="5" r="1.6"/></svg><span>Follow<b> marble</b></span></button>
+      <button data-view="ring" aria-pressed="false" id="ringBtn" aria-describedby="vbTip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span><b>Einstein </b>ring</span></button>
+    </div>
+    <button class="vb-clear zw-glass" id="clearBtn" aria-label="Clear the grid"><svg viewBox="0 0 24 24" id="clearIco"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span id="clearTxt">Clear grid</span></button>
+  </nav>
+
+  <div class="vb-tip zw-glass" id="vbTip" role="tooltip"></div>
+
+  <aside class="zw-panel zw-glass" aria-label="Controls">
+    <button class="zw-panel__handle" aria-expanded="true"><span>Controls</span><em>Hide</em></button>
+    <div class="zw-panel__scroll">
+
+      <section class="zw-sec">
+        <h2>Add objects</h2>
+        <div class="zw-seg tabs" role="group" aria-label="Object type" id="tabSeg">
+          <button data-v="small" aria-pressed="false">Small</button>
+          <button data-v="planets" aria-pressed="true">Planets</button>
+          <button data-v="stars" aria-pressed="false">Stars</button>
+          <button data-v="remnants" aria-pressed="false">Remnants</button>
+        </div>
+        <div class="tray" id="tray"></div>
+        <p class="zw-hint">Drag an object onto the grid, or tap it and then tap the grid. Drag a placed object to move it.</p>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Tap the grid to launch</h2>
+        <div class="zw-seg" role="group" aria-label="What a tap launches" id="toolSeg">
+          <button data-v="marble" aria-pressed="true">A marble</button>
+          <button data-v="light" aria-pressed="false">A beam of light</button>
+        </div>
+        <p class="zw-hint" id="toolHint"></p>
+      </section>
+
+
+      <section class="zw-sec" id="secSel">
+        <h2>Selected object</h2>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="massR">Mass</label><output id="massO">1 M☉</output></div>
+          <input type="range" id="massR" min="-1" max="1" step="0.01" value="0">
+          <div class="zw-scale"><span>×0.1</span><span>as found</span><span>×10</span></div>
+        </div>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="radR">Radius (squeeze it)</label><output id="radO">696,000 km</output></div>
+          <input type="range" id="radR" min="-8" max="1" step="0.01" value="0">
+          <div class="zw-scale"><span>Crushed</span><span>as found ▸</span></div>
+        </div>
+        <p class="zw-hint" id="radHint">Squeeze any object below its Schwarzschild radius and it becomes a black hole.</p>
+        <label class="zw-sw"><strong>Pin in place</strong><small>A pinned object stays put when objects pull on each other, and can't be dragged.</small><input type="checkbox" id="pinT"></label>
+        <div class="row2"><button class="zw-btn" id="fanBtn">Fire light past it</button><button class="zw-btn" id="removeBtn">Remove</button></div>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Compare side by side</h2>
+        <div class="presets" id="presets">
+          <button class="zw-btn" data-p="samemass">Same mass, 4 sizes</button>
+          <button class="zw-btn" data-p="planets">Planet lineup</button>
+          <button class="zw-btn" data-p="stars">Star ladder</button>
+          <button class="zw-btn" data-p="esn">Earth · Sun · neutron star</button>
+          <button class="zw-btn" data-p="dead">Dead stars</button>
+          <button class="zw-btn" data-p="custom">Build your own</button>
+        </div>
+        <div id="cmpBox" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+          <div class="lanes" id="lanes"></div>
+          <div class="row2"><button class="zw-btn" id="addLane">Add lane</button><button class="zw-btn zw-btn--primary" id="exitCmp">Back to free grid</button></div>
+          <div class="zw-field">
+            <div class="zw-field__head"><label for="impR">Pass each object at</label><output id="impO">1.60</output></div>
+            <input type="range" id="impR" min="0.3" max="5" step="0.05" value="1.6">
+            <div class="zw-scale"><span>Close</span><span>Far</span></div>
+          </div>
+          <div class="row2"><button class="zw-btn" id="cmpLight">Fire light down each lane</button><button class="zw-btn" id="cmpMarble">Roll a marble down each</button></div>
+          <p class="zw-hint">Every lane uses the same scale, and the glowing curve at the front of each lane is its cross-section. Same mass gives the same pull far away; only a compact object lets you get close enough to feel the deep part.</p>
+        </div>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Two-body dance</h2>
+        <label class="zw-field"><span class="zw-field__head">Pair</span>
+          <select class="zw-select" id="pairSel">
+            <option value="bhbh">Two black holes (30 M☉ each)</option>
+            <option value="nsns">Two neutron stars</option>
+            <option value="bhns">Black hole + neutron star</option>
+          </select></label>
+        <div class="row2"><button class="zw-btn zw-btn--primary" id="binStart">Start the dance</button><button class="zw-btn" id="binStop" disabled>Stop</button></div>
+        <p class="zw-hint">The pair spirals together and sends ripples across the grid until they merge. The ripple pattern is illustrative: real gravitational waves stretch space itself and are far too small to see.</p>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Sheet</h2>
+        <div class="zw-seg" role="group" aria-label="Scale" id="scaleSeg">
+          <button data-v="teach" aria-pressed="true">Teaching scale</button>
+          <button data-v="true" aria-pressed="false">True scale</button>
+        </div>
+        <div class="warnbox"><p id="scaleNote"></p></div>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="depthR">Depth exaggeration</label><output id="depthO">1.0×</output></div>
+          <input type="range" id="depthR" min="0.3" max="2.5" step="0.05" value="1">
+        </div>
+        <div class="zw-seg" role="group" aria-label="Grid density" id="gridSeg">
+          <button data-v="0.5" aria-pressed="false">Fine grid</button>
+          <button data-v="1" aria-pressed="true">Normal</button>
+          <button data-v="2" aria-pressed="false">Coarse</button>
+        </div>
+        <div>
+          <label class="zw-sw"><strong>Objects pull each other</strong><small>Unpinned objects start to orbit, collide and merge. Off: everything stays where you put it.</small><input type="checkbox" id="motionT"></label>
+          <label class="zw-sw"><strong>Clocks on the grid</strong><small>Clocks deeper in a well tick slower. This is the part of gravity the sheet itself can't show.</small><input type="checkbox" id="clocksT"></label>
+          <label class="zw-sw"><strong>Exaggerate time effect ×100,000</strong><small>Off: true slowdown, invisible except near neutron stars and black holes.</small><input type="checkbox" id="exagT" checked></label>
+          <label class="zw-sw"><strong>Glow and sky lensing</strong><small>Bloom on bright light, and black holes bending the starry sky behind them. Turn off on slower devices.</small><input type="checkbox" id="fxT" checked></label>
+          <label class="zw-sw"><strong>Labels</strong><small>Names above each object.</small><input type="checkbox" id="labelsT" checked></label>
+        </div>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Marbles &amp; light</h2>
+        <div class="row2"><button class="zw-btn" id="sprayBtn">Launch 10 marbles</button><button class="zw-btn" id="lightAll">Light fan</button></div>
+        <button class="zw-btn" id="clearMarbles">Clear marbles &amp; light</button>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="speedR">Time speed</label><output id="speedO">1.00×</output></div>
+          <input type="range" id="speedR" min="0.1" max="2.5" step="0.05" value="1">
+          <div class="zw-scale"><span>Slow</span><span>Fast</span></div>
+        </div>
+        <label class="zw-sw"><strong>Trails</strong><small>Show the path each marble has taken.</small><input type="checkbox" id="trailsT" checked></label>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Under the hood</h2>
+        <details class="zw-more"><summary>What the rubber sheet gets wrong</summary><div>
+          <ul>
+            <li>A real rubber sheet only sags because Earth's gravity pulls the ball down. The picture uses gravity to explain gravity, so treat it as a map, not a mechanism.</li>
+            <li>Einstein's curvature is four-dimensional. For slow things like planets and marbles, almost all of the effect comes from <b>time</b> running at different rates, which is why the clocks are here.</li>
+            <li>The grid's depth is a drawing of the gravitational potential. Space is not literally pushed "down" into anything.</li>
+            <li>Distances between objects on the grid are never to scale. Real planets sit millions of kilometres apart.</li>
+            <li>The Einstein ring view hides the grid, because a telescope sees no sheet: only the bent light.</li>
+          </ul>
+        </div></details>
+        <details class="zw-more"><summary>About the two scales</summary><div>
+          <p class="zw-hint"><b>Teaching scale</b> compresses every mass and size with the same logarithmic-style squeeze (each value is taken to roughly the fifth root). That keeps a comet and Sagittarius A* on one grid while keeping the order right: heavier still pulls harder and smaller still digs deeper. Ratios between objects are much smaller than in reality.</p>
+          <p class="zw-hint"><b>True scale</b> uses real ratios. Sizes are relative to the largest object on the grid and depths to the deepest well, so small objects shrink to dots and shallow wells vanish. Tiny objects keep a visible minimum size and are marked "enlarged".</p>
+          <p class="zw-hint">Very deep wells are capped so the grid stays on screen. Black holes have no floor; the dark throat stands for "keeps going".</p>
+        </div></details>
+        <details class="zw-more"><summary>Equations</summary><div>
+          <p class="eq">Sheet depth ∝ Φ = GM / r</p>
+          <p class="zw-hint">Outside an object the dip falls off as 1/r. Inside a star or planet it flattens out, which is why a big, puffy star makes a broad, shallow bowl.</p>
+          <p class="eq">Marbles: a = −∇Φ</p>
+          <p class="zw-hint">Marbles follow Newton's gravity, which is what the slope of the sheet stands for.</p>
+          <p class="eq">Light: α ≈ 4GM / (c²b)</p>
+          <p class="zw-hint">Light bends twice as much as Newton predicts. Einstein's extra factor comes from the curvature of space; the 1919 eclipse confirmed it. Here b is how close the ray passes.</p>
+          <p class="eq">Photon sphere: r = 1.5 r<sub>s</sub></p>
+          <p class="zw-hint">Near a black hole, light is traced along Einstein's exact path. A ray aimed about 2.6 r<sub>s</sub> from the centre is caught in a loop around the photon sphere before it escapes or falls in.</p>
+          <p class="eq">Einstein ring: θ<sub>E</sub> = √(2 r<sub>s</sub> / D)</p>
+          <p class="zw-hint">A star exactly behind a black hole is seen as a ring of this angular radius, D being your distance from the hole.</p>
+          <p class="eq">r<sub>s</sub> = 2GM / c² · dτ/dt = √(1 − r<sub>s</sub>/r)</p>
+          <p class="zw-hint">Squeeze a mass inside its Schwarzschild radius r<sub>s</sub> and it becomes a black hole. Clocks near a mass run slow by the second formula.</p>
+        </div></details>
+      </section>
+    </div>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+/* ════════════════════════════════════════════════════════════════════
+   THE FABRIC OF SPACETIME · Zwosmos Interactives
+   A rubber-sheet model of gravity: sheet depth follows the gravitational
+   potential of every object, marbles follow Newton, light bends twice as
+   much (Einstein), clocks run slow by √(1 − rs/r).
+   ════════════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const G = 6.674e-11, CL = 2.998e8, ME_KG = 5.972e24, MSUN = 332946, RSUN = 696000, YEAR = 3.156e7;
+const HALF = 30, REF = 45, DMAX = 17, KNEE = 10, KG = 11.5, VL = 30, MAXB = 16, MAXR = 8, MAXM = 40;
+const LANE_COL = ['#42e2ff', '#a2afff', '#f466b6', '#ffd27a', '#7dffb2', '#ff8a5c', '#c7a6ff', '#9ee7ff'];
+const rsKm = M => 2 * G * M * ME_KG / (CL * CL) / 1000;
+const isMobile = () => innerWidth <= 760;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ── Catalogue: real masses (Earth masses) and radii (km) ─────────────── */
+const CAT = [
+  { id: 'comet', name: "Halley's Comet", tab: 'small', type: 'Comet nucleus', M: 3.68e-11, R: 5.5, kind: 'comet', look: { c: ['#2f2a26', '#6d645b', '#4b443e'], atm: '#9fd8ff', glow: '#bfe6ff' }, note: 'A 15 km lump of ice and dust. Its dent in spacetime is far too small to see, even on the teaching scale.' },
+  { id: 'ceres', name: 'Ceres', tab: 'small', type: 'Dwarf planet', M: 1.572e-4, R: 470, kind: 'rock', look: { c: ['#55524d', '#918d86', '#73706a'], atm: '#8a8a8a' }, note: 'The largest object in the asteroid belt, about a third of all its mass.' },
+  { id: 'moon', name: 'Moon', tab: 'small', type: 'Moon', M: 0.0123, R: 1737, kind: 'rock', look: { c: ['#5f5d5a', '#c2bfb8', '#8c8984'], atm: '#9a9a9a' }, note: 'About 1/81 of Earth\'s mass. Its pull raises the ocean tides.' },
+  { id: 'mercury', name: 'Mercury', tab: 'planets', type: 'Rocky planet', M: 0.0553, R: 2440, kind: 'rock', look: { c: ['#5a5048', '#ad9c8d', '#82766b'], atm: '#b0a090' }, note: 'Its orbit slowly swings around the Sun; Einstein\'s curved spacetime explained the extra swing Newton could not.' },
+  { id: 'venus', name: 'Venus', tab: 'planets', type: 'Rocky planet', M: 0.815, R: 6052, kind: 'cloud', look: { c: ['#c49c5c', '#f4e2b8', '#e0c48a'], atm: '#ffe2a0' }, note: 'Nearly Earth\'s twin in size and mass, under a thick cloud deck.' },
+  { id: 'earth', name: 'Earth', tab: 'planets', type: 'Rocky planet', M: 1, R: 6371, kind: 'earth', look: { atm: '#5fb6ff' }, note: 'GPS satellites must correct for clocks running faster up there, where Earth\'s well is shallower.' },
+  { id: 'mars', name: 'Mars', tab: 'planets', type: 'Rocky planet', M: 0.107, R: 3390, kind: 'rock', look: { c: ['#6e2a14', '#d4763f', '#a4492a'], atm: '#ff9c70' }, note: 'About a tenth of Earth\'s mass, so its well is gentle.' },
+  { id: 'jupiter', name: 'Jupiter', tab: 'planets', type: 'Gas giant', M: 317.8, R: 69911, kind: 'gas', look: { c: ['#8f603c', '#ecd8b6', '#c8834f'], atm: '#e9caa0' }, note: 'More than twice the mass of all other planets combined.' },
+  { id: 'saturn', name: 'Saturn', tab: 'planets', type: 'Gas giant', M: 95.16, R: 58232, kind: 'gas', rings: true, look: { c: ['#b0904f', '#f2e0b4', '#d7bb83'], atm: '#f3dfae' }, note: 'Light enough to float on water, if you could find a big enough ocean.' },
+  { id: 'uranus', name: 'Uranus', tab: 'planets', type: 'Ice giant', M: 14.54, R: 25362, kind: 'gas', look: { c: ['#6fc2c9', '#bdf3f4', '#93dfe4'], atm: '#a8f4ff' }, note: 'Tipped on its side, it rolls around the Sun.' },
+  { id: 'neptune', name: 'Neptune', tab: 'planets', type: 'Ice giant', M: 17.15, R: 24622, kind: 'gas', look: { c: ['#203f9e', '#5d8bef', '#3a63d0'], atm: '#6f9dff' }, note: 'Found in 1846 from the tug of its gravity on Uranus, before anyone saw it.' },
+  { id: 'bdwarf', name: 'Brown dwarf', tab: 'planets', type: 'Failed star', M: 15890, R: 63000, kind: 'bd', look: { c: ['#2c0b1b', '#94304a', '#c8505e'], atm: '#ff6a6a', glow: '#ff5a4a' }, note: 'About 50 Jupiters of mass, yet only Jupiter-sized: too light to fuse hydrogen, so it glows dimly as it cools.' },
+  { id: 'proxima', name: 'Proxima Centauri', tab: 'stars', type: 'Red dwarf · 3,000 K', M: 40620, R: 107200, kind: 'star', look: { c: ['#a8301a', '#ffb878'], glow: '#ff7a45' }, note: 'The nearest star to the Sun, 4.2 light years away. Small, cool and very long-lived.' },
+  { id: 'sun', name: 'Sun', tab: 'stars', type: 'Yellow dwarf · 5,800 K', M: 332946, R: 696000, kind: 'star', look: { c: ['#d4701a', '#fff1c4'], glow: '#ffcf6a' }, note: 'Holds 99.8% of the Solar System\'s mass. In 1919 starlight passing it was seen to bend, confirming Einstein.' },
+  { id: 'siriusa', name: 'Sirius A', tab: 'stars', type: 'White main-sequence · 9,900 K', M: 686900, R: 1.191e6, kind: 'star', look: { c: ['#7f9ff0', '#f4f7ff'], glow: '#cfe0ff' }, note: 'The brightest star in the night sky, twice the Sun\'s mass.' },
+  { id: 'rigel', name: 'Rigel', tab: 'stars', type: 'Blue supergiant · 12,100 K', M: 6.99e6, R: 5.49e7, kind: 'star', look: { c: ['#5f80f0', '#eaf0ff'], glow: '#a9c4ff' }, note: 'About 21 Suns of mass spread over 79 Suns of width.' },
+  { id: 'betelgeuse', name: 'Betelgeuse', tab: 'stars', type: 'Red supergiant · 3,600 K', M: 5.99e6, R: 5.32e8, kind: 'star', look: { c: ['#9a2410', '#ffa462'], glow: '#ff6a3a' }, note: 'So swollen it would reach past Jupiter\'s orbit. Mass is uncertain (roughly 15 to 20 Suns). Huge but diffuse, so its well is broad and shallow.' },
+  { id: 'siriusb', name: 'Sirius B', tab: 'remnants', type: 'White dwarf', M: 338900, R: 5850, kind: 'wd', look: { c: ['#9fbcff', '#ffffff'], glow: '#d8e6ff' }, note: 'A Sun\'s worth of mass packed into an Earth-sized ball. A teaspoon would weigh tonnes.' },
+  { id: 'neutron', name: 'Neutron star', tab: 'remnants', type: 'Pulsar', M: 466100, R: 12, kind: 'ns', look: { c: ['#8fbfff', '#ffffff'], glow: '#bfe0ff' }, note: '1.4 Suns crushed to the size of a city. Its beams sweep past Earth like a lighthouse.' },
+  { id: 'cygx1', name: 'Cygnus X-1', tab: 'remnants', type: 'Stellar black hole', M: 7.06e6, R: 62.6, kind: 'bh', look: {}, note: 'About 21 Suns. The first black hole widely accepted, found in 1971 by the X-rays from gas falling in.' },
+  { id: 'sgra', name: 'Sagittarius A*', tab: 'remnants', type: 'Supermassive black hole', M: 1.432e12, R: 1.27e7, kind: 'bh', look: {}, note: '4.3 million Suns at the centre of our galaxy, imaged by the Event Horizon Telescope in 2022. Even on the teaching scale it swallows the grid.' }
+];
+const byId = id => CAT.find(d => d.id === id);
+CAT.forEach(d => { d.glowC = new THREE.Color(d.look.glow || d.look.atm || '#ffffff'); });
+
+/* ── State ─────────────────────────────────────────────────────────── */
+const S = {
+  scale: 'teach', mul: 1, cell: 1, tool: 'marble', speed: 1, trails: true, labels: true,
+  clocks: false, exag: true, compare: false, lanes: [], laneW: 60, sel: null, armed: null,
+  follow: false, view: 'angled', tourI: -1, anim: null, motion: false, fx: true, ringB: null
+};
+let bodies = [], marbles = [], rays = [], ripples = [], flashes = [], laneSheets = [], stash = null, bin = null, waveFx = null;
+let uidN = 0, time = 0;
+
+/* ── three.js setup ────────────────────────────────────────────────── */
+const stage = $('stage'), canvas = $('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isMobile() ? 1.6 : 2));
+renderer.setClearColor(0x06051a, 1);
+const scene = new THREE.Scene(), bgScene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 3000);
+const U = { mul: { value: 1 }, cell: { value: 1 }, time: { value: 0 }, starBoost: { value: 1 } };
+
+/* ── GLSL ──────────────────────────────────────────────────────────── */
+const NOISE = `
+float hash3(vec3 p){ p=fract(p*0.3183099+vec3(0.1,0.2,0.3)); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vnoise(vec3 x){ vec3 i=floor(x); vec3 f=fract(x); f=f*f*f*(f*(f*6.0-15.0)+10.0);
+  return mix(mix(mix(hash3(i),hash3(i+vec3(1.0,0.0,0.0)),f.x),mix(hash3(i+vec3(0.0,1.0,0.0)),hash3(i+vec3(1.0,1.0,0.0)),f.x),f.y),
+             mix(mix(hash3(i+vec3(0.0,0.0,1.0)),hash3(i+vec3(1.0,0.0,1.0)),f.x),mix(hash3(i+vec3(0.0,1.0,1.0)),hash3(i+vec3(1.0,1.0,1.0)),f.x),f.y),f.z); }
+float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+vec3(1.7,9.2,3.1); a*=0.5; } return s; }
+`;
+
+const SHEET_V = `
+#define MAXB 16
+#define MAXR 8
+uniform vec4 uB[MAXB]; uniform float uK[MAXB]; uniform int uN;
+uniform vec4 uR[MAXR]; uniform vec4 uW; uniform vec4 uW2; uniform float uMul;
+varying vec3 vW; varying float vD; varying vec3 vN; varying vec2 vL;
+const float REF=45.0; const float DMAX=17.0; const float KNEE=10.0;
+float rawD(vec2 p){
+  float d=0.0;
+  for(int i=0;i<MAXB;i++){
+    if(i>=uN) break;
+    vec4 b=uB[i]; float r=length(p-b.xy); float c=b.w; float f;
+    if(uK[i]>0.5) f=1.0/max(r,0.04);
+    else if(r>=c) f=1.0/r;
+    else f=(3.0-r*r/(c*c))/(2.0*c);
+    d+=b.z*max(f-1.0/REF,0.0);
+  }
+  return d;
+}
+float waveD(vec2 p){
+  float h=0.0;
+  for(int i=0;i<MAXR;i++){
+    vec4 q=uR[i];
+    if(q.w<=0.0) continue;
+    float d=length(p-q.xy); float x=d-q.z*9.0;
+    h+=q.w*sin(x*2.4)*exp(-x*x*0.3)/(1.0+d*0.12);
+  }
+  if(uW2.z>0.5){
+    vec2 q=p-uW.xy; float d=length(q); float th=atan(q.y,q.x);
+    float ph=uW.w-uW2.x*d/uW2.y;
+    float front=uW2.w*uW2.y;
+    float reach=1.0-smoothstep(front-4.0,front,d);
+    h+=uW.z*cos(2.0*th-2.0*ph)*smoothstep(0.6,3.5,d)*reach/sqrt(1.0+d*0.35);
+  }
+  return h;
+}
+float depthAt(vec2 p){
+  float d=rawD(p)*uMul;
+  if(d>KNEE) d=KNEE+(DMAX-KNEE)*(1.0-exp(-(d-KNEE)/(DMAX-KNEE)));
+  return d+waveD(p);
+}
+void main(){
+  vec4 wp=modelMatrix*vec4(position,1.0);
+  vec2 p=wp.xz;
+  float d=depthAt(p);
+  float e=0.08;
+  float dx=depthAt(p+vec2(e,0.0))-d;
+  float dz=depthAt(p+vec2(0.0,e))-d;
+  vN=normalize(vec3(dx,e,dz));
+  wp.y-=d; vW=wp.xyz; vD=d; vL=position.xz;
+  gl_Position=projectionMatrix*viewMatrix*wp;
+}`;
+
+const SHEET_F = `
+uniform float uCell; uniform vec2 uHalf; uniform float uRound;
+uniform vec4 uStar[4]; uniform vec3 uStarC[4];
+varying vec3 vW; varying float vD; varying vec3 vN; varying vec2 vL;
+void main(){
+  vec2 g=vW.xz/uCell; vec2 fw=max(fwidth(g),vec2(1e-4));
+  vec2 gd=abs(fract(g-0.5)-0.5)/fw;
+  float m1=min(gd.x,gd.y);
+  float dens=clamp(1.0-(max(fw.x,fw.y)-0.22)*2.2,0.0,1.0);
+  float l1=(1.0-min(m1,1.0))*dens;
+  float halo=(1.0-min(m1/5.0,1.0))*dens;
+  vec2 g5=g/5.0; vec2 fw5=max(fwidth(g5),vec2(1e-4)); vec2 gd5=abs(fract(g5-0.5)-0.5)/fw5;
+  float l5=1.0-min(min(gd5.x,gd5.y)/1.5,1.0);
+  float t=clamp(vD/7.5,0.0,1.0);
+  vec3 cyan=vec3(0.26,0.89,1.0); vec3 lav=vec3(0.64,0.69,1.0); vec3 pink=vec3(0.96,0.40,0.71);
+  vec3 lc=t<0.5?mix(cyan,lav,t*2.0):mix(lav,pink,t*2.0-1.0);
+  vec3 N=normalize(vN); vec3 V=normalize(cameraPosition-vW);
+  float dif=clamp(dot(N,normalize(vec3(0.35,1.0,0.25))),0.0,1.0);
+  float rim=pow(1.0-abs(dot(N,V)),2.5);
+  vec3 fill=vec3(0.035,0.04,0.11)*(0.5+0.7*dif)+lc*rim*0.22+lc*t*0.06;
+  for(int i=0;i<4;i++){
+    vec4 s=uStar[i];
+    if(s.z<=0.0) continue;
+    vec2 dd=vW.xz-s.xy;
+    fill+=uStarC[i]*s.z/(1.0+dot(dd,dd)*0.04)*0.28;
+  }
+  vec3 col=fill+lc*(l1*0.85+l5*0.55+halo*0.16);
+  float voidF=smoothstep(10.5,16.6,vD);
+  col*=1.0-voidF*0.9;
+  float edge=uRound>0.5?length(vL/uHalf):max(abs(vL.x)/uHalf.x,abs(vL.y)/uHalf.y);
+  float fade=1.0-smoothstep(0.7,1.0,edge);
+  float a=(0.36+l1*0.55+l5*0.3+halo*0.12+rim*0.15)*fade;
+  a=mix(a,0.92*fade,voidF);
+  gl_FragColor=vec4(col,clamp(a,0.0,1.0));
+}`;
+
+const OBJ_V = `
+varying vec3 vO; varying vec3 vWN; varying vec3 vWP;
+void main(){ vO=position; vWN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.0); vWP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+
+const PLANET_F = `
+uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uAtm; uniform vec3 uLight; uniform vec3 uLightC;
+uniform float uType; uniform float uTime; uniform float uSeed; uniform float uEmis;
+varying vec3 vO; varying vec3 vWN; varying vec3 vWP;
+void main(){
+  vec3 o=normalize(vO); vec3 col;
+  if(uType<0.5){
+    float n=fbm(o*3.0+uSeed); float cr=fbm(o*10.0+uSeed*2.0);
+    col=mix(uC1,uC2,smoothstep(0.3,0.72,n)); col=mix(col,uC3,smoothstep(0.55,0.75,cr)*0.5);
+    col*=0.82+0.36*cr;
+  } else if(uType<1.5){
+    float w=fbm(o*vec3(2.0,9.0,2.0)+uSeed+vec3(uTime*0.02,0.0,0.0));
+    float bands=sin(o.y*15.0+w*3.2)*0.5+0.5;
+    col=mix(uC1,uC2,bands); col=mix(col,uC3,smoothstep(0.5,0.85,fbm(o*4.0+uSeed+3.0))*0.55);
+  } else if(uType<2.5){
+    float n=fbm(o*2.6+3.1); float land=smoothstep(0.5,0.535,n);
+    vec3 ground=mix(vec3(0.13,0.34,0.15),vec3(0.55,0.45,0.30),smoothstep(0.58,0.72,n));
+    col=mix(vec3(0.03,0.13,0.38),ground,land);
+    col=mix(col,vec3(0.95),smoothstep(0.84,0.9,abs(o.y)));
+    float cl=smoothstep(0.55,0.75,fbm(o*4.0+vec3(uTime*0.03,0.0,0.0)+7.0));
+    col=mix(col,vec3(1.0),cl*0.8);
+  } else {
+    float w=fbm(o*vec3(3.0,7.0,3.0)+uSeed+vec3(uTime*0.03,0.0,0.0)); col=mix(uC1,uC2,smoothstep(0.25,0.75,w));
+  }
+  vec3 N=normalize(vWN); vec3 L=normalize(uLight);
+  float dif=clamp(dot(N,L),0.0,1.0);
+  vec3 V=normalize(cameraPosition-vWP);
+  float rim=pow(1.0-clamp(dot(N,V),0.0,1.0),3.0);
+  vec3 c=col*(0.07+1.1*dif*uLightC)+uAtm*rim*(0.25+0.6*dif)+col*uEmis;
+  gl_FragColor=vec4(c,1.0);
+}`;
+
+const STAR_F = `
+uniform vec3 uC1; uniform vec3 uC2; uniform float uTime; uniform float uSeed;
+varying vec3 vO; varying vec3 vWN; varying vec3 vWP;
+void main(){
+  vec3 o=normalize(vO);
+  float g=fbm(o*7.0+vec3(0.0,uTime*0.15,uTime*0.1)+uSeed);
+  float g2=fbm(o*19.0-vec3(uTime*0.2));
+  vec3 N=normalize(vWN); vec3 V=normalize(cameraPosition-vWP); float mu=clamp(dot(N,V),0.0,1.0);
+  vec3 c=mix(uC1,uC2,clamp(g*0.9+g2*0.35,0.0,1.0));
+  c*=0.5+0.65*pow(mu,0.45);
+  c+=uC2*pow(1.0-mu,2.0)*0.55;
+  gl_FragColor=vec4(c*1.3,1.0);
+}`;
+
+const FLAT_V = `varying vec2 vP; varying vec2 vUv; void main(){ vP=position.xz; vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+
+const DISK_F = `
+uniform float uIn; uniform float uOut; uniform float uTime; uniform float uBright; uniform vec2 uCam;
+varying vec2 vP;
+void main(){
+  float r=length(vP); float t=clamp((r-uIn)/(uOut-uIn),0.0,1.0);
+  float ang=atan(vP.y,vP.x);
+  float a2=ang+uTime*2.4*pow(uIn/max(r,0.001),1.5);
+  float n=fbm(vec3(cos(a2)*3.0,sin(a2)*3.0,r/uIn*1.8));
+  vec3 hot=vec3(1.0,0.95,0.86); vec3 mid=vec3(1.0,0.6,0.24); vec3 cool=vec3(0.72,0.16,0.12);
+  vec3 c=t<0.35?mix(hot,mid,t/0.35):mix(mid,cool,(t-0.35)/0.65);
+  vec2 vel=vec2(-sin(ang),cos(ang));
+  float dop=1.0+0.6*dot(vel,uCam);
+  float b=pow(1.0-t,1.4)*(0.4+0.95*n)*dop*uBright;
+  float a=b*smoothstep(0.0,0.06,t)*(1.0-smoothstep(0.8,1.0,t));
+  gl_FragColor=vec4(c*1.6,clamp(a,0.0,1.0));
+}`;
+
+const RING_F = `
+uniform vec3 uC; varying vec2 vP;
+void main(){
+  float r=length(vP); float t=(r-1.25)/1.05;
+  float b=0.55+0.45*sin(t*42.0)*sin(t*13.0+1.0);
+  float gap=smoothstep(0.52,0.55,t)*(1.0-smoothstep(0.58,0.61,t));
+  float a=0.75*b*(1.0-gap*0.9)*smoothstep(0.0,0.04,t)*(1.0-smoothstep(0.94,1.0,t));
+  gl_FragColor=vec4(uC*(0.6+0.5*b),a*0.85);
+}`;
+
+const BEAM_F = `uniform vec3 uC; uniform float uA; varying vec2 vUv; void main(){ gl_FragColor=vec4(uC,pow(vUv.y,2.2)*uA); }`;
+
+const SKY_V = `varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+const SKY_F = `
+varying vec3 vDir;
+void main(){
+  vec3 d=normalize(vDir);
+  float n1=fbm(d*1.7+vec3(2.0,0.0,1.0));
+  float n2=fbm(d*2.3+vec3(7.3,3.1,0.5));
+  float m1=smoothstep(0.42,0.76,fbm(d*1.05+vec3(-4.0,1.0,2.0)));
+  float m2=smoothstep(0.44,0.78,fbm(d*0.95+vec3(9.0,-2.0,5.0)));
+  vec3 base=vec3(0.020,0.018,0.055);
+  vec3 plum=vec3(0.30,0.09,0.28); vec3 teal=vec3(0.05,0.22,0.27);
+  vec3 c=base+plum*smoothstep(0.42,0.85,n1)*0.6*m1+teal*smoothstep(0.45,0.88,n2)*0.55*m2;
+  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.0;
+  gl_FragColor=vec4(c,1.0);
+}`;
+
+const PTS_V = `
+attribute float aSize; attribute float aPh; attribute vec3 aCol; uniform float uTime; uniform float uPx; uniform float uBoost;
+varying float vB; varying vec3 vC;
+void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vB=0.62+0.38*sin(uTime*(0.7+aPh*1.8)+aPh*40.0); vC=aCol*(0.6+0.4*uBoost); gl_PointSize=aSize*uPx*uBoost; gl_Position=projectionMatrix*mv; }`;
+const PTS_F = `
+varying float vB; varying vec3 vC;
+void main(){ float d=length(gl_PointCoord-0.5); float a=1.0-smoothstep(0.08,0.5,d); a=a*a; gl_FragColor=vec4(vC*vB,a*vB); }`;
+
+const CLOCK_V = `
+attribute float aPhase; attribute float aRate; uniform float uSize;
+varying float vPh; varying float vRate;
+void main(){ vPh=aPhase; vRate=aRate; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=clamp(uSize*(60.0/-mv.z),6.0,46.0); gl_Position=projectionMatrix*mv; }`;
+const CLOCK_F = `
+varying float vPh; varying float vRate;
+void main(){
+  vec2 p=gl_PointCoord*2.0-1.0; p.y=-p.y; float r=length(p); if(r>1.0) discard;
+  float ring=smoothstep(0.6,0.7,r)*(1.0-smoothstep(0.84,0.97,r));
+  float ang=vPh*6.2831853; vec2 hd=vec2(sin(ang),cos(ang));
+  float t=clamp(dot(p,hd),0.0,0.62); float dl=length(p-hd*t); float hand=1.0-smoothstep(0.06,0.14,dl);
+  float face=(1.0-smoothstep(0.0,0.72,r))*0.14;
+  vec3 c=mix(vec3(0.96,0.42,0.72),vec3(0.3,0.9,1.0),vRate);
+  if(vRate<0.02) c=vec3(0.38,0.32,0.45);
+  float a=max(ring*0.9,hand)+face;
+  gl_FragColor=vec4(c,a);
+}`;
+
+const FS_V = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`;
+const BRIGHT_F = `uniform sampler2D tD; uniform float uTh; varying vec2 vUv;
+void main(){ vec3 c=texture2D(tD,vUv).rgb; float l=max(c.r,max(c.g,c.b)); float w=smoothstep(uTh,uTh+0.4,l); gl_FragColor=vec4(c*w,1.0); }`;
+const BLUR_F = `uniform sampler2D tD; uniform vec2 uDir; varying vec2 vUv;
+void main(){ vec3 s=texture2D(tD,vUv).rgb*0.2270270;
+  s+=texture2D(tD,vUv+uDir*1.3846154).rgb*0.3162162; s+=texture2D(tD,vUv-uDir*1.3846154).rgb*0.3162162;
+  s+=texture2D(tD,vUv+uDir*3.2307692).rgb*0.0702703; s+=texture2D(tD,vUv-uDir*3.2307692).rgb*0.0702703;
+  gl_FragColor=vec4(s,1.0); }`;
+const COMP_F = `uniform sampler2D tD; uniform sampler2D tB1; uniform sampler2D tB2; uniform float uK; varying vec2 vUv;
+void main(){ vec3 c=texture2D(tD,vUv).rgb+(texture2D(tB1,vUv).rgb*0.55+texture2D(tB2,vUv).rgb*0.7)*uK; gl_FragColor=vec4(c,1.0); }`;
+const LENS_F = `uniform sampler2D tBg; uniform vec2 uRes; uniform vec4 uLens[4]; uniform int uNL;
+vec2 mirrorUv(vec2 u){ return 1.0-abs(mod(u,2.0)-1.0); }
+void main(){
+  vec2 s=gl_FragCoord.xy; float dark=0.0;
+  for(int i=0;i<4;i++){
+    if(i>=uNL) break;
+    vec4 L=uLens[i]; vec2 d=s-L.xy; float r=max(length(d),0.001);
+    if(r<L.w){ dark=1.0; break; }
+    s=L.xy+d/r*(r-L.z*L.z/r);
+  }
+  vec3 c=texture2D(tBg,mirrorUv(s/uRes)).rgb*(1.0-dark);
+  gl_FragColor=vec4(c,1.0);
+}`;
+
+/* ── Textures (canvas-drawn) ───────────────────────────────────────── */
+function canvasTex(size, draw) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c); return t;
+}
+const TEX = {
+  glow: canvasTex(128, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,.55)'); g.addColorStop(0.45, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, s, s); }),
+  ring: canvasTex(256, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, s * 0.28, s / 2, s / 2, s * 0.5); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.42, 'rgba(255,255,255,1)'); g.addColorStop(0.62, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, s, s); })
+};
+function sprite(tex, color, opacity, scale) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(color), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+  sp.scale.setScalar(scale || 1); sp.renderOrder = 3; return sp;
+}
+
+/* ── Sky: soft plum/teal nebula + crisp twinkling stars ────────────── */
+(function buildSky() {
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 64, 32), new THREE.ShaderMaterial({ vertexShader: SKY_V, fragmentShader: NOISE + SKY_F, side: THREE.BackSide, depthWrite: false }));
+  bgScene.add(sky);
+  const N = isMobile() ? 1600 : 2600, pos = new Float32Array(N * 3), size = new Float32Array(N), ph = new Float32Array(N), col = new Float32Array(N * 3);
+  const tints = [[1, 1, 1], [0.8, 0.88, 1], [1, 0.9, 0.78], [0.75, 0.95, 1], [1, 0.8, 0.9]];
+  for (let i = 0; i < N; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = 820, s = Math.sqrt(1 - u * u);
+    pos.set([r * s * Math.cos(a), r * u, r * s * Math.sin(a)], i * 3);
+    const big = Math.random() < 0.06; size[i] = big ? 2.6 + Math.random() * 1.8 : 1.1 + Math.random() * 1.3; ph[i] = Math.random();
+    const t = tints[(Math.random() * tints.length) | 0], br = big ? 1 : 0.55 + Math.random() * 0.4; col.set([t[0] * br, t[1] * br, t[2] * br], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPh', new THREE.BufferAttribute(ph, 1)); g.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uTime: U.time, uPx: { value: renderer.getPixelRatio() }, uBoost: U.starBoost }, vertexShader: PTS_V, fragmentShader: PTS_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  bgScene.add(pts);
+})();
+
+/* ── Sheets ────────────────────────────────────────────────────────── */
+function makeSheet(w, h, sx, sz, round, lane) {
+  const geo = new THREE.PlaneGeometry(w, h, sx, sz); geo.rotateX(-Math.PI / 2);
+  const B = [], K = [], R = [], St = [], StC = [];
+  for (let i = 0; i < MAXB; i++) { B.push(new THREE.Vector4()); K.push(0); }
+  for (let i = 0; i < MAXR; i++) R.push(new THREE.Vector4());
+  for (let i = 0; i < 4; i++) { St.push(new THREE.Vector4()); StC.push(new THREE.Color(0, 0, 0)); }
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uB: { value: B }, uK: { value: K }, uN: { value: 0 }, uR: { value: R }, uW: { value: new THREE.Vector4() }, uW2: { value: new THREE.Vector4(1, 7, 0, 0) },
+      uMul: U.mul, uCell: U.cell, uHalf: { value: new THREE.Vector2(w / 2, h / 2) }, uRound: { value: round ? 1 : 0 }, uStar: { value: St }, uStarC: { value: StC } },
+    vertexShader: SHEET_V, fragmentShader: SHEET_F, transparent: true, depthWrite: false, side: THREE.DoubleSide
+  });
+  mat.extensions.derivatives = true;
+  const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 1; mesh.frustumCulled = false; scene.add(mesh);
+  return { mesh, mat, lane };
+}
+const SEG = isMobile() ? 170 : 250;
+const mainSheet = makeSheet(HALF * 2, HALF * 2, SEG, SEG, true, -1);
+
+/* ── Post-processing: lensed sky + bloom ───────────────────────────── */
+const isGL2 = renderer.capabilities.isWebGL2;
+const RTO = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat };
+const makeRT = (depth, ms) => {
+  let rt;
+  if (ms && isGL2 && THREE.WebGLMultisampleRenderTarget) { rt = new THREE.WebGLMultisampleRenderTarget(4, 4, Object.assign({ depthBuffer: true }, RTO)); rt.samples = 4; }
+  else rt = new THREE.WebGLRenderTarget(4, 4, Object.assign({ depthBuffer: depth }, RTO));
+  return rt;
+};
+const rtBg = makeRT(false), rtMain = makeRT(true, true), rtH1 = makeRT(false), rtH2 = makeRT(false), rtQ1 = makeRT(false), rtQ2 = makeRT(false);
+const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsScene = new THREE.Scene();
+const fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); fsQuad.frustumCulled = false; fsScene.add(fsQuad);
+const fsMat = (frag, uniforms) => new THREE.ShaderMaterial({ uniforms, vertexShader: FS_V, fragmentShader: frag, depthTest: false, depthWrite: false });
+const brightM = fsMat(BRIGHT_F, { tD: { value: null }, uTh: { value: 0.6 } });
+const blurM = fsMat(BLUR_F, { tD: { value: null }, uDir: { value: new THREE.Vector2() } });
+const compM = fsMat(COMP_F, { tD: { value: null }, tB1: { value: null }, tB2: { value: null }, uK: { value: 0.55 } });
+const lensV = []; for (let i = 0; i < 4; i++) lensV.push(new THREE.Vector4());
+const lensM = fsMat(LENS_F, { tBg: { value: rtBg.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uLens: { value: lensV }, uNL: { value: 0 } });
+const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), lensM); bgQuad.frustumCulled = false; bgQuad.renderOrder = -10; scene.add(bgQuad);
+const srcStar = (() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ color: new THREE.Color('#fff2d6'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.visible = false; bgScene.add(sp); return sp; })();
+let BW = 4, BH = 4;
+function sizeTargets() {
+  const pr = renderer.getPixelRatio(); BW = Math.max(4, Math.floor(W * pr)); BH = Math.max(4, Math.floor(H * pr));
+  rtBg.setSize(BW, BH); rtMain.setSize(BW, BH);
+  rtH1.setSize(BW >> 1, BH >> 1); rtH2.setSize(BW >> 1, BH >> 1); rtQ1.setSize(BW >> 2, BH >> 2); rtQ2.setSize(BW >> 2, BH >> 2);
+  lensM.uniforms.uRes.value.set(BW, BH);
+}
+function pass(mat, target) { fsQuad.material = mat; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); }
+function blur(src, dst, dx, dy) { blurM.uniforms.tD.value = src.texture; blurM.uniforms.uDir.value.set(dx, dy); pass(blurM, dst); }
+const lp = new THREE.Vector3(), lq = new THREE.Vector3(), camUp = new THREE.Vector3();
+function toPx(v) { lq.copy(v).project(camera); return [(lq.x + 1) / 2 * BW, (lq.y + 1) / 2 * BH, lq.z]; }
+function updateLenses() {
+  const U2 = lensM.uniforms; let n = 0;
+  camUp.setFromMatrixColumn(camera.matrixWorld, 1);
+  for (const b of bodies) {
+    if (n >= 4) break;
+    if (!b.bh || !b.group) continue;
+    const P = b.group.position, D = P.distanceTo(camera.position), c = toPx(P);
+    if (c[2] > 1 || c[2] < -1 || D < 1e-3) continue;
+    const theta = Math.sqrt(2 * b.cs * b.grow / D);              // Einstein angle for a source at infinity
+    const e = toPx(lp.copy(P).addScaledVector(camUp, Math.tan(Math.min(theta, 1.2)) * D));
+    const thE = Math.min(Math.hypot(e[0] - c[0], e[1] - c[1]), 0.42 * Math.min(BW, BH));
+    const sh = toPx(lp.copy(P).addScaledVector(camUp, 2.6 * b.cs * b.grow));   // shadow ≈ 2.6 rs
+    U2.uLens.value[n].set(c[0], c[1], thE, Math.min(Math.hypot(sh[0] - c[0], sh[1] - c[1]), thE * 0.9)); n++;
+  }
+  U2.uNL.value = n;
+  const rb = S.view === 'ring' && S.ringB && S.ringB.group ? S.ringB : null;
+  srcStar.visible = !!rb;
+  if (rb) { const dir = lp.copy(rb.group.position).sub(camera.position).normalize(); srcStar.position.copy(camera.position).addScaledVector(dir, 780); srcStar.scale.setScalar(44); }
+  const tb = rb ? 3.2 : 1; U.starBoost.value += (tb - U.starBoost.value) * 0.08;
+}
+function renderFrame() {
+  if (!S.fx) {
+    bgQuad.visible = false; srcStar.visible = false; U.starBoost.value = 1;
+    renderer.setRenderTarget(null); renderer.autoClear = true; renderer.render(bgScene, camera);
+    renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, camera); renderer.autoClear = true;
+    return;
+  }
+  bgQuad.visible = true; updateLenses();
+  renderer.setRenderTarget(rtBg); renderer.render(bgScene, camera);
+  renderer.setRenderTarget(rtMain); renderer.render(scene, camera);
+  brightM.uniforms.tD.value = rtMain.texture; pass(brightM, rtH1);
+  const hw = BW >> 1, hh = BH >> 1, qw = BW >> 2, qh = BH >> 2;
+  blur(rtH1, rtH2, 1 / hw, 0); blur(rtH2, rtH1, 0, 1 / hh);
+  blur(rtH1, rtQ1, 2 / hw, 0); blur(rtQ1, rtQ2, 0, 2 / qh); blur(rtQ2, rtQ1, 2 / qw, 0); blur(rtQ1, rtQ2, 0, 2 / qh);
+  compM.uniforms.tD.value = rtMain.texture; compM.uniforms.tB1.value = rtH1.texture; compM.uniforms.tB2.value = rtQ2.texture;
+  pass(compM, null);
+}
+
+/* ── Scale model ───────────────────────────────────────────────────── */
+const Reff = b => b.bh ? rsKm(b.M) : b.R;
+function computeScale() {
+  for (const b of bodies) b.bh = b.kind === 'bh' || b.R <= rsKm(b.M);
+  if (S.scale === 'teach') {
+    // Same compression (≈ fifth root) on mass and size keeps "heavier pulls more, smaller digs deeper"
+    for (const b of bodies) { b.c = 0.114 * Math.pow(Reff(b), 0.19); b.A = 0.42 * Math.pow(b.M, 0.19); }
+  } else {
+    let maxR = 0, maxP = 0;
+    for (const b of bodies) { const R = Reff(b); maxR = Math.max(maxR, R); maxP = Math.max(maxP, b.M / R); }
+    const sR = 5 / (maxR || 1);
+    for (const b of bodies) { const R = Reff(b); b.c = R * sR; b.A = 12 * (b.M / R) / (maxP || 1) * b.c; }
+  }
+  for (const b of bodies) { b.cs = Math.max(b.c, 0.05); b.vis = Math.max(b.c, 0.09); b.enlarged = b.c < 0.09; }
+}
+
+/* ── Depth + gravity (JS mirror of the sheet shader) ───────────────── */
+const lists = new Map();
+function refreshLists() {
+  lists.clear(); lists.set(-1, []);
+  for (const b of bodies) { if (!lists.has(b.lane)) lists.set(b.lane, []); lists.get(b.lane).push(b); }
+}
+const listFor = lane => lists.get(lane) || [];
+function rawAt(x, z, list) {
+  let d = 0;
+  for (const b of list) {
+    const r = Math.hypot(x - b.x, z - b.z), A = b.A * b.grow; let f;
+    if (b.bh) f = 1 / Math.max(r, 0.04); else if (r >= b.cs) f = 1 / r; else f = (3 - r * r / (b.cs * b.cs)) / (2 * b.cs);
+    d += A * Math.max(f - 1 / REF, 0);
+  }
+  return d;
+}
+const soft = d => d > KNEE ? KNEE + (DMAX - KNEE) * (1 - Math.exp(-(d - KNEE) / (DMAX - KNEE))) : d;
+function waveAt(x, z) {
+  if (S.compare) return 0;
+  let h = 0;
+  for (const q of ripples) { const d = Math.hypot(x - q.x, z - q.z), u = d - q.age * 9; h += q.ampNow * Math.sin(u * 2.4) * Math.exp(-u * u * 0.3) / (1 + d * 0.12); }
+  const w = mainSheet.mat.uniforms;
+  if (w.uW2.value.z > 0.5) {
+    const W = w.uW.value, W2 = w.uW2.value, qx = x - W.x, qz = z - W.y, d = Math.hypot(qx, qz), th = Math.atan2(qz, qx);
+    const ph = W.w - W2.x * d / W2.y, front = W2.w * W2.y;
+    const reach = 1 - smooth(front - 4, front, d);
+    h += W.z * Math.cos(2 * th - 2 * ph) * smooth(0.6, 3.5, d) * reach / Math.sqrt(1 + d * 0.35);
+  }
+  return h;
+}
+function smooth(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+const shown = (x, z, list) => soft(rawAt(x, z, list) * S.mul) + waveAt(x, z);
+function accel(x, z, list) {
+  let ax = 0, az = 0;
+  for (const b of list) {
+    const dx = b.x - x, dz = b.z - z, r = Math.hypot(dx, dz), A = b.A * b.grow; let g;
+    if (!b.bh && r < b.cs) g = A * r / (b.cs * b.cs * b.cs);
+    else { const rr = Math.max(r, 0.05); g = A / (rr * rr); }
+    if (r > 1e-6) { ax += g * dx / r; az += g * dz / r; }
+  }
+  return [ax * KG, az * KG];
+}
+function laneAt(x) { if (!S.compare) return -1; return clamp(Math.floor((x + 30) / S.laneW), 0, S.lanes.length - 1); }
+const laneCX = i => -30 + S.laneW * (i + 0.5);
+function inBounds(x, z, lane) {
+  if (lane < 0) return Math.hypot(x, z) < HALF - 0.6;
+  return Math.abs(x - laneCX(lane)) < S.laneW / 2 - 0.4 && Math.abs(z) < 16.5;
+}
+
+/* ── Bodies ────────────────────────────────────────────────────────── */
+const SPH = new THREE.SphereGeometry(1, 64, 48);
+function makeBody(def, x, z, o = {}) {
+  const b = {
+    uid: ++uidN, def, base: def.id, name: o.name || def.name, kind: def.kind, look: def.look,
+    M0: o.M || def.M, R0: def.kind === 'bh' ? rsKm(o.M || def.M) : (o.R || def.R), mlog: 0, rlog: 0,
+    x, z, lane: o.lane === undefined ? -1 : o.lane, age: o.instant ? 99 : 0, grow: o.instant ? 1 : 0, fall: !o.instant,
+    A: 0, c: 1, cs: 1, vis: 1, bh: false, group: null, label: null, spin: Math.random() * 6, seed: Math.random() * 20
+  };
+  b.M = b.M0; b.R = b.R0;
+  bodies.push(b); refreshLists();
+  return b;
+}
+function disposeGroup(g) {
+  g.traverse(o => {
+    if (o.geometry && o.geometry !== SPH && !o.geometry.userData.shared) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  });
+}
+function shaderMat(frag, uniforms, extra = {}) {
+  return new THREE.ShaderMaterial(Object.assign({ uniforms, vertexShader: OBJ_V, fragmentShader: NOISE + frag }, extra));
+}
+const BEAM_GEO = (() => { const g = new THREE.ConeGeometry(0.9, 7, 32, 1, true); g.translate(0, -3.5, 0); g.userData.shared = true; return g; })();
+const TAIL_GEO = (() => { const g = new THREE.ConeGeometry(1.4, 14, 24, 1, true); g.translate(0, -7, 0); g.userData.shared = true; return g; })();
+const RING_GEO = (() => { const g = new THREE.RingGeometry(1.25, 2.3, 128, 1); g.rotateX(-Math.PI / 2); g.userData.shared = true; return g; })();
+
+function buildMesh(b) {
+  if (b.group) { scene.remove(b.group); disposeGroup(b.group); }
+  const g = new THREE.Group(), p = {}, L = b.look || {}, col = h => new THREE.Color(h);
+  if (b.bh) {
+    g.add(new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: 0x000000 })));
+    p.ring = sprite(TEX.ring, '#ffdcaa', 0.95, 4.05); g.add(p.ring);   // bright ring sits on the photon sphere, 1.5 rs
+    const outer = 2.6 + 5.2 * Math.min(1, 1.2 / Math.max(b.vis, 0.2));
+    const dg = new THREE.RingGeometry(2.6, outer, 160, 3); dg.rotateX(-Math.PI / 2);
+    const dm = new THREE.ShaderMaterial({ uniforms: { uIn: { value: 2.6 }, uOut: { value: outer }, uTime: U.time, uBright: { value: b.base === 'sgra' ? 0.5 : 1.0 }, uCam: { value: new THREE.Vector2(1, 0) } },
+      vertexShader: FLAT_V, fragmentShader: NOISE + DISK_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    p.disk = new THREE.Mesh(dg, dm); p.disk.rotation.x = 0.1; p.disk.renderOrder = 2; g.add(p.disk);
+    p.corona = sprite(TEX.glow, '#ff8a40', 0.5, outer * 2.2); p.coronaK = outer * 2.2; g.add(p.corona);
+    b.builtVis = b.vis;
+  } else if (b.kind === 'star' || b.kind === 'wd' || b.kind === 'ns') {
+    const c = L.c;
+    p.core = new THREE.Mesh(SPH, shaderMat(STAR_F, { uC1: { value: col(c[0]) }, uC2: { value: col(c[1]) }, uTime: U.time, uSeed: { value: b.seed } }));
+    g.add(p.core);
+    p.glow = sprite(TEX.glow, L.glow, 0.95, 3.0); g.add(p.glow);
+    p.corona = sprite(TEX.glow, L.glow, b.kind === 'star' ? 0.32 : 0.5, 1); p.coronaK = 0; g.add(p.corona);
+    if (b.kind === 'ns') {
+      p.beams = new THREE.Group();
+      const bm = new THREE.ShaderMaterial({ uniforms: { uC: { value: col('#bfe4ff') }, uA: { value: 0.55 } }, vertexShader: FLAT_V, fragmentShader: BEAM_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const b1 = new THREE.Mesh(BEAM_GEO, bm), b2 = new THREE.Mesh(BEAM_GEO, bm); b2.rotation.x = Math.PI;
+      p.beams.add(b1, b2); p.beams.rotation.z = 0.5; p.beamSpin = new THREE.Group(); p.beamSpin.add(p.beams); g.add(p.beamSpin);
+    }
+  } else {
+    const type = { rock: 0, comet: 0, gas: 1, bd: 1, earth: 2, cloud: 3 }[b.kind];
+    const c = L.c || ['#335', '#88a', '#557'];
+    p.core = new THREE.Mesh(SPH, shaderMat(PLANET_F, {
+      uC1: { value: col(c[0]) }, uC2: { value: col(c[1]) }, uC3: { value: col(c[2] || c[1]) }, uAtm: { value: col(L.atm || '#ffffff') },
+      uLight: { value: new THREE.Vector3(0.4, 0.8, 0.45) }, uLightC: { value: new THREE.Color(1, 1, 1) },
+      uType: { value: type }, uTime: U.time, uSeed: { value: b.seed }, uEmis: { value: b.kind === 'bd' ? 0.55 : 0 }
+    }));
+    g.add(p.core);
+    if (b.kind === 'earth' || b.kind === 'cloud' || b.kind === 'gas') { p.atm = sprite(TEX.glow, L.atm, b.kind === 'earth' ? 0.35 : 0.18, 2.5); g.add(p.atm); }
+    if (b.kind === 'bd') { p.glow = sprite(TEX.glow, L.glow, 0.6, 3.2); g.add(p.glow); }
+    if (b.def.rings) {
+      const rm = new THREE.ShaderMaterial({ uniforms: { uC: { value: col('#e8d3a0') } }, vertexShader: FLAT_V, fragmentShader: RING_F, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(RING_GEO, rm); ring.rotation.z = 0.47; ring.rotation.x = 0.2; ring.renderOrder = 2; g.add(ring);
+    }
+    if (b.kind === 'comet') {
+      const tm = new THREE.ShaderMaterial({ uniforms: { uC: { value: col('#bfe6ff') }, uA: { value: 0.5 } }, vertexShader: FLAT_V, fragmentShader: BEAM_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      p.tail = new THREE.Mesh(TAIL_GEO, tm); scene.add(p.tail); p.tail.renderOrder = 3;
+      p.coma = sprite(TEX.glow, '#cfeeff', 0.7, 4); g.add(p.coma);
+    }
+  }
+  if (b.tail) { scene.remove(b.tail); }
+  b.tail = p.tail || null;
+  scene.add(g); b.group = g; b.parts = p; b.builtBH = b.bh;
+  if (!b.label) {
+    const el = document.createElement('div'); el.className = 'lbl'; $('labels').appendChild(el); b.label = el;
+  }
+  updateLabelText(b);
+}
+function updateLabelText(b) {
+  if (!b.label) return;
+  const lc = b.lane >= 0 ? `<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${LANE_COL[b.lane % 8]};margin-right:6px"></i>` : '';
+  b.label.innerHTML = lc + escapeHTML(b.name) + `<small>${b.bh && b.kind !== 'bh' ? 'black hole · ' : ''}${fmtMass(b.M)}${b.enlarged ? ' · enlarged' : ''}${b.pinned ? ' · pinned' : ''}</small>`;
+}
+function escapeHTML(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function syncMeshes() {
+  for (const b of bodies) {
+    if (!b.group || b.builtBH !== b.bh || (b.bh && Math.abs(b.vis / b.builtVis - 1) > 0.15)) buildMesh(b);
+    else updateLabelText(b);
+  }
+}
+function removeBody(b) {
+  if (!b) return;
+  if (b.group) { scene.remove(b.group); disposeGroup(b.group); }
+  if (b.tail) { scene.remove(b.tail); b.tail.material.dispose(); }
+  if (b.label) b.label.remove();
+  bodies = bodies.filter(x => x !== b); refreshLists();
+  if (S.sel === b) select(bodies[bodies.length - 1] || null);
+  if (bin && (bin.a === b || bin.b === b)) stopBinary();
+}
+function clearBodies() { [...bodies].forEach(removeBody); bodies = []; refreshLists(); select(null); }
+function lightOf(b) {
+  if (b.bh) return { i: b.base === 'sgra' ? 0.35 : 0.6, c: new THREE.Color('#ff9a50') };
+  if (b.kind === 'star') return { i: 1, c: b.def.glowC };
+  if (b.kind === 'wd') return { i: 0.65, c: b.def.glowC };
+  if (b.kind === 'ns') return { i: 0.5, c: b.def.glowC };
+  if (b.kind === 'bd') return { i: 0.35, c: b.def.glowC };
+  return null;
+}
+
+/* ── Adding objects ────────────────────────────────────────────────── */
+function placeAt(def, x, z) {
+  if (S.compare) exitCompare();
+  if (bin) stopBinary();
+  if (bodies.length >= MAXB) { ui.toast('The grid holds 16 objects. Remove one first.'); return null; }
+  const r = Math.hypot(x, z); if (r > 24) { x *= 24 / r; z *= 24 / r; }
+  dropUndo();
+  const b = makeBody(def, x, z);
+  computeScale(); syncMeshes(); select(b);
+  if (S.motion) { const v = orbitVelFor(b); b.vx = v[0]; b.vz = v[1]; }
+  return b;
+}
+
+/* ── Objects pulling on each other (free motion) ───────────────────── */
+function orbitVelFor(b) {
+  // only orbit something heavier; the heaviest object starts at rest
+  const others = listFor(b.lane).filter(o => o !== b && o.M > b.M);
+  if (!others.length) return [0, 0];
+  const d = dominant(b.x, b.z, others); if (!d) return [0, 0];
+  const dx = b.x - d.x, dz = b.z - d.z, r = Math.hypot(dx, dz) || 1, a = accel(b.x, b.z, others), am = Math.hypot(a[0], a[1]);
+  const v = Math.sqrt(am * r), dv = [d.vx || 0, d.vz || 0];
+  return [-dz / r * v + dv[0], dx / r * v + dv[1]];
+}
+function setMotion(on) {
+  S.motion = on && !S.compare;
+  if (on && S.compare) { $('motionT').checked = false; ui.toast('Free motion works on the free grid. Leave compare mode first.'); return; }
+  const list = listFor(-1);
+  list.forEach(b => { b.vx = b.vz = 0; });
+  if (S.motion) {
+    // heaviest first, so planets pick up their orbit around a star that is already moving correctly
+    [...list].sort((a, b) => b.A - a.A).forEach(b => { if (!b.pinned && !isBinary(b)) { const v = orbitVelFor(b); b.vx = v[0]; b.vz = v[1]; } });
+    ui.toast('Objects now pull each other. Pin one to hold it still.');
+  }
+}
+const isBinary = b => !!bin && (bin.a === b || bin.b === b);
+// Pull on b from every other object. The compressed scale shrinks mass ratios, so a light object's
+// tug on a heavy one is scaled back to the true ratio; otherwise Jupiter would drag the Sun around.
+function pullOn(b, list) {
+  let ax = 0, az = 0;
+  for (const o of list) {
+    if (o === b) continue;
+    const a = accel(b.x, b.z, [o]);
+    const k = o.M < b.M ? Math.min(1, (o.M / b.M) / Math.max(1e-12, (o.A / b.A))) : 1;
+    ax += a[0] * k; az += a[1] * k;
+  }
+  return [ax, az];
+}
+function updateMotion(dt) {
+  if (!S.motion || S.compare) return;
+  const list = listFor(-1), movers = list.filter(b => !b.pinned && b !== moveB && !isBinary(b) && !b.fall);
+  if (!movers.length) return;
+  const n = 10, h = dt / n;
+  for (let k = 0; k < n; k++) {
+    const acc = movers.map(b => pullOn(b, list));
+    movers.forEach((b, i) => {
+      b.vx = (b.vx || 0) + acc[i][0] * h; b.vz = (b.vz || 0) + acc[i][1] * h;
+      const sp = Math.hypot(b.vx, b.vz); if (sp > 40) { b.vx *= 40 / sp; b.vz *= 40 / sp; }
+      b.x += b.vx * h; b.z += b.vz * h;
+    });
+  }
+  // collisions merge; leaving the grid removes
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j];
+    if (!bodies.includes(a) || !bodies.includes(b) || isBinary(a) || isBinary(b)) continue;
+    if (Math.hypot(a.x - b.x, a.z - b.z) < (a.cs + b.cs) * 0.85) { mergeBodies(a, b); return; }
+  }
+  for (const b of movers) if (Math.hypot(b.x, b.z) > 27.5) { ui.toast(`${b.name} flew off the edge of the grid.`); removeBody(b); return; }
+}
+function mergeBodies(a, b) {
+  const big = a.M >= b.M ? a : b, small = big === a ? b : a, Mt = big.M + small.M;
+  if (!big.pinned) { big.vx = ((big.vx || 0) * big.M + (small.vx || 0) * small.M) / Mt; big.vz = ((big.vz || 0) * big.M + (small.vz || 0) * small.M) / Mt; }
+  big.M = Mt; big.M0 = big.M / Math.pow(10, big.mlog || 0);
+  if (big.kind === 'bh') big.R = rsKm(big.M);
+  const y = big.group ? big.group.position.y : 0;
+  const wasSel = S.sel === small;
+  removeBody(small); computeScale(); syncMeshes();
+  if (wasSel || !S.sel) select(big); else updateReadout();
+  addRipple(big.x, big.z, 0.9); addFlash(big.x, y, big.z, '#ffffff', Math.max(2, big.vis * 3));
+  ui.toast(`${big.name} swallowed ${small.name}. Their masses add up: ${fmtMass(big.M)}.`);
+}
+
+/* ── Marbles ───────────────────────────────────────────────────────── */
+const MARBLE_GEO = new THREE.SphereGeometry(0.17, 18, 12);
+const MARBLE_COLS = ['#eaf6ff', '#9ff0ff', '#ffd9f0', '#fff0c2', '#c9d2ff'];
+const TR = 200;
+function addMarble(x, z, vx, vz, lane) {
+  if (marbles.length >= MAXM) killMarble(marbles[0], false);
+  const c = new THREE.Color(MARBLE_COLS[(Math.random() * MARBLE_COLS.length) | 0]);
+  const mesh = new THREE.Mesh(MARBLE_GEO, new THREE.MeshBasicMaterial({ color: c }));
+  mesh.add(sprite(TEX.glow, c, 0.7, 1.6)); mesh.renderOrder = 4; scene.add(mesh);
+  const pos = new Float32Array(TR * 3), colA = new Float32Array(TR * 3), y = -shown(x, z, listFor(lane)) + 0.17;
+  for (let i = 0; i < TR; i++) { pos.set([x, y, z], i * 3); const k = Math.pow(i / TR, 1.6) * 0.9; colA.set([c.r * k, c.g * k, c.b * k], i * 3); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(colA, 3));
+  const trail = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  trail.frustumCulled = false; trail.renderOrder = 3; trail.visible = S.trails; scene.add(trail);
+  const m = { x, z, vx, vz, lane, mesh, trail, age: 0, y };
+  marbles.push(m); return m;
+}
+function killMarble(m, flash) {
+  if (flash) addFlash(m.x, m.y, m.z, '#ffffff', 1.4);
+  scene.remove(m.mesh); scene.remove(m.trail); m.trail.geometry.dispose(); m.trail.material.dispose(); m.mesh.material.dispose();
+  m.mesh.children.forEach(c => c.material.dispose());
+  marbles = marbles.filter(x => x !== m);
+}
+function clearMarbles() { [...marbles].forEach(m => killMarble(m, false)); [...rays].forEach(killRay); }
+function dominant(x, z, list) {
+  let best = null, bv = 0;
+  for (const b of list) { const r = Math.max(Math.hypot(x - b.x, z - b.z), 0.1), v = b.A * b.grow / (r * r); if (v > bv) { bv = v; best = b; } }
+  return best;
+}
+function orbitVel(x, z, list, k = 1) {
+  const d = dominant(x, z, list);
+  if (!d) return [2.5, 0];
+  const dx = x - d.x, dz = z - d.z, r = Math.hypot(dx, dz) || 1, a = accel(x, z, list), am = Math.hypot(a[0], a[1]);
+  const v = Math.sqrt(am * r) * k;
+  return [-dz / r * v, dx / r * v];
+}
+function updateMarbles(dt) {
+  for (const m of [...marbles]) {
+    const list = listFor(m.lane), n = 14, h = dt / n; let dead = null;
+    for (let k = 0; k < n && !dead; k++) {
+      const a = accel(m.x, m.z, list);
+      m.vx += a[0] * h; m.vz += a[1] * h;
+      const sp = Math.hypot(m.vx, m.vz); if (sp > 70) { m.vx *= 70 / sp; m.vz *= 70 / sp; }
+      m.x += m.vx * h; m.z += m.vz * h;
+      for (const b of list) if (Math.hypot(m.x - b.x, m.z - b.z) < b.cs + 0.1) { dead = 'hit'; break; }
+      if (!inBounds(m.x, m.z, m.lane)) dead = 'out';
+    }
+    m.age += dt;
+    m.y = -shown(m.x, m.z, list) + 0.17;
+    if (dead || m.age > 120) { killMarble(m, dead === 'hit'); continue; }
+    m.mesh.position.set(m.x, m.y, m.z);
+    const arr = m.trail.geometry.attributes.position;
+    arr.array.copyWithin(0, 3); arr.array.set([m.x, m.y, m.z], (TR - 1) * 3); arr.needsUpdate = true;
+  }
+}
+
+/* ── Light rays (bend twice as much as Newton) ─────────────────────── */
+function traceRay(x, z, ux, uz, lane) {
+  // Ordinary bodies: twice the Newtonian pull (Einstein's weak-field result).
+  // Black holes: the exact Schwarzschild light path, a = −1.5 rs h² r⃗ / r⁵ (c = 1),
+  // which gives the photon sphere at 1.5 rs and loops for rays aimed near 2.6 rs.
+  const list = listFor(lane), pts = []; let n = Math.hypot(ux, uz) || 1; ux /= n; uz /= n;
+  let hit = null, travelled = 0, acc = 0;
+  pts.push(new THREE.Vector3(x, -shown(x, z, list) + 0.12, z));
+  for (let i = 0; i < 16000 && travelled < 160; i++) {
+    let ds = 0.06, near = 1e9, ax = 0, az = 0;
+    for (const b of list) {
+      const dx = x - b.x, dz = z - b.z, r = Math.hypot(dx, dz);
+      if (b.bh) {
+        near = Math.min(near, r); ds = Math.min(ds, Math.max(0.003, 0.035 * r));
+        const rs = b.cs * b.grow, h = dx * uz - dz * ux, k = -1.5 * rs * h * h / Math.pow(Math.max(r, 1e-3), 5);
+        ax += k * dx; az += k * dz;                      // already in "per unit length" form (c = 1)
+      } else {
+        const A = b.A * b.grow; let g;
+        if (r < b.cs) g = A * r / (b.cs * b.cs * b.cs); else g = A / Math.max(r * r, 0.0025);
+        if (r > 1e-6) { const f = -2 * KG * g / (VL * VL); ax += f * dx / r; az += f * dz / r; }
+      }
+    }
+    const al = ax * ux + az * uz; ax -= al * ux; az -= al * uz;
+    ux += ax * ds; uz += az * ds; n = Math.hypot(ux, uz); ux /= n; uz /= n;
+    x += ux * ds; z += uz * ds; travelled += ds; acc += ds;
+    let stop = false;
+    for (const b of list) if (Math.hypot(x - b.x, z - b.z) < b.cs * (b.bh ? b.grow : 1)) { hit = b; stop = true; break; }
+    if (stop || !inBounds(x, z, lane)) break;
+    if (acc >= Math.min(0.18, Math.max(0.02, near * 0.12))) { acc = 0; pts.push(new THREE.Vector3(x, -shown(x, z, list) + 0.12, z)); }
+  }
+  pts.push(new THREE.Vector3(x, -shown(x, z, list) + 0.12, z));
+  return { pts, hit, end: [x, z] };
+}
+const RAY_MAT = () => new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe2a0'), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+function fireRay(x, z, ux, uz, lane) {
+  const tr = traceRay(x, z, ux, uz, lane);
+  if (tr.pts.length < 3) return;
+  const curve = new THREE.CatmullRomCurve3(tr.pts), segs = tr.pts.length;
+  const geo = new THREE.TubeGeometry(curve, segs, 0.045, 6, false);
+  const mesh = new THREE.Mesh(geo, RAY_MAT()); mesh.renderOrder = 3; mesh.frustumCulled = false; scene.add(mesh);
+  const head = sprite(TEX.glow, '#fff2c8', 0.95, 1.1); scene.add(head);
+  geo.setDrawRange(0, 0);
+  rays.push({ mesh, geo, curve, segs, shown: 0, age: 0, hit: tr.hit, end: tr.end, head, lane, flashed: false });
+  if (rays.length > 36) killRay(rays[0]);
+}
+function killRay(r) { scene.remove(r.mesh); scene.remove(r.head); r.geo.dispose(); r.mesh.material.dispose(); r.head.material.dispose(); rays = rays.filter(x => x !== r); }
+function updateRays(dt) {
+  for (const r of [...rays]) {
+    r.age += dt;
+    const rate = VL * 0.55 / (0.06 * 3);       // tube segments revealed per second
+    r.shown = Math.min(r.segs, r.shown + rate * dt);
+    r.geo.setDrawRange(0, Math.floor(r.shown) * 6 * 6);
+    const done = r.shown >= r.segs;
+    if (!done) { const p = r.curve.getPointAt(Math.min(1, r.shown / r.segs)); r.head.position.copy(p); r.head.visible = true; }
+    else {
+      r.head.visible = false;
+      if (r.hit && !r.flashed) { r.flashed = true; addFlash(r.hit.x, r.hit.group ? r.hit.group.position.y : 0, r.hit.z, '#ffd9a0', Math.max(1.2, r.hit.vis * 1.6)); }
+      r.fade = (r.fade || 0) + dt;
+      if (r.fade > 2.5) { r.mesh.material.opacity = Math.max(0, 0.95 - (r.fade - 2.5) / 2.5); if (r.fade > 5) killRay(r); }
+    }
+  }
+}
+function camAxes() {
+  const f = new THREE.Vector3(); camera.getWorldDirection(f); f.y = 0;
+  if (f.lengthSq() < 1e-4) f.set(-Math.cos(cam.th), 0, -Math.sin(cam.th));
+  f.normalize(); const r = new THREE.Vector3(-f.z, 0, f.x);
+  return { f, r };
+}
+function fireFan(b) {
+  if (!b) { ui.toast('Select an object first.'); return; }
+  if (b.lane >= 0) { laneFire('light', b.lane); return; }
+  const { f, r } = camAxes(), sp = Math.max(b.vis * 0.7, 0.55);
+  // Black holes: crowd rays around the critical distance 2.6 rs so some loop the photon sphere
+  const offs = b.bh ? [2.5, 2.598, 2.62, 2.75, 3.4, 5].map(k => k * b.cs).concat([Math.max(2, b.cs * 8)]) : [0.5, 1, 1.5, 2, 3].map(k => k * 2 * sp);
+  const all = b.bh ? offs.concat(offs.map(o => -o)) : [0].concat(offs, offs.map(o => -o));
+  for (const o of all) {
+    let sx = b.x - r.x * 22 + f.x * o, sz = b.z - r.z * 22 + f.z * o;
+    const d = Math.hypot(sx, sz); if (d > HALF - 1.5) { const t = (HALF - 1.5) / d; sx *= t; sz *= t; }
+    fireRay(sx, sz, r.x, r.z, -1);
+  }
+}
+
+/* ── Compare-lane shots ────────────────────────────────────────────── */
+function laneFire(what, only) {
+  const imp = +$('impR').value;
+  S.lanes.forEach((_, i) => {
+    if (only !== undefined && i !== only) return;
+    const cx = laneCX(i);
+    if (what === 'light') fireRay(cx + imp, -15.5, 0, 1, i);
+    else addMarble(cx + imp, -15.5, 0, 2.6, i);
+  });
+}
+
+/* ── Flashes & ripples ─────────────────────────────────────────────── */
+function addFlash(x, y, z, color, size) { const s = sprite(TEX.glow, color, 1, 0.1); s.position.set(x, y, z); scene.add(s); flashes.push({ s, age: 0, size }); }
+function updateFlashes(dt) {
+  for (const f of [...flashes]) {
+    f.age += dt; const t = f.age / 0.7;
+    f.s.scale.setScalar(f.size * (0.4 + 2.2 * t)); f.s.material.opacity = Math.max(0, 1 - t);
+    if (t >= 1) { scene.remove(f.s); f.s.material.dispose(); flashes = flashes.filter(x => x !== f); }
+  }
+}
+function addRipple(x, z, amp) { ripples.push({ x, z, age: 0, amp, ampNow: amp }); if (ripples.length > MAXR) ripples.shift(); }
+function updateRipples(dt) {
+  for (const q of ripples) { q.age += dt; q.ampNow = q.amp * Math.exp(-q.age * 0.55); }
+  ripples = ripples.filter(q => q.age < 5.5);
+}
+
+/* ── Clocks on the grid ────────────────────────────────────────────── */
+let clocks = null;
+function buildClocks() {
+  if (clocks) { scene.remove(clocks.pts); clocks.geo.dispose(); clocks.pts.material.dispose(); clocks = null; }
+  if (!S.clocks) return;
+  const P = [];
+  if (!S.compare) { for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) { const x = i * 2.6, z = j * 2.6; if (Math.hypot(x, z) < 26.5) P.push([x, z, -1]); } }
+  else S.lanes.forEach((_, l) => { const cx = laneCX(l), w = S.laneW, cols = w > 9 ? 4 : w > 5 ? 3 : 2; for (let c = 0; c < cols; c++) for (let r = 0; r < 11; r++) P.push([cx - w / 2 + w * (c + 0.5) / cols, -15 + r * 3, l]); });
+  const n = P.length, geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('aPhase', new THREE.BufferAttribute(new Float32Array(n).map(() => Math.random()), 1));
+  geo.setAttribute('aRate', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
+  const pts = new THREE.Points(geo, new THREE.ShaderMaterial({ uniforms: { uSize: { value: 15 * renderer.getPixelRatio() } }, vertexShader: CLOCK_V, fragmentShader: CLOCK_F, transparent: true, depthWrite: false }));
+  pts.frustumCulled = false; pts.renderOrder = 2; scene.add(pts);
+  clocks = { pts, geo, P };
+}
+function clockRate(x, z, list) {
+  let s = 0;
+  for (const b of list) {
+    const r = Math.hypot(x - b.x, z - b.z), comp = b.bh ? 1 : Math.min(1, rsKm(b.M) / b.R);
+    let ratio; if (b.bh) ratio = b.cs / Math.max(r, 1e-3); else ratio = r >= b.cs ? b.cs / r : 1.5 - 0.5 * r * r / (b.cs * b.cs);
+    s += comp * ratio * b.grow;
+  }
+  s *= S.exag ? 1e5 : 1;
+  return Math.sqrt(Math.max(0, 1 - Math.min(1, s)));
+}
+function updateClocks(dt) {
+  if (!clocks) return;
+  const pos = clocks.geo.attributes.position, ph = clocks.geo.attributes.aPhase, rt = clocks.geo.attributes.aRate;
+  clocks.P.forEach(([x, z, l], i) => {
+    const list = listFor(l), r = clockRate(x, z, list);
+    pos.array[i * 3] = x; pos.array[i * 3 + 1] = -shown(x, z, list) + 0.35; pos.array[i * 3 + 2] = z;
+    rt.array[i] = r; ph.array[i] = (ph.array[i] + dt * r * 0.5) % 1;
+  });
+  pos.needsUpdate = ph.needsUpdate = rt.needsUpdate = true;
+}
+
+/* ── Two-body dance ────────────────────────────────────────────────── */
+const PAIRS = {
+  bhbh: [['cygx1', 30 * MSUN, 'Black hole A'], ['cygx1', 30 * MSUN, 'Black hole B']],
+  nsns: [['neutron', null, 'Neutron star A'], ['neutron', 1.3 * MSUN, 'Neutron star B']],
+  bhns: [['cygx1', 8 * MSUN, 'Black hole'], ['neutron', null, 'Neutron star']]
+};
+function startBinary(kind) {
+  if (S.compare) exitCompare();
+  stopBinary(true); clearBodies(); clearMarbles();
+  const pr = PAIRS[kind];
+  const a = makeBody(byId(pr[0][0]), -4, 0, { instant: true, M: pr[0][1] || undefined, name: pr[0][2] });
+  const b = makeBody(byId(pr[1][0]), 4, 0, { instant: true, M: pr[1][1] || undefined, name: pr[1][2] });
+  computeScale(); syncMeshes(); select(a);
+  bin = { a, b, kind, sep0: 8, sep: 8, phase: 0, t: 0, T: 16, w: 0, amp: 0 };
+  waveFx = { t: 0, fade: 1 };
+  $('binStart').disabled = true; $('binStop').disabled = false;
+  setView('angled');
+  ui.toast('Two compact objects in orbit. Watch them spiral in.');
+}
+function stopBinary(silent) {
+  if (bin) { bin = null; }
+  $('binStart').disabled = false; $('binStop').disabled = true;
+  if (silent) { waveFx = null; mainSheet.mat.uniforms.uW2.value.z = 0; }
+}
+function updateBinary(dt) {
+  const W = mainSheet.mat.uniforms.uW.value, W2 = mainSheet.mat.uniforms.uW2.value;
+  if (waveFx) waveFx.t += dt;
+  if (bin) {
+    const { a, b } = bin;
+    bin.t += dt;
+    const k = Math.pow(bin.sep0, 4) / (4 * bin.T), s4 = Math.pow(bin.sep0, 4) - 4 * k * bin.t;
+    const minSep = (a.cs + b.cs) * 1.15 + 0.15;
+    if (s4 <= Math.pow(minSep, 4)) { mergeBinary(); }
+    else {
+      bin.sep = Math.pow(s4, 0.25);
+      const At = a.A + b.A;
+      bin.w = Math.min(Math.sqrt(KG * At / Math.pow(bin.sep, 3)), 14);
+      bin.phase += bin.w * dt;
+      const ra = bin.sep * b.A / At, rb = bin.sep * a.A / At;
+      a.x = Math.cos(bin.phase) * ra; a.z = Math.sin(bin.phase) * ra;
+      b.x = -Math.cos(bin.phase) * rb; b.z = -Math.sin(bin.phase) * rb;
+      bin.amp = Math.min(1.3, 0.28 * Math.pow(bin.sep0 / bin.sep, 1.1));
+      W.set(0, 0, bin.amp, bin.phase); W2.set(bin.w, 7, 1, waveFx.t);
+    }
+  } else if (waveFx && W2.z > 0.5) {
+    waveFx.fade -= dt * 0.35; W.z *= Math.max(0, 1 - dt * 0.8); W.w += W2.x * dt; W2.w = waveFx.t;
+    if (waveFx.fade <= 0) { W2.z = 0; waveFx = null; }
+  }
+}
+function mergeBinary() {
+  const { a, b, kind } = bin;
+  const M = 0.95 * (a.M + b.M), x = (a.x * a.A + b.x * b.A) / (a.A + b.A), z = (a.z * a.A + b.z * b.A) / (a.A + b.A);
+  const y = a.group ? a.group.position.y : 0;
+  bin = null; removeBody(a); removeBody(b);
+  const m = makeBody(byId('cygx1'), x, z, { instant: true, M, name: kind === 'nsns' ? 'Merged remnant' : 'Merged black hole' });
+  computeScale(); syncMeshes(); select(m);
+  addRipple(x, z, 1.6); addFlash(x, y, z, '#ffffff', 6);
+  $('binStart').disabled = false; $('binStop').disabled = true;
+  ui.toast(kind === 'nsns'
+    ? 'Merged. Two neutron stars this heavy most likely collapse into a black hole, flinging out gold and platinum as they do.'
+    : `Merged into one black hole of ${fmtMass(M)}. About 5% of the mass left as gravitational waves.`, 6500);
+}
+
+/* ── Camera ────────────────────────────────────────────────────────── */
+const cam = { th: 1.2, ph: 1.0, r: 52, tx: 0, ty: -2.5, tz: 0 }, camG = Object.assign({}, cam);
+const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a));
+function setCam(o) { if (o.th !== undefined) o.th = camG.th + wrapPi(o.th - camG.th); Object.assign(camG, o); }
+function setView(v) {
+  if (v === 'follow' && !marbles.length) { ui.toast('Launch a marble first: tap the grid.'); v = S.view; ui.setView(v); }
+  if (v === 'ring') {
+    const rb = (S.sel && S.sel.bh) ? S.sel : bodies.find(b => b.bh);
+    if (!rb) { ui.toast('The Einstein ring needs a black hole. Add Cygnus X-1 or Sagittarius A* from Add objects › Remnants.', 5000); v = S.view === 'ring' ? 'angled' : S.view; ui.setView(v); }
+    else {
+      S.ringB = rb; select(rb);
+      if (!S.fx) { S.fx = true; $('fxT').checked = true; }
+      ui.toast('A distant star sits exactly behind the black hole. Its light arrives from every side as a ring. The grid is hidden, as a telescope would see it.', 6500);
+    }
+  }
+  const wasRing = S.view === 'ring';
+  S.view = v; S.follow = v === 'follow'; ui.setView(v);
+  setRingScene(v === 'ring');
+  if (wasRing && v !== 'ring') S.ringB = null;
+  if (v === 'ring') { setCam({ ph: 1.3, r: clamp(S.ringB.vis * 44, 9, 70) }); return; }
+  const th = S.compare ? Math.PI / 2 : 1.2;
+  if (v === 'angled') setCam({ th, ph: 1.0, r: S.compare ? 60 : 52, tx: 0, ty: -2.5, tz: 0 });
+  if (v === 'top') setCam({ ph: 0.06, r: S.compare ? 70 : 64, tx: 0, ty: -2, tz: 0 });
+  if (v === 'side') setCam({ th, ph: 1.5, r: S.compare ? 60 : 50, tx: 0, ty: -4.5, tz: 0 });
+  if (v === 'follow') setCam({ ph: 0.95, r: 20 });
+}
+function setRingScene(on) {
+  mainSheet.mesh.visible = !on && !S.compare;
+  laneSheets.forEach(sh => { sh.mesh.visible = !on; });
+  laneProf.forEach(l => { l.visible = !on; });
+  if (clocks) clocks.pts.visible = !on;
+}
+function updateCamera(dt) {
+  if (S.view === 'ring') {
+    if (S.ringB && bodies.includes(S.ringB) && S.ringB.bh && S.ringB.group) { const P = S.ringB.group.position; camG.tx = P.x; camG.ty = P.y; camG.tz = P.z; }
+    else setView('angled');
+  }
+  if (S.follow) {
+    const m = marbles[marbles.length - 1];
+    if (m) { camG.tx = m.x; camG.ty = m.y; camG.tz = m.z; } else setView('angled');
+  }
+  const k = 1 - Math.exp(-dt * (reduceMotion ? 20 : 5));
+  for (const key in cam) cam[key] += (camG[key] - cam[key]) * k;
+  const sp = Math.sin(cam.ph);
+  camera.position.set(cam.tx + cam.r * sp * Math.cos(cam.th), cam.ty + cam.r * Math.cos(cam.ph), cam.tz + cam.r * sp * Math.sin(cam.th));
+  camera.lookAt(cam.tx, cam.ty, cam.tz);
+}
+function fitView() {
+  if (S.compare || !bodies.length) { setView(S.view === 'follow' ? 'angled' : S.view); return; }
+  let cx = 0, cz = 0; bodies.forEach(b => { cx += b.x; cz += b.z; }); cx /= bodies.length; cz /= bodies.length;
+  let ext = 0; bodies.forEach(b => { ext = Math.max(ext, Math.hypot(b.x - cx, b.z - cz) + b.vis * 3); });
+  S.follow = false; if (S.view === 'follow') { S.view = 'angled'; ui.setView('angled'); }
+  setCam({ tx: cx, tz: cz, ty: -2.5, r: clamp(ext * 2.4 + 14, 14, 90) });
+}
+
+/* ── Picking ───────────────────────────────────────────────────────── */
+const ray = new THREE.Raycaster();
+function ndc(e) { const r = canvas.getBoundingClientRect(); return new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
+function sheetPoint(e) {
+  ray.setFromCamera(ndc(e), camera);
+  const o = ray.ray.origin, d = ray.ray.direction; if (Math.abs(d.y) < 1e-4) return null;
+  let y0 = 0, x = 0, z = 0;
+  for (let k = 0; k < 5; k++) {
+    const t = (y0 - o.y) / d.y; if (t < 0) return null;
+    x = o.x + d.x * t; z = o.z + d.z * t;
+    y0 = -shown(x, z, listFor(laneAt(x)));
+  }
+  return { x, z, y: y0 };
+}
+function hitBody(e) {
+  const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  let best = null, bd = 1e9; const v = new THREE.Vector3();
+  const f = r.height / 2 / Math.tan(camera.fov * Math.PI / 360);
+  for (const b of bodies) {
+    if (!b.group) continue;
+    v.copy(b.group.position); const dist = v.distanceTo(camera.position); v.project(camera);
+    if (v.z > 1) continue;
+    const sx = (v.x + 1) / 2 * r.width, sy = (1 - v.y) / 2 * r.height, rad = b.vis / dist * f;
+    const d = Math.hypot(sx - px, sy - py);
+    if (d < Math.max(rad + 6, 20) && d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+
+/* ── Overlays: selection ring, aim arrow, placement ghost ─────────── */
+function makeLoop(color, n) {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n + 1) * 3), 3));
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+  l.frustumCulled = false; l.renderOrder = 4; l.visible = false; scene.add(l); return l;
+}
+const selRing = makeLoop('#42e2ff', 72), ghostRing = makeLoop('#f466b6', 72);
+function setLoop(l, x, z, r, list) {
+  const a = l.geometry.attributes.position, n = a.count - 1;
+  for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, px = x + Math.cos(t) * r, pz = z + Math.sin(t) * r; a.array.set([px, -shown(px, pz, list) + 0.08, pz], i * 3); }
+  a.needsUpdate = true; l.visible = true;
+}
+const aimLine = (() => {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x42e2ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  l.visible = false; l.frustumCulled = false; l.renderOrder = 5; scene.add(l); return l;
+})();
+const aimTip = sprite(TEX.glow, '#42e2ff', 0.9, 1.2); aimTip.visible = false; scene.add(aimTip);
+
+/* ── Pointer input on the grid ─────────────────────────────────────── */
+const ptrs = new Map(); let mode = null, start = null, moveB = null, pinch = null, last = null, hoverP = null;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+let holdT = null, holdHinted = false;
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) {
+    clearTimeout(holdT); hideAim(); moveB = null; start = null;
+    const [p1, p2] = [...ptrs.values()];
+    pinch = { d: Math.hypot(p1.x - p2.x, p1.y - p2.y), mx: (p1.x + p2.x) / 2, my: (p1.y + p2.y) / 2 }; mode = 'pinch'; return;
+  }
+  last = { x: e.clientX, y: e.clientY };
+  if (e.button === 2 || e.shiftKey || e.altKey) { mode = 'orbit'; stage.classList.add('grab'); return; }
+  const p = sheetPoint(e);
+  if (S.armed) { if (p) placeAt(byId(S.armed), p.x, p.z); setArmed(null); mode = null; return; }
+  const hb = S.view === 'ring' ? null : hitBody(e);
+  if (hb) {
+    select(hb);
+    const locked = S.compare || hb.pinned || (bin && (bin.a === hb || bin.b === hb));
+    if (!locked) { mode = 'move'; moveB = hb; hb.vx = hb.vz = 0; stage.classList.add('grab'); }
+    else { mode = 'orbit'; stage.classList.add('grab'); }
+    return;
+  }
+  if (!p || S.view === 'ring') { mode = 'orbit'; stage.classList.add('grab'); return; }
+  // Empty grid: drag turns the view, a tap launches, press-and-hold then drag aims.
+  mode = 'pending'; start = { x: p.x, z: p.z, lane: laneAt(p.x), sx: e.clientX, sy: e.clientY, p };
+  clearTimeout(holdT);
+  holdT = setTimeout(() => {
+    if (mode !== 'pending' || !start) return;
+    mode = 'aim';
+    const list = listFor(start.lane), c = S.tool === 'light' ? '#ffe2a0' : '#42e2ff';
+    aimTip.material.color.set(c); aimLine.material.color.set(c);
+    aimTip.position.set(start.x, -shown(start.x, start.z, list) + 0.2, start.z); aimTip.visible = true;
+    try { navigator.vibrate && navigator.vibrate(12); } catch (err) { /* not available */ }
+    if (!holdHinted) { holdHinted = true; ui.toast(S.tool === 'light' ? 'Now drag to aim the beam, then let go.' : 'Now drag to aim and set the speed, then let go.', 2600); }
+  }, 320);
+});
+canvas.addEventListener('pointermove', e => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (mode === 'pinch' && ptrs.size === 2) {
+    const [p1, p2] = [...ptrs.values()], d = Math.hypot(p1.x - p2.x, p1.y - p2.y), mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    camG.r = clamp(camG.r * pinch.d / Math.max(d, 1), 6, 150);
+    camG.th += (mx - pinch.mx) * 0.006; camG.ph = clamp(camG.ph - (my - pinch.my) * 0.005, 0.06, 1.52);
+    pinch = { d, mx, my }; return;
+  }
+  if (mode === 'pending' && start) {
+    if (Math.hypot(e.clientX - start.sx, e.clientY - start.sy) <= 8) return;
+    clearTimeout(holdT); mode = 'orbit'; stage.classList.add('grab'); last = { x: start.sx, y: start.sy }; start = null;
+  }
+  if (mode === 'orbit') { camG.th += (e.clientX - last.x) * 0.006; camG.ph = clamp(camG.ph - (e.clientY - last.y) * 0.005, 0.06, 1.52); last = { x: e.clientX, y: e.clientY }; return; }
+  if (mode === 'move' && moveB) {
+    const p = sheetPoint(e); if (!p) return;
+    let x = p.x, z = p.z; const r = Math.hypot(x, z); if (r > 24) { x *= 24 / r; z *= 24 / r; }
+    moveB.x = x; moveB.z = z; moveB.vx = moveB.vz = 0; return;
+  }
+  if (mode === 'aim' && start) {
+    const p = sheetPoint(e); if (!p) return;
+    const list = listFor(start.lane), a = aimLine.geometry.attributes.position;
+    a.array.set([start.x, -shown(start.x, start.z, list) + 0.2, start.z, p.x, -shown(p.x, p.z, list) + 0.2, p.z]); a.needsUpdate = true;
+    aimLine.visible = Math.hypot(e.clientX - start.sx, e.clientY - start.sy) > 8;
+    aimTip.position.set(p.x, -shown(p.x, p.z, list) + 0.2, p.z);
+    start.p = p; return;
+  }
+  if (!mode && S.armed && e.pointerType !== 'touch') hoverP = sheetPoint(e);
+});
+function launchAt(st, dragged) {
+  const p = st.p, list = listFor(st.lane);
+  if (S.tool === 'light') {
+    let ux, uz; if (dragged) { ux = p.x - st.x; uz = p.z - st.z; } else { const ax = camAxes(); ux = ax.r.x; uz = ax.r.z; }
+    if (st.lane >= 0 && !dragged) { ux = 0; uz = 1; }
+    fireRay(st.x, st.z, ux, uz, st.lane);
+  } else {
+    let v;
+    if (dragged) { v = [(p.x - st.x) * 1.4, (p.z - st.z) * 1.4]; const sp = Math.hypot(v[0], v[1]); if (sp > 28) v = [v[0] * 28 / sp, v[1] * 28 / sp]; }
+    else v = orbitVel(st.x, st.z, list);
+    if (inBounds(st.x, st.z, st.lane)) addMarble(st.x, st.z, v[0], v[1], st.lane);
+  }
+}
+function endPointer(e) {
+  ptrs.delete(e.pointerId); clearTimeout(holdT);
+  if (mode === 'pinch') { if (ptrs.size === 0) mode = null; return; }
+  stage.classList.remove('grab');
+  if (e.type === 'pointerup' && start) {
+    if (mode === 'pending') launchAt(start, false);
+    else if (mode === 'aim') launchAt(start, Math.hypot(e.clientX - start.sx, e.clientY - start.sy) > 8);
+  }
+  if (mode === 'move' && moveB) {
+    const b = moveB; b.wobT = time;
+    if (b.lane < 0) addRipple(b.x, b.z, 0.22 + Math.min(1, b.A / 6) * 0.3);
+    if (S.motion && !b.pinned) { const v = orbitVelFor(b); b.vx = v[0]; b.vz = v[1]; }
+    updateReadout();
+  }
+  hideAim(); mode = null; start = null; moveB = null;
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('pointerleave', () => { hoverP = null; });
+canvas.addEventListener('wheel', e => { e.preventDefault(); camG.r = clamp(camG.r * Math.exp(e.deltaY * 0.0012), 6, 150); }, { passive: false });
+function hideAim() { aimLine.visible = aimTip.visible = false; }
+addEventListener('keydown', e => {
+  if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !S.compare) { removeBody(S.sel); }
+});
+
+/* ── Tray ──────────────────────────────────────────────────────────── */
+let tab = 'planets', trayDrag = null, suppressClick = false;
+function swatch(cv, d) {
+  const x = cv.getContext('2d'), s = cv.width = cv.height = 68; const L = d.look;
+  x.clearRect(0, 0, s, s);
+  if (d.kind === 'bh') {
+    const g = x.createRadialGradient(34, 34, 8, 34, 34, 32); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.42, 'rgba(0,0,0,1)'); g.addColorStop(0.5, 'rgba(255,214,150,1)'); g.addColorStop(0.62, 'rgba(255,120,40,.6)'); g.addColorStop(1, 'rgba(255,90,30,0)');
+    x.fillStyle = g; x.fillRect(0, 0, s, s); return;
+  }
+  const c = L.c || ['#0a2a66', '#3a8bd8'];
+  const glow = ['star', 'wd', 'ns', 'bd'].includes(d.kind);
+  if (glow) { const g = x.createRadialGradient(34, 34, 4, 34, 34, 34); g.addColorStop(0, L.glow); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.globalAlpha = 0.55; x.fillRect(0, 0, s, s); x.globalAlpha = 1; }
+  const r = { star: 20, wd: 12, ns: 8, comet: 9, rock: 15, earth: 17, cloud: 17, gas: 20, bd: 18 }[d.kind] || 16;
+  const g = x.createRadialGradient(34 - r * 0.35, 34 - r * 0.35, r * 0.1, 34, 34, r);
+  if (d.kind === 'earth') { g.addColorStop(0, '#7cc3ff'); g.addColorStop(0.5, '#1f5fb8'); g.addColorStop(1, '#0a1f4a'); }
+  else if (glow) { g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, c[1]); g.addColorStop(1, c[0]); }
+  else { g.addColorStop(0, c[1]); g.addColorStop(1, c[0]); }
+  if (d.kind === 'comet') { const t = x.createLinearGradient(34, 34, 68, 10); t.addColorStop(0, 'rgba(190,230,255,.8)'); t.addColorStop(1, 'rgba(190,230,255,0)'); x.fillStyle = t; x.beginPath(); x.moveTo(30, 30); x.lineTo(68, 4); x.lineTo(68, 22); x.lineTo(38, 40); x.fill(); }
+  x.fillStyle = g; x.beginPath(); x.arc(34, 34, r, 0, Math.PI * 2); x.fill();
+  if (d.rings) { x.strokeStyle = 'rgba(232,211,160,.85)'; x.lineWidth = 3; x.beginPath(); x.ellipse(34, 34, 31, 8, -0.35, 0, Math.PI * 2); x.stroke(); }
+}
+function shortMass(d) { return d.kind === 'comet' ? '2×10¹⁴ kg' : fmtMass(d.M); }
+function renderTray() {
+  const el = $('tray'); el.innerHTML = '';
+  CAT.filter(d => d.tab === tab).forEach(d => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'obj'; b.setAttribute('aria-pressed', S.armed === d.id);
+    b.setAttribute('aria-label', `${d.name}, ${shortMass(d)}. Tap, then tap the grid to place.`);
+    const cv = document.createElement('canvas'); swatch(cv, d);
+    b.append(cv); b.insertAdjacentHTML('beforeend', `<span>${d.name}</span><small>${shortMass(d)}</small>`);
+    b.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button !== 0) return; trayDrag = { d, x0: e.clientX, y0: e.clientY, moved: false, ghost: null }; });
+    b.addEventListener('click', () => { if (suppressClick) { suppressClick = false; return; } setArmed(S.armed === d.id ? null : d.id); });
+    el.append(b);
+  });
+}
+function setArmed(id) {
+  S.armed = id; ghostRing.visible = false; hoverP = null;
+  document.querySelectorAll('#tray .obj').forEach((b, i) => { const d = CAT.filter(x => x.tab === tab)[i]; b.setAttribute('aria-pressed', d && d.id === id); });
+  if (id) ui.toast(`Now tap the grid to place ${byId(id).name}.`, 3000);
+}
+addEventListener('pointermove', e => {
+  if (!trayDrag) return;
+  if (!trayDrag.moved && Math.hypot(e.clientX - trayDrag.x0, e.clientY - trayDrag.y0) > 8) {
+    trayDrag.moved = true; const gh = document.createElement('div'); gh.className = 'ghost';
+    const c = trayDrag.d.look.c || ['#123', '#58b'];
+    gh.style.background = trayDrag.d.kind === 'bh' ? 'radial-gradient(circle,#000 45%,#ffb070 52%,transparent 70%)' : `radial-gradient(circle at 35% 35%, ${c[1]}, ${c[0]})`;
+    document.body.appendChild(gh); trayDrag.ghost = gh;
+  }
+  if (trayDrag.moved) {
+    trayDrag.ghost.style.left = e.clientX + 'px'; trayDrag.ghost.style.top = e.clientY + 'px';
+    hoverP = document.elementFromPoint(e.clientX, e.clientY) === canvas ? sheetPoint(e) : null;
+  }
+});
+addEventListener('pointerup', e => {
+  if (!trayDrag) return;
+  if (trayDrag.moved) {
+    suppressClick = true; setTimeout(() => { suppressClick = false; }, 50);
+    trayDrag.ghost.remove();
+    if (document.elementFromPoint(e.clientX, e.clientY) === canvas) { const p = sheetPoint(e); if (p) placeAt(trayDrag.d, p.x, p.z); }
+    hoverP = null;
+  }
+  trayDrag = null;
+});
+
+/* ── Formatting ────────────────────────────────────────────────────── */
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function sci(x, p = 2) { if (x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); return `${m.toFixed(p - 1)} × 10${String(e).split('').map(c => SUP[c]).join('')}`; }
+function num(x) { if (x >= 1e6 || (x > 0 && x < 1e-3)) return sci(x); if (x >= 100) return Math.round(x).toLocaleString('en-US'); return (+x.toPrecision(3)).toString(); }
+function fmtMass(M) { if (M >= 0.05 * MSUN) return `${num(M / MSUN)} M☉`; if (M >= 1e-3) return `${num(M)} M⊕`; return `${sci(M * ME_KG)} kg`; }
+function fmtLen(km) { if (km >= 0.1 * RSUN) return `${num(km / RSUN)} R☉`; if (km >= 1) return `${num(km)} km`; return `${num(km * 1000)} m`; }
+function fmtTime(s) {
+  if (s < 1e-6) return `${num(s * 1e9)} ns`; if (s < 1e-3) return `${num(s * 1e6)} µs`; if (s < 1) return `${num(s * 1e3)} ms`;
+  if (s < 120) return `${num(s)} s`; if (s < 7200) return `${num(s / 60)} min`; if (s < 172800) return `${num(s / 3600)} h`; return `${num(s / 86400)} days`;
+}
+
+/* ── Selection + readouts ──────────────────────────────────────────── */
+function select(b) {
+  S.sel = b;
+  bodies.forEach(x => x.label && x.label.classList.toggle('sel', x === b));
+  const dis = !b;
+  ['massR', 'radR', 'fanBtn', 'removeBtn', 'pinT'].forEach(id => { $(id).disabled = dis; });
+  if (b) {
+    $('massR').value = b.mlog; $('radR').value = b.rlog;
+    $('radR').disabled = b.kind === 'bh';
+    $('removeBtn').disabled = S.compare;
+    $('pinT').checked = !!b.pinned; $('pinT').disabled = S.compare;
+  } else $('pinT').checked = false;
+  updateReadout();
+}
+function updateReadout() {
+  const b = S.sel, body = $('selBody');
+  if (!b) { body.innerHTML = '<p class="zw-hint" style="margin-top:2px">Tap an object on the grid to see its numbers.</p>'; $('selMini').textContent = '—'; $('massO').textContent = '—'; $('radO').textContent = '—'; return; }
+  const rs = rsKm(b.M), R = Reff(b), Rm = R * 1000, Mkg = b.M * ME_KG, collapsed = b.bh && b.kind !== 'bh';
+  const g = b.M / Math.pow(R / 6371, 2), vesc = Math.sqrt(2 * G * Mkg / Rm) / 1000, comp = rs / b.R;
+  const loss = (1 - Math.sqrt(Math.max(0, 1 - comp))) * YEAR;
+  const rows = [
+    ['Mass', fmtMass(b.M)],
+    [b.bh ? 'Event horizon radius' : 'Radius', fmtLen(R)],
+    ['Surface gravity', b.bh ? 'no surface' : `${num(g)} × Earth`],
+    ['Escape speed', b.bh ? 'faster than light' : `${num(vesc)} km/s`],
+    ['Schwarzschild radius', fmtLen(rs)],
+    ['Squeeze (rs ÷ radius)', b.bh ? '1 (black hole)' : (comp < 1e-3 ? sci(comp) : num(comp))],
+    ['Surface clock, per year', b.bh ? 'stops at the horizon' : `loses ${fmtTime(loss)}`]
+  ];
+  body.innerHTML = `<div class="sel-name">${escapeHTML(b.name)}</div>
+    <div class="sel-row"><span class="zw-tag ${b.bh ? 'hot' : ''}">${collapsed ? 'Black hole (collapsed)' : b.def.type}</span>${b.enlarged ? '<span class="zw-tag">enlarged to be visible</span>' : ''}</div>
+    <div class="ro">${rows.map(r => `<span>${r[0]}</span><b>${r[1]}</b>`).join('')}</div>
+    <p class="zw-hint" style="margin-top:6px">${collapsed ? `Squeezed inside ${fmtLen(rs)}, nothing can climb back out. Same mass, same pull far away; only the inside changed.` : b.def.note}</p>`;
+  $('selMini').textContent = `${b.name} · ${fmtMass(b.M)}`;
+  $('massO').textContent = fmtMass(b.M);
+  $('radO').textContent = b.bh ? `${fmtLen(rs)} horizon` : fmtLen(b.R);
+}
+$('massR').addEventListener('input', () => { const b = S.sel; if (!b) return; b.mlog = +$('massR').value; b.M = b.M0 * Math.pow(10, b.mlog); if (b.kind === 'bh') b.R = rsKm(b.M); afterEdit(b); });
+$('radR').addEventListener('input', () => { const b = S.sel; if (!b) return; applyRadius(b, +$('radR').value); });
+function applyRadius(b, v) {
+  b.rlog = v; b.R = b.R0 * Math.pow(10, v); afterEdit(b);
+}
+function afterEdit(b) {
+  const was = b.bh; computeScale(); syncMeshes(); updateReadout();
+  if (!was && b.bh) { ui.toast(`${b.name} is now smaller than its Schwarzschild radius (${fmtLen(rsKm(b.M))}). It has collapsed into a black hole.`, 6000); addFlash(b.x, b.group.position.y, b.z, '#ffffff', 3); }
+  if (was && !b.bh && b.kind !== 'bh') ui.toast(`${b.name} is back outside its Schwarzschild radius.`);
+}
+$('removeBtn').addEventListener('click', () => removeBody(S.sel));
+$('fanBtn').addEventListener('click', () => fireFan(S.sel));
+
+/* ── Compare mode ──────────────────────────────────────────────────── */
+const PRESETS = {
+  samemass: [{ base: 'sun' }, { base: 'siriusb', M: MSUN, name: 'White dwarf (1 M☉)' }, { base: 'neutron', M: MSUN, name: 'Neutron star (1 M☉)' }, { base: 'cygx1', M: MSUN, name: 'Black hole (1 M☉)' }],
+  planets: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].map(base => ({ base })),
+  stars: ['proxima', 'sun', 'siriusa', 'rigel', 'betelgeuse'].map(base => ({ base })),
+  esn: ['earth', 'sun', 'neutron'].map(base => ({ base })),
+  dead: ['siriusb', 'neutron', 'cygx1', 'sgra'].map(base => ({ base })),
+  custom: ['earth', 'jupiter', 'sun'].map(base => ({ base }))
+};
+const serialize = b => ({ base: b.base, M: b.M, name: b.name, x: b.x, z: b.z, mlog: b.mlog, rlog: b.rlog, pinned: !!b.pinned });
+function restoreBodies(list) {
+  (list || []).forEach(s => {
+    const b = makeBody(byId(s.base), s.x, s.z, { instant: true, name: s.name });
+    b.M = s.M; b.M0 = s.M / Math.pow(10, s.mlog || 0); b.mlog = s.mlog; b.rlog = s.rlog; b.pinned = s.pinned;
+    b.R = b.kind === 'bh' ? rsKm(b.M) : b.R0 * Math.pow(10, s.rlog);
+  });
+}
+let laneProf = [];
+function updateLaneProf() {
+  laneProf.forEach((l, i) => {
+    const list = listFor(i), cx = laneCX(i), L = S.laneW / 2 - 0.45, a = l.geometry.attributes.position, n = a.count - 1;
+    for (let k = 0; k <= n; k++) { const x = cx - L + 2 * L * k / n; a.array.set([x, -soft(rawAt(x, 0, list) * S.mul), 17.8], k * 3); }
+    a.needsUpdate = true;
+  });
+}
+function removeLaneSheets() {
+  laneSheets.forEach(s => { scene.remove(s.mesh); s.mesh.geometry.dispose(); s.mat.dispose(); }); laneSheets = [];
+  laneProf.forEach(l => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); }); laneProf = [];
+}
+function enterCompare(entries) {
+  if (bin) stopBinary(true);
+  if (S.view === 'ring') setView('angled');
+  if (!S.compare) stash = bodies.map(serialize);
+  clearBodies(); clearMarbles(); removeLaneSheets(); ripples = [];
+  S.compare = true; S.lanes = entries.slice(0, 8); const N = S.lanes.length; S.laneW = 60 / N;
+  mainSheet.mesh.visible = false;
+  S.lanes.forEach((e, i) => {
+    const sh = makeSheet(S.laneW - 0.7, 34, Math.max(48, Math.round(300 / N)), 150, false, i);
+    sh.mesh.position.x = laneCX(i); laneSheets.push(sh);
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(121 * 3), 3));
+    const pl = new THREE.Line(pg, new THREE.LineBasicMaterial({ color: new THREE.Color(LANE_COL[i % 8]), transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending }));
+    pl.frustumCulled = false; pl.renderOrder = 4; scene.add(pl); laneProf.push(pl);
+    const b = makeBody(byId(e.base), laneCX(i), 0, { instant: true, lane: i, M: e.M, name: e.name });
+    b.mlog = Math.log10(b.M / b.def.M) || 0;
+    if (e.M) { b.M0 = b.def.M; b.mlog = Math.log10(e.M / b.def.M); }
+  });
+  computeScale(); syncMeshes(); select(bodies[0]);
+  $('cmpBox').classList.remove('hidden'); renderLanes(); buildClocks();
+  setView(S.view === 'follow' ? 'angled' : S.view);
+}
+function exitCompare() {
+  if (!S.compare) return;
+  if (S.view === 'ring') setView('angled');
+  clearBodies(); clearMarbles(); removeLaneSheets();
+  S.compare = false; S.lanes = []; mainSheet.mesh.visible = true;
+  restoreBodies(stash);
+  stash = null;
+  computeScale(); syncMeshes(); select(bodies[0] || null);
+  $('cmpBox').classList.add('hidden'); buildClocks(); setView(S.view === 'follow' ? 'angled' : S.view);
+}
+function renderLanes() {
+  const el = $('lanes'); el.innerHTML = '';
+  S.lanes.forEach((e, i) => {
+    const row = document.createElement('div'); row.className = 'lane-row';
+    const opts = CAT.map(d => `<option value="${d.id}" ${d.id === e.base && !e.M ? 'selected' : ''}>${d.name}</option>`).join('');
+    const custom = e.M ? `<option value="__" selected>${escapeHTML(e.name)}</option>` : '';
+    row.innerHTML = `<i style="background:${LANE_COL[i]}"></i><select class="zw-select" id="lane${i}" aria-label="Lane ${i + 1} object">${custom}${opts}</select><button class="zw-btn" aria-label="Remove lane ${i + 1}" ${S.lanes.length <= 2 ? 'disabled' : ''}>×</button>`;
+    row.querySelector('select').addEventListener('change', ev => { if (ev.target.value === '__') return; S.lanes[i] = { base: ev.target.value }; enterCompare(S.lanes); });
+    row.querySelector('button').addEventListener('click', () => { S.lanes.splice(i, 1); enterCompare(S.lanes); });
+    el.append(row);
+  });
+  $('addLane').disabled = S.lanes.length >= 8;
+}
+document.querySelectorAll('#presets [data-p]').forEach(b => b.addEventListener('click', () => {
+  enterCompare(PRESETS[b.dataset.p].map(x => Object.assign({}, x)));
+  const msg = { samemass: 'Four objects, one solar mass each. Far from the centre the wells match exactly.', planets: 'All eight planets on one scale. Jupiter outweighs the rest combined.', stars: 'From a red dwarf to a red supergiant. Bigger is not always deeper.', esn: 'Earth, the Sun and a neutron star with 1.4 Suns of mass.', dead: 'What stars leave behind, from white dwarf to supermassive black hole.', custom: 'Pick any object for each lane below.' }[b.dataset.p];
+  ui.toast(msg, 5000);
+}));
+$('addLane').addEventListener('click', () => { if (S.lanes.length < 8) { S.lanes.push({ base: 'moon' }); enterCompare(S.lanes); } });
+$('exitCmp').addEventListener('click', exitCompare);
+$('impR').addEventListener('input', () => { $('impO').textContent = (+$('impR').value).toFixed(2); });
+$('cmpLight').addEventListener('click', () => laneFire('light'));
+$('cmpMarble').addEventListener('click', () => laneFire('marble'));
+
+/* ── Profile drawer ────────────────────────────────────────────────── */
+function drawProfile() {
+  const cv = $('prof'), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const curves = [];
+  if (S.compare) {
+    const L = Math.min(S.laneW / 2 - 0.4, 12);
+    bodies.forEach(b => curves.push({ c: LANE_COL[b.lane % 8], name: b.name, f: t => soft(rawAt(b.x + t * L, 0, listFor(b.lane)) * S.mul), L }));
+  } else {
+    const b = S.sel || bodies[0], z = b ? b.z : 0;
+    curves.push({ c: '#42e2ff', name: b ? `Slice through ${b.name}` : 'Empty grid', f: t => soft(rawAt(t * 28, z, listFor(-1)) * S.mul), L: 28 });
+  }
+  const N = 160, data = curves.map(cv2 => { const a = []; for (let i = 0; i <= N; i++) a.push(cv2.f(i / N * 2 - 1)); return a; });
+  const maxD = Math.max(2, ...data.map(a => Math.max(...a)));
+  const top = 8, bot = h - 16, sx = i => 2 + i / N * (w - 4), sy = d => top + d / maxD * (bot - top);
+  x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, top + 0.5); x.lineTo(w, top + 0.5); x.stroke();
+  x.setLineDash([3, 4]); x.beginPath(); x.moveTo(w / 2 + 0.5, top); x.lineTo(w / 2 + 0.5, bot); x.stroke(); x.setLineDash([]);
+  x.fillStyle = 'rgba(153,154,188,.9)'; x.font = '600 10px "Noto Sans Mono", monospace';
+  x.fillText('surface', 4, h - 3); const lbl = `depth ${maxD.toFixed(1)}`; x.fillText(lbl, w - x.measureText(lbl).width - 4, h - 3);
+  data.forEach((a, k) => {
+    x.beginPath(); a.forEach((d, i) => { i ? x.lineTo(sx(i), sy(d)) : x.moveTo(sx(i), sy(d)); });
+    x.strokeStyle = curves[k].c; x.lineWidth = curves.length > 3 ? 1.6 : 2; x.globalAlpha = 0.95; x.stroke();
+    if (curves.length === 1) { x.lineTo(sx(N), top); x.lineTo(sx(0), top); x.closePath(); const g = x.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(66,226,255,0)'); g.addColorStop(1, 'rgba(244,102,182,.25)'); x.fillStyle = g; x.fill(); }
+    x.globalAlpha = 1;
+  });
+  $('legend').innerHTML = curves.map(c => `<span><i style="background:${c.c}"></i>${escapeHTML(c.name)}</span>`).join('');
+  $('profMini').textContent = `depth ${maxD.toFixed(1)}`;
+}
+
+/* ── Panel wiring ──────────────────────────────────────────────────── */
+function seg(id, fn) {
+  const btns = document.querySelectorAll(`#${id} button`);
+  btns.forEach(b => b.addEventListener('click', () => { btns.forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); }));
+  return v => btns.forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v));
+}
+const TOOL_HINT = {
+  marble: '<b>Tap</b> the grid to drop a marble into orbit. <b>Press and hold</b>, then drag, to flick one in any direction. Drag anywhere else to turn the view; scroll or pinch to zoom.',
+  light: '<b>Tap</b> the grid to fire light across the view. <b>Press and hold</b>, then drag, to aim it. Light bends twice as much as Newton predicts. Drag anywhere else to turn the view.'
+};
+const setToolSeg = seg('toolSeg', v => { S.tool = v; $('toolHint').innerHTML = TOOL_HINT[v]; });
+seg('tabSeg', v => { tab = v; renderTray(); });
+const SCALE_NOTE = {
+  teach: '<b>Teaching scale.</b> Masses and sizes are squeezed with the same logarithmic-style compression so a comet and Sagittarius A* fit on one grid. The order is right; the ratios are much smaller than in reality.',
+  true: '<b>True scale.</b> Real ratios. Sizes are relative to the largest object here and depths to the deepest well, so small objects shrink to dots and shallow wells vanish. Very tiny objects are drawn enlarged.'
+};
+const setScaleSeg = seg('scaleSeg', v => { setScale(v); });
+function setScale(v) {
+  S.scale = v; setScaleSeg(v); $('scaleNote').innerHTML = SCALE_NOTE[v]; $('scaleTag').textContent = v === 'teach' ? 'Compressed' : 'True scale';
+  computeScale(); bodies.forEach(buildMesh); updateReadout();
+}
+const setGridSeg = seg('gridSeg', v => { S.cell = +v; U.cell.value = S.cell; });
+$('depthR').addEventListener('input', () => { S.mul = +$('depthR').value; U.mul.value = S.mul; $('depthO').textContent = S.mul.toFixed(1) + '×'; });
+$('speedR').addEventListener('input', () => { S.speed = +$('speedR').value; $('speedO').textContent = S.speed.toFixed(2) + '×'; });
+$('clocksT').addEventListener('change', e => { S.clocks = e.target.checked; buildClocks(); if (S.clocks) ui.toast(S.exag ? 'Clocks tick slower deeper in a well. The effect is exaggerated 100,000 times so you can see it.' : 'True clock rates. Only near neutron stars and black holes is the slowdown visible.'); });
+$('exagT').addEventListener('change', e => { S.exag = e.target.checked; });
+$('labelsT').addEventListener('change', e => { S.labels = e.target.checked; });
+$('trailsT').addEventListener('change', e => { S.trails = e.target.checked; marbles.forEach(m => { m.trail.visible = S.trails; }); });
+$('clearMarbles').addEventListener('click', clearMarbles);
+let undoSnap = null, undoT = null;
+function setClearBtn(undo) {
+  $('clearBtn').classList.toggle('undo', undo);
+  $('clearTxt').textContent = undo ? 'Undo clear' : 'Clear grid';
+  $('clearBtn').setAttribute('aria-label', undo ? 'Undo clearing the grid' : 'Clear the grid');
+  $('clearIco').innerHTML = undo ? '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>' : '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>';
+}
+function dropUndo() { undoSnap = null; clearTimeout(undoT); setClearBtn(false); }
+$('clearBtn').addEventListener('click', () => {
+  if (undoSnap) {
+    const snap = undoSnap; dropUndo();
+    if (S.compare) exitCompare();
+    restoreBodies(snap); computeScale(); syncMeshes(); select(bodies[0] || null);
+    if (S.motion) bodies.forEach(b => { if (!b.pinned) { const v = orbitVelFor(b); b.vx = v[0]; b.vz = v[1]; } });
+    ui.toast('Grid restored.'); return;
+  }
+  if (S.compare) exitCompare();
+  if (S.view === 'ring') setView('angled');
+  stopBinary(true);
+  if (!bodies.length && !marbles.length && !rays.length) { ui.toast('The grid is already empty. Add objects from the panel.'); return; }
+  undoSnap = bodies.map(serialize); clearBodies(); clearMarbles(); ripples = [];
+  setClearBtn(true); ui.toast('Grid cleared. Tap Undo clear to bring it back.', 3500);
+  clearTimeout(undoT); undoT = setTimeout(dropUndo, 8000);
+});
+$('pinT').addEventListener('change', e => {
+  const b = S.sel; if (!b) return; b.pinned = e.target.checked;
+  if (b.pinned) { b.vx = b.vz = 0; } else if (S.motion) { const v = orbitVelFor(b); b.vx = v[0]; b.vz = v[1]; }
+  updateLabelText(b);
+});
+$('motionT').addEventListener('change', e => setMotion(e.target.checked));
+$('fxT').addEventListener('change', e => { S.fx = e.target.checked; if (!S.fx && S.view === 'ring') setView('angled'); });
+$('sprayBtn').addEventListener('click', () => {
+  if (S.compare) { laneFire('marble'); return; }
+  const b = S.sel || dominant(0, 0, listFor(-1)), cx = b ? b.x : 0, cz = b ? b.z : 0, list = listFor(-1);
+  for (let i = 0; i < 10; i++) {
+    const a = Math.random() * Math.PI * 2, r = clamp((b ? b.vis * 2.5 : 0) + 4 + Math.random() * 8, 3, 22);
+    let x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; const d = Math.hypot(x, z); if (d > 26) { x *= 26 / d; z *= 26 / d; }
+    const v = orbitVel(x, z, list, 0.7 + Math.random() * 0.55);
+    addMarble(x, z, v[0], v[1], -1);
+  }
+});
+$('lightAll').addEventListener('click', () => { if (S.compare) laneFire('light'); else fireFan(S.sel || dominant(0, 0, listFor(-1)) || { x: 0, z: 0, vis: 1, lane: -1 }); });
+$('binStart').addEventListener('click', () => startBinary($('pairSel').value));
+$('binStop').addEventListener('click', () => { stopBinary(false); ui.toast('Stopped. The pair stays where it is.'); });
+
+/* ── Guided tour ───────────────────────────────────────────────────── */
+function freshFree(items, pick) {
+  if (S.compare) exitCompare();
+  stopBinary(true); clearBodies(); clearMarbles(); S.anim = null;
+  let lastB = null;
+  items.forEach(([id, x, z, instant]) => { lastB = makeBody(byId(id), x, z, { instant }); });
+  computeScale(); syncMeshes(); select(pick !== undefined ? bodies[pick] : lastB);
+}
+const TOUR = [
+  { t: 'Space as a stretchy sheet', p: 'Einstein said mass bends the space around it. Here space is drawn as a grid. Earth makes a small dent: that dent is its gravity.', run() { freshFree([['earth', 0, 0]]); setView('angled'); setCam({ r: 34 }); } },
+  { t: 'Now add the Sun', p: 'The Sun has 333,000 times Earth\'s mass. Its well is wider and deeper, so its pull reaches much farther. Drag either one around to feel the grid follow.', run() { freshFree([['earth', -12, 5, true], ['sun', 3, -2]]); setView('angled'); } },
+  { t: 'Roll a marble', p: 'A marble rolling past the Sun curves inward. With the right sideways speed it circles forever: an orbit. Tap the grid to launch your own, or press and hold, then drag, to flick one.', run() { freshFree([['sun', 0, 0, true]]); S.tool = 'marble'; setToolSeg('marble'); $('toolHint').innerHTML = TOOL_HINT.marble; [[6, 0, 1], [0, -9, 1], [-12, 3, 0.8], [4, 13, 1.15]].forEach(([x, z, k]) => { const v = orbitVel(x, z, listFor(-1), k); addMarble(x, z, v[0], v[1], -1); }); setView('angled'); } },
+  { t: 'Squeeze the Sun', p: 'Same mass, smaller size. The well gets deeper and narrower as the Sun shrinks, but its pull far away stays the same. Below about 3 km it becomes a black hole.', run() { freshFree([['sun', 0, 0, true]]); setView('side'); setCam({ r: 36 }); S.anim = { b: bodies[0], t: 0, dur: 6, from: 0, to: -5.6 }; } },
+  { t: 'Same mass, four sizes', p: 'Each lane holds exactly one solar mass. Far from the centre the four wells match. Only compact objects let you get close enough to feel the deep part. Try the light and marble buttons in the Compare section.', run() { enterCompare(PRESETS.samemass.map(x => Object.assign({}, x))); setView('angled'); setTimeout(() => S.compare && laneFire('light'), 900); } },
+  { t: 'Bending light', p: 'Light follows the curve too. Rays far from the black hole bend a little; rays aimed near 2.6 times its horizon radius loop around the photon sphere before escaping; closer ones never come out. Then try the Einstein ring view.', run() { freshFree([['cygx1', 0, 0, true]]); setView('top'); setCam({ r: 16 }); setTimeout(() => fireFan(bodies[0]), 700); } },
+  { t: 'Ripples in spacetime', p: 'Two black holes circle, spiral inward and merge, sending ripples across the grid. LIGO first caught real ripples like these in 2015.', run() { $('pairSel').value = 'bhbh'; startBinary('bhbh'); } }
+];
+function renderTour() {
+  const i = S.tourI;
+  if (i < 0) {
+    $('tourStep').textContent = 'Guided tour · 7 steps'; $('tourMini').textContent = 'Tour · 7 steps';
+    $('tourTitle').textContent = 'Gravity as curved space';
+    $('tourText').textContent = 'Seven short steps, from a dented sheet to colliding black holes. Or skip it and drop objects from the tray.';
+    $('tourBack').disabled = true; $('tourNext').textContent = 'Start tour'; return;
+  }
+  $('tourStep').textContent = `Guided tour · ${i + 1} of ${TOUR.length}`; $('tourMini').textContent = `Tour · ${i + 1}/${TOUR.length}`;
+  $('tourTitle').textContent = TOUR[i].t; $('tourText').textContent = TOUR[i].p;
+  $('tourBack').disabled = i === 0; $('tourNext').textContent = i === TOUR.length - 1 ? 'Finish' : 'Next';
+}
+$('tourNext').addEventListener('click', () => { if (S.tourI === TOUR.length - 1) { ui.setDrawer($('drTour'), false); S.tourI = -1; renderTour(); ui.toast('Tour finished. The grid is yours.'); return; } S.tourI++; renderTour(); ui.setDrawer($('drTour'), true); TOUR[S.tourI].run(); });
+$('tourBack').addEventListener('click', () => { if (S.tourI > 0) { S.tourI--; renderTour(); TOUR[S.tourI].run(); } });
+
+/* ── Default scene ─────────────────────────────────────────────────── */
+function loadDefault() {
+  freshFree([['sun', 0, 0, true], ['earth', -13, 6, true], ['jupiter', 12, -8, true]], 0);
+  [[6.5, 0, 1], [0, 9.5, 1], [-4, -5, 0.9]].forEach(([x, z, k]) => { const v = orbitVel(x, z, listFor(-1), k); addMarble(x, z, v[0], v[1], -1); });
+}
+
+/* ── UI kit ────────────────────────────────────────────────────────── */
+let W = 1, H = 1, ui = null;
+ui = ZwUI.init({
+  toolbar: { direction: 'horizontal', position: 'top-right' },
+  onLayout: () => resize(),
+  onZoom: d => { camG.r = clamp(camG.r * (d > 0 ? 0.8 : 1.25), 6, 150); },
+  onFit: fitView,
+  onReset: () => {
+    S.tourI = -1; renderTour(); S.anim = null;
+    $('depthR').value = 1; S.mul = U.mul.value = 1; $('depthO').textContent = '1.0×';
+    $('speedR').value = 1; S.speed = 1; $('speedO').textContent = '1.00×';
+    S.cell = U.cell.value = 1; setGridSeg('1');
+    S.tool = 'marble'; setToolSeg('marble'); $('toolHint').innerHTML = TOOL_HINT.marble;
+    if (S.view === 'ring') setView('angled');
+    if (S.compare) exitCompare();
+    if (S.scale !== 'teach') setScale('teach');
+    dropUndo(); $('motionT').checked = false; S.motion = false;
+    loadDefault(); setView('angled'); ui.setDrawer($('drTour'), false);
+    ui.toast('Back to the starting grid.');
+  },
+  onView: v => setView(v)
+});
+function resize() {
+  W = stage.clientWidth || 1; H = stage.clientHeight || 1;
+  renderer.setSize(W, H, false); camera.aspect = W / H;
+  if (ui) ui.applyViewOffset(camera, W, H); else camera.updateProjectionMatrix();
+  sizeTargets();
+}
+new ResizeObserver(resize).observe(stage);
+
+/* ── Per-frame updates ─────────────────────────────────────────────── */
+function updateBodies(dt) {
+  for (const b of bodies) {
+    b.age += dt;
+    if (b.fall) {
+      if (b.age >= 0.45 && b.grow === 0 && !b.impacted) { b.impacted = true; if (b.lane < 0) addRipple(b.x, b.z, 0.35 + Math.min(1, b.A / 6) * 0.5); }
+      const t = b.age - 0.45;
+      b.grow = t < 0 ? 0 : Math.max(0, 1 - Math.exp(-4.5 * t) * Math.cos(7 * t));
+      if (b.age > 3.2) { b.fall = false; b.grow = 1; }
+    } else if (b.wobT !== undefined) {
+      const t = time - b.wobT;           // the well springs back after a move
+      if (t > 1.6) { delete b.wobT; b.grow = 1; } else b.grow = 1 + 0.16 * Math.exp(-4.5 * t) * Math.sin(13 * t);
+    }
+  }
+  if (S.anim) {
+    const a = S.anim; a.t += dt; const k = clamp(a.t / a.dur, 0, 1), e = k * k * (3 - 2 * k), v = a.from + (a.to - a.from) * e;
+    if (bodies.includes(a.b)) { applyRadius(a.b, v); if (S.sel === a.b) $('radR').value = v; } else S.anim = null;
+    if (k >= 1) S.anim = null;
+  }
+}
+const tmpV = new THREE.Vector3();
+function placeBodies(dt) {
+  const camXZ = new THREE.Vector2();
+  for (const b of bodies) {
+    if (!b.group) continue;
+    const list = listFor(b.lane);
+    let y = b.bh ? -shown(b.x + b.cs * 1.05, b.z, list) : -shown(b.x, b.z, list) + b.vis;
+    if (b.fall && b.age < 0.45) { const t = b.age / 0.45; y += 9 * (1 - t) * (1 - t); }
+    b.group.position.set(b.x, y, b.z);
+    b.group.scale.setScalar(b.vis);
+    const p = b.parts;
+    if (p.core) p.core.rotation.y += dt * (b.kind === 'ns' ? 0 : 0.12);
+    if (p.corona && !b.bh) p.corona.scale.setScalar(Math.min(8, 2.2 + 6 / b.vis));
+    if (p.beamSpin) p.beamSpin.rotation.y += dt * 9;
+    if (p.disk) { camXZ.set(camera.position.x - b.x, camera.position.z - b.z).normalize(); p.disk.material.uniforms.uCam.value.copy(camXZ); }
+    // light planets from the nearest glowing object
+    if (p.core && p.core.material.uniforms && p.core.material.uniforms.uLight) {
+      let best = null, bd = 1e9;
+      for (const o of list) { if (o === b) continue; const li = lightOf(o); if (!li) continue; const d = Math.hypot(o.x - b.x, o.z - b.z) / li.i; if (d < bd) { bd = d; best = o; } }
+      const U2 = p.core.material.uniforms;
+      if (best && best.group) { U2.uLight.value.copy(tmpV.copy(best.group.position).sub(b.group.position).normalize()); U2.uLightC.value.copy(lightOf(best).c).lerp(new THREE.Color(1, 1, 1), 0.55); }
+      else { U2.uLight.value.set(0.45, 0.8, 0.4); U2.uLightC.value.setRGB(0.95, 0.95, 1); }
+      if (b.tail) {
+        const dir = best ? tmpV.copy(b.group.position).sub(best.group.position).setY(0.25).normalize() : tmpV.set(1, 0.2, 0).normalize();
+        b.tail.position.copy(b.group.position); b.tail.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+        b.tail.scale.setScalar(Math.max(b.vis, 0.3) * 0.45);
+      }
+    }
+  }
+}
+function sheetUniforms(sh) {
+  const list = listFor(sh.lane), u = sh.mat.uniforms; let n = 0;
+  for (const b of list) { if (n >= MAXB) break; u.uB.value[n].set(b.x, b.z, b.A * b.grow, b.cs); u.uK.value[n] = b.bh ? 1 : 0; n++; }
+  u.uN.value = n;
+  let s = 0;
+  for (const b of list) { if (s >= 4) break; const li = lightOf(b); if (li) { u.uStar.value[s].set(b.x, b.z, li.i * b.grow, 0); u.uStarC.value[s].copy(li.c); s++; } }
+  for (; s < 4; s++) u.uStar.value[s].set(0, 0, 0, 0);
+  for (let i = 0; i < MAXR; i++) { const q = sh.lane < 0 ? ripples[i] : null; if (q) u.uR.value[i].set(q.x, q.z, q.age, q.ampNow); else u.uR.value[i].set(0, 0, 0, 0); }
+}
+const lblV = new THREE.Vector3();
+function updateLabels() {
+  const r = canvas.getBoundingClientRect();
+  for (const b of bodies) {
+    if (!b.label || !b.group) continue;
+    if (!S.labels) { b.label.style.opacity = 0; continue; }
+    lblV.copy(b.group.position); lblV.y += b.vis * (b.bh ? 1.6 : 1.15) + 0.45; lblV.project(camera);
+    if (lblV.z > 1) { b.label.style.opacity = 0; continue; }
+    const x = (lblV.x + 1) / 2 * r.width, y = (1 - lblV.y) / 2 * r.height;
+    b.label.style.opacity = 1; b.label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+  }
+}
+function updateOverlays() {
+  const b = S.sel;
+  if (b && b.group) setLoop(selRing, b.x, b.z, b.vis * (b.bh ? 1.8 : 1.3) + 0.35, listFor(b.lane)); else selRing.visible = false;
+  if (S.armed && hoverP) setLoop(ghostRing, hoverP.x, hoverP.z, 1.2, listFor(laneAt(hoverP.x)));
+  else if (trayDrag && trayDrag.moved && hoverP) setLoop(ghostRing, hoverP.x, hoverP.z, 1.2, listFor(-1));
+  else ghostRing.visible = false;
+  selRing.material.opacity = 0.55 + 0.35 * Math.sin(time * 3);
+}
+
+/* ── Loop ──────────────────────────────────────────────────────────── */
+let lastT = performance.now(), profT = 0, uiT = 0;
+function frame(t) {
+  const dt = clamp((t - lastT) / 1000, 0, 0.05); lastT = Math.max(lastT, t);
+  const sdt = dt * S.speed;
+  time += dt; U.time.value = time;
+  updateBodies(dt); updateBinary(sdt); updateRipples(dt);
+  placeBodies(dt);
+  sheetUniforms(mainSheet); laneSheets.forEach(sheetUniforms); if (laneProf.length) updateLaneProf();
+  updateMotion(sdt); updateMarbles(sdt); updateRays(dt); updateFlashes(dt); updateClocks(sdt);
+  updateCamera(dt); updateOverlays();
+  renderFrame();
+  updateLabels();
+  profT += dt; if (profT > 0.15) { profT = 0; drawProfile(); }
+  uiT += dt; if (uiT > 0.4) { uiT = 0; $('followBtn').setAttribute('aria-disabled', marbles.length === 0); $('ringBtn').setAttribute('aria-disabled', !bodies.some(b => b.bh) && S.view !== 'ring'); if (bin || (S.motion && S.sel)) updateReadout(); }
+  requestAnimationFrame(frame);
+}
+
+/* ── View-bar tooltips (explain why a view is unavailable) ───────────── */
+const TIPS = {
+  ringBtn: [() => bodies.some(b => b.bh), 'See a black hole bend the light of a star behind it into a ring.', 'Needs a black hole on the grid. Add <b>Cygnus X-1</b> or <b>Sagittarius A*</b> from Add objects › Remnants.'],
+  followBtn: [() => marbles.length > 0, 'Ride along with the newest marble.', 'Launch a marble first: <b>tap the grid</b>.']
+};
+Object.keys(TIPS).forEach(id => {
+  const btn = $(id), tip = $('vbTip');
+  const show = () => {
+    const [ok, yes, no] = TIPS[id], r = btn.getBoundingClientRect(), a = document.querySelector('.zw-app').getBoundingClientRect();
+    tip.innerHTML = ok() ? yes : no;
+    tip.style.left = (r.left + r.width / 2 - a.left) + 'px'; tip.style.top = (r.top - a.top) + 'px';
+    tip.classList.add('show');
+  };
+  const hide = () => tip.classList.remove('show');
+  btn.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(); });
+  btn.addEventListener('pointerleave', hide); btn.addEventListener('focus', show); btn.addEventListener('blur', hide);
+  btn.addEventListener('click', hide);
+});
+
+/* ── Start ─────────────────────────────────────────────────────────── */
+renderTray(); renderTour(); setScale('teach');
+$('toolHint').innerHTML = TOOL_HINT.marble;
+loadDefault();
+resize(); setView('angled'); ui.setDrawer($('drTour'), false); setClearBtn(false);
+Object.assign(cam, camG);
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

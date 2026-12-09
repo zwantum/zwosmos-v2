@@ -1,0 +1,1296 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Red Shift, Blue Shift</title>
+<script>
+/* ZWOSMOS SIMULATION UI · v3.3.1 — ONE FILE (see ZwosmosUI.js in the project for full notes) */
+(function (global) {
+  'use strict';
+
+  const CSS = `
+:root {
+  --space-950: #08071a; --space-900: #0e0d23; --space-850: #181028;
+  --ink: #eef0f8; --ink-soft: #cdd2e0; --muted: #999abc; --on-accent: #12102a;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --accent-cyan: #42e2ff; --accent-lavender: #a2afff; --accent-pink: #f466b6;
+  --highlight-teal: #1d445b; --highlight-plum: #4b2144;
+  --warn: #ffb35c;
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --zw-fill-accent: var(--zw-grad-accent) border-box no-repeat;
+  --zw-fill-highlight: var(--zw-grad-highlight) border-box no-repeat;
+  --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+  --frost: linear-gradient(160deg, rgba(60, 56, 120, 0.20) 0%, rgba(14, 13, 35, 0.26) 60%, rgba(30, 14, 44, 0.30) 100%);
+  --frost-blur: blur(9px) saturate(160%);
+  --frost-edge: rgba(255, 255, 255, 0.18);
+  --frost-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.30);
+  --frost-fill: rgba(20, 16, 44, 0.32);
+  --frost-solid: rgba(14, 13, 35, 0.82);
+  --zw-scrim: linear-gradient(180deg, rgba(8,7,26,.78) 0%, rgba(8,7,26,.45) 60%, rgba(8,7,26,0) 100%);
+  --zw-stage-bg: transparent;
+  --panel-w: 344px;
+  --tool-w: 46px;
+  --tool-h: 46px;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+html:root { color-scheme: dark; background-color: var(--space-950); }
+:root body { color: var(--ink); font-family: var(--font-sans); background-color: var(--space-950); }
+.zw-app { position: relative; height: 100%; overflow: hidden; background: var(--zw-stage-bg); color: var(--ink); --head-h: 96px; --pane: calc(var(--panel-w) + 24px); --gap: 12px; }
+.zw-app:fullscreen { width: 100%; height: 100%; }
+.zw-app.panel-off { --pane: 0px; }
+.zw-stage { position: absolute; inset: 0; overflow: hidden; background: var(--zw-stage-bg); touch-action: none; }
+.zw-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.zw-app.zw-fill { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; z-index: 2147483000 !important; margin: 0 !important; border-radius: 0 !important; }
+html.zw-fill-lock, html.zw-fill-lock body { overflow: hidden !important; }
+:where(body) { color: var(--ink); }
+:where(body) ::selection { background: rgba(66, 226, 255, .35); color: var(--ink); }
+:where(body) :where(button, input, select, textarea, optgroup, option) { font-family: inherit; }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)) {
+  color: var(--ink); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-sm);
+  padding: 6px 12px; font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):hover { background: var(--zw-fill-highlight); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+:where(body) :where(input, textarea, select):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+:where(body) :where(option, optgroup) { color: var(--ink); background: var(--space-900); }
+:where(body) ::placeholder { color: var(--muted); opacity: 1; }
+:where(body) :where(input[type=checkbox], input[type=radio], progress, meter) { accent-color: var(--accent-cyan); }
+:where(body) :where(a, a:visited) { color: var(--accent-cyan); text-underline-offset: 2px; }
+:where(body) :where(a:hover) { color: var(--ink); }
+:where(body) :where(code, kbd, samp, pre) { font-family: var(--font-mono); color: var(--ink); }
+:where(body) :where(legend, summary, label, caption, figcaption, dt, dd, li) { color: inherit; }
+:where(svg text:not([fill]):not([fill] *), svg tspan:not([fill]):not([fill] *)) { fill: currentColor; }
+:where(svg) { color: inherit; }
+
+.zw-header { position: absolute; z-index: 9; top: 0; left: 0; right: 0; box-sizing: border-box; padding: 12px 340px 22px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; background: var(--zw-scrim); transition: opacity .25s var(--zw-ease); }
+.zw-brand { order: -1; font: 700 10.5px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.zw-brand b { color: var(--accent-lavender); font-weight: 700; }
+.zw-title { margin: 0; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; text-wrap: balance; }
+.zw-intro { margin: 2px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+.zw-glass { background: var(--frost); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); text-shadow: 0 1px 2px rgba(8,7,26,.55); color: var(--ink); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .zw-glass { background: var(--frost-solid); } }
+
+.zw-toolbar { position: absolute; z-index: 12; display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 5px; border-radius: 14px; box-sizing: border-box; }
+.zw-app[data-tools-pos="top-right"]    .zw-toolbar { top: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="top-left"]     .zw-toolbar { top: var(--gap); left: var(--gap); }
+.zw-app[data-tools-pos="bottom-right"] .zw-toolbar { bottom: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="bottom-left"]  .zw-toolbar { bottom: var(--gap); left: var(--gap); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar { flex-direction: column; }
+.zw-icon-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[aria-pressed="true"] { color: var(--accent-cyan); border-color: rgba(66,226,255,.45); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-toolbar .sep { flex: none; width: 1px; align-self: stretch; margin: 4px 2px; background: var(--frost-edge); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar .sep { width: auto; height: 1px; margin: 2px 4px; }
+.zw-app:not([data-tools-pos="top-right"]) .zw-header { padding-right: calc(var(--pane) + 16px); }
+
+.zw-toast { position: absolute; z-index: 20; left: calc((100% - var(--pane, 0px)) / 2); top: calc(var(--head-h) + 4px); transform: translate(-50%, -8px); opacity: 0; pointer-events: none; max-width: min(460px, calc(100% - 140px)); padding: 9px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.4; text-align: center; color: var(--ink); transition: opacity .25s var(--zw-ease), transform .25s var(--zw-ease); }
+.zw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.zw-app.clean .zw-header, .zw-app.clean .zw-hud, .zw-app.clean .zw-panel, .zw-app.clean .zw-viewbar, .zw-app.clean [data-zw-overlay] { opacity: 0 !important; pointer-events: none !important; }
+
+.zw-eyebrow { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.zw-seg { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-md); }
+.zw-seg button { flex: 1; min-height: 34px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-seg button:hover { background: var(--zw-fill-highlight); color: var(--ink); }
+.zw-seg button[aria-pressed="true"] { background: var(--zw-fill-accent); color: var(--on-accent); text-shadow: none; }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.zw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--frost-fill); color: var(--ink); font: 700 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { background: var(--zw-fill-highlight); border-color: rgba(255,255,255,.22); }
+.zw-btn:focus-visible { outline: none; box-shadow: var(--shadow-glow); }
+.zw-btn--primary { background: var(--zw-fill-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-btn--primary:hover { background: var(--zw-fill-accent); filter: brightness(1.08); box-shadow: 0 0 18px rgba(244,102,182,.35); }
+.zw-btn[disabled] { opacity: .45; pointer-events: none; }
+.zw-field { display: flex; flex-direction: column; gap: 4px; }
+.zw-field__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.zw-field__head output { font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zw-scale { display: flex; justify-content: space-between; font: 500 10.5px var(--font-sans); color: var(--muted); }
+.zw-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.zw-hint b { color: var(--ink-soft); }
+.zw-app input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.zw-app input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); box-shadow: 0 0 0 1px var(--hairline); }
+.zw-app input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); }
+.zw-app input[type=range]:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 6px; }
+.zw-tag { display: inline-block; white-space: nowrap; font: 700 11px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--ink-soft); }
+.zw-tag.hot { background: var(--zw-fill-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-app :is(button, .zw-tag, [aria-pressed], [role="tab"]) { background-origin: border-box !important; background-repeat: no-repeat !important; }
+
+@media (max-width: 760px) {
+  .zw-app { --pane: 0px !important; --gap: 10px; }
+  .zw-header, .zw-app[data-tools-dir][data-tools-pos] .zw-header { padding: 10px 14px 12px; }
+  .zw-title { font-size: 26px; }
+  .zw-intro { font-size: 12.5px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .zw-brand { display: none; }
+  .zw-app[data-tools-dir][data-tools-pos] .zw-toolbar { top: calc(var(--head-h) + 2px); right: 10px; bottom: auto; left: auto; gap: 4px; padding: 4px; }
+  .zw-toolbar .zw-icon-btn { width: 30px; height: 30px; border-radius: 9px; }
+  .zw-toolbar .zw-icon-btn svg { width: 16px; height: 16px; }
+  .zw-toolbar .sep { display: none; }
+  .zw-toast { left: 50%; top: calc(var(--head-h) + 48px); max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zw-seg button, .zw-btn, .zw-icon-btn, .zw-toast { transition: none; }
+}
+`;
+
+  (function injectStyles() {
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('zw-ui-fonts')) {
+      const pre = document.createElement('link'); pre.rel = 'preconnect'; pre.href = 'https://fonts.googleapis.com';
+      const f = document.createElement('link'); f.id = 'zw-ui-fonts'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap';
+      head.appendChild(pre); head.appendChild(f);
+    }
+    if (!document.getElementById('zw-ui-style')) {
+      const s = document.createElement('style'); s.id = 'zw-ui-style'; s.textContent = CSS;
+      head.insertBefore(s, head.firstChild);
+    }
+  })();
+
+  const TOKEN_NAMES = ['ink', 'ink-soft', 'muted', 'on-accent', 'accent-cyan', 'accent-lavender', 'accent-pink',
+    'highlight-teal', 'highlight-plum', 'warn', 'space-950', 'space-900', 'space-850', 'hairline'];
+  const colors = {};
+  TOKEN_NAMES.forEach(n => {
+    const key = n.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+    Object.defineProperty(colors, key, { enumerable: true,
+      get: () => (getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || null) });
+  });
+
+  (function patchCanvasText() {
+    const P = global.CanvasRenderingContext2D && global.CanvasRenderingContext2D.prototype;
+    if (!P || P.__zwText) return;
+    const desc = Object.getOwnPropertyDescriptor(P, 'fillStyle');
+    const fillText = P.fillText;
+    if (!desc || !desc.set || !fillText) return;
+    const touched = new WeakSet();
+    Object.defineProperty(P, 'fillStyle', { configurable: true, enumerable: desc.enumerable,
+      get() { return desc.get.call(this); }, set(v) { touched.add(this); desc.set.call(this, v); } });
+    P.fillText = function () {
+      if (touched.has(this)) return fillText.apply(this, arguments);
+      const prev = desc.get.call(this);
+      desc.set.call(this, colors.ink || '#eef0f8');
+      try { return fillText.apply(this, arguments); } finally { desc.set.call(this, prev); }
+    };
+    P.__zwText = true;
+  })();
+
+  const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+  const FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+  const ICONS = {
+    fullscreen: '<path d="' + FS_IN + '"/>',
+    'zoom-in': '<path d="M12 5v14M5 12h14"/>',
+    'zoom-out': '<path d="M5 12h14"/>',
+    fit: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    clean: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/>'
+  };
+  const LABELS = { fullscreen: 'Full screen', 'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', fit: 'Fit to screen', reset: 'Reset', clean: 'Hide interface' };
+
+  function iconBtn(name) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zw-icon-btn'; b.dataset.zw = name;
+    b.setAttribute('aria-label', LABELS[name]); b.title = LABELS[name];
+    if (name === 'clean') b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+    return b;
+  }
+
+  function init(opts = {}) {
+    const app = document.querySelector('.zw-app');
+    if (!app) return null;
+    const header = app.querySelector('.zw-header');
+    const btn = name => app.querySelector(`[data-zw="${name}"]`);
+    const call = (fn, ...a) => typeof fn === 'function' && fn(...a);
+    app.dataset.toolsDir = 'horizontal'; app.dataset.toolsPos = 'top-right';
+    const toolbar = document.createElement('div');
+    toolbar.className = 'zw-toolbar zw-glass';
+    toolbar.setAttribute('role', 'toolbar'); toolbar.setAttribute('aria-label', 'View tools'); toolbar.setAttribute('aria-orientation', 'horizontal');
+    ['fullscreen', 'zoom-out', 'zoom-in', 'fit', 'reset'].forEach(n => toolbar.appendChild(iconBtn(n)));
+    const sep = document.createElement('span'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true');
+    toolbar.appendChild(sep); toolbar.appendChild(iconBtn('clean'));
+    app.appendChild(toolbar);
+
+    let clean = false;
+    function layout() { if (header) app.style.setProperty('--head-h', header.offsetHeight + 'px'); call(opts.onLayout); }
+    function relayout() { layout(); setTimeout(layout, 380); }
+    function setClean(on) {
+      clean = !!on; app.classList.toggle('clean', clean);
+      const b = btn('clean');
+      b.setAttribute('aria-pressed', clean); const l = clean ? 'Show interface' : 'Hide interface';
+      b.setAttribute('aria-label', l); b.title = clean ? l + ' (Esc)' : l;
+      b.querySelector('.slash').style.display = clean ? '' : 'none';
+      if (clean) toast('Interface hidden. Press the eye button or Esc to bring it back.');
+      call(opts.onClean, clean); relayout();
+    }
+
+    const fsBtn = btn('fullscreen');
+    let filled = false;
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const nativeOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(app.requestFullscreen || app.webkitRequestFullscreen);
+    const isFull = () => !!nativeEl() || filled;
+    function syncFs() {
+      const on = isFull();
+      fsBtn.querySelector('path').setAttribute('d', on ? FS_OUT : FS_IN);
+      const l = on ? 'Exit full screen' : 'Full screen'; fsBtn.setAttribute('aria-label', l); fsBtn.title = l;
+      fsBtn.setAttribute('aria-pressed', on);
+      relayout();
+    }
+    function setFill(on) { filled = on; app.classList.toggle('zw-fill', on); document.documentElement.classList.toggle('zw-fill-lock', on); syncFs(); }
+    function setFullscreen(on) {
+      if (on === isFull()) return;
+      if (!on) { if (filled) setFill(false); else if (nativeEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      if (!nativeOK()) { setFill(true); return; }
+      try { const p = (app.requestFullscreen || app.webkitRequestFullscreen).call(app); if (p && p.catch) p.catch(() => setFill(true)); }
+      catch (e) { setFill(true); }
+    }
+    fsBtn.addEventListener('click', () => setFullscreen(!isFull()));
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+
+    btn('zoom-in').addEventListener('click', () => call(opts.onZoom, 1));
+    btn('zoom-out').addEventListener('click', () => call(opts.onZoom, -1));
+    btn('fit').addEventListener('click', () => call(opts.onFit));
+    btn('reset').addEventListener('click', () => call(opts.onReset));
+    btn('clean').addEventListener('click', () => setClean(!clean));
+    addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (clean) setClean(false); else if (filled) setFill(false); });
+
+    const toastEl = document.createElement('div'); toastEl.className = 'zw-toast zw-glass';
+    toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); app.appendChild(toastEl);
+    let toastT;
+    function toast(msg, ms = 4200) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms); }
+
+    addEventListener('resize', layout);
+    if (window.ResizeObserver && header) new ResizeObserver(layout).observe(header);
+    layout();
+    return { toast, setClean, setFullscreen, layout, get clean() { return clean; } };
+  }
+
+  global.ZwUI = { init, colors, version: '3.3' };
+})(window);
+</script>
+<style>
+  /* Layout: full-bleed three.js scene, frosted step card + spectrum strip docked at the bottom.
+     Shift colours are the physics colours (blue = squeezed, red = stretched); brand accents stay in the UI. */
+  :root {
+    --shift-blue: #5a92ff;
+    --shift-red: #ff5a48;
+    --shift-neutral: #f4ecd9;
+    --dock-w: 1000px;
+  }
+  .zw-app { --zw-stage-bg: #08071a; }
+  .labels { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); white-space: nowrap;
+    font: 700 10.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft);
+    padding: 5px 8px; border-radius: 999px; background: rgba(14, 13, 35, .55); border: 1px solid var(--hairline);
+    text-shadow: 0 1px 2px rgba(8,7,26,.8); opacity: 0; transition: opacity .3s var(--zw-ease); }
+  .lbl.on { opacity: 1; }
+  .lbl i { font-style: normal; color: var(--accent-cyan); }
+
+  .dock { position: absolute; z-index: 11; left: 50%; transform: translateX(-50%);
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: min(var(--dock-w), calc(100% - 28px));
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 12px; align-items: end;
+    transition: opacity .25s var(--zw-ease); }
+  .card { border-radius: 18px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card__top { display: flex; align-items: center; gap: 10px; }
+  .card__top .zw-eyebrow { flex: none; }
+  .steps { display: flex; align-items: center; gap: 0; flex: 1; }
+  .steps button { all: unset; box-sizing: border-box; width: 26px; height: 26px; display: grid; place-items: center; cursor: pointer; border-radius: 8px; }
+  .steps button span { width: 7px; height: 7px; border-radius: 99px; background: rgba(255,255,255,.28); transition: width .3s var(--zw-ease), background .3s var(--zw-ease); }
+  .steps button:hover span { background: rgba(255,255,255,.6); }
+  .steps button[aria-current="step"] span { width: 20px; background: var(--zw-grad-accent); }
+  .steps button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 0; }
+  .nav { display: flex; gap: 6px; flex: none; }
+  .nav .zw-btn { min-height: 34px; padding: 6px 12px; }
+  .nav svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .card h2 { margin: 0; font: 800 21px/1.15 var(--font-sans); letter-spacing: -.2px; color: var(--ink); text-wrap: balance; }
+  .card p.lead { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); max-width: 62ch; }
+  .card p.lead b { color: var(--ink); font-weight: 700; }
+  .card p.lead .blue { color: var(--shift-blue); font-weight: 700; }
+  .card p.lead .red { color: var(--shift-red); font-weight: 700; }
+  .ctrl { display: flex; flex-direction: column; gap: 10px; }
+  .ctrl[hidden] { display: none !important; }
+  .row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+  .row .zw-seg { flex: 1 1 180px; }
+  .row .zw-btn { flex: 0 1 auto; }
+  .fade-in { animation: fadeUp .45s var(--zw-ease); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .plot { width: 100%; height: 104px; display: block; border-radius: 10px; background: rgba(8,7,26,.35); border: 1px solid var(--hairline); }
+
+  .strip { border-radius: 18px; padding: 12px 14px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .strip__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .strip__head .zw-eyebrow { flex: 1 1 auto; }
+  .readout { font: 600 12.5px/1.3 var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .readout .blue { color: var(--shift-blue); } .readout .red { color: var(--shift-red); }
+  .strip canvas { width: 100%; height: 86px; display: block; }
+  .strip .zw-hint { font-size: 11.5px; }
+  .zw-tag.exag { border-color: rgba(255,179,92,.45); color: var(--warn); }
+  .zw-tag[hidden] { display: none; }
+
+  @media (max-width: 760px) {
+    .dock { width: calc(100% - 16px); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .card { padding: 11px 12px 12px; gap: 8px; border-radius: 16px; }
+    .card h2 { font-size: 17px; }
+    .card p.lead { font-size: 12.5px; line-height: 1.5; }
+    .card__top .zw-eyebrow { display: none; }
+    .strip { padding: 9px 12px 10px; gap: 6px; border-radius: 16px; }
+    .strip canvas { height: 66px; }
+    .strip .zw-hint { display: none; }
+    .plot { height: 72px; }
+    #cardHint { display: none; }
+    .zw-intro { display: none !important; }
+    .card p.lead { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .readout { font-size: 11.5px; }
+    .strip canvas { height: 58px; }
+    .nav .zw-btn { min-height: 32px; padding: 5px 10px; }
+  }
+  @media (max-width: 760px) and (max-height: 700px) {
+    .card p.lead { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .steps button span { transition: none; } }
+</style>
+
+<div class="zw-app">
+  <main class="zw-stage" id="stage" aria-label="Simulation of red shift and blue shift"><canvas id="scene"></canvas></main>
+  <div class="labels" id="labels"></div>
+
+  <header class="zw-header">
+    <h1 class="zw-title">Red Shift, Blue Shift</h1>
+    <p class="zw-intro">Motion squeezes and stretches waves. Follow that one idea from a passing siren to an expanding universe.</p>
+    <div class="zw-brand"><b>Zwosmos</b> · Interactives</div>
+  </header>
+
+  <div class="dock" id="dock" data-zw-overlay>
+    <section class="card zw-glass" aria-live="polite">
+      <div class="card__top">
+        <span class="zw-eyebrow" id="eyebrow">Step 1 of 4</span>
+        <nav class="steps" id="steps" aria-label="Steps"></nav>
+        <div class="nav">
+          <button class="zw-btn" id="back" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="zw-btn zw-btn--primary" id="next"><span>Next</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div id="cardBody">
+        <h2 id="cardTitle"></h2>
+      </div>
+      <p class="lead" id="cardText"></p>
+
+      <!-- Step 1 -->
+      <div class="ctrl" data-step="0">
+        <div class="row">
+          <div class="zw-seg" role="group" aria-label="Wave type" id="modeSeg">
+            <button data-mode="sound" aria-pressed="true">Sound</button>
+            <button data-mode="light" aria-pressed="false">Light</button>
+          </div>
+          <button class="zw-btn" id="hear">Play the siren</button>
+        </div>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="spd1">Source speed</label><output id="spd1o">50% of sound speed</output></div>
+          <input type="range" id="spd1" min="0" max="0.85" step="0.01" value="0.5">
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="ctrl" data-step="1" hidden>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="spd2">Star's speed along your line of sight</label><output id="spd2o"></output></div>
+          <input type="range" id="spd2" min="-0.3" max="0.3" step="0.005" value="0.12">
+          <div class="zw-scale"><span>Toward you</span><span>At rest</span><span>Away from you</span></div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="ctrl" data-step="2" hidden>
+        <canvas class="plot" id="plot" aria-label="Speed away versus distance for the galaxies"></canvas>
+        <div class="row">
+          <button class="zw-btn" id="moveHome" style="flex:1">Move home to another galaxy</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="ctrl" data-step="3" hidden>
+        <div class="zw-seg" role="group" aria-label="Discovery" id="findSeg">
+          <button data-find="andromeda" aria-pressed="true">Andromeda</button>
+          <button data-find="planet" aria-pressed="false">Exoplanets</button>
+          <button data-find="accel" aria-pressed="false">Speeding up</button>
+        </div>
+      </div>
+      <p class="zw-hint" id="cardHint"></p>
+    </section>
+
+    <section class="strip zw-glass" aria-label="Spectrum">
+      <div class="strip__head">
+        <span class="zw-eyebrow" id="stripTitle">Spectrum</span>
+        <span class="zw-tag exag" id="exag" hidden></span>
+      </div>
+      <div class="readout" id="readout">&nbsp;</div>
+      <canvas id="spectrum"></canvas>
+      <p class="zw-hint" id="stripHint">Small ticks on top: where the dark lines sit at rest. Dark lines in the band: where they arrive.</p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const C_KMS = 299792.458;
+const isPhone = () => innerWidth <= 760;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ════════════ Renderer, camera, sky ════════════ */
+const cv = $('#scene'), stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setClearColor(0x08071a, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 3000);
+scene.add(new THREE.HemisphereLight(0xc4c8ff, 0x221030, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(-4, 8, 6); scene.add(sun);
+
+const NOISE = `
+float h3(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*f*(f*(f*6.0-15.0)+10.0);
+  return mix(mix(mix(h3(i+vec3(0,0,0)),h3(i+vec3(1,0,0)),f.x), mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x), mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y), f.z); }
+float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a*vn(p); p = p*2.03 + 1.7; a *= 0.5; } return s; }`;
+
+const sky = new THREE.Group(); scene.add(sky);
+{ /* soft plum / teal nebula, low frequency, no texture grain */
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: { uT: { value: 0 } },
+    vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: NOISE + `
+      uniform float uT; varying vec3 vD;
+      void main(){
+        vec3 d = normalize(vD);
+        float n1 = fbm(d*1.35 + vec3(0.0, uT*0.004, 0.0));
+        float n2 = fbm(d*1.8 + vec3(7.3, 1.1, -uT*0.003));
+        vec3 base = vec3(0.031, 0.027, 0.10);
+        vec3 plum = vec3(0.30, 0.12, 0.28), teal = vec3(0.09, 0.26, 0.36);
+        vec3 col = base + plum*smoothstep(0.42, 0.82, n1)*0.62 + teal*smoothstep(0.48, 0.86, n2)*0.55;
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  });
+  const s = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), m); s.renderOrder = -10; s.frustumCulled = false; sky.add(s); sky.userData.neb = m;
+
+  const N = 2600, pos = new Float32Array(N*3), siz = new Float32Array(N), ph = new Float32Array(N), col = new Float32Array(N*3);
+  for (let i = 0; i < N; i++) {
+    const u = Math.random()*2-1, th = Math.random()*Math.PI*2, r = 800, q = Math.sqrt(1-u*u);
+    pos.set([r*q*Math.cos(th), r*u, r*q*Math.sin(th)], i*3);
+    siz[i] = Math.random() < .06 ? 2.6 + Math.random()*1.8 : 0.9 + Math.random()*1.3;
+    ph[i] = Math.random()*100;
+    const k = Math.random(); col.set(k < .2 ? [.75,.85,1] : k < .35 ? [1,.88,.75] : [1,1,1], i*3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('size', new THREE.BufferAttribute(siz, 1));
+  g.setAttribute('ph', new THREE.BufferAttribute(ph, 1)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const sm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute float size; attribute float ph; attribute vec3 color; uniform float uT, uPR; varying float vA; varying vec3 vC;
+      void main(){ vC = color; vA = 0.6 + 0.4*sin(uT*(0.8+fract(ph)*2.2) + ph); gl_PointSize = size*uPR*(0.85+0.3*vA); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `varying float vA; varying vec3 vC; void main(){ float d = length(gl_PointCoord-0.5);
+      float core = 1.0 - smoothstep(0.0, 0.22, d); float halo = (1.0 - smoothstep(0.22, 0.5, d))*0.18; gl_FragColor = vec4(vC*(core+halo)*vA, 1.0); }`
+  });
+  const pts = new THREE.Points(g, sm); pts.frustumCulled = false; pts.renderOrder = -9; sky.add(pts); sky.userData.stars = sm;
+}
+
+/* ════════════ Helpers ════════════ */
+function glowTex(soft) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(soft ? .08 : .15, 'rgba(255,255,255,.55)');
+  gr.addColorStop(.4, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+}
+const GLOW = glowTex(false), GLOW_SOFT = glowTex(true);
+function sprite(tex, color, scale, opacity = 1) {
+  const m = new THREE.SpriteMaterial({ map: tex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity });
+  const s = new THREE.Sprite(m); s.scale.setScalar(scale); s.userData.base = opacity; return s;
+}
+/* visible-light colour for a wavelength in nm (approximation after Dan Bruton) */
+function wl2rgb(w) {
+  let r = 0, g = 0, b = 0;
+  if (w < 380) return [0.42, 0.10, 0.62].map(v => v * 0.45);
+  if (w > 780) return [0.55, 0.05, 0.05].map(v => v * 0.45);
+  if (w < 440) { r = -(w - 440) / 60; b = 1; }
+  else if (w < 490) { g = (w - 440) / 50; b = 1; }
+  else if (w < 510) { g = 1; b = -(w - 510) / 20; }
+  else if (w < 580) { r = (w - 510) / 70; g = 1; }
+  else if (w < 645) { r = 1; g = -(w - 645) / 65; }
+  else { r = 1; }
+  let f = 1; if (w < 420) f = 0.3 + 0.7 * (w - 380) / 40; else if (w > 700) f = 0.3 + 0.7 * (780 - w) / 80;
+  return [r * f, g * f, b * f];
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function gauss(R) { let u = 0, v = 0; while (!u) u = R(); v = R(); return Math.sqrt(-2*Math.log(u)) * Math.cos(6.2832*v); }
+const relZ = beta => Math.sqrt((1 + beta) / (1 - beta)) - 1;   /* beta > 0: moving away */
+const fmt = (n, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* each scene part fades in and out on its own */
+const systems = [];
+function makeSystem(name) { const g = new THREE.Group(); g.visible = false; scene.add(g);
+  const s = { name, group: g, fade: 0, want: 0, mats: [], uniforms: [] }; systems.push(s); return s; }
+function track(sys, mat, base = 1) { sys.mats.push([mat, base]); mat.transparent = true; return mat; }
+
+/* star surface shader, reused */
+function starMaterial(sys) {
+  const m = new THREE.ShaderMaterial({ transparent: true,
+    uniforms: { uColor: { value: new THREE.Color(1, .92, .8) }, uT: { value: 0 }, uOp: { value: 0 } },
+    vertexShader: `varying vec3 vN, vP, vV; void main(){ vP = position; vN = normalize(normalMatrix*normal);
+      vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: NOISE + `uniform vec3 uColor; uniform float uT, uOp; varying vec3 vN, vP, vV;
+      void main(){ float mu = clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0);
+        float gr = fbm(normalize(vP)*7.0 + vec3(uT*0.15, 0.0, uT*0.1));
+        vec3 c = uColor*(0.5 + 0.55*pow(mu, 0.45))*(0.82 + 0.36*gr);
+        c += uColor*pow(1.0-mu, 3.0)*0.6;
+        gl_FragColor = vec4(c*1.15, uOp); }` });
+  sys.uniforms.push(m.uniforms.uOp); return m;
+}
+/* glowing wave ribbon: a sine wave drawn as a soft light band */
+function ribbon(sys, segs = 600) {
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uX0: { value: -5 }, uX1: { value: 5 }, uK: { value: 4 }, uPh: { value: 0 }, uAmp: { value: .55 }, uW: { value: .55 },
+      uColor: { value: new THREE.Color(1, 1, 1) }, uOp: { value: 0 }, uPacket: { value: 0 } },
+    vertexShader: `uniform float uX0, uX1, uK, uPh, uAmp, uW, uPacket; varying vec2 vUv; varying float vE;
+      void main(){ float X = mix(uX0, uX1, uv.x);
+        float env = uPacket > 0.5 ? exp(-pow((uv.x-0.5)*3.4, 2.0)) : smoothstep(0.0, 0.05, uv.x)*smoothstep(1.0, 0.95, uv.x);
+        float a = uK*X - uPh; float y = uAmp*env*sin(a); float dy = uAmp*env*uK*cos(a);
+        vec2 n = normalize(vec2(-dy, 1.0)); vec2 p = vec2(X, y) + n*(uv.y-0.5)*uW;
+        vUv = uv; vE = env; gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 0.0, 1.0); }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uOp, uPacket; varying vec2 vUv; varying float vE;
+      void main(){ float d = (vUv.y-0.5)*2.0; float glow = exp(-d*d*5.0); float core = exp(-d*d*60.0);
+        float e = uPacket > 0.5 ? vE : max(vE, 0.0);
+        vec3 c = uColor*glow*0.85 + mix(uColor, vec3(1.0), 0.6)*core*0.9;
+        gl_FragColor = vec4(c*uOp*e, 1.0); }` });
+  sys.uniforms.push(m.uniforms.uOp);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, segs, 1), m); mesh.frustumCulled = false; return mesh;
+}
+
+/* HTML labels pinned to 3D points */
+const labelsEl = $('#labels'), labels = [];
+function label(sys, html, getPos) { const el = document.createElement('div'); el.className = 'lbl'; el.innerHTML = html; labelsEl.appendChild(el);
+  const L = { el, sys, getPos, show: true }; labels.push(L); return L; }
+const _v = new THREE.Vector3();
+
+/* ════════════ Step 1 · The Doppler effect ════════════ */
+const S1 = makeSystem('doppler');
+const st1 = { mode: 'sound', beta: 0.5, xs: -12, rings: [], emitT: 0, t: 0, D: 1, dist: 6 };
+const CW = 6.5, PERIOD = 0.34, XL = 0, ZL = 6.2, XRANGE = 13;
+const ringU = { uRings: { value: Array.from({ length: 40 }, () => new THREE.Vector4()) }, uCount: { value: 0 }, uBeta: { value: .5 }, uLight: { value: 0 }, uOp: { value: 0 } };
+S1.uniforms.push(ringU.uOp);
+{
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: ringU,
+    extensions: { derivatives: true },
+    vertexShader: `varying vec2 vP; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vP = w.xz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `uniform vec4 uRings[40]; uniform float uCount, uBeta, uLight, uOp; varying vec2 vP;
+      vec3 shiftCol(float s){ vec3 n = vec3(0.97,0.93,0.85), b = vec3(0.30,0.56,1.0), r = vec3(1.0,0.30,0.22);
+        return s > 0.0 ? mix(n, b, clamp(s,0.0,1.0)) : mix(n, r, clamp(-s,0.0,1.0)); }
+      void main(){
+        vec3 col = vec3(0.0); float px = fwidth(vP.x) + fwidth(vP.y);
+        for (int i = 0; i < 40; i++) {
+          if (float(i) >= uCount) break;
+          vec4 R = uRings[i]; vec2 d = vP - R.xy; float L = length(d);
+          float e = L - R.z; float w = 0.045 + px*0.9;
+          float line = exp(-e*e/(w*w)) + 0.28*exp(-e*e/(w*w*18.0));
+          float c = d.x / max(L, 0.001);
+          float D = uLight > 0.5 ? sqrt(max(1.0-uBeta*uBeta, 0.0))/(1.0-uBeta*c) : 1.0/(1.0-uBeta*c);
+          vec3 tint = uLight > 0.5 ? shiftCol(log(D)/0.55) : vec3(0.72, 0.76, 1.0);
+          col += tint*line*R.w;
+        }
+        vec2 gq = vP/2.0; vec2 gd = abs(fract(gq - 0.5) - 0.5)/(fwidth(gq) + 1e-4);
+        float grid = 1.0 - min(min(gd.x, gd.y), 1.0);
+        float edge = smoothstep(34.0, 12.0, length(vP*vec2(0.85, 1.25)));
+        col += vec3(0.42, 0.48, 0.95)*grid*0.07;
+        gl_FragColor = vec4(col*edge*uOp, 1.0);
+      }` });
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI/2), m); plane.frustumCulled = false; S1.group.add(plane);
+}
+/* ambulance */
+const amb = new THREE.Group(); S1.group.add(amb);
+{
+  const body = track(S1, new THREE.MeshStandardMaterial({ color: 0xece9f8, roughness: .45, metalness: .05 }));
+  const dark = track(S1, new THREE.MeshStandardMaterial({ color: 0x1a1730, roughness: .8 }));
+  const stripe = track(S1, new THREE.MeshStandardMaterial({ color: 0xf466b6, emissive: 0x5a1640, roughness: .5 }));
+  const glass = track(S1, new THREE.MeshStandardMaterial({ color: 0x2b3a6a, emissive: 0x0d1838, roughness: .2, metalness: .3 }));
+  const add = (geo, mat, x, y, z) => { const me = new THREE.Mesh(geo, mat); me.position.set(x, y, z); amb.add(me); return me; };
+  add(new THREE.BoxGeometry(2.0, 1.15, 1.15), body, -0.25, 0.85, 0);
+  add(new THREE.BoxGeometry(0.9, 0.78, 1.1), body, 1.18, 0.66, 0);
+  add(new THREE.BoxGeometry(0.06, 0.38, 0.9), glass, 1.62, 0.85, 0);
+  add(new THREE.BoxGeometry(2.02, 0.14, 1.17), stripe, -0.25, 0.72, 0);
+  for (const x of [-0.85, 1.05]) for (const z of [-0.55, 0.55]) { const w = add(new THREE.CylinderGeometry(.24, .24, .16, 18), dark, x, .26, z); w.rotation.x = Math.PI/2; }
+  const lr = track(S1, new THREE.MeshBasicMaterial({ color: 0xff3d55 })), lb = track(S1, new THREE.MeshBasicMaterial({ color: 0x3d7bff }));
+  add(new THREE.BoxGeometry(.32, .14, .36), lr, -0.25, 1.5, -0.24); add(new THREE.BoxGeometry(.32, .14, .36), lb, -0.25, 1.5, 0.24);
+  const gr = sprite(GLOW, 0xff3d55, 2.6), gb = sprite(GLOW, 0x3d7bff, 2.6); gr.position.set(-.25, 1.55, -.3); gb.position.set(-.25, 1.55, .3);
+  amb.add(gr, gb); amb.userData.flash = [gr, gb];
+}
+/* moving star (light mode) */
+const star1 = new THREE.Group(); S1.group.add(star1);
+{
+  const sm = starMaterial(S1); star1.add(new THREE.Mesh(new THREE.SphereGeometry(.62, 48, 32), sm)); star1.userData.mat = sm;
+  const g = sprite(GLOW_SOFT, 0xffe6c4, 4.2, .9); star1.add(g); star1.userData.glow = g; star1.position.y = .9;
+}
+/* listener */
+{
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.48, .6, 48).rotateX(-Math.PI/2), track(S1, new THREE.MeshBasicMaterial({ color: 0x42e2ff, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), .9));
+  ring.position.set(XL, .02, ZL); S1.group.add(ring);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.2, 24, 16), track(S1, new THREE.MeshBasicMaterial({ color: 0xbff4ff })));
+  dot.position.set(XL, .35, ZL); S1.group.add(dot);
+  const g = sprite(GLOW, 0x42e2ff, 1.8, .7); g.position.set(XL, .35, ZL); S1.group.add(g);
+  label(S1, '<i>●</i> You', () => _v.set(XL, .9, ZL));
+}
+S1.group.traverse(o => { if (o.isSprite) track(S1, o.material, o.userData.base); });
+
+function solveListener() {
+  /* the wave arriving now left the source earlier, from an earlier position (retarded time) */
+  const b = st1.beta; if (b < 1e-4) { st1.D = 1; st1.dist = Math.hypot(XL - st1.xs, ZL); return; }
+  const A = 1 - 1/(b*b), B = 2*(XL - st1.xs), Cc = (XL - st1.xs)**2 + ZL*ZL;
+  const u = (-B - Math.sqrt(B*B - 4*A*Cc)) / (2*A), xe = st1.xs - u;
+  const dx = XL - xe, L = Math.hypot(dx, ZL), c = dx / L;
+  st1.D = st1.mode === 'light' ? Math.sqrt(1 - b*b) / (1 - b*c) : 1 / (1 - b*c);
+  st1.dist = L;
+}
+function updateS1(dt) {
+  st1.t += dt;
+  const v = st1.beta * CW;
+  st1.xs += v * dt;
+  if (st1.xs > XRANGE) { st1.xs = -XRANGE; }
+  st1.emitT += dt;
+  while (st1.emitT >= PERIOD) { st1.emitT -= PERIOD; st1.rings.push({ x: st1.xs - v*st1.emitT, t0: st1.t - st1.emitT }); }
+  st1.rings = st1.rings.filter(r => CW*(st1.t - r.t0) < 34).slice(-40);
+  const arr = ringU.uRings.value;
+  st1.rings.forEach((r, i) => { const R = CW*(st1.t - r.t0); arr[i].set(r.x, 0, R, clamp(R/0.5, 0, 1)*Math.pow(clamp(1 - R/34, 0, 1), 1.4)); });
+  ringU.uCount.value = st1.rings.length; ringU.uBeta.value = st1.beta; ringU.uLight.value = st1.mode === 'light' ? 1 : 0;
+  const light = st1.mode === 'light';
+  amb.visible = !light; star1.visible = light;
+  amb.position.set(st1.xs - .2, 0, 0); star1.position.x = st1.xs;
+  const on = Math.floor(st1.t * 4) % 2; amb.userData.flash[0].material.opacity = on ? 1 : .15; amb.userData.flash[1].material.opacity = on ? .15 : 1;
+  star1.userData.mat.uniforms.uT.value = st1.t;
+  solveListener();
+  audioTick();
+}
+
+/* ════════════ Step 2 · Red and blue shift ════════════ */
+const S2 = makeSystem('shift');
+const st2 = { beta: 0.12, ph: 0, t: 0 };
+const STAR2_X = -7, EYE2_X = 7.2;
+const star2 = new THREE.Group(); star2.position.x = STAR2_X; S2.group.add(star2);
+{
+  const sm = starMaterial(S2); star2.add(new THREE.Mesh(new THREE.SphereGeometry(1.15, 64, 48), sm)); star2.userData.mat = sm;
+  const g = sprite(GLOW_SOFT, 0xffe6c4, 7.5, .85); star2.add(g); star2.userData.glow = g;
+  label(S2, 'Star', () => _v.set(STAR2_X, 1.9, 0));
+}
+const wave2 = ribbon(S2); wave2.material.uniforms.uX0.value = STAR2_X + 1.25; wave2.material.uniforms.uX1.value = EYE2_X - .75; S2.group.add(wave2);
+{
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .06, 16, 64), track(S2, new THREE.MeshBasicMaterial({ color: 0x42e2ff, blending: THREE.AdditiveBlending, depthWrite: false })));
+  ring.position.x = EYE2_X; ring.rotation.y = -0.5; S2.group.add(ring);
+  const iris = new THREE.Mesh(new THREE.SphereGeometry(.26, 24, 16), track(S2, new THREE.MeshBasicMaterial({ color: 0xbff4ff })));
+  iris.position.x = EYE2_X; S2.group.add(iris);
+  const g = sprite(GLOW, 0x42e2ff, 2.4, .6); g.position.x = EYE2_X; S2.group.add(g);
+  label(S2, '<i>●</i> You', () => _v.set(EYE2_X, 1.2, 0));
+}
+/* dust that streams past the star to show its motion */
+const dust2 = (() => {
+  const N = 320, p = new Float32Array(N*3); for (let i = 0; i < N; i++) p.set([STAR2_X + (Math.random()-.5)*9, (Math.random()-.5)*5.5, (Math.random()-.5)*5], i*3);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const m = track(S2, new THREE.PointsMaterial({ color: 0xa2afff, size: .06, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), .55);
+  const pts = new THREE.Points(g, m); S2.group.add(pts); return pts;
+})();
+S2.group.traverse(o => { if (o.isSprite) track(S2, o.material, o.userData.base); });
+const tmpC = new THREE.Color();
+function shiftTint(base, s) { /* s in [-1,1], +1 = fully reddened, -1 = fully blued */
+  const tgt = s > 0 ? new THREE.Color(1, .36, .26) : new THREE.Color(.42, .62, 1);
+  return tmpC.copy(base).lerp(tgt, Math.min(1, Math.abs(s)) * .78);
+}
+const BASE_STAR = new THREE.Color(1, .92, .8);
+function updateS2(dt) {
+  st2.t += dt;
+  const z = relZ(st2.beta), lam = 1.35 * (1 + z), k = 2*Math.PI/lam;
+  st2.ph += k * 2.6 * dt;
+  const u = wave2.material.uniforms; u.uK.value = k; u.uPh.value = st2.ph;
+  const rgb = wl2rgb(560 * (1 + z)); u.uColor.value.setRGB(rgb[0]*1.1+.08, rgb[1]*1.1+.08, rgb[2]*1.1+.08);
+  const s = clamp(st2.beta / 0.3, -1, 1);
+  star2.userData.mat.uniforms.uColor.value.copy(shiftTint(BASE_STAR, s)); star2.userData.mat.uniforms.uT.value = st2.t;
+  star2.userData.glow.material.color.copy(shiftTint(new THREE.Color(1, .9, .77), s));
+  /* away from you = moving left; dust drifts the other way relative to the star */
+  const p = dust2.geometry.attributes.position, vx = st2.beta * 14;
+  for (let i = 0; i < p.count; i++) { let x = p.getX(i) + vx*dt; if (x > STAR2_X + 4.5) x -= 9; if (x < STAR2_X - 4.5) x += 9; p.setX(i, x); }
+  p.needsUpdate = true;
+  star2.position.y = Math.sin(st2.t*.6)*.06;
+}
+
+/* ════════════ Step 3 + 4c · The expanding universe ════════════ */
+const S3 = makeSystem('expand');
+const FIELD = 11, NGAL = isPhone() ? 130 : 180;
+function galaxyTex(kind, seed) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), R = rng(seed);
+  g.translate(64, 64);
+  const halo = g.createRadialGradient(0, 0, 0, 0, 0, 62);
+  halo.addColorStop(0, 'rgba(255,255,255,.95)'); halo.addColorStop(.12, 'rgba(255,255,255,.4)'); halo.addColorStop(.5, 'rgba(255,255,255,.08)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+  if (kind === 'ell') { g.scale(1, .62); g.fillStyle = halo; g.beginPath(); g.arc(0, 0, 62, 0, 7); g.fill(); }
+  else {
+    g.rotate(R()*6.28); g.scale(1, .5 + R()*.45);
+    g.globalAlpha = .55; g.fillStyle = halo; g.beginPath(); g.arc(0, 0, 62, 0, 7); g.fill(); g.globalAlpha = 1;
+    const wind = 3.6 + R()*1.6;
+    for (let arm = 0; arm < 2; arm++) for (let i = 0; i < 300; i++) {
+      const t = i/300, r = 5 + t*50, a = arm*Math.PI + t*wind + (R()-.5)*.45;
+      const x = Math.cos(a)*r + (R()-.5)*5, y = Math.sin(a)*r + (R()-.5)*5;
+      g.fillStyle = `rgba(255,255,255,${(.1 + .28*(1-t)).toFixed(3)})`; g.beginPath(); g.arc(x, y, .8 + R()*2*(1-t*.5), 0, 7); g.fill();
+    }
+    const core = g.createRadialGradient(0, 0, 0, 0, 0, 13); core.addColorStop(0, 'rgba(255,255,255,1)'); core.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = core; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill();
+  }
+  return new THREE.CanvasTexture(c);
+}
+const GTEX = [galaxyTex('sp', 3), galaxyTex('sp', 11), galaxyTex('sp', 29), galaxyTex('ell', 5), galaxyTex('sp', 41)];
+const st3 = { mode: 'linear', tau: 0, a: 1, adot: 0, loopFade: 1, phase: 'run', home: 0, ref: new THREE.Vector3(), refFrom: new THREE.Vector3(), refTo: new THREE.Vector3(), refT: 1,
+  src: 1, flashT: 0, revealT: 0, t: 0 };
+const gals = [];
+{
+  const R = rng(7);
+  for (let i = 0; i < NGAL; i++) {
+    let c;
+    if (i === 0) c = new THREE.Vector3(0, 0, 0);
+    else { do { const u = R()*2-1, th = R()*6.2832, q = Math.sqrt(1-u*u), r = Math.cbrt(R()); c = new THREE.Vector3(q*Math.cos(th)*r, u*r*.62, q*Math.sin(th)*r); } while (c.length() < .09); }
+    const m = new THREE.SpriteMaterial({ map: GTEX[i % GTEX.length], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, rotation: R()*6.28 });
+    const s = new THREE.Sprite(m); const sc = 1.3 + R()*1.6; s.scale.setScalar(sc); S3.group.add(s);
+    gals.push({ c, s, sc, pv: (R()-.5)*.16 });
+  }
+}
+const arrows3 = (() => {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NGAL*6), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NGAL*6), 3));
+  const m = track(S3, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), .5);
+  const l = new THREE.LineSegments(g, m); l.frustumCulled = false; S3.group.add(l); return l;
+})();
+const homeGlow = sprite(GLOW, 0x42e2ff, 2.6, .8); S3.group.add(homeGlow);
+const srcGlow = sprite(GLOW, 0xa2afff, 2.0, .7); S3.group.add(srcGlow);
+const photon3 = ribbon(S3, 300); photon3.material.uniforms.uPacket.value = 1; photon3.material.uniforms.uX0.value = -2.4; photon3.material.uniforms.uX1.value = 2.4;
+photon3.material.uniforms.uAmp.value = .42; photon3.material.uniforms.uW.value = .5; photon3.matrixAutoUpdate = false; S3.group.add(photon3);
+const flashes = Array.from({ length: 3 }, () => { const s = sprite(GLOW, 0xfff1d6, 1, 0); S3.group.add(s); return { s, t: 9, g: 0 }; });
+const homeLbl = label(S3, '<i>●</i> Home', () => _v.copy(homeGlow.position).add(new THREE.Vector3(0, 1.1, 0)));
+const srcLbl = label(S3, 'Light leaves here', () => _v.copy(srcGlow.position).add(new THREE.Vector3(0, 1.0, 0)));
+[homeGlow, srcGlow].forEach(s => track(S3, s.material, s.userData.base));
+
+function pickSource() {
+  const ref = st3.ref; let best = -1, bd = 0;
+  gals.forEach((g, i) => { if (i === st3.home) return; const d = g.c.distanceTo(ref); if (d > .7 && d < .98 && Math.abs(g.c.y - ref.y) < .25 && d > bd) { bd = d; best = i; } });
+  if (best < 0) gals.forEach((g, i) => { const d = g.c.distanceTo(ref); if (i !== st3.home && d > bd) { bd = d; best = i; } });
+  st3.src = best;
+}
+function restartLoop() { st3.tau = 0; st3.phase = 'run'; st3.loopFade = 1; st3.revealT = 0; pickSource(); }
+function aOf(t) { return st3.mode === 'accel' ? 1 + .25*t + .65*t*t : 1 + .8*t; }
+function adotOf(t) { return st3.mode === 'accel' ? .25 + 1.3*t : .8; }
+const _p = new THREE.Vector3(), _d = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3();
+function updateS3(dt) {
+  st3.t += dt;
+  const LOOP = 18;
+  if (st3.phase === 'run') { st3.tau += dt / LOOP; if (st3.tau >= 1) { st3.tau = 1; st3.phase = 'out'; } }
+  else if (st3.phase === 'out') { st3.loopFade -= dt / .9; if (st3.loopFade <= 0) { st3.loopFade = 0; st3.tau = 0; st3.phase = 'in'; pickSource(); } }
+  else { st3.loopFade += dt / .9; if (st3.loopFade >= 1) { st3.loopFade = 1; st3.phase = 'run'; } }
+  if (st3.refT < 1) { st3.refT = Math.min(1, st3.refT + dt / 1.4); st3.ref.lerpVectors(st3.refFrom, st3.refTo, ease(st3.refT)); }
+  const a = st3.a = aOf(st3.tau), adot = st3.adot = adotOf(st3.tau), H = adot / a;
+  const pos = arrows3.geometry.attributes.position, colA = arrows3.geometry.attributes.color, lf = st3.loopFade * S3.f;
+  gals.forEach((g, i) => {
+    _p.subVectors(g.c, st3.ref); const d = _p.length();
+    g.s.position.copy(_p).multiplyScalar(a * FIELD);
+    const red = clamp(d / .95, 0, 1);
+    const isHome = i === st3.home;
+    g.s.material.color.setRGB(lerp(.86, 1, red), lerp(.88, .42, red), lerp(1, .34, red));
+    if (isHome) g.s.material.color.setRGB(.7, .95, 1);
+    g.s.material.opacity = lf * (isHome ? 1 : .95);
+    g.s.scale.setScalar(g.sc * (isHome ? 1.5 : 1));
+    /* arrow: recession velocity grows with distance (Hubble–Lemaître law) */
+    const L = isHome ? 0 : H * d * a * FIELD * .26;
+    _d.copy(_p).normalize();
+    const s = g.s.position, o = i*6;
+    pos.array[o] = s.x + _d.x*.45; pos.array[o+1] = s.y + _d.y*.45; pos.array[o+2] = s.z + _d.z*.45;
+    pos.array[o+3] = s.x + _d.x*(.45 + L); pos.array[o+4] = s.y + _d.y*(.45 + L); pos.array[o+5] = s.z + _d.z*(.45 + L);
+    const k = st3.mode === 'accel' ? .5 : 1;
+    colA.array.set([.1*k*lf, .05*k*lf, .08*k*lf, 1*k*lf, .4*k*lf, .55*k*lf], o);
+  });
+  pos.needsUpdate = true; colA.needsUpdate = true;
+  homeGlow.position.copy(gals[st3.home].s.position); homeGlow.material.opacity = .8 * lf;
+  const src = gals[st3.src];
+  srcGlow.position.copy(src.s.position);
+  const showPhoton = st3.mode === 'linear';
+  srcGlow.material.opacity = showPhoton ? .7 * lf * (1 - st3.tau*.7) : 0;
+  srcLbl.show = showPhoton && st3.tau < .55;
+  /* photon: crosses the stretching space; its wavelength grows with the scale factor */
+  photon3.visible = showPhoton;
+  if (showPhoton) {
+    const pc = _p.copy(src.c).lerp(st3.ref, st3.tau).sub(st3.ref).multiplyScalar(a * FIELD);
+    _x.copy(src.c).sub(st3.ref).negate().normalize();
+    _z.copy(camera.position).sub(pc); _z.sub(_x.clone().multiplyScalar(_z.dot(_x))).normalize();
+    _y.crossVectors(_z, _x);
+    photon3.matrix.makeBasis(_x, _y, _z).setPosition(pc); photon3.matrixWorldNeedsUpdate = true;
+    const lam = .62 * a, u = photon3.material.uniforms;
+    u.uK.value = 2*Math.PI/lam; u.uPh.value += (2*Math.PI/lam)*3*dt;
+    const rgb = wl2rgb(434 * a); u.uColor.value.setRGB(rgb[0]*1.15+.1, rgb[1]*1.15+.1, rgb[2]*1.15+.1);
+    u.uOp.value = lf * smoothstep(.0, .06, st3.tau) * smoothstep(1, .93, st3.tau);
+  }
+  /* supernova flashes (speeding-up view) */
+  if (st3.mode === 'accel') {
+    st3.flashT -= dt;
+    if (st3.flashT <= 0) {
+      st3.flashT = 1.3 + Math.random()*.8;
+      const f = flashes.find(f => f.t > 1.3) || flashes[0];
+      let gi; do { gi = 1 + Math.floor(Math.random()*(NGAL-1)); } while (gals[gi].c.distanceTo(st3.ref) < .55);
+      f.g = gi; f.t = 0;
+    }
+  }
+  flashes.forEach(f => {
+    f.t += dt; const k = f.t / 1.3;
+    if (k > 1 || st3.mode !== 'accel') { f.s.material.opacity = 0; return; }
+    f.s.position.copy(gals[f.g].s.position);
+    f.s.scale.setScalar(1 + 3.4*Math.sqrt(k)); f.s.material.opacity = lf * (k < .12 ? k/.12 : Math.pow(1 - (k-.12)/.88, 2));
+  });
+  homeLbl.show = true;
+}
+function smoothstep(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t*t*(3 - 2*t); }
+
+/* ════════════ Step 4a · Andromeda ════════════ */
+const S4A = makeSystem('andromeda');
+const andro = (() => {
+  const N = isPhone() ? 13000 : 24000, R = rng(31);
+  const pos = new Float32Array(N*3), col = new Float32Array(N*3), siz = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const u = R(); let x, y, z, c, s;
+    if (u < .18) { const r = Math.abs(gauss(R))*.9; const th = R()*6.2832, ph = Math.acos(2*R()-1);
+      x = r*Math.sin(ph)*Math.cos(th); z = r*Math.sin(ph)*Math.sin(th); y = r*Math.cos(ph)*.55; c = [1, .84, .62]; s = 1.25; }
+    else {
+      let r = -Math.log(1 - R()*.985)*2.3; r = Math.min(r, 9.5);
+      const inArm = R() < .72, arm = R() < .5 ? 0 : Math.PI;
+      const th = inArm ? arm + Math.log(r + .6)*2.4 + gauss(R)*.28 : R()*6.2832;
+      x = Math.cos(th)*r; z = Math.sin(th)*r; y = gauss(R)*.1*(1 + r*.04);
+      const hii = inArm && R() < .025;
+      c = hii ? [1, .45, .72] : inArm ? [.72, .82, 1] : [.95, .86, .74]; s = hii ? 2.2 : inArm ? .95 : .8;
+      if (!inArm) { c = c.map(v => v*.65); }
+    }
+    pos.set([x, y, z], i*3); col.set(c, i*3); siz[i] = s*(.6 + R()*.7);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('size', new THREE.BufferAttribute(siz, 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uOp: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uTint: { value: new THREE.Color(1, 1, 1) } },
+    vertexShader: `attribute vec3 color; attribute float size; uniform float uPR; varying vec3 vC;
+      void main(){ vC = color; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = clamp(size*uPR*(75.0/-mv.z), 1.0, 14.0); gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `uniform float uOp; uniform vec3 uTint; varying vec3 vC; void main(){ float d = length(gl_PointCoord-0.5)*2.0; float a = exp(-d*d*3.2);
+      gl_FragColor = vec4(vC*uTint*a*0.55*uOp, 1.0); }` });
+  S4A.uniforms.push(m.uniforms.uOp);
+  const p = new THREE.Points(g, m); const holder = new THREE.Group(); holder.add(p); holder.rotation.set(1.22, 0, .55);
+  const core = sprite(GLOW_SOFT, 0xffe2b8, 5, .55); holder.add(core); track(S4A, core.material, .55);
+  S4A.group.add(holder); return { holder, pts: p, m };
+})();
+label(S4A, 'Andromeda · M31', () => _v.set(0, 3.6, 0).add(S4A.group.position));
+const st4a = { t: 0 };
+function updateS4A(dt) {
+  st4a.t += dt;
+  andro.pts.rotation.y += dt * .035;
+  /* drifting toward us, looping softly */
+  const k = (st4a.t % 26) / 26;
+  S4A.group.position.z = lerp(-5, 2.5, k);
+  const lf = k < .08 ? k/.08 : k > .92 ? (1 - k)/.08 : 1;
+  andro.m.uniforms.uOp.value = S4A.f * lf;
+  andro.m.uniforms.uTint.value.setRGB(.88, .94, 1.08);
+}
+
+/* ════════════ Step 4b · Exoplanet wobble ════════════ */
+const S4B = makeSystem('planet');
+const st4b = { t: 0, vToward: 0 };
+const PL_R = 6, ST_R = .55, PL_P = 9;
+const star4 = new THREE.Group(); S4B.group.add(star4);
+{
+  const sm = starMaterial(S4B); sm.uniforms.uColor.value.setRGB(1, .9, .74);
+  star4.add(new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), sm)); star4.userData.mat = sm;
+  const g = sprite(GLOW_SOFT, 0xffe2bc, 6.5, .8); star4.add(g); track(S4B, g.material, .8);
+}
+const planet4 = new THREE.Mesh(new THREE.SphereGeometry(.34, 48, 32), track(S4B, new THREE.MeshStandardMaterial({ color: 0x7f9cff, emissive: 0x141c48, roughness: .55 })));
+S4B.group.add(planet4);
+const orbitLine = (r, color, op) => { const pts = []; for (let i = 0; i <= 128; i++) { const a = i/128*6.2832; pts.push(new THREE.Vector3(Math.cos(a)*r, 0, Math.sin(a)*r)); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), track(S4B, new THREE.LineBasicMaterial({ color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), op)); S4B.group.add(l); return l; };
+orbitLine(PL_R, 0xa2afff, .35); orbitLine(ST_R, 0x42e2ff, .9);
+label(S4B, 'Star', () => _v.copy(star4.position).add(new THREE.Vector3(0, 1.7, 0)));
+label(S4B, 'Planet', () => _v.copy(planet4.position).add(new THREE.Vector3(0, .8, 0)));
+const _vs = new THREE.Vector3(), _toCam = new THREE.Vector3();
+function updateS4B(dt) {
+  st4b.t += dt;
+  const w = 2*Math.PI/PL_P, a = st4b.t*w;
+  planet4.position.set(Math.cos(a)*PL_R, 0, Math.sin(a)*PL_R);
+  star4.position.set(-Math.cos(a)*ST_R, 0, -Math.sin(a)*ST_R);
+  star4.userData.mat.uniforms.uT.value = st4b.t;
+  _vs.set(Math.sin(a), 0, -Math.cos(a));          /* unit velocity of the star */
+  _toCam.copy(camera.position).sub(star4.position).normalize();
+  st4b.vToward = _vs.dot(_toCam);                  /* +1 = straight toward you */
+}
+
+/* ════════════ Camera rig ════════════ */
+const rig = { target: new THREE.Vector3(), yaw: 0, pitch: .3, R: 12, cur: { t: new THREE.Vector3(), yaw: 0, pitch: .3, dist: 20 }, uYaw: 0, uPitch: 0, uZoom: 1, auto: 0 };
+const POSES = {
+  doppler: { t: [0, 0, 1.8], yaw: 0, pitch: .62, R: 14.5 },
+  shift: { t: [0, .2, 0], yaw: 0, pitch: .1, R: 9.6 },
+  expand: { t: [0, 0, 0], yaw: .55, pitch: .33, R: 17, auto: .02 },
+  andromeda: { t: [0, 0, 0], yaw: 0, pitch: .12, R: 10.5 },
+  planet: { t: [0, 0, 0], yaw: 0, pitch: .3, R: 8.2 },
+  accel: { t: [0, 0, 0], yaw: .55, pitch: .33, R: 19, auto: .02 }
+};
+function setPose(name) { const p = POSES[name]; rig.target.fromArray(p.t); rig.yaw = p.yaw; rig.pitch = p.pitch; rig.R = p.R; rig.auto = p.auto || 0; }
+let viewOff = 0, effAspect = 1;
+function fitDist(R) { const f = THREE.MathUtils.degToRad(camera.fov) / 2; return R / Math.tan(f) / Math.min(1, effAspect * .95); }
+function updateCamera(dt) {
+  rig.yaw += rig.auto * dt;
+  const k = 1 - Math.pow(.02, dt);
+  const c = rig.cur;
+  c.t.lerp(rig.target, k);
+  c.yaw = lerp(c.yaw, rig.yaw + rig.uYaw, k); c.pitch = lerp(c.pitch, clamp(rig.pitch + rig.uPitch, -.25, 1.25), k);
+  c.dist = lerp(c.dist, fitDist(rig.R) * rig.uZoom, k);
+  camera.position.set(c.t.x + c.dist*Math.sin(c.yaw)*Math.cos(c.pitch), c.t.y + c.dist*Math.sin(c.pitch), c.t.z + c.dist*Math.cos(c.yaw)*Math.cos(c.pitch));
+  camera.lookAt(c.t);
+  sky.position.copy(camera.position);
+}
+/* gentle drag to look around */
+{
+  let down = null;
+  stage.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: rig.uYaw, pitch: rig.uPitch }; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => { if (!down) return; rig.uYaw = clamp(down.yaw - (e.clientX - down.x)*.004, -1.2, 1.2); rig.uPitch = clamp(down.pitch + (e.clientY - down.y)*.003, -.6, .7); });
+  const up = () => { down = null; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('wheel', e => { e.preventDefault(); rig.uZoom = clamp(rig.uZoom * Math.exp(e.deltaY*.0012), .45, 2.2); }, { passive: false });
+}
+
+/* ════════════ Spectrum strip ════════════ */
+const spec = $('#spectrum'), sctx = spec.getContext('2d');
+const LINES = [ { n: 'K', l: 393.4, w: 1.2 }, { n: 'H', l: 396.8, w: 1.2 }, { n: 'Hδ', l: 410.2, w: 1 }, { n: 'Hγ', l: 434.0, w: 1.1 },
+  { n: 'Hβ', l: 486.1, w: 1.4 }, { n: 'Mg', l: 517.3, w: .9 }, { n: 'Na', l: 589.3, w: 1.1 }, { n: 'Hα', l: 656.3, w: 1.7 } ];
+const LMIN = 360, LMAX = 780;
+let bandCache = null, SW = 0, SH = 0, SDPR = 1;
+function sizeStrip() {
+  SDPR = Math.min(devicePixelRatio || 1, 2); SW = spec.clientWidth; SH = spec.clientHeight;
+  spec.width = Math.round(SW*SDPR); spec.height = Math.round(SH*SDPR);
+  bandCache = document.createElement('canvas'); bandCache.width = Math.max(1, Math.round(SW*SDPR)); bandCache.height = 1;
+  const b = bandCache.getContext('2d');
+  for (let x = 0; x < bandCache.width; x++) { const l = LMIN + (LMAX - LMIN)*x/bandCache.width; const c = l < 380 || l > 760 ? [.06,.05,.12] : wl2rgb(l);
+    b.fillStyle = `rgb(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)})`; b.fillRect(x, 0, 1, 1); }
+}
+const strip = { mode: 'spectrum', z: 0, f0: 660, f: 660 };
+function drawStrip() {
+  if (!SW) return;
+  const g = sctx, W = SW, Hh = SH; g.setTransform(SDPR, 0, 0, SDPR, 0, 0); g.clearRect(0, 0, W, Hh);
+  const top = 16, bh = Hh - top - 16, by = top;
+  const X = l => (l - LMIN)/(LMAX - LMIN)*W;
+  g.font = '600 9.5px "Noto Sans Mono", ui-monospace, monospace'; g.textBaseline = 'alphabetic';
+  if (strip.mode === 'pitch') {
+    const fx = f => (Math.log(f) - Math.log(300)) / (Math.log(1600) - Math.log(300)) * W;
+    const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#1d2050'); gr.addColorStop(.5, '#4a4f9e'); gr.addColorStop(1, '#a2afff');
+    g.fillStyle = gr; roundRect(g, 0, by, W, bh, 6); g.fill();
+    for (const f of [400, 500, 700, 1000, 1400]) { const x = fx(f); g.fillStyle = 'rgba(238,240,248,.18)'; g.fillRect(x, by, 1, bh);
+      g.fillStyle = '#999abc'; g.textAlign = 'center'; g.fillText(f + ' Hz', clamp(x, 22, W - 22), Hh - 3); }
+    const x0 = fx(strip.f0), x1 = fx(strip.f);
+    g.fillStyle = '#cdd2e0'; g.fillRect(x0 - 1, 2, 2, 9); g.textAlign = 'left'; g.fillText('at rest', clamp(x0 + 5, 0, W - 40), 10);
+    const hot = strip.f > strip.f0 * 1.005 ? '#5a92ff' : strip.f < strip.f0 * .995 ? '#ff5a48' : '#f4ecd9';
+    g.fillStyle = hot; g.shadowColor = hot; g.shadowBlur = 10; g.fillRect(x1 - 2, by - 2, 4, bh + 4); g.shadowBlur = 0;
+    return;
+  }
+  g.save(); roundRect(g, 0, by, W, bh, 6); g.clip();
+  g.imageSmoothingEnabled = true; g.drawImage(bandCache, 0, by, W, bh);
+  const z = strip.z;
+  for (const L of LINES) {
+    const x = X(L.l * (1 + z)); if (x < -4 || x > W + 4) continue;
+    const w = 2.2 * L.w;
+    g.fillStyle = 'rgba(8,7,26,.35)'; g.fillRect(x - w*1.4, by, w*2.8, bh);
+    g.fillStyle = 'rgba(8,7,26,.92)'; g.fillRect(x - w/2, by, w, bh);
+  }
+  g.restore();
+  /* rest positions */
+  for (const L of LINES) {
+    const x = X(L.l); g.fillStyle = 'rgba(205,210,224,.75)'; g.fillRect(x - .5, 3, 1, 8);
+  }
+  const ha = LINES[7], hb = LINES[4];
+  for (const L of [hb, ha]) { const x = X(L.l); g.fillStyle = '#cdd2e0'; g.textAlign = 'center'; if (x < W - 10) g.fillText(L.n, x + (L === ha ? 10 : -10), 10); }
+  /* arrow from rest to shifted Hα */
+  const xa = X(ha.l), xb = X(ha.l*(1 + z));
+  if (Math.abs(xb - xa) > 3) {
+    const col = z < 0 ? '#5a92ff' : '#ff5a48', xe = clamp(xb, 2, W - 2);
+    g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(xa, 12); g.lineTo(xe, 12); g.stroke();
+    const dir = Math.sign(xb - xa); g.fillStyle = col; g.beginPath(); g.moveTo(xe, 12); g.lineTo(xe - dir*5, 9); g.lineTo(xe - dir*5, 15); g.fill();
+  }
+  g.fillStyle = '#999abc'; g.textAlign = 'center';
+  const ir = X(ha.l*(1 + z)) > W;
+  for (const l of [400, 500, 600, 700]) if (!(ir && l === 700)) g.fillText(l + ' nm', X(l), Hh - 3);
+  if (ir) { g.textAlign = 'right'; g.fillStyle = '#ff5a48'; g.fillText('Hα → infrared', W - 2, Hh - 3); }
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+/* ════════════ Hubble plot ════════════ */
+const plot = $('#plot'), pctx = plot.getContext('2d');
+let PW = 0, PH = 0;
+function sizePlot() { const d = Math.min(devicePixelRatio || 1, 2); PW = plot.clientWidth; PH = plot.clientHeight; plot.width = Math.round(PW*d); plot.height = Math.round(PH*d); pctx.setTransform(d, 0, 0, d, 0, 0); }
+function drawPlot() {
+  if (!PW) return;
+  const g = pctx, W = PW, H = PH, l = 30, b = 18, r = 8, t = 8;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(205,210,224,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(l, t); g.lineTo(l, H - b); g.lineTo(W - r, H - b); g.stroke();
+  g.font = '600 9.5px "Noto Sans Mono", ui-monospace, monospace'; g.fillStyle = '#999abc';
+  g.textAlign = 'right'; g.fillText('Distance →', W - r, H - 5);
+  g.save(); g.translate(11, H - b); g.rotate(-Math.PI/2); g.textAlign = 'left'; g.fillText('Speed away →', 0, 0); g.restore();
+  const a = st3.a, H0 = st3.adot / a, maxD = 1.05 * a * FIELD, maxV = H0 * maxD * 1.15;
+  const px = d => l + (d / maxD) * (W - l - r), py = v => (H - b) - (v / maxV) * (H - b - t);
+  g.strokeStyle = 'rgba(66,226,255,.75)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px(0), py(0)); g.lineTo(px(maxD), py(H0*maxD)); g.stroke();
+  const n = Math.floor(clamp(st3.revealT / 2.5, 0, 1) * gals.length);
+  for (let i = 0; i < n; i++) {
+    if (i === st3.home) continue; const gl = gals[i];
+    const d = gl.c.distanceTo(st3.ref) * a * FIELD, v = H0 * d + gl.pv * maxV * .12;
+    if (d > maxD) continue;
+    const red = clamp(d / maxD, 0, 1);
+    g.fillStyle = `rgba(255,${Math.round(lerp(220, 110, red))},${Math.round(lerp(210, 95, red))},.9)`;
+    g.beginPath(); g.arc(px(d), py(v), 2, 0, 7); g.fill();
+  }
+}
+
+/* ════════════ Steps ════════════ */
+const STEPS = [
+  { key: 'doppler', name: 'The Doppler effect' },
+  { key: 'shift', name: 'Red and blue shift' },
+  { key: 'expand', name: 'The expanding universe' },
+  { key: 'found', name: 'What it told us' }
+];
+const FINDS = {
+  andromeda: { title: 'Andromeda is coming our way',
+    text: 'Our big neighbour galaxy shows a <span class="blue">blueshift</span>. It moves toward us at about <b>300 km/s</b>. Vesto Slipher measured it in 1912, the first speed ever taken for a galaxy.',
+    hint: 'Andromeda is about 2.5 million light-years away. A merger with the Milky Way is possible billions of years from now.' },
+  planet: { title: 'Wobbling stars reveal planets',
+    text: 'A planet tugs its star around a small circle. The star\'s lines swing <span class="blue">blue</span>, <span class="red">red</span>, blue. In 1995 Michel Mayor and Didier Queloz found 51 Pegasi b this way.',
+    hint: '<b>Drag</b> to look down on the orbit. The swing fades, because the star no longer moves toward or away from you.' },
+  accel: { title: 'The expansion is speeding up',
+    text: 'In 1998 two teams compared the brightness of distant exploding stars with their <span class="red">redshift</span>. They were dimmer than expected, so the expansion is <b>accelerating</b>. The cause is called dark energy.',
+    hint: 'Watch the flashes: each is a Type Ia supernova, a dependable "standard candle" for measuring distance.' }
+};
+const CARD = [
+  { title: 'Moving sources squeeze waves', hint: s => s === 'sound' ? 'Each glowing ring is one wave crest. Turn the sound on and listen as it passes you.' : 'The same rule works for light. Squeezed light looks bluer and stretched light looks redder.',
+    text: s => s === 'sound'
+      ? 'Ahead of the ambulance the crests <b>bunch up</b>, so you hear a higher pitch. Behind it they <b>spread out</b> and the pitch drops. This is the <b>Doppler effect</b>.'
+      : 'A moving star does the same to light. Crests in front bunch up and turn <span class="blue">bluer</span>; crests behind spread out and turn <span class="red">redder</span>.' },
+  { title: 'Red shift and blue shift', hint: () => 'Real stars move tens of km/s. That shift is too small to see by eye, but a spectrograph measures it easily.',
+    text: () => 'Starlight carries dark lines from atoms such as hydrogen, a fixed barcode. Moving <span class="blue">toward you</span>, the whole barcode slides blue. Moving <span class="red">away</span>, it slides red. How far it slides gives the speed.' },
+  { title: 'Space itself is stretching', hint: () => 'The oldest light we see, the cosmic microwave background, has been stretched about 1,100 times on its way here.',
+    text: () => 'Almost every galaxy is <span class="red">redshifted</span>, and farther ones more so. Lemaître (1927) and Hubble (1929) saw that speed grows with distance. Light crossing expanding space is stretched along the way.' },
+  { title: '', hint: () => '', text: () => '' }
+];
+let step = 0, find = 'andromeda';
+const stepsNav = $('#steps');
+STEPS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Step ${i+1}: ${s.name}`); b.title = s.name; b.innerHTML = '<span></span>';
+  b.onclick = () => goStep(i); stepsNav.appendChild(b); });
+
+function activeSystems() {
+  if (step === 0) return ['doppler']; if (step === 1) return ['shift']; if (step === 2) return ['expand'];
+  return find === 'andromeda' ? ['andromeda'] : find === 'planet' ? ['planet'] : ['expand'];
+}
+function poseName() { return step === 3 ? find : STEPS[step].key; }
+function renderCard(animate) {
+  const c = CARD[step];
+  let title = c.title, text = c.text(st1.mode), hint = c.hint(st1.mode);
+  if (step === 3) { const f = FINDS[find]; title = f.title; text = f.text; hint = f.hint; }
+  $('#eyebrow').textContent = `Step ${step + 1} of 4`;
+  $('#cardTitle').textContent = title; $('#cardText').innerHTML = text; $('#cardHint').innerHTML = hint;
+  document.querySelectorAll('.ctrl').forEach(el => { el.hidden = +el.dataset.step !== step; });
+  [...stepsNav.children].forEach((b, i) => { if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $('#back').disabled = step === 0;
+  $('#next').disabled = step === STEPS.length - 1;
+  if (animate && !reduced) { for (const el of [$('#cardTitle'), $('#cardText')]) { el.classList.remove('fade-in'); void el.offsetWidth; el.classList.add('fade-in'); } }
+  if (step === 2) requestAnimationFrame(() => { sizePlot(); });
+  requestAnimationFrame(layoutView);
+}
+function goStep(i) {
+  i = clamp(i, 0, STEPS.length - 1); if (i === step && renderedOnce) return;
+  step = i; renderedOnce = true;
+  if (step !== 0) stopAudio();
+  st3.mode = step === 3 && find === 'accel' ? 'accel' : 'linear';
+  if (activeSystems().includes('expand')) restartLoop();
+  if (step === 3 && find === 'andromeda') st4a.t = 0;
+  rig.uYaw = 0; rig.uPitch = 0; rig.uZoom = 1;
+  setPose(poseName());
+  systems.forEach(s => s.want = activeSystems().includes(s.name) ? 1 : 0);
+  renderCard(true);
+}
+let renderedOnce = false;
+$('#back').onclick = () => goStep(step - 1);
+$('#next').onclick = () => goStep(step + 1);
+addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select')) return;
+  if (e.key === 'ArrowRight') goStep(step + 1); else if (e.key === 'ArrowLeft') goStep(step - 1);
+});
+
+/* Step 1 controls */
+const spd1 = $('#spd1'), hearBtn = $('#hear');
+function syncSpd1() { st1.beta = +spd1.value; $('#spd1o').textContent = `${Math.round(st1.beta*100)}% of ${st1.mode === 'sound' ? 'sound' : 'light'} speed`; }
+spd1.oninput = syncSpd1;
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
+  st1.mode = b.dataset.mode;
+  document.querySelectorAll('#modeSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  hearBtn.hidden = st1.mode !== 'sound'; if (st1.mode !== 'sound') stopAudio();
+  syncSpd1(); renderCard(true);
+});
+/* Step 2 */
+const spd2 = $('#spd2');
+spd2.oninput = () => { st2.beta = +spd2.value; };
+/* Step 3 */
+$('#moveHome').onclick = () => {
+  let i; do { i = 1 + Math.floor(Math.random()*(NGAL - 1)); } while (i === st3.home || gals[i].c.length() > .6);
+  st3.refFrom.copy(st3.ref); st3.refTo.copy(gals[i].c); st3.refT = 0; st3.home = i;
+  setTimeout(restartLoop, 1450);
+  ui && ui.toast('New home galaxy. Everything else still moves away from you.');
+};
+/* Step 4 */
+document.querySelectorAll('#findSeg button').forEach(b => b.onclick = () => {
+  find = b.dataset.find;
+  document.querySelectorAll('#findSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  st3.mode = find === 'accel' ? 'accel' : 'linear'; if (find === 'accel') restartLoop(); if (find === 'andromeda') st4a.t = 0;
+  rig.uYaw = 0; rig.uPitch = 0; rig.uZoom = 1;
+  setPose(poseName()); systems.forEach(s => s.want = activeSystems().includes(s.name) ? 1 : 0);
+  renderCard(true);
+});
+
+/* ════════════ Siren audio (starts only from the button) ════════════ */
+let AC = null, osc = null, gain = null, filt = null, sirenT = 0;
+function startAudio() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    osc = AC.createOscillator(); osc.type = 'sawtooth';
+    filt = AC.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 2200;
+    gain = AC.createGain(); gain.gain.value = 0;
+    osc.connect(filt).connect(gain).connect(AC.destination); osc.start();
+    hearBtn.textContent = 'Stop the siren'; hearBtn.setAttribute('aria-pressed', 'true');
+  } catch (e) { ui && ui.toast('Sound is not available in this browser.'); }
+}
+function stopAudio() {
+  if (osc) { try { gain.gain.setTargetAtTime(0, AC.currentTime, .05); osc.stop(AC.currentTime + .3); } catch (e) {} osc = null; }
+  hearBtn.textContent = 'Play the siren'; hearBtn.setAttribute('aria-pressed', 'false');
+}
+hearBtn.onclick = () => osc ? stopAudio() : startAudio();
+function audioTick() {
+  if (!osc) return;
+  sirenT += 1/60;
+  const base = Math.floor(st1.t / .55) % 2 ? 880 : 660;
+  const now = AC.currentTime;
+  osc.frequency.setTargetAtTime(base * st1.D, now, .015);
+  gain.gain.setTargetAtTime(.1 / (1 + .09 * st1.dist) * S1.fade, now, .05);
+}
+
+/* ════════════ Strip + readout per frame ════════════ */
+const readout = $('#readout'), exag = $('#exag'), stripTitle = $('#stripTitle'), stripHint = $('#stripHint');
+let lastRead = '';
+function setRead(html) { if (html !== lastRead) { readout.innerHTML = html; lastRead = html; } }
+function setExag(t) { if (t) { exag.hidden = false; exag.textContent = t; } else exag.hidden = true; }
+function dir(z) { return z < -1e-6 ? '<span class="blue">blueshift</span>' : z > 1e-6 ? '<span class="red">redshift</span>' : 'no shift'; }
+function updateStrip() {
+  if (step === 0 && st1.mode === 'sound') {
+    strip.mode = 'pitch'; strip.f0 = 660; strip.f = 660 * st1.D;
+    stripTitle.textContent = 'Pitch you hear'; stripHint.textContent = 'The tick on top marks the siren\'s true pitch. The bright bar is what reaches your ear.';
+    const f = strip.f, cls = f > 663 ? 'blue' : f < 657 ? 'red' : '';
+    setRead(`660 Hz at rest · you hear <span class="${cls}">${fmt(f)} Hz</span>`); setExag('');
+  } else {
+    strip.mode = 'spectrum';
+    stripTitle.textContent = 'Spectrum'; stripHint.textContent = 'Small ticks on top: where the dark lines sit at rest. Dark lines in the band: where they arrive.';
+    let z = 0, txt = '', ex = '';
+    if (step === 0) { z = 1/st1.D - 1; txt = `What you see · z = ${z >= 0 ? '+' : ''}${z.toFixed(3)} · ${dir(z)}`; }
+    else if (step === 1) { z = relZ(st2.beta); const v = Math.abs(st2.beta)*C_KMS;
+      txt = `z = ${z >= 0 ? '+' : ''}${z.toFixed(3)} · ${fmt(v)} km/s ${st2.beta < 0 ? 'toward you' : st2.beta > 0 ? 'away' : ''} · ${dir(z)}`; }
+    else if (step === 2) { z = st3.a - 1; txt = `Light in transit · stretched ${st3.a.toFixed(2)}× · z = +${z.toFixed(2)}`; }
+    else if (find === 'andromeda') { z = (-300 / C_KMS) * 100; txt = `Andromeda · about 300 km/s toward us · ${dir(-1)}`; ex = 'Shift drawn 100× larger'; }
+    else if (find === 'planet') { const v = st4b.vToward * 56; z = -st4b.vToward * .035;
+      txt = `51 Pegasi · star moving ${fmt(Math.abs(v))} m/s ${v > 1 ? 'toward you' : v < -1 ? 'away' : ''} · ${dir(z)}`; ex = 'Shift drawn ~190,000× larger'; }
+    else { z = .5; txt = 'A distant supernova\'s galaxy · z ≈ 0.5 · <span class="red">redshift</span>'; }
+    strip.z = z; setRead(txt); setExag(ex);
+  }
+  drawStrip();
+}
+
+/* ════════════ Layout ════════════ */
+function layoutView() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  const app = document.querySelector('.zw-app'), clean = app.classList.contains('clean');
+  const head = document.querySelector('.zw-header').offsetHeight, dock = $('#dock').offsetHeight + 14;
+  viewOff = clean ? 0 : Math.max(0, dock - head);
+  camera.aspect = w / h;
+  effAspect = w / Math.max(160, h - (clean ? 0 : dock + head * .6));
+  if (viewOff > 0) camera.setViewOffset(w, h + viewOff, 0, viewOff, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  sizeStrip(); if (step === 2) sizePlot();
+}
+
+/* ════════════ Kit ════════════ */
+const ui = ZwUI.init({
+  onLayout: () => requestAnimationFrame(layoutView),
+  onZoom: d => { rig.uZoom = clamp(rig.uZoom * (d > 0 ? .82 : 1.22), .45, 2.2); },
+  onFit: () => { rig.uZoom = 1; rig.uYaw = 0; rig.uPitch = 0; },
+  onReset: () => {
+    rig.uZoom = 1; rig.uYaw = 0; rig.uPitch = 0;
+    if (step === 0) { spd1.value = .5; syncSpd1(); st1.xs = -XRANGE; st1.rings = []; }
+    if (step === 1) { spd2.value = .12; st2.beta = .12; }
+    if (step === 2) { st3.home = 0; st3.ref.set(0, 0, 0); st3.refT = 1; restartLoop(); }
+    if (step === 3) { if (find === 'accel') restartLoop(); st4a.t = 0; st4b.t = 0; }
+    ui.toast('Step reset.');
+  },
+  onClean: () => requestAnimationFrame(layoutView)
+});
+new ResizeObserver(layoutView).observe(stage);
+new ResizeObserver(() => requestAnimationFrame(layoutView)).observe($('#dock'));
+
+/* ════════════ Loop ════════════ */
+syncSpd1(); goStep(0);
+{ const p = POSES.doppler; rig.cur.t.fromArray(p.t); rig.cur.yaw = p.yaw; rig.cur.pitch = p.pitch; rig.cur.dist = 60; }
+layoutView();
+let last = performance.now(), T = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  systems.forEach(s => {
+    const sp = s.want > s.fade ? 1.6 : 2.6;
+    s.fade = s.want > s.fade ? Math.min(s.want, s.fade + dt*sp) : Math.max(s.want, s.fade - dt*sp);
+    s.group.visible = s.fade > .002;
+    const f = s.want ? Math.max(0, (s.fade - .25) / .75) : s.fade;   /* new scene waits for the old one to clear */
+    s.mats.forEach(([m, b]) => { m.opacity = b * f; });
+    s.uniforms.forEach(u => { u.value = f; });
+    s.f = f;
+  });
+  sky.userData.neb.uniforms.uT.value = T; sky.userData.stars.uniforms.uT.value = T;
+  if (S1.group.visible) updateS1(dt);
+  if (S2.group.visible) updateS2(dt);
+  if (S3.group.visible) { updateS3(dt); st3.revealT += dt; }
+  if (S4A.group.visible) updateS4A(dt);
+  if (S4B.group.visible) updateS4B(dt);
+  /* sprites driven inside updates still need the fade */
+  amb.userData.flash.forEach(s => s.material.opacity *= S1.f);
+  updateCamera(dt);
+  if (step === 2) drawPlot();
+  updateStrip();
+  const w = stage.clientWidth, h = stage.clientHeight;
+  labels.forEach(L => {
+    const vis = L.sys.f > .5 && L.show !== false && L.sys.group.visible;
+    if (!vis) { L.el.classList.remove('on'); return; }
+    const p = L.getPos().clone().project(camera);
+    if (p.z > 1) { L.el.classList.remove('on'); return; }
+    L.el.style.transform = `translate(${((p.x + 1)/2*w).toFixed(1)}px, ${((1 - p.y)/2*h).toFixed(1)}px) translate(-50%, -100%)`;
+    L.el.classList.add('on');
+  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

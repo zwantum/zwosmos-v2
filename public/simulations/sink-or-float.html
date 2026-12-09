@@ -1,0 +1,1780 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sink or Float</title>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   ZWOSMOS SIMULATION UI · v3.1 — ONE FILE
+   (inlined verbatim from the project's ZwosmosUI.js)
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+
+  const CSS = `
+/* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --space-950: #08071a; --space-900: #0e0d23; --space-850: #181028;
+  --ink: #eef0f8; --ink-soft: #cdd2e0; --muted: #999abc; --on-accent: #12102a;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --accent-cyan: #42e2ff; --accent-lavender: #a2afff; --accent-pink: #f466b6;
+  --highlight-teal: #1d445b; --highlight-plum: #4b2144;
+  --warn: #ffb35c;
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+  --frost: linear-gradient(160deg, rgba(60, 56, 120, 0.20) 0%, rgba(14, 13, 35, 0.26) 60%, rgba(30, 14, 44, 0.30) 100%);
+  --frost-blur: blur(9px) saturate(160%);
+  --frost-edge: rgba(255, 255, 255, 0.18);
+  --frost-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.30);
+  --frost-fill: rgba(20, 16, 44, 0.32);
+  --frost-solid: rgba(14, 13, 35, 0.82);
+  --zw-scrim: linear-gradient(180deg, rgba(8,7,26,.78) 0%, rgba(8,7,26,.45) 60%, rgba(8,7,26,0) 100%);
+  --zw-stage-bg: transparent;
+  --panel-w: 344px;
+  --tool-w: 46px;
+  --tool-h: 46px;
+  color-scheme: dark;
+}
+
+/* ── 2. Page + full-bleed stage ── */
+html, body { height: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.zw-app { position: relative; height: 100%; overflow: hidden; background: var(--zw-stage-bg); --head-h: 96px; --pane: calc(var(--panel-w) + 24px); --gap: 12px; }
+.zw-app:fullscreen { width: 100%; height: 100%; }
+.zw-app.panel-off { --pane: 0px; }
+.zw-stage { position: absolute; inset: 0; overflow: hidden; background: var(--zw-stage-bg); touch-action: none; }
+.zw-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.zw-app.zw-fill { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; z-index: 2147483000 !important; margin: 0 !important; border-radius: 0 !important; }
+html.zw-fill-lock, html.zw-fill-lock body { overflow: hidden !important; }
+
+/* ── 2b. Light-on-dark baseline for native elements ── */
+:where(body) { color: var(--ink); }
+:where(body) ::selection { background: rgba(66, 226, 255, .35); color: var(--ink); }
+:where(body) :where(button, input, select, textarea, optgroup, option) { font-family: inherit; }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)) {
+  color: var(--ink); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-sm);
+  padding: 6px 12px; font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):hover { background: var(--zw-grad-highlight); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+:where(body) :where(input:not([type]), input[type=text], input[type=number], input[type=search], input[type=email], input[type=url], input[type=tel], input[type=password], input[type=date], input[type=time], textarea, select:not(.zw-select)) {
+  color: var(--ink); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 6px 8px; font-size: 13px; }
+:where(body) :where(input, textarea, select):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+:where(body) :where(option, optgroup) { color: var(--ink); background: var(--space-900); }
+:where(body) ::placeholder { color: var(--muted); opacity: 1; }
+:where(body) :where(input[type=checkbox], input[type=radio], progress, meter) { accent-color: var(--accent-cyan); }
+:where(body) :where(a, a:visited) { color: var(--accent-cyan); text-underline-offset: 2px; }
+:where(body) :where(a:hover) { color: var(--ink); }
+:where(body) :where(mark) { color: var(--ink); background: rgba(66, 226, 255, .22); border-radius: 3px; padding: 0 .15em; }
+:where(body) :where(code, kbd, samp, pre) { font-family: var(--font-mono); color: var(--ink); }
+:where(body) :where(code, kbd, samp) { background: rgba(255, 255, 255, .07); border-radius: 4px; padding: .05em .35em; font-size: .92em; }
+:where(body) :where(kbd) { border: 1px solid var(--hairline); border-bottom-width: 2px; }
+:where(body) :where(pre) { background: rgba(255, 255, 255, .05); border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 10px 12px; overflow: auto; font-size: 12px; }
+:where(body) :where(th, td) { color: inherit; border-color: var(--hairline); }
+:where(body) :where(th) { color: var(--ink-soft); text-align: left; font-weight: 600; }
+:where(body) :where(hr) { border: 0; border-top: 1px solid var(--hairline); }
+:where(body) :where(fieldset) { border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+:where(body) :where(legend, summary, label, caption, figcaption, dt, dd, li) { color: inherit; }
+:where(body) :where(dialog, [popover]) { color: var(--ink); background: var(--space-900); border: 1px solid var(--frost-edge); border-radius: var(--radius-md); box-shadow: var(--frost-shadow); }
+:where(body) :where(dialog)::backdrop { background: rgba(8, 7, 26, .6); }
+:where(svg text:not([fill]):not([fill] *), svg tspan:not([fill]):not([fill] *)) { fill: currentColor; }
+:where(svg) { color: inherit; }
+
+/* ── 3. Floating header ── */
+.zw-header { position: absolute; z-index: 9; top: 0; left: 0; right: 0; box-sizing: border-box; padding: 12px 340px 22px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; background: var(--zw-scrim); transition: opacity .25s var(--zw-ease); }
+.zw-brand { order: -1; font: 700 10.5px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.zw-brand b { color: var(--accent-lavender); font-weight: 700; }
+.zw-title { margin: 0; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; text-wrap: balance; }
+.zw-intro { margin: 2px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+/* ── 4. Glass surface ── */
+.zw-glass { background: var(--frost); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); text-shadow: 0 1px 2px rgba(8,7,26,.55); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .zw-glass { background: var(--frost-solid); } }
+
+/* ── 5. Tool row ── */
+.zw-toolbar { position: absolute; z-index: 12; display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 5px; border-radius: 14px; box-sizing: border-box; }
+.zw-app[data-tools-pos="top-right"]    .zw-toolbar { top: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="top-left"]     .zw-toolbar { top: var(--gap); left: var(--gap); }
+.zw-app[data-tools-pos="bottom-right"] .zw-toolbar { bottom: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="bottom-left"]  .zw-toolbar { bottom: var(--gap); left: var(--gap); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar { flex-direction: column; }
+.zw-icon-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[aria-pressed="true"] { color: var(--accent-cyan); border-color: rgba(66,226,255,.45); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-toolbar .sep { flex: none; width: 1px; align-self: stretch; margin: 4px 2px; background: var(--frost-edge); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar .sep { width: auto; height: 1px; margin: 2px 4px; }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-right"] .zw-panel { top: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] { --pane: calc(var(--panel-w) + 24px + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"].panel-off { --pane: calc(var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] .zw-panel { right: calc(var(--gap) + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-right"] .zw-panel { bottom: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-left"] .zw-header { padding-top: calc(var(--gap) + var(--tool-h) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-header { padding-left: calc(var(--gap) + var(--tool-w) + 16px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-hud { left: calc(var(--gap) + var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-left"] .zw-viewbar { bottom: calc(var(--gap) + var(--tool-h) + 10px); }
+.zw-app:not([data-tools-pos="top-right"]) .zw-header { padding-right: calc(var(--pane) + 16px); }
+
+/* ── 6. Controls panel ── */
+.zw-panel { position: absolute; z-index: 10; top: var(--gap); right: var(--gap); bottom: var(--gap); width: var(--panel-w); box-sizing: border-box; display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden; transition: transform .35s var(--zw-ease), opacity .25s var(--zw-ease), height .3s var(--zw-ease); }
+.zw-app.panel-off .zw-panel { transform: translateX(calc(100% + 80px)); opacity: 0; pointer-events: none; }
+.zw-panel__handle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex: none; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; color: var(--ink); font: 700 11px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.zw-panel__handle em { font-style: normal; color: var(--accent-cyan); letter-spacing: .08em; }
+.zw-panel__handle:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; }
+.zw-panel__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.zw-sec { display: flex; flex-direction: column; gap: 10px; }
+.zw-sec + .zw-sec { padding-top: 14px; border-top: 1px solid var(--hairline); }
+.zw-sec h2 { margin: 0; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* ── 7. Info drawers ── */
+.zw-hud { position: absolute; z-index: 11; top: calc(var(--head-h) + 2px); left: 16px; width: min(300px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; transition: opacity .25s var(--zw-ease); }
+.zw-drawer { pointer-events: auto; width: 100%; box-sizing: border-box; border-radius: var(--radius-md); overflow: hidden; }
+.zw-drawer__head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px 9px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.zw-drawer__head .zw-eyebrow { flex: 1; }
+.zw-drawer__head:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; border-radius: var(--radius-md); }
+.zw-drawer__chev { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--zw-ease); }
+.zw-drawer__body { padding: 0 12px 10px; }
+.zw-drawer__mini { display: none; white-space: nowrap; font: 700 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.zw-drawer.collapsed { width: auto; }
+.zw-drawer.collapsed .zw-drawer__head { width: auto; }
+.zw-drawer.collapsed .zw-drawer__chev { transform: rotate(-90deg); }
+.zw-drawer.collapsed .zw-drawer__body { display: none; }
+.zw-drawer.collapsed .zw-drawer__mini { display: inline; }
+
+/* ── 8. View bar ── */
+.zw-viewbar { position: absolute; z-index: 11; bottom: 16px; left: calc((100% - var(--pane, 0px)) / 2); transform: translateX(-50%); max-width: calc(100% - var(--pane, 0px) - 24px); transition: left .35s var(--zw-ease), opacity .25s var(--zw-ease), bottom .3s var(--zw-ease); }
+.zw-viewbar .zw-seg { border-radius: 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.zw-viewbar button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 38px; padding: 6px 14px; }
+.zw-viewbar button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.zw-viewbar button b { font-weight: inherit; }
+.zw-viewbar button[disabled] { opacity: .4; pointer-events: none; }
+
+/* ── 9. Toast ── */
+.zw-toast { position: absolute; z-index: 20; left: calc((100% - var(--pane, 0px)) / 2); top: calc(var(--head-h) + 4px); transform: translate(-50%, -8px); opacity: 0; pointer-events: none; max-width: min(460px, calc(100% - 140px)); padding: 9px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.4; text-align: center; transition: opacity .25s var(--zw-ease), transform .25s var(--zw-ease); }
+.zw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 10. Hide-interface mode ── */
+.zw-app.clean .zw-header, .zw-app.clean .zw-hud, .zw-app.clean .zw-panel, .zw-app.clean .zw-viewbar, .zw-app.clean [data-zw-overlay] { opacity: 0 !important; pointer-events: none !important; }
+.zw-app.clean .zw-panel { transform: translateX(calc(100% + 80px)); }
+
+/* ── 11. Controls that live inside glass ── */
+.zw-eyebrow { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.zw-seg { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-md); }
+.zw-seg button { flex: 1; min-height: 34px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-seg button:hover { background: var(--zw-grad-highlight); color: var(--ink); }
+.zw-seg button[aria-pressed="true"] { background: var(--zw-grad-accent); color: var(--on-accent); text-shadow: none; }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.zw-viewbar .zw-seg button { flex: none; }
+.zw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--frost-fill); color: var(--ink); font: 700 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { background: var(--zw-grad-highlight); border-color: rgba(255,255,255,.22); }
+.zw-btn:focus-visible { outline: none; box-shadow: var(--shadow-glow); }
+.zw-btn--primary { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-btn--primary:hover { background: var(--zw-grad-accent); filter: brightness(1.08); box-shadow: 0 0 18px rgba(244,102,182,.35); }
+.zw-btn[disabled] { opacity: .45; pointer-events: none; }
+.zw-field { display: flex; flex-direction: column; gap: 4px; }
+.zw-field__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.zw-field__head output { font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zw-scale { display: flex; justify-content: space-between; font: 500 10.5px var(--font-sans); color: var(--muted); }
+.zw-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.zw-hint b { color: var(--ink-soft); }
+.zw-app input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.zw-app input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); box-shadow: 0 0 0 1px var(--hairline); }
+.zw-app input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); }
+.zw-app input[type=range]:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 6px; }
+.zw-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.zw-sw:last-child { border-bottom: 0; }
+.zw-sw strong { font-size: 13.5px; font-weight: 600; }
+.zw-sw small { grid-column: 1; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.zw-sw input { grid-row: 1 / span 2; grid-column: 2; appearance: none; -webkit-appearance: none; margin: 0; width: 42px; height: 24px; border-radius: var(--radius-pill); background: var(--space-950); border: 1px solid var(--hairline); position: relative; cursor: pointer; transition: background .2s var(--zw-ease); }
+.zw-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.zw-sw input:checked { background: var(--zw-grad-accent); border-color: transparent; }
+.zw-sw input:checked::after { transform: translateX(18px); background: var(--on-accent); }
+.zw-sw input:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-select { width: 100%; min-height: 38px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--frost-fill); color: var(--ink); border: 1px solid var(--hairline); font: 600 13px var(--font-sans); }
+.zw-select option { background: var(--space-900); }
+.zw-select:focus-visible { outline: 2px solid var(--accent-cyan); }
+.zw-tag { display: inline-block; white-space: nowrap; font: 700 11px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--ink-soft); }
+.zw-tag.hot { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-tour { border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; background: linear-gradient(135deg, rgba(29,68,91,.28), rgba(75,33,68,.28)); display: flex; flex-direction: column; gap: 8px; }
+.zw-tour h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.zw-tour p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+details.zw-more { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: rgba(255,255,255,.025); }
+details.zw-more summary { cursor: pointer; padding: 10px 12px; font: 700 13px/1.3 var(--font-sans); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.zw-more summary::-webkit-details-marker { display: none; }
+details.zw-more summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--accent-cyan); }
+details.zw-more[open] summary::after { content: "−"; }
+details.zw-more > div { padding: 0 12px 12px; }
+
+/* ── 12. Phones ── */
+@media (max-width: 760px) {
+  .zw-app, .zw-app.panel-off { --pane: 0px !important; --gap: 10px; }
+  .zw-header, .zw-app[data-tools-dir][data-tools-pos] .zw-header { padding: 10px 14px 12px; }
+  .zw-title { font-size: 26px; }
+  .zw-intro { font-size: 12.5px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .zw-brand { display: none; }
+  .zw-app[data-tools-dir][data-tools-pos] .zw-toolbar { top: calc(var(--head-h) + 2px); right: 10px; bottom: auto; left: auto; gap: 4px; padding: 4px; }
+  .zw-toolbar .zw-icon-btn { width: 30px; height: 30px; border-radius: 9px; }
+  .zw-toolbar .zw-icon-btn svg { width: 16px; height: 16px; }
+  .zw-toolbar [data-zw="panel"] { display: none; }
+  .zw-toolbar .sep { display: none; }
+  .zw-hud, .zw-app[data-tools-dir][data-tools-pos] .zw-hud { left: 10px; top: calc(var(--head-h) + 2px); width: calc(100% - 20px); }
+  .zw-app[data-tools-dir="horizontal"] .zw-hud .zw-drawer.collapsed { max-width: calc(100% - 232px); }
+  .zw-app[data-tools-dir="vertical"][data-tools-pos] .zw-hud { width: calc(100% - 70px); }
+  .zw-drawer__head { padding: 8px 10px; gap: 6px; }
+  .zw-drawer.collapsed .zw-drawer__head .zw-eyebrow { display: none; }
+  .zw-app[data-tools-dir="horizontal"] .zw-drawer:not(.collapsed) { margin-top: 44px; }
+  .zw-panel, .zw-app[data-tools-dir][data-tools-pos] .zw-panel { top: auto; right: 8px; left: 8px; bottom: 8px; width: auto; height: 50%; }
+  .zw-panel.collapsed, .zw-app[data-tools-dir][data-tools-pos] .zw-panel.collapsed { height: 42px; }
+  .zw-app.panel-off .zw-panel { transform: none; opacity: 1; pointer-events: auto; }
+  .zw-panel__handle { padding: 12px 14px; }
+  .zw-panel__handle::before { content: ""; width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); order: 2; }
+  .zw-panel__handle span { order: 1; } .zw-panel__handle em { order: 3; }
+  .zw-viewbar, .zw-app[data-tools-dir][data-tools-pos] .zw-viewbar { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(var(--sheet-h, 42px) + 14px); }
+  .zw-viewbar .zw-seg { justify-content: center; }
+  .zw-viewbar .zw-seg button { flex: 1; justify-content: center; padding: 6px 10px; font-size: 12px; min-height: 34px; gap: 5px; }
+  .zw-viewbar button b { display: none; }
+  .zw-toast { left: 50%; top: calc(var(--head-h) + 48px); max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zw-seg button, .zw-btn, .zw-icon-btn, .zw-panel, .zw-toast, .zw-viewbar, .zw-drawer__chev { transition: none; }
+}
+`;
+
+  (function injectStyles() {
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('zw-ui-fonts')) {
+      const pre = document.createElement('link'); pre.rel = 'preconnect'; pre.href = 'https://fonts.googleapis.com';
+      const f = document.createElement('link'); f.id = 'zw-ui-fonts'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap';
+      head.appendChild(pre); head.appendChild(f);
+    }
+    if (!document.getElementById('zw-ui-style')) {
+      const s = document.createElement('style'); s.id = 'zw-ui-style'; s.textContent = CSS;
+      head.insertBefore(s, head.firstChild);
+    }
+  })();
+
+  const TOKEN_NAMES = ['ink', 'ink-soft', 'muted', 'on-accent', 'accent-cyan', 'accent-lavender', 'accent-pink',
+    'highlight-teal', 'highlight-plum', 'warn', 'space-950', 'space-900', 'space-850', 'hairline'];
+  const colors = {};
+  TOKEN_NAMES.forEach(n => {
+    const key = n.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+    Object.defineProperty(colors, key, {
+      enumerable: true,
+      get: () => (getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || null)
+    });
+  });
+
+  (function patchCanvasText() {
+    const P = global.CanvasRenderingContext2D && global.CanvasRenderingContext2D.prototype;
+    if (!P || P.__zwText) return;
+    const desc = Object.getOwnPropertyDescriptor(P, 'fillStyle');
+    const fillText = P.fillText;
+    if (!desc || !desc.set || !fillText) return;
+    const touched = new WeakSet();
+    Object.defineProperty(P, 'fillStyle', {
+      configurable: true, enumerable: desc.enumerable,
+      get() { return desc.get.call(this); },
+      set(v) { touched.add(this); desc.set.call(this, v); }
+    });
+    P.fillText = function () {
+      if (touched.has(this)) return fillText.apply(this, arguments);
+      const prev = desc.get.call(this);
+      desc.set.call(this, colors.ink || '#eef0f8');
+      try { return fillText.apply(this, arguments); } finally { desc.set.call(this, prev); }
+    };
+    P.__zwText = true;
+  })();
+
+  function audit(opts = {}) {
+    const minRatio = opts.minRatio || 3;
+    const parse = c => { const m = (c || '').match(/[\d.]+/g); return m ? m.map(Number) : null; };
+    const lum = rgb => { const [r, g, b] = rgb.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+    const ratio = (a, b) => { const [h, l] = a > b ? [a, b] : [b, a]; return (h + .05) / (l + .05); };
+    const sceneL = lum([8, 7, 26]);
+    function bgBehind(el) {
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+          return /rgb\(66, 226, 255|rgb\(162, 175, 255|rgb\(244, 102, 182/.test(cs.backgroundImage) ? null : sceneL;
+        }
+        const c = parse(cs.backgroundColor);
+        if (c && (c.length < 4 || c[3] > 0.6)) return lum(c);
+      }
+      return sceneL;
+    }
+    const hits = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: t => t.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    });
+    const seen = new Set();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const el = t.parentElement;
+      if (!el || seen.has(el) || el.closest('script,style,noscript,template')) continue;
+      seen.add(el);
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || !el.getClientRects().length) continue;
+      const isSvg = el instanceof SVGElement;
+      const fg = parse(isSvg ? cs.fill : (cs.webkitTextFillColor && !/0\)$|transparent/.test(cs.webkitTextFillColor) ? cs.webkitTextFillColor : cs.color));
+      if (!fg || (fg.length > 3 && fg[3] === 0)) continue;
+      const bl = bgBehind(el);
+      if (bl === null) continue;
+      const r = ratio(lum(fg), bl);
+      if (r < minRatio) {
+        const path = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList.length ? '.' + [...el.classList].join('.') : '');
+        hits.push({ element: path, text: t.nodeValue.trim().slice(0, 40), colour: isSvg ? cs.fill : cs.color, contrast: +r.toFixed(2), node: el });
+      }
+    }
+    if (!opts.quiet) {
+      if (hits.length) { console.warn(`ZwUI.audit: ${hits.length} hard-to-read text element(s)`); console.table(hits.map(({ node, ...h }) => h)); }
+      else console.info('ZwUI.audit: all visible text reads fine on the dark UI.');
+      console.info('ZwUI.audit cannot see text drawn on canvas or WebGL; set it with ZwUI.colors.ink.');
+    }
+    return hits;
+  }
+
+  const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+  const FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+  const ICONS = {
+    fullscreen: '<path d="' + FS_IN + '"/>',
+    'zoom-in': '<path d="M12 5v14M5 12h14"/>',
+    'zoom-out': '<path d="M5 12h14"/>',
+    fit: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    clean: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'
+  };
+  const LABELS = { fullscreen: 'Full screen', 'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', fit: 'Fit to screen', reset: 'Reset', clean: 'Hide interface', panel: 'Hide controls' };
+  const DIRS = ['horizontal', 'vertical'];
+  const POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
+
+  function iconBtn(name) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zw-icon-btn'; b.dataset.zw = name;
+    b.setAttribute('aria-label', LABELS[name]); b.title = LABELS[name];
+    if (name === 'clean') b.setAttribute('aria-pressed', 'false');
+    if (name === 'panel') b.setAttribute('aria-pressed', 'true');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+    return b;
+  }
+
+  function init(opts = {}) {
+    const app = document.querySelector('.zw-app');
+    if (!app) { console.warn('ZwUI: no .zw-app element found'); return null; }
+    const header = app.querySelector('.zw-header');
+    const panel = app.querySelector('.zw-panel');
+    const handle = app.querySelector('.zw-panel__handle');
+    const btn = name => app.querySelector(`[data-zw="${name}"]`);
+    const isMobile = () => innerWidth <= 760;
+    const call = (fn, ...a) => typeof fn === 'function' && fn(...a);
+    const tb = opts.toolbar === false ? null : (opts.toolbar || {});
+
+    let toolbar = app.querySelector('.zw-toolbar');
+    if (!toolbar && tb) {
+      toolbar = document.createElement('div');
+      toolbar.className = 'zw-toolbar zw-glass';
+      toolbar.setAttribute('role', 'toolbar'); toolbar.setAttribute('aria-label', 'View tools');
+      const names = ['fullscreen'];
+      if (opts.onZoom) names.push('zoom-out', 'zoom-in');
+      if (opts.onFit) names.push('fit');
+      if (opts.onReset) names.push('reset');
+      names.forEach(n => toolbar.appendChild(iconBtn(n)));
+      const sep = document.createElement('span'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true');
+      toolbar.appendChild(sep);
+      toolbar.appendChild(iconBtn('clean'));
+      if (panel) toolbar.appendChild(iconBtn('panel'));
+      app.appendChild(toolbar);
+    }
+
+    function orderZoom() {
+      const zi = btn('zoom-in'), zo = btn('zoom-out');
+      if (!zi || !zo || zi.parentNode !== zo.parentNode) return;
+      if (app.dataset.toolsDir === 'vertical') zi.parentNode.insertBefore(zi, zo);
+      else zo.parentNode.insertBefore(zo, zi);
+    }
+    function setToolbar(o = {}) {
+      if (o.direction !== undefined) app.dataset.toolsDir = DIRS.includes(o.direction) ? o.direction : 'horizontal';
+      if (o.position !== undefined) app.dataset.toolsPos = POSITIONS.includes(o.position) ? o.position : 'top-right';
+      if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+      orderZoom(); relayout();
+    }
+    if (!DIRS.includes(app.dataset.toolsDir)) app.dataset.toolsDir = 'horizontal';
+    if (!POSITIONS.includes(app.dataset.toolsPos)) app.dataset.toolsPos = 'top-right';
+    if (tb && tb.direction) app.dataset.toolsDir = DIRS.includes(tb.direction) ? tb.direction : 'horizontal';
+    if (tb && tb.position) app.dataset.toolsPos = POSITIONS.includes(tb.position) ? tb.position : 'top-right';
+    if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+    orderZoom();
+
+    let panelOpen = !isMobile();
+    let clean = false;
+    let wasMobile = isMobile();
+
+    function freeSpace() {
+      if (clean || !panel) return { right: 0, bottom: 0 };
+      if (isMobile()) return { right: 0, bottom: panel.offsetHeight + 62 };
+      if (!panelOpen) {
+        const vRight = app.dataset.toolsDir === 'vertical' && app.dataset.toolsPos.endsWith('right');
+        return { right: vRight && toolbar ? toolbar.offsetWidth + 12 : 0, bottom: 0 };
+      }
+      const a = app.getBoundingClientRect(), p = panel.getBoundingClientRect();
+      return { right: Math.max(0, Math.round(a.right - p.left + 12)), bottom: 0 };
+    }
+    function layout() {
+      if (header) app.style.setProperty('--head-h', header.offsetHeight + 'px');
+      if (panel) app.style.setProperty('--sheet-h', panel.offsetHeight + 'px');
+      call(opts.onLayout, freeSpace());
+    }
+    function relayout() { layout(); setTimeout(layout, 380); }
+
+    function applyPanel() {
+      if (!panel) return;
+      const m = isMobile();
+      app.classList.toggle('panel-off', !panelOpen && !m);
+      panel.classList.toggle('collapsed', !panelOpen && m);
+      if (handle) {
+        handle.setAttribute('aria-expanded', panelOpen);
+        const em = handle.querySelector('em'); if (em) em.textContent = panelOpen ? 'Hide' : 'Show';
+      }
+      const pb = btn('panel');
+      if (pb) { pb.setAttribute('aria-pressed', panelOpen); const l = panelOpen ? 'Hide controls' : 'Show controls'; pb.setAttribute('aria-label', l); pb.title = l; }
+      relayout();
+    }
+    function togglePanel(force) { panelOpen = typeof force === 'boolean' ? force : !panelOpen; if (clean) setClean(false); applyPanel(); }
+
+    function setClean(on) {
+      clean = !!on; app.classList.toggle('clean', clean);
+      const b = btn('clean');
+      if (b) {
+        b.setAttribute('aria-pressed', clean); const l = clean ? 'Show interface' : 'Hide interface';
+        b.setAttribute('aria-label', l); b.title = clean ? l + ' (Esc)' : l;
+        const slash = b.querySelector('.slash'); if (slash) slash.style.display = clean ? '' : 'none';
+      }
+      if (clean) toast('Interface hidden. Press the eye button or Esc to bring it back.');
+      call(opts.onClean, clean);
+      relayout();
+    }
+
+    function setDrawer(d, open) {
+      d.classList.toggle('collapsed', !open);
+      const h = d.querySelector('.zw-drawer__head'); if (h) h.setAttribute('aria-expanded', open);
+    }
+    const drawers = [...app.querySelectorAll('.zw-drawer')];
+    drawers.forEach(d => {
+      const h = d.querySelector('.zw-drawer__head');
+      if (h) h.addEventListener('click', () => setDrawer(d, d.classList.contains('collapsed')));
+    });
+
+    const fsBtn = btn('fullscreen');
+    let filled = false;
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const nativeOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(app.requestFullscreen || app.webkitRequestFullscreen);
+    const isFull = () => !!nativeEl() || filled;
+    function syncFs() {
+      const on = isFull();
+      if (fsBtn) {
+        const path = fsBtn.querySelector('path'); if (path) path.setAttribute('d', on ? FS_OUT : FS_IN);
+        const l = on ? 'Exit full screen' : 'Full screen'; fsBtn.setAttribute('aria-label', l); fsBtn.title = l;
+        fsBtn.setAttribute('aria-pressed', on);
+      }
+      call(opts.onFullscreen, on);
+      relayout();
+    }
+    function setFill(on) {
+      filled = on; app.classList.toggle('zw-fill', on);
+      document.documentElement.classList.toggle('zw-fill-lock', on);
+      syncFs();
+    }
+    function setFullscreen(on) {
+      if (on === isFull()) return;
+      if (!on) {
+        if (filled) setFill(false);
+        else if (nativeEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+      }
+      if (!nativeOK()) { setFill(true); return; }
+      try {
+        const p = (app.requestFullscreen || app.webkitRequestFullscreen).call(app);
+        if (p && p.catch) p.catch(() => setFill(true));
+      } catch (e) { setFill(true); }
+    }
+    if (fsBtn) { fsBtn.hidden = false; fsBtn.addEventListener('click', () => setFullscreen(!isFull())); }
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+
+    const on = (name, fn) => { const b = btn(name); if (b) b.addEventListener('click', fn); };
+    on('zoom-in', () => call(opts.onZoom, 1));
+    on('zoom-out', () => call(opts.onZoom, -1));
+    on('fit', () => call(opts.onFit));
+    on('reset', () => call(opts.onReset));
+    on('clean', () => setClean(!clean));
+    on('panel', () => togglePanel());
+    if (handle) handle.addEventListener('click', () => togglePanel());
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (clean) setClean(false);
+      else if (filled) setFill(false);
+    });
+
+    const viewBtns = [...app.querySelectorAll('.zw-viewbar [data-view]')];
+    function setView(name) { viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name)); }
+    viewBtns.forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); call(opts.onView, b.dataset.view); }));
+
+    let toastEl = app.querySelector('.zw-toast'); let toastT;
+    if (!toastEl) {
+      toastEl = document.createElement('div'); toastEl.className = 'zw-toast zw-glass';
+      toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); app.appendChild(toastEl);
+    }
+    function toast(msg, ms = 4200) {
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    function applyViewOffset(cam, w, h) {
+      const f = freeSpace();
+      if (f.right) cam.setViewOffset(w + f.right, h, f.right, 0, w, h);
+      else if (f.bottom) cam.setViewOffset(w, h + f.bottom * 0.6, 0, f.bottom * 0.6, w, h);
+      else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+    }
+
+    function applyBreakpoint() {
+      const m = isMobile(); panelOpen = !m; drawers.forEach(d => setDrawer(d, !m)); applyPanel();
+    }
+    addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; applyBreakpoint(); } else layout(); });
+    if (window.ResizeObserver) {
+      if (header) new ResizeObserver(layout).observe(header);
+      if (panel) new ResizeObserver(layout).observe(panel);
+    }
+    applyBreakpoint();
+    if (opts.audit) setTimeout(() => audit(), 600);
+
+    return {
+      toast, setView, togglePanel, setClean, setDrawer, setFullscreen, setToolbar,
+      freeSpace, applyViewOffset, layout,
+      get fullscreen() { return isFull(); }, get panelOpen() { return panelOpen; }, get clean() { return clean; }
+    };
+  }
+
+  global.ZwUI = { init, audit, colors, version: '3.1' };
+})(window);
+
+</script>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+<style>
+/* Layout: full-bleed sketch stage · world readout in a left column · glass jar of five liquids in the middle · planet dock at the bottom.
+   Theme: Zwosmos UI kit v3 tokens (single dark world), same treatment as Planet Fit. */
+:root { --dock-h: 78px; color-scheme: dark;
+  --liq-hexane: #c9d0ff; --liq-water: #42e2ff; --liq-pfc: #a17bff; --liq-clerici: #ffb35c; --liq-mercury: #cdd3e6; }
+html, body { background: #08071a; color: var(--ink); }
+.zw-app { --cap-off: 6px; color: var(--ink); }
+
+/* caption: prompt when the jar is empty, the focused world's readout otherwise */
+.cap { position: absolute; z-index: 8; top: calc(var(--head-h) + var(--cap-off)); left: 50%; transform: translateX(-50%);
+  width: min(600px, calc(100% - 32px)); text-align: center; pointer-events: none;
+  transition: top .55s var(--zw-ease), transform .55s var(--zw-ease), left .4s var(--zw-ease), opacity .3s; }
+.cap.mid { top: 40%; transform: translate(-50%, -50%); }
+.cap.side { transform: translateY(-50%); text-align: left; width: var(--side-w, 320px); }
+.cap.side .cap-small { margin-left: 0; }
+.cap-big { font: 800 clamp(24px, 3.3vw, 36px)/1.15 var(--font-sans); color: var(--ink); text-wrap: balance; letter-spacing: -.3px; text-shadow: 0 2px 18px rgba(8,7,26,.9); }
+.cap-big em { font-style: normal; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.cap-small { margin: 8px auto 0; max-width: 46ch; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); text-shadow: 0 1px 10px rgba(8,7,26,.9); }
+.who { display: flex; align-items: baseline; gap: 8px; font: 800 clamp(20px, 1.9vw, 28px)/1.1 var(--font-sans); letter-spacing: -.2px; text-shadow: 0 1px 12px rgba(8,7,26,.9); }
+.who i { font: 700 10.5px/1 var(--font-sans); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.numrow { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+.num { font: 400 clamp(64px, 7.4vw, 132px)/.95 "Bebas Neue", "Oswald", "Arial Narrow", sans-serif; letter-spacing: 1px; white-space: nowrap;
+  background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  display: inline-block; padding: .08em .04em .02em; }
+.unit { font: 700 14px/1 var(--font-mono); color: var(--ink-soft); }
+.lbl { margin-top: 2px; font: 700 clamp(17px, 1.5vw, 22px)/1.3 var(--font-sans); color: var(--ink); text-wrap: balance; text-shadow: 0 1px 10px rgba(8,7,26,.9); }
+.sub { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); text-shadow: 0 1px 10px rgba(8,7,26,.9); }
+.sub b { color: var(--ink); }
+.sub .heavy { display: block; margin-top: 8px; color: var(--muted); }
+.sub .heavy b { color: var(--accent-pink); }
+.zw-seg button, .zw-btn, .acts .zw-btn.play { background-origin: border-box !important; background-clip: border-box !important; background-repeat: no-repeat !important; }
+
+/* dock of worlds (same as Planet Fit) */
+.dock { position: absolute; z-index: 12; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 20px; max-width: calc(100% - 20px); box-sizing: border-box; }
+.dk-track { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+.dk-track::-webkit-scrollbar { display: none; }
+.dk-nav { display: none; flex: none; width: 26px; height: 54px; padding: 0 !important; border: 0 !important; border-radius: 10px !important;
+  background: rgba(255,255,255,.05) !important; color: var(--ink-soft) !important; place-items: center; cursor: pointer; }
+.dk-nav svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dk-nav[disabled] { opacity: .25; cursor: default; }
+.dock.attn { animation: dockGlow 2.4s ease-in-out infinite; }
+@keyframes dockGlow { 0%,100% { box-shadow: var(--frost-shadow), 0 0 0 1px rgba(162,175,255,.15); } 50% { box-shadow: var(--frost-shadow), 0 0 0 1px rgba(162,175,255,.55), 0 0 26px rgba(162,175,255,.28); } }
+.dk { position: relative; flex: none; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 2px 5px; border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--ink-soft);
+  font: 600 11px/1.1 var(--font-sans); cursor: pointer; scroll-snap-align: center;
+  transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), color .2s var(--zw-ease), transform .2s var(--zw-ease); }
+.dk canvas { width: 42px; height: 42px; display: block; }
+.dk:hover { background: rgba(255,255,255,.07); color: var(--ink); transform: translateY(-2px); }
+.dk:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.dk.is-in { border-color: rgba(66,226,255,.6); color: var(--accent-cyan); background: rgba(66,226,255,.07); }
+.dk.is-focus { box-shadow: 0 0 0 1px rgba(244,102,182,.55) inset; }
+.dk .badge { position: absolute; top: 2px; right: 3px; font: 700 8px/1 var(--font-mono); letter-spacing: .08em; padding: 2px 4px; border-radius: 5px; color: var(--on-accent); background: var(--accent-cyan); }
+
+/* actions */
+.acts { position: absolute; z-index: 11; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h) + 22px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;
+  display: flex; gap: 8px; align-items: center; padding: 5px; border-radius: 16px; transition: opacity .3s; }
+.acts .zw-btn { min-height: 34px; padding: 5px 12px; border-radius: 10px; font-size: 12.5px; }
+.acts .zw-btn.play { background: linear-gradient(135deg, rgba(66,226,255,.22), rgba(162,175,255,.14) 50%, rgba(244,102,182,.24)); border-color: rgba(162,175,255,.42); }
+.acts .zw-btn.play:hover { background: linear-gradient(135deg, rgba(66,226,255,.36), rgba(162,175,255,.22) 50%, rgba(244,102,182,.38)); border-color: rgba(162,175,255,.7); }
+.acts .zw-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* liquid labels beside the jar */
+.lys { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.ly { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; white-space: nowrap; will-change: transform; }
+.ly .sw { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 10px currentColor; background: currentColor; }
+.ly .tx { display: flex; flex-direction: column; gap: 2px; }
+.ly .nm { font: 700 12px/1.1 var(--font-sans); color: var(--ink); text-shadow: 0 1px 8px rgba(8,7,26,.95); }
+.ly .dn { font: 600 11px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ly .dn b { color: var(--ink-soft); font-weight: 600; }
+
+/* name tags on the worlds in the jar */
+.tags { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.tag { position: absolute; left: 0; top: 0; padding: 3px 6px 3px; border-radius: 7px; background: rgba(8,7,26,.62); border: 1px solid rgba(255,255,255,.14);
+  font: 700 10.5px/1 var(--font-sans); color: var(--ink); white-space: nowrap; will-change: transform, opacity; opacity: 0; display: flex; gap: 5px; align-items: baseline; }
+.tag b { font: 600 10px/1 var(--font-mono); color: var(--ink-soft); }
+.tag.focus { border-color: rgba(244,102,182,.7); background: rgba(40,14,40,.78); }
+
+/* info drawer */
+@media (min-width: 761px) {
+  .zw-hud { left: auto; right: 16px; top: calc(var(--gap) + var(--tool-h) + 10px); width: clamp(260px, 22vw, 320px); align-items: flex-end; }
+}
+.dr-body { max-height: calc(100vh - 250px); overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; gap: 10px; }
+.pair { display: flex; align-items: baseline; gap: 8px; font: 800 16px/1.2 var(--font-sans); }
+.pair i { font: 700 9.5px/1 var(--font-sans); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 10px; font-size: 12.5px; line-height: 1.45; }
+.facts dt { font: 700 9.5px/1.6 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 1px; }
+.facts dd { margin: 0; color: var(--ink-soft); min-width: 0; }
+.facts dd b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.world-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+.world-note b { color: var(--ink); }
+.rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rank li { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--hairline); font-size: 12.5px; }
+.rank li:last-child { border-bottom: 0; }
+.rank .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.rank .rn { color: var(--ink); font-weight: 700; }
+.rank .rn small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; margin-top: 1px; }
+.rank .rd { font: 600 11.5px var(--font-mono); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.rank li[data-id] { cursor: pointer; }
+.rank li[data-id]:hover .rn { color: var(--accent-cyan); }
+.liqs li .rn small { white-space: normal; line-height: 1.45; }
+.sec-h { margin: 4px 0 -2px; font: 700 9.5px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.rule { margin: 0; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.03); font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+.rule b { color: var(--ink); }
+.formula { display: block; margin: 6px 0; font: 600 12px/1.5 var(--font-mono); color: var(--ink); }
+details.zw-more .zw-hint + .zw-hint { margin-top: 8px; }
+
+@media (max-width: 760px) {
+  :root { --dock-h: 66px; }
+  .zw-app { --cap-off: 46px; }
+  .cap.mid { top: 38%; }
+  .cap-big { font-size: 22px; }
+  .cap-small { font-size: 12.5px; margin-top: 5px; }
+  .who { font-size: 17px; }
+  .numrow { margin-top: 0; }
+  .num { font-size: 50px; }
+  .lbl { font-size: 14px; }
+  .sub { font-size: 11.5px; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sub .heavy { display: none; }
+  .dock, .acts { left: 10px; right: 10px; transform: none; max-width: none; }
+  .dk-nav { display: grid; }
+  .dk-track { flex: 1; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
+  .dk { width: 54px; font-size: 9.5px; }
+  .dk canvas { width: 34px; height: 34px; }
+  .acts { justify-content: center; bottom: calc(var(--dock-h) + 24px + env(safe-area-inset-bottom, 0px)); }
+  .acts .zw-btn { flex: 1; justify-content: center; }
+  .dr-body { max-height: 46vh; }
+  .ly .nm { font-size: 10px; } .ly .dn { font-size: 9.5px; } .ly { gap: 5px; }
+  .tag { font-size: 9px; padding: 2px 4px; } .tag b { display: none; }
+  .zw-app[data-tools-dir][data-tools-pos] .zw-toolbar { top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; flex-direction: column; }
+  .zw-header, .zw-app[data-tools-dir][data-tools-pos] .zw-header { padding: 12px 58px 12px 14px; }
+  .zw-title { font-size: 24px; }
+  .zw-intro { font-size: 12px; }
+  .zw-hud, .zw-app[data-tools-dir][data-tools-pos] .zw-hud { width: calc(100% - 76px); }
+  .zw-app[data-tools-dir] .zw-hud .zw-drawer.collapsed { max-width: calc(100% - 10px); }
+  .zw-app[data-tools-dir] .zw-drawer:not(.collapsed) { margin-top: 0; }
+  .cap { width: calc(100% - 132px); left: 50% !important; text-align: left; transform: translateX(-50%); }
+  .cap.mid { left: 50% !important; width: calc(100% - 40px); text-align: center; transform: translate(-50%, -50%); }
+}
+@media (prefers-reduced-motion: reduce) { .dock.attn { animation: none; } .cap { transition: none; } }
+</style>
+
+<div class="zw-app panel-off" data-tools-dir="horizontal" data-tools-pos="top-right">
+  <main class="zw-stage" id="stage" aria-label="Jar of five liquids"><canvas id="scene"></canvas></main>
+
+  <header class="zw-header">
+    <h1 class="zw-title">Sink or Float</h1>
+    <p class="zw-intro">Drop any world into a jar of five liquids that never mix. Each one sinks until it meets a liquid denser than itself, then floats there.</p>
+  </header>
+
+  <div class="zw-hud">
+    <div class="zw-drawer zw-glass" id="drawer">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow" id="drEye">The tower</span>
+        <span class="zw-drawer__mini" id="drMini" style="color:var(--accent-cyan)">5 liquids</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body"><div class="dr-body" id="drBody"></div></div>
+    </div>
+  </div>
+
+  <div class="lys" id="lys" data-zw-overlay aria-hidden="true"></div>
+  <div class="tags" id="tags" data-zw-overlay aria-hidden="true"></div>
+
+  <div class="cap mid" id="cap" data-zw-overlay>
+    <div id="capPrompt">
+      <div class="cap-big">Drop a <em>world</em> into the jar</div>
+      <div class="cap-small">Tap any of the eleven below. Each one is the same size, so only density decides where it stops.</div>
+    </div>
+    <div id="capWorld" hidden aria-live="polite">
+      <div class="who" id="cWho"></div>
+      <div class="numrow"><span class="num" id="num">0</span><span class="unit">g/cm³</span></div>
+      <div class="lbl" id="lbl"></div>
+      <div class="sub" id="sub"></div>
+    </div>
+  </div>
+
+  <div class="acts zw-glass" id="acts" data-zw-overlay>
+    <button class="zw-btn play" type="button" id="bAll" title="Drop every world in, one after another"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 21h14"/></svg><span>Drop all</span></button>
+    <button class="zw-btn" type="button" id="bEmpty" title="Lift every world out of the jar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V8M6 13l6-6 6 6M5 3h14"/></svg><span>Empty jar</span></button>
+  </div>
+
+  <nav class="dock zw-glass attn" id="dock" aria-label="Worlds" data-zw-overlay>
+    <button class="dk-nav" type="button" id="dkPrev" aria-label="Previous worlds"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="dk-track" id="dockTrack"></div>
+    <button class="dk-nav" type="button" id="dkNext" aria-label="More worlds"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+const D2R = Math.PI / 180, TAU = Math.PI * 2;
+const app = document.querySelector('.zw-app'), stage = document.getElementById('stage'), cv = document.getElementById('scene');
+const $ = id => document.getElementById(id);
+const mobile = () => innerWidth <= 760;
+const hash = x => { const s = Math.sin(x * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ─────────────── Worlds (mean radius km, mass in Earths, density g/cm³, axial tilt °) ─────────────── */
+const WORLDS = [
+  { id: 'sun', name: 'Sun', plural: 'Suns', kind: 'Star', r: 695700, mass: 332946, dens: 1.41, tilt: 7.25, spin: .07, ex: [1.3, 1.3], ink: '#ffd27a', tint: '#ffb347',
+    fact: 'The Sun holds 99.86% of all the mass in the Solar System. About 109 Earths would line up across its face.' },
+  { id: 'mercury', name: 'Mercury', plural: 'Mercurys', kind: 'Planet', r: 2439.7, mass: .0553, dens: 5.43, tilt: .03, spin: .06, ex: [1.04, 1.04], ink: '#cfcadf', tint: '#a9a3bd',
+    fact: 'The smallest planet, only about 40% wider than our Moon. It is mostly a huge iron core.' },
+  { id: 'venus', name: 'Venus', plural: 'Venuses', kind: 'Planet', r: 6051.8, mass: .815, dens: 5.24, tilt: 177.4, spin: .07, ex: [1.04, 1.04], ink: '#f6dca8', tint: '#f2d49b',
+    fact: 'Almost Earth’s twin in size, but it spins backwards under thick clouds of sulphuric acid.' },
+  { id: 'earth', name: 'Earth', plural: 'Earths', kind: 'Planet', r: 6371, mass: 1, dens: 5.51, tilt: 23.44, spin: .22, ex: [1.04, 1.04], ink: '#8fd8ff', tint: '#3fa7ff',
+    fact: 'The biggest of the rocky worlds and the densest planet in the Solar System.' },
+  { id: 'moon', name: 'Moon', plural: 'Moons', kind: 'Moon', r: 1737.4, mass: .0123, dens: 3.34, tilt: 6.68, spin: .05, ex: [1.04, 1.04], ink: '#e1e3ee', tint: '#c9cbd8',
+    fact: 'About a quarter of Earth’s width, and bigger than the dwarf planet Pluto.' },
+  { id: 'mars', name: 'Mars', plural: 'Marses', kind: 'Planet', r: 3389.5, mass: .107, dens: 3.93, tilt: 25.19, spin: .21, ex: [1.04, 1.04], ink: '#ff9a6c', tint: '#ff7a4c',
+    fact: 'About half Earth’s width, yet its whole surface is roughly equal to all of Earth’s dry land.' },
+  { id: 'jupiter', name: 'Jupiter', plural: 'Jupiters', kind: 'Planet', r: 69911, mass: 317.8, dens: 1.33, tilt: 3.13, spin: .42, ex: [1.04, 1.04], ink: '#f6d2a8', tint: '#e8b98a',
+    fact: 'More than twice as massive as all the other planets put together. Its Great Red Spot is a storm wider than Earth.' },
+  { id: 'saturn', name: 'Saturn', plural: 'Saturns', kind: 'Planet', r: 58232, mass: 95.16, dens: .69, tilt: 26.73, spin: .4, ex: [2.32, 1.36], ink: '#f6e2ae', tint: '#f3dca0',
+    fact: 'Less dense than water on average. Its main rings span about 270,000 km, yet are mostly only tens of metres thick.' },
+  { id: 'uranus', name: 'Uranus', plural: 'Uranuses', kind: 'Planet', r: 25362, mass: 14.54, dens: 1.27, tilt: 97.77, spin: .3, ex: [1.3, 2.06], ink: '#a8f0f0', tint: '#8fe6e6',
+    fact: 'Knocked onto its side, Uranus rolls around the Sun with a 98° tilt.' },
+  { id: 'neptune', name: 'Neptune', plural: 'Neptunes', kind: 'Planet', r: 24622, mass: 17.15, dens: 1.64, tilt: 28.32, spin: .3, ex: [1.04, 1.04], ink: '#8fa8ff', tint: '#4f74ff',
+    fact: 'A little smaller than Uranus but heavier, with the fastest winds measured on any planet.' },
+  { id: 'pluto', name: 'Pluto', plural: 'Plutos', kind: 'Dwarf planet', r: 1188.3, mass: .00218, dens: 1.85, tilt: 122.53, spin: .06, ex: [1.04, 1.04], ink: '#e8cdb0', tint: '#d9b89a',
+    fact: 'A dwarf planet smaller than our Moon. Its bright “heart” is a plain of frozen nitrogen ice.' }
+];
+WORLDS.forEach((w, i) => { w.seed = i + 1; });
+const EARTH_R = 6371;
+
+/* ─────────────── Sphere maths for the sketches ─────────────── */
+function sph(lat, lon) { const a = lat * D2R, b = lon * D2R, c = Math.cos(a); return [c * Math.cos(b), Math.sin(a), c * Math.sin(b)]; }
+function basis(lat, lon) {
+  const L = lon * D2R, B = lat * D2R;
+  return { c: sph(lat, lon), e1: [-Math.sin(L), 0, Math.cos(L)], e2: [-Math.sin(B) * Math.cos(L), Math.cos(B), -Math.sin(B) * Math.sin(L)] };
+}
+function onSphere(bs, a, b) {
+  const x = bs.c[0] + a * bs.e1[0] + b * bs.e2[0], y = bs.c[1] + a * bs.e1[1] + b * bs.e2[1], z = bs.c[2] + a * bs.e1[2] + b * bs.e2[2];
+  const m = Math.hypot(x, y, z); return [x / m, y / m, z / m];
+}
+function makeView(tilt, spin, incl) {
+  const ct = Math.cos(tilt * D2R), st = Math.sin(tilt * D2R), ci = Math.cos(incl), si = Math.sin(incl), cs = Math.cos(spin), ss = Math.sin(spin);
+  return (x, y, z) => {
+    const x1 = x * cs + z * ss, z1 = -x * ss + z * cs;
+    const y2 = y * ci - z1 * si, z2 = y * si + z1 * ci;
+    return [x1 * ct + y2 * st, -x1 * st + y2 * ct, z2];
+  };
+}
+const blob = s => th => 1 + .22 * Math.sin(3 * th + s) + .14 * Math.sin(5 * th + s * 2.3) + .08 * Math.sin(2 * th + s * .7);
+function densify(ll, step) {
+  const out = [];
+  for (let i = 0; i < ll.length - 1; i++) {
+    const a = ll[i], b = ll[i + 1];
+    for (let k = 0; k < step; k++) { const u = k / step; out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
+  }
+  out.push(ll[ll.length - 1]); return out;
+}
+
+/* paintWorld: emits the sketch of one world into a sink (three.js batch, 2D canvas or recorder) */
+function paintWorld(sink, w, P) {
+  const view = makeView(w.tilt, P.spin || 0, .36);
+  const R = P.R, X = P.x, Y = P.y, A = P.alpha == null ? 1 : P.alpha, det = P.detail, WB = P.wb, parts = P.parts || 'all';
+  const body = parts !== 'outline', out = parts !== 'body';
+  let sd = w.seed * 31.7;
+  const nseg = b => Math.max(10, Math.round(det === 2 ? b : det === 1 ? b * .5 : b * .34));
+  function runs(vecs, closed, col, al, wm, ring) {
+    const n = vecs.length; if (n < 2) return;
+    const pr = new Array(n), vis = new Array(n); let all = true;
+    for (let i = 0; i < n; i++) {
+      const p = view(vecs[i][0], vecs[i][1], vecs[i][2]); pr[i] = p;
+      const v = ring ? !(p[2] < 0 && p[0] * p[0] + p[1] * p[1] < 1.0) : p[2] > -0.01;
+      vis[i] = v; if (!v) all = false;
+    }
+    const seed = (sd += 1.37), a = al * A, wd = WB * wm;
+    if (all) { const pts = []; for (const p of pr) pts.push(X + p[0] * R, Y + p[1] * R); sink.line(pts, col, a, wd, closed, seed); return; }
+    let start = 0; if (closed) { start = vis.indexOf(false); if (start < 0) start = 0; }
+    const total = closed ? n + 1 : n; let cur = null, k2 = 0;
+    for (let k = 0; k < total; k++) {
+      const i = (start + k) % n;
+      if (vis[i]) { if (!cur) cur = []; cur.push(X + pr[i][0] * R, Y + pr[i][1] * R); }
+      else if (cur) { if (cur.length >= 4) sink.line(cur, col, a, wd, false, seed + (k2++)); cur = null; }
+    }
+    if (cur && cur.length >= 4) sink.line(cur, col, a, wd, false, seed + 9);
+  }
+  const g = {
+    det, spin: P.spin || 0, rnd: mulberry(w.seed * 977),
+    disc(al) { if (body && sink.disc) sink.disc(X, Y, R, w.tint, al * A); },
+    lat(lat, col, al, wm, wav) {
+      if (!body) return; const n = nseg(128), v = [];
+      for (let i = 0; i < n; i++) { const lon = i / n * 360; v.push(sph(lat + (wav ? wav(lon) : 0), lon)); }
+      runs(v, true, col, al, wm);
+    },
+    spot(lat, lon, rx, ry, col, al, wm, shape) {
+      if (!body) return; const n = nseg(clamp((rx + ry) * 150, 20, 72)), bs = basis(lat, lon), v = [];
+      for (let i = 0; i < n; i++) { const th = i / n * TAU, k = shape ? shape(th) : 1; v.push(onSphere(bs, Math.cos(th) * rx * k, Math.sin(th) * ry * k)); }
+      runs(v, true, col, al, wm);
+    },
+    arc(lat, lon, rx, ry, t0, t1, col, al, wm) {
+      if (!body) return; const n = nseg(28), bs = basis(lat, lon), v = [];
+      for (let i = 0; i <= n; i++) { const th = t0 + (t1 - t0) * i / n; v.push(onSphere(bs, Math.cos(th) * rx, Math.sin(th) * ry)); }
+      runs(v, false, col, al, wm);
+    },
+    ray(lat, lon, th, d0, d1, col, al, wm) {
+      if (!body) return; const bs = basis(lat, lon), v = [];
+      for (let i = 0; i <= 8; i++) { const d = d0 + (d1 - d0) * i / 8; v.push(onSphere(bs, Math.cos(th) * d, Math.sin(th) * d)); }
+      runs(v, false, col, al, wm);
+    },
+    path(ll, col, al, wm, closed) { if (!body) return; runs(densify(ll, 4).map(p => sph(p[0], p[1])), !!closed, col, al, wm); },
+    great(lon, col, al, wm) {
+      if (!body) return; const n = nseg(128), v = [];
+      for (let i = 0; i < n; i++) { const a = i / n * TAU; v.push([Math.cos(a) * Math.cos(lon * D2R), Math.sin(a), Math.cos(a) * Math.sin(lon * D2R)]); }
+      runs(v, true, col, al, wm);
+    },
+    ring(r, col, al, wm) {
+      if (!body) return; const n = nseg(200), v = [];
+      for (let i = 0; i < n; i++) { const a = i / n * TAU; v.push([r * Math.cos(a), 0, r * Math.sin(a)]); }
+      runs(v, true, col, al, wm, true);
+    },
+    screen(pts, col, al, wm, closed) {
+      if (!out) return; const q = [];
+      for (let i = 0; i < pts.length; i += 2) q.push(X + pts[i] * R, Y + pts[i + 1] * R);
+      sink.line(q, col, al * A, WB * wm, !!closed, (sd += 2.1));
+    },
+    outline(col, wm) {
+      if (!out) return; const n = nseg(150), q = [];
+      for (let i = 0; i < n; i++) { const a = i / n * TAU; q.push(X + Math.cos(a) * R, Y + Math.sin(a) * R); }
+      sink.line(q, col || w.ink, A, WB * (wm || 1.45), true, (sd += 1.1));
+    }
+  };
+  PAINT[w.id](g, w);
+}
+
+const PAINT = {
+  sun(g) {
+    const d = g.det; g.disc(.13);
+    if (d >= 1) {
+      [[15, 40, .07], [-12, 110, .05], [18, 210, .08], [-20, 300, .045], [8, 170, .035]].slice(0, d === 2 ? 5 : 3).forEach(s => {
+        g.spot(s[0], s[1], s[2], s[2] * .8, '#ff8a3d', .95, 1);
+        if (d === 2) g.spot(s[0], s[1], s[2] * .45, s[2] * .35, '#ff6a2a', .9, .9);
+      });
+      [-38, -18, 18, 38].forEach((l, i) => g.lat(l, '#ffb35c', .3, .7, lon => 3 * Math.sin(lon * D2R * 4 + i)));
+    }
+    if (d === 2) { const r = g.rnd; for (let i = 0; i < 34; i++) { const la = (r() - .5) * 120, lo = r() * 360, s = .02 + r() * .025; g.spot(la, lo, s, s * .8, '#ffc46b', .26, .7); } }
+    const n = d === 2 ? 60 : d === 1 ? 22 : 0;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * TAU + g.spin * .15 + .05 * Math.sin(i * 1.7), r0 = 1.06 + .02 * hash(i), r1 = r0 + .05 + .17 * hash(i * 7.7);
+      g.screen([Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a + .012) * (r0 + r1) / 2, Math.sin(a + .012) * (r0 + r1) / 2, Math.cos(a + .03) * r1, Math.sin(a + .03) * r1], '#ffcf6b', .5, .75, false);
+    }
+    if (d === 2) [.6, 2.4, 4.3].forEach(k => {
+      const pts = []; for (let j = 0; j <= 18; j++) { const u = j / 18, an = k - .07 + .14 * u, rad = 1.01 + .11 * Math.sin(u * Math.PI); pts.push(Math.cos(an) * rad, Math.sin(an) * rad); }
+      g.screen(pts, '#ff7a59', .85, 1, false);
+    });
+    g.outline('#ffd27a', 1.5);
+  },
+  mercury(g) {
+    const d = g.det; g.disc(.1);
+    const C = [[30, 20, .13], [-20, 60, .09], [10, 125, .16], [45, 200, .08], [-35, 250, .12], [0, 300, .07], [-55, 10, .1], [60, 95, .07], [-8, 175, .06], [22, 330, .05], [-60, 150, .08]];
+    C.slice(0, d === 2 ? 11 : d === 1 ? 6 : 3).forEach(c => {
+      g.spot(c[0], c[1], c[2], c[2] * .9, '#a39dba', .9, 1);
+      if (d === 2 && c[2] > .08) g.arc(c[0], c[1], c[2] * .62, c[2] * .55, .6, 2.6, '#8e88a6', .8, .8);
+    });
+    if (d === 2) for (let k = 0; k < 8; k++) g.ray(10, 125, k / 8 * TAU + .3, .18, .3 + .12 * hash(k), '#d8d4e6', .3, .55);
+    g.outline('#cfcadf');
+  },
+  venus(g) {
+    const d = g.det; g.disc(.11);
+    const L = d === 2 ? [-52, -36, -20, -6, 8, 22, 38, 54] : d === 1 ? [-36, -12, 12, 36] : [-20, 20];
+    L.forEach((l, i) => g.lat(l, i % 2 ? '#e3bd78' : '#f8e2b0', .7, .9, lon => 5 * Math.sin(lon * D2R * 2 + i * 1.3) + 3 * Math.sin(lon * D2R * 5 + i)));
+    if (d === 2) for (let k = 0; k < 3; k++) { const lo = k * 120 + 20; g.path([[-32, lo], [-12, lo + 28], [0, lo + 40], [12, lo + 28], [32, lo]], '#fff0c8', .55, .8); }
+    g.outline('#f6dca8');
+  },
+  earth(g) {
+    const d = g.det; g.disc(.14);
+    const CONT = [[5, 20, .34, .44, 1], [45, 95, .55, .3, 2], [45, -100, .42, .3, 3], [-15, -60, .22, .34, 4], [-25, 134, .2, .13, 5], [52, 15, .2, .12, 6], [21, 78, .12, .14, 7], [72, -40, .12, .1, 8]];
+    CONT.slice(0, d === 2 ? 8 : d === 1 ? 6 : 2).forEach(c => g.spot(c[0], c[1], c[2], c[3], '#6fe0a0', .95, 1.1, blob(c[4])));
+    g.spot(86, 0, .12, .12, '#f4fbff', .9, 1);
+    if (d >= 1) g.lat(-72, '#f4fbff', .85, 1, lon => 2.5 * Math.sin(lon * D2R * 5));
+    if (d === 2) [[-38, 0, 90], [12, 160, 240], [48, 200, 290], [-10, 280, 350], [30, -30, 40]].forEach((c, i) => {
+      const v = []; for (let lo = c[1]; lo <= c[2]; lo += 10) v.push([c[0] + 4 * Math.sin(lo * D2R * 3 + i), lo]);
+      g.path(v, '#ffffff', .5, .8);
+    });
+    g.outline('#8fd8ff');
+  },
+  moon(g) {
+    const d = g.det; g.disc(.1);
+    [[25, -15, .26, .2, 1], [12, 30, .2, .16, 2], [-12, -40, .18, .13, 3], [40, 8, .12, .1, 4], [-5, 55, .12, .09, 5]]
+      .slice(0, d === 2 ? 5 : d === 1 ? 3 : 1).forEach(m => g.spot(m[0], m[1], m[2], m[3], '#9fa1b2', .85, 1, blob(m[4])));
+    if (d >= 1) [[-43, -11, .05], [-30, 40, .06], [50, -60, .07], [-60, 20, .08], [5, -80, .05], [30, 80, .05]].slice(0, d === 2 ? 6 : 3).forEach(c => {
+      g.spot(c[0], c[1], c[2], c[2], '#c3c5d4', .85, .9);
+      if (d === 2) g.arc(c[0], c[1], c[2] * .6, c[2] * .55, .5, 2.5, '#a6a8b8', .7, .7);
+    });
+    if (d === 2) for (let k = 0; k < 9; k++) g.ray(-43, -11, k / 9 * TAU, .07, .25 + .15 * hash(k), '#e8eaf4', .35, .6);
+    g.outline('#e1e3ee');
+  },
+  mars(g) {
+    const d = g.det; g.disc(.12);
+    g.spot(86, 0, .16, .16, '#ffffff', .95, 1.1);
+    if (d >= 1) { g.spot(-86, 0, .09, .09, '#ffffff', .8, .9); const v = []; for (let lo = -115; lo <= -40; lo += 5) v.push([-8 + 1.8 * Math.sin(lo * .25), lo]); g.path(v, '#d8603a', .95, 1.3); }
+    g.spot(10, 70, .16, .22, '#c8583a', .8, 1, blob(3));
+    if (d === 2) {
+      g.spot(18, -134, .09, .09, '#ffb08a', .9, 1); g.spot(18, -134, .035, .035, '#ffb08a', .9, .8);
+      [[0, -112], [-8, -121], [10, -104]].forEach(p => g.spot(p[0], p[1], .04, .04, '#ffb08a', .7, .8));
+      g.spot(-42, 60, .12, .1, '#ffb08a', .6, .9); g.spot(-20, -20, .22, .1, '#c8583a', .6, .9, blob(6));
+    }
+    g.outline('#ff9a6c');
+  },
+  jupiter(g) {
+    const d = g.det; g.disc(.11);
+    const B = [[8, '#e8a46a', .95, 1.2], [-8, '#e8a46a', .95, 1.2], [20, '#e8a46a', .8, 1], [-20, '#e8a46a', .8, 1], [13, '#c98a5a', .8, 1], [-13, '#c98a5a', .8, 1], [0, '#fbe3c4', .5, .8],
+      [28, '#d9a070', .6, .9], [-28, '#d9a070', .6, .9], [38, '#c9a080', .5, .8], [-38, '#c9a080', .5, .8], [52, '#b8a090', .4, .7], [-52, '#b8a090', .4, .7]];
+    B.slice(0, d === 2 ? 13 : d === 1 ? 6 : 4).forEach((b, i) => g.lat(b[0], b[1], b[2], b[3], d === 2 ? lon => 1.1 * Math.sin(lon * D2R * 6 + i * 2) : null));
+    if (d >= 1) { g.spot(-22, 40, .17, .09, '#ff7a59', .95, 1.3); if (d === 2) g.spot(-22, 40, .09, .045, '#ff9a6c', .85, 1); }
+    else g.spot(-22, 40, .2, .11, '#ff7a59', .95, 1.2);
+    if (d === 2) for (let lo = 0; lo < 360; lo += 36) g.spot(-3 + 2 * Math.sin(lo), lo + 10, .05, .022, '#fbe3c4', .45, .7);
+    g.outline('#f6d2a8');
+  },
+  saturn(g) {
+    const d = g.det; g.disc(.11);
+    const B = [[14, '#e2c27c', .8], [-14, '#e2c27c', .8], [4, '#fff0c8', .55], [-4, '#fff0c8', .55], [28, '#d4b06a', .6], [-28, '#d4b06a', .6], [45, '#c8a868', .5], [-45, '#c8a868', .5]];
+    B.slice(0, d === 2 ? 8 : d === 1 ? 4 : 2).forEach(b => g.lat(b[0], b[1], b[2], .9));
+    if (d === 2) { const v = []; for (let k = 0; k <= 6; k++) v.push([76, k * 60]); g.path(v, '#d4b06a', .6, .8, true); }
+    const RG = [[1.24, '#c8b07a', .45, .7], [1.53, '#ecdcb0', .9, 1], [1.68, '#e9d6a8', .32, .6], [1.82, '#e9d6a8', .32, .6], [1.95, '#ecdcb0', .95, 1], [2.03, '#d6c290', .85, .9], [2.27, '#d6c290', .75, .9]];
+    (d === 2 ? RG : d === 1 ? [RG[1], RG[4], RG[6]] : [RG[1], RG[6]]).forEach(r => g.ring(r[0], r[1], r[2], r[3]));
+    g.outline('#f6e2ae');
+  },
+  uranus(g) {
+    const d = g.det; g.disc(.11);
+    g.lat(0, '#7fd0d6', .55, .85);
+    if (d >= 1) { [30, -30].forEach(l => g.lat(l, '#7fd0d6', .32, .7)); [0, 60, 120].forEach(lo => g.great(lo, '#b8f4f4', .26, .65)); }
+    if (d === 2) [60, -60].forEach(l => g.lat(l, '#7fd0d6', .25, .6));
+    if (d >= 1) (d === 2 ? [1.64, 1.75, 2.0] : [1.75, 2.0]).forEach((r, i, arr) => g.ring(r, '#9fd8e0', i === arr.length - 1 ? .6 : .35, .6));
+    g.outline('#a8f0f0');
+  },
+  neptune(g) {
+    const d = g.det; g.disc(.14);
+    const B = [[25, '#7f9cff', .75], [-25, '#7f9cff', .75], [10, '#9fb4ff', .55], [-10, '#9fb4ff', .55], [45, '#9fb4ff', .45], [-45, '#9fb4ff', .45]];
+    B.slice(0, d === 2 ? 6 : d === 1 ? 4 : 2).forEach((b, i) => g.lat(b[0], b[1], b[2], .9, d === 2 ? lon => 1.5 * Math.sin(lon * D2R * 3 + i) : null));
+    g.spot(-20, 30, .15, .08, '#c9d4ff', .95, 1.2);
+    if (d === 2) g.spot(-20, 30, .07, .035, '#8fa2ff', .7, .9);
+    if (d >= 1) { const v = []; for (let lo = 40; lo <= 80; lo += 5) v.push([-12 + 1.5 * Math.sin(lo * .2), lo]); g.path(v, '#ffffff', .85, 1); }
+    if (d === 2) g.spot(-42, 160, .05, .03, '#ffffff', .8, .9);
+    g.outline('#8fa8ff');
+  },
+  pluto(g) {
+    const d = g.det; g.disc(.11);
+    g.spot(22, 175, .2, .18, '#fff1e0', .95, 1.1, blob(2)); g.spot(6, 200, .15, .22, '#fff1e0', .95, 1.1, blob(5));
+    if (d >= 1) g.spot(-5, 110, .17, .42, '#b08562', .9, 1, blob(7));
+    if (d === 2) { g.spot(-12, 250, .12, .2, '#b08562', .7, .9, blob(9)); [[40, 60, .05], [-40, 300, .06], [50, 250, .04]].forEach(c => g.spot(c[0], c[1], c[2], c[2], '#c9a98a', .7, .8)); }
+    g.outline('#e8cdb0');
+  }
+};
+
+/* ─────────────── Stroke expansion: ribbon / brush strips ─────────────── */
+const rgbCache = {};
+function rgb(hex) { let c = rgbCache[hex]; if (c) return c; const n = parseInt(hex.slice(1), 16); c = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; rgbCache[hex] = c; return c; }
+function expandStroke(P, n, closed, w, seed, emit) {
+  const m = closed ? n + 1 : n;
+  const L = new Float32Array(m); let tot = 0;
+  for (let i = 1; i < m; i++) { const a = (i - 1) % n, b = i % n; tot += Math.hypot(P[2 * b] - P[2 * a], P[2 * b + 1] - P[2 * a + 1]); L[i] = tot; }
+  if (tot <= 0) return;
+  const NX = new Float32Array(m), NY = new Float32Array(m), HW = new Float32Array(m);
+  for (let i = 0; i < m; i++) {
+    const ii = i % n; let pi, ni;
+    if (closed) { pi = (ii - 1 + n) % n; ni = (ii + 1) % n; } else { pi = Math.max(0, i - 1); ni = Math.min(n - 1, i + 1); }
+    const tx = P[2 * ni] - P[2 * pi], ty = P[2 * ni + 1] - P[2 * pi + 1], tl = Math.hypot(tx, ty) || 1;
+    NX[i] = -ty / tl; NY[i] = tx / tl;
+    const s = L[i]; let k = .8 + .26 * Math.sin(s * .05 + seed * 5.3) + .1 * Math.sin(s * .17 + seed);
+    if (!closed) { const u = s / tot; k *= Math.max(.3, Math.min(1, u / .1, (1 - u) / .1)); }
+    HW[i] = w * .5 * k;
+  }
+  for (let i = 0; i < m - 1; i++) {
+    const a = i % n, b = (i + 1) % n;
+    const ax = P[2 * a], ay = P[2 * a + 1], bx = P[2 * b], by = P[2 * b + 1];
+    const a1x = ax + NX[i] * HW[i], a1y = ay + NY[i] * HW[i], a2x = ax - NX[i] * HW[i], a2y = ay - NY[i] * HW[i];
+    const b1x = bx + NX[i + 1] * HW[i + 1], b1y = by + NY[i + 1] * HW[i + 1], b2x = bx - NX[i + 1] * HW[i + 1], b2y = by - NY[i + 1] * HW[i + 1];
+    emit(a1x, a1y, L[i]); emit(a2x, a2y, L[i]); emit(b1x, b1y, L[i + 1]);
+    emit(a2x, a2y, L[i]); emit(b2x, b2y, L[i + 1]); emit(b1x, b1y, L[i + 1]);
+  }
+}
+/* hand-drawn wobble: slow sway + a stepped "boil" at 7 fps */
+function wob(t, s, seed, amp, o) {
+  const b = Math.floor(t * 7);
+  o[0] = amp * (.6 * Math.sin(t * 1.7 + seed + s * .045) + .4 * Math.sin(b * 1.7 + seed * 3.1 + s * .12));
+  o[1] = amp * (.6 * Math.cos(t * 1.3 + seed * 1.31 + s * .05) + .4 * Math.cos(b * 2.3 + seed * 2.2 + s * .1));
+}
+const W2 = [0, 0];
+function wobbled(pts, closed, t, amp, seed, reveal) {
+  let n = pts.length / 2; const out = new Float32Array(pts.length);
+  let s = 0, cut = n;
+  if (reveal < 1) {
+    let tot = 0; for (let i = 1; i < n; i++) tot += Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]);
+    if (closed) tot += Math.hypot(pts[0] - pts[2 * n - 2], pts[1] - pts[2 * n - 1]);
+    const lim = tot * reveal; let acc = 0; cut = 1;
+    for (let i = 1; i < n; i++) { acc += Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]); if (acc > lim) break; cut = i + 1; }
+  }
+  for (let i = 0; i < cut; i++) {
+    if (i) s += Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]);
+    wob(t, s, seed, amp, W2); out[2 * i] = pts[2 * i] + W2[0]; out[2 * i + 1] = pts[2 * i + 1] + W2[1];
+  }
+  return { P: out, n: cut, closed: closed && cut === n };
+}
+
+const STROKE_VS = `attribute vec4 aColor; varying vec4 vC; void main(){ vC = aColor; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const STROKE_FS = `varying vec4 vC; void main(){ gl_FragColor = vC; }`;
+const strokeMat = new THREE.ShaderMaterial({ vertexShader: STROKE_VS, fragmentShader: STROKE_FS, transparent: true, depthTest: false, depthWrite: false });
+
+class Batch {
+  constructor(maxV, order) {
+    this.max = maxV; this.pos = new Float32Array(maxV * 3); this.col = new Float32Array(maxV * 4); this.n = 0;
+    const g = new THREE.BufferGeometry();
+    this.pa = new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage);
+    this.ca = new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('position', this.pa); g.setAttribute('aColor', this.ca);
+    this.geo = g; this.mesh = new THREE.Mesh(g, strokeMat); this.mesh.frustumCulled = false; this.mesh.renderOrder = order;
+    this.t = 0; this.amp = 1.2; this.reveal = 1;
+  }
+  begin(t) { this.n = 0; this.t = t; }
+  v(x, y, c, a) {
+    if (this.n >= this.max) return; const i = this.n++;
+    this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = 0;
+    this.col[i * 4] = c[0]; this.col[i * 4 + 1] = c[1]; this.col[i * 4 + 2] = c[2]; this.col[i * 4 + 3] = a;
+  }
+  tri(x1, y1, x2, y2, x3, y3, c, a) { this.v(x1, y1, c, a); this.v(x2, y2, c, a); this.v(x3, y3, c, a); }
+  disc(cx, cy, r, hex, a) {
+    if (a <= 0.002 || r < .5) return; const c = rgb(hex), N = 48;
+    for (let i = 0; i < N; i++) { const a0 = i / N * TAU, a1 = (i + 1) / N * TAU; this.tri(cx, cy, cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, c, a); }
+  }
+  line(pts, hex, a, w, closed, seed) {
+    if (a <= 0.002 || pts.length < 4) return;
+    const c = rgb(hex), r = wobbled(pts, closed, this.t, this.amp, seed, this.reveal);
+    if (r.n < 2) return;
+    expandStroke(r.P, r.n, r.closed, w, seed, (x, y) => this.v(x, y, c, a));
+  }
+  end() {
+    this.geo.setDrawRange(0, this.n);
+    this.pa.updateRange.offset = 0; this.pa.updateRange.count = this.n * 3; this.pa.needsUpdate = true;
+    this.ca.updateRange.offset = 0; this.ca.updateRange.count = this.n * 4; this.ca.needsUpdate = true;
+  }
+}
+
+class CanvasSink {
+  constructor(ctx, H) { this.ctx = ctx; this.H = H; this.t = 0; this.amp = .6; }
+  disc(cx, cy, r, hex, a) { const x = this.ctx; x.globalAlpha = a; x.fillStyle = hex; x.beginPath(); x.arc(cx, this.H - cy, r, 0, TAU); x.fill(); }
+  line(pts, hex, a, w, closed, seed) {
+    const r = wobbled(pts, closed, this.t, this.amp, seed, 1), x = this.ctx;
+    x.globalAlpha = a; x.strokeStyle = hex; x.lineWidth = w; x.beginPath();
+    for (let i = 0; i < r.n; i++) { const px = r.P[2 * i], py = this.H - r.P[2 * i + 1]; i ? x.lineTo(px, py) : x.moveTo(px, py); }
+    if (r.closed) x.closePath(); x.stroke();
+  }
+}
+class Recorder {
+  constructor() { this.lines = []; this.discs = []; }
+  disc(cx, cy, r, hex, a) { this.discs.push({ cx, cy, r, hex, a }); }
+  line(pts, hex, a, w, closed, seed) { this.lines.push({ pts: pts.slice(), hex, a, w, closed, seed }); }
+}
+
+/* ─────────────── Renderer, background nebula + stars ─────────────── */
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
+const DPR = Math.min(devicePixelRatio || 1, mobile() ? 1.75 : 2);
+renderer.setPixelRatio(DPR); renderer.autoClear = false; renderer.setClearColor(0x08071a, 1);
+const camBG = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
+const camMain = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
+camBG.position.z = 5; camMain.position.z = 5;
+const sceneBG = new THREE.Scene(), sceneMain = new THREE.Scene(), sceneUI = new THREE.Scene();
+
+const nebMat = new THREE.ShaderMaterial({
+  uniforms: { uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } }, depthTest: false, depthWrite: false,
+  vertexShader: `varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`,
+  /* soft clouds built only from drifting gaussian blobs: no noise grid, so no cell edges or blocks */
+  fragmentShader: `precision highp float; uniform float uT; uniform vec2 uRes; varying vec2 vUv;
+    float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+    void main(){
+      vec2 asp = vec2(uRes.x / uRes.y, 1.);
+      vec2 p = vUv * asp;
+      vec3 col = vec3(.031, .027, .102);
+      float sh = .5 + .5 * sin(uT * .045);
+      for (int i = 0; i < 8; i++) {
+        float fi = float(i);
+        vec2 c = vec2(.5 + .42 * sin(uT * .013 * (1. + fi * .17) + fi * 2.13), .5 + .36 * cos(uT * .011 * (1. + fi * .13) + fi * 1.71)) * asp;
+        float r = .26 + .11 * sin(fi * 3.7 + 1.);
+        vec2 d = (p - c) / vec2(r * (1.25 + .3 * sin(fi * 1.9)), r);
+        float g = exp(-dot(d, d));
+        vec3 tint = mod(fi, 2.) < .5 ? vec3(.10, .26, .35) * (.75 + .35 * sh) : vec3(.30, .10, .27) * (.75 + .35 * (1. - sh));
+        col += tint * g * .42;
+      }
+      col += (ign(gl_FragCoord.xy) - .5) / 160.;
+      gl_FragColor = vec4(col, 1.);
+    }`
+});
+const nebula = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), nebMat); nebula.frustumCulled = false; sceneBG.add(nebula);
+
+const starMat = new THREE.ShaderMaterial({
+  uniforms: { uT: { value: 0 }, uDpr: { value: DPR } }, transparent: true, depthTest: false, depthWrite: false,
+  vertexShader: `attribute float aSize; attribute float aPh; attribute float aSp; uniform float uT; uniform float uDpr; varying float vA;
+    void main(){ vA = .5 + .5 * sin(uT * aSp + aPh); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = aSize * uDpr * (.8 + .35 * vA); }`,
+  fragmentShader: `varying float vA; void main(){ vec2 q = gl_PointCoord - .5; float d = length(q); float core = smoothstep(.5, .12, d); gl_FragColor = vec4(.94, .95, 1., core * (.35 + .65 * vA)); }`
+});
+let stars = null;
+function makeStars(W, H) {
+  if (stars) { sceneBG.remove(stars); stars.geometry.dispose(); }
+  const N = Math.round(clamp(W * H / 2600, 180, 700)), pos = new Float32Array(N * 3), sz = new Float32Array(N), ph = new Float32Array(N), sp = new Float32Array(N);
+  const r = mulberry(4242);
+  for (let i = 0; i < N; i++) {
+    pos[i * 3] = (r() - .5) * W; pos[i * 3 + 1] = (r() - .5) * H; pos[i * 3 + 2] = 0;
+    const big = r() < .08; sz[i] = big ? 2.4 + r() * 1.4 : 1 + r() * 1.3; ph[i] = r() * TAU; sp[i] = .6 + r() * 2.2;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+  g.setAttribute('aPh', new THREE.BufferAttribute(ph, 1)); g.setAttribute('aSp', new THREE.BufferAttribute(sp, 1));
+  stars = new THREE.Points(g, starMat); stars.frustumCulled = false; sceneBG.add(stars);
+}
+
+
+/* ═══════════════════════ SINK OR FLOAT ═══════════════════════ */
+
+/* density-focused notes for each world */
+const FACTS = {
+  sun: 'Mostly hydrogen and helium plasma. Its core is packed to about 150 g/cm³, but the huge, thin outer layers pull the average down to 1.41.',
+  mercury: 'A giant iron core fills most of this small planet. Unsqueezed, its rock and metal would be about 5.3 g/cm³, denser stuff than Earth’s. Earth only wins because its stronger gravity packs it tighter.',
+  venus: 'Rock and iron, much like Earth. It is a little smaller, so its own gravity squeezes it a little less.',
+  earth: 'The densest world here, partly thanks to its own gravity. Unsqueezed, Earth’s material would be about 4.4 g/cm³, less than Mercury’s.',
+  moon: 'Mostly rock with only a tiny iron core, so it is far less dense than Earth.',
+  mars: 'Rocky, with a smaller iron core than Earth and weaker gravity squeezing it.',
+  jupiter: 'Hydrogen and helium crushed by enormous gravity. A small piece at everyday pressure would expand into gas.',
+  saturn: 'The only world less dense than water. Like Jupiter it is mostly hydrogen and helium, but with less gravity squeezing it.',
+  uranus: 'An ice giant: water, ammonia and methane ices around a rocky core, under a hydrogen and helium envelope.',
+  neptune: 'A little smaller than Uranus but more massive, so it is noticeably denser.',
+  pluto: 'Roughly two-thirds rock and one-third ice.'
+};
+WORLDS.forEach(w => { w.fact = FACTS[w.id]; });
+
+const LIQ = [
+  { id: 'hexane', name: 'Hexane', short: 'Hexane', dens: 0.66, col: '#c9d0ff', af: .10, ao: .07,
+    note: 'A light, oily solvent that floats on water. Even Saturn (0.69) is slightly too dense for it.' },
+  { id: 'water', name: 'Water', short: 'Water', dens: 1.00, col: '#42e2ff', af: .21, ao: .11,
+    note: 'The everyday yardstick at 1 g/cm³. Of all eleven worlds, only Saturn would float on it.' },
+  { id: 'pfc', name: 'Perfluorocarbon', short: 'PFC oil', dens: 2.03, col: '#a17bff', af: .25, ao: .13,
+    note: 'A fluorinated oil (perfluoroperhydrophenanthrene) that mixes with neither water nor ordinary oils. Real ones are clear; it is tinted here.' },
+  { id: 'clerici', name: 'Clerici solution', short: 'Clerici', dens: 4.25, col: '#ffb35c', af: .30, ao: .16,
+    note: 'Thallium salts dissolved in water, used by geologists to sort minerals by density. Pale amber and highly toxic.' },
+  { id: 'mercury', name: 'Mercury', short: 'Mercury', dens: 13.5, col: '#cdd3e6', af: .96, ao: .9,
+    note: 'A liquid metal, 13.5 times as dense as water and fully opaque. Even iron floats on it.' }
+];
+const lname = (i, cap) => { const n = LIQ[i].name; return cap ? n : (i === 0 || i === 1 || i === 2 ? n.toLowerCase() : i === 3 ? 'Clerici solution' : 'mercury'); };
+
+/* lanes: front row on even lanes, back row on odd lanes; neighbours never share a liquid boundary */
+const LANE = { uranus: 0, venus: 1, jupiter: 2, moon: 3, sun: 4, saturn: 5, neptune: 6, mercury: 7, pluto: 8, mars: 9, earth: 10 };
+const LANE_DX = 1.12;
+
+/* ── buoyancy balance ── */
+const capFrac = h => h * h * (3 - h) / 4;                   // share of a sphere below height h (radius 1)
+function capH(f) { let lo = 0, hi = 2; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (capFrac(m) < f) lo = m; else hi = m; } return (lo + hi) / 2; }
+WORLDS.forEach(w => {
+  for (let k = 0; k < LIQ.length - 1; k++) {
+    if (w.dens > LIQ[k].dens && w.dens < LIQ[k + 1].dens) {
+      const f = (w.dens - LIQ[k].dens) / (LIQ[k + 1].dens - LIQ[k].dens);
+      w.rest = { up: k, low: k + 1, f, h: capH(f) };
+    }
+  }
+});
+
+/* layer thicknesses (in ball radii) so every world sits fully inside its two liquids with room to spare */
+const GAP = .5, HEAD = 1.7;
+const THICK = LIQ.map((L, i) => {
+  let down = 0, up = 0;
+  WORLDS.forEach(w => { if (w.rest.low === i) down = Math.max(down, w.rest.h); if (w.rest.low === i + 1) up = Math.max(up, 2 - w.rest.h); });
+  return down + up + (i === LIQ.length - 1 ? .7 : GAP);
+});
+const TOP = [];                                               // top of each liquid, measured up from the jar floor
+{ let y = 0; for (let i = LIQ.length - 1; i >= 0; i--) { y += THICK[i]; TOP[i] = y; } }
+const YTOP = TOP[0] + HEAD, HW = 5 * LANE_DX + 1 + .45, CORNER = 1.1;
+WORLDS.forEach(w => { w.yEq = TOP[w.rest.low] + (1 - w.rest.h); w.lane = LANE[w.id]; w.row = w.lane % 2; });
+function layerAt(y) { let L = -1; for (let i = 0; i < LIQ.length; i++) if (y < TOP[i]) L = i; return L; }
+
+/* ── formatting ── */
+function fmtMass(m) {
+  if (m >= 1000) return Math.round(m).toLocaleString('en-US');
+  if (m >= 10) return m.toFixed(1).replace(/\.0$/, '');
+  if (m >= 1) return m.toFixed(2).replace(/\.?0+$/, '');
+  return m.toPrecision(m < .01 ? 2 : 3).replace(/0+$/, '');
+}
+const massTxt = m => fmtMass(m) + (m === 1 ? ' Earth mass' : ' Earth masses');
+const the = w => (w.id === 'sun' || w.id === 'moon' ? 'the ' : '') + w.name;
+const The = w => (w.id === 'sun' || w.id === 'moon' ? 'The ' : '') + w.name;
+const pct = w => Math.round(w.rest.f * 100);
+function listJoin(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+
+/* ─────────────── Liquid tower shader (fill behind the worlds, tint + lines in front) ─────────────── */
+const MAXEV = 8;
+const towerU = {
+  uBox: { value: new THREE.Vector4() }, uRad: { value: 1 }, uR: { value: 1 }, uT: { value: 0 }, uMode: { value: 0 }, uGlow: { value: 1 },
+  uTop: { value: new Array(5).fill(0) }, uCol: { value: LIQ.map(l => new THREE.Color(l.col)) },
+  uAf: { value: LIQ.map(l => l.af) }, uAo: { value: LIQ.map(l => l.ao) },
+  uEv: { value: Array.from({ length: MAXEV }, () => new THREE.Vector4(0, -99, -1, 0)) }
+};
+const TOWER_FS = `precision highp float;
+  uniform vec4 uBox; uniform float uRad; uniform float uR; uniform float uT; uniform float uMode;
+  uniform float uTop[5]; uniform vec3 uCol[5]; uniform float uAf[5]; uniform float uAo[5]; uniform vec4 uEv[${MAXEV}];
+  varying vec2 vP;
+  float wave(float k, float x){
+    float d = 0.;
+    if (k < .5) d += uR * (.022 * sin(x / uR * 1.1 + uT * 1.3) + .012 * sin(x / uR * 2.7 - uT * 1.9));
+    else d += uR * .008 * sin(x / uR * 1.6 + uT * .7 + k * 2.);
+    for (int e = 0; e < ${MAXEV}; e++) {
+      vec4 ev = uEv[e];
+      if (abs(ev.z - k) < .5) {
+        float dt = uT - ev.y;
+        if (dt > 0. && dt < 7.) {
+          float q = abs(x - ev.x) / uR;
+          d += ev.w * uR * .26 * exp(-dt * .85) * exp(-q * .3) * sin(q * 2.3 - dt * 5.5) * smoothstep(0., .12, dt) * smoothstep(0., .6, q + .25);
+        }
+      }
+    }
+    return d;
+  }
+  void main(){
+    vec2 c = vec2((uBox.x + uBox.z) * .5, uBox.y), hs = vec2((uBox.z - uBox.x) * .5, uBox.w - uBox.y);
+    vec2 q = vP - c;
+    /* rounded bottom corners, open straight walls */
+    vec2 b = vec2(abs(q.x) - (hs.x - uRad), uRad - q.y);
+    float sd = (b.x > 0. && b.y > 0.) ? length(b) - uRad : max(abs(q.x) - hs.x, -q.y);
+    float aa = fwidth(vP.x) * 1.2;
+    float inside = 1. - smoothstep(-aa, aa, sd);
+    if (inside < .002) discard;
+    float tops[5];
+    int L = -1;
+    float myTop = 0., nextTop = uBox.y;
+    for (int i = 0; i < 5; i++) { tops[i] = uTop[i] + wave(float(i), vP.x); }
+    for (int i = 0; i < 5; i++) { if (vP.y < tops[i]) { L = i; myTop = tops[i]; } }
+    for (int i = 0; i < 4; i++) { if (i == L) nextTop = tops[i + 1]; }
+    vec3 col = vec3(0.); float a = 0.;
+    float fa = fwidth(vP.y) * 1.1;
+    if (L >= 0) {
+      vec3 lc = vec3(0.); float af = 0., ao = 0.;
+      for (int i = 0; i < 5; i++) { if (i == L) { lc = uCol[i]; af = uAf[i]; ao = uAo[i]; } }
+      float depth = clamp((myTop - vP.y) / max(uR * .5, myTop - nextTop), 0., 1.);
+      if (L == 4) {
+        float m = .5 + .5 * sin((myTop - vP.y) / uR * 4.2 + sin(vP.x / uR * .6 + uT * .45) * .9);
+        float sheen = smoothstep(.55, 1., sin(vP.x / uR * .35 - uT * .25 + 1.3)) * .35;
+        col = mix(vec3(.28, .30, .38), vec3(.86, .89, .97), m * .55 + .2 + sheen) * (1. - .35 * depth);
+      } else {
+        float rip = .5 + .5 * sin((vP.y - myTop) / uR * 5. + sin(vP.x / uR * 1.3 + uT * .6) * 1.4 - uT * .35);
+        col = lc * (1.05 - .5 * depth) + lc * .07 * rip;
+      }
+      a = uMode < .5 ? af : ao;
+      if (uMode < .5 && L < 4) a *= 1. - .25 * depth;
+    }
+    /* boundary lines between liquids */
+    float lw = uMode < .5 ? 1.6 : 1.2;
+    for (int i = 0; i < 5; i++) {
+      float d = abs(vP.y - tops[i]);
+      float ln = 1. - smoothstep(fa * lw * .5, fa * lw * 1.6 + .4, d);
+      if (ln > .001) {
+        vec3 lc2 = mix(uCol[i], vec3(1.), .35);
+        float la = (uMode < .5 ? .95 : .55) * ln;
+        col = mix(col, lc2, la / max(a + la * (1. - a), .001));
+        a = a + la * (1. - a);
+      }
+    }
+    a *= inside;
+    if (a < .003) discard;
+    gl_FragColor = vec4(col, a);
+  }`;
+function towerMat(mode) {
+  const u = Object.assign({}, towerU, { uMode: { value: mode } });
+  return new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, extensions: { derivatives: true },
+    vertexShader: `varying vec2 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xy; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: TOWER_FS });
+}
+const towerFill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), towerMat(0));
+const towerTint = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), towerMat(1));
+towerFill.renderOrder = 1; towerTint.renderOrder = 4; towerFill.frustumCulled = towerTint.frustumCulled = false;
+sceneMain.add(towerFill); sceneMain.add(towerTint);
+
+const backB = new Batch(140000, 2), frontB = new Batch(200000, 3), glassB = new Batch(30000, 5), uiB = new Batch(8000, 6);
+sceneMain.add(backB.mesh); sceneMain.add(frontB.mesh); sceneMain.add(glassB.mesh); sceneUI.add(uiB.mesh);
+
+/* ─────────────── State ─────────────── */
+const balls = new Map();      // id → ball
+let focus = null, queue = [], queueT = 0, seen = {};
+const events = [];            // ripples: { xu, t0, k, amp }
+const drops = [];             // splash droplets
+let W = 0, H = 0, Z = 1, Zt = 1, panX = 0, panY = 0, panTx = 0, panTy = 0, t = 0, last = performance.now(), ready = false;
+const J = { r: 30, cx: 0, fy: 0 };   // ball radius px, jar centre x and floor y (screen px)
+
+function ripple(xu, k, amp) { events.push({ xu, t0: t, k, amp }); while (events.length > MAXEV) events.shift(); }
+function splash(xu, amp, col) {
+  const n = Math.round(6 + 10 * amp), rnd = mulberry(Math.floor(t * 1000));
+  for (let i = 0; i < n; i++) {
+    const s = rnd() < .5 ? -1 : 1;
+    drops.push({ x: xu + s * (.55 + rnd() * .5), y: TOP[0] + .05, vx: s * (.6 + rnd() * 2.2) * (.5 + amp), vy: (2.2 + rnd() * 3.2) * (.4 + amp), col, seed: rnd() * 50 });
+  }
+}
+
+function dropWorld(w) {
+  const b = { w, x: (w.lane - 5) * LANE_DX, y: YTOP + 1.9, vy: 0, phase: 'fall', born: t, spin: hash(w.seed) * 6, alpha: 0, prevBottom: YTOP + .9 };
+  balls.set(w.id, b); focus = b; syncAll();
+}
+function liftWorld(b) { if (b.phase === 'lift') return; b.phase = 'lift'; if (focus === b) pickFocus(); syncAll(); }
+function pickFocus() {
+  let best = null;
+  balls.forEach(b => { if (b.phase !== 'lift' && (!best || b.born > best.born)) best = b; });
+  focus = best;
+}
+function onDock(w) {
+  queue = queue.filter(id => id !== w.id);
+  const b = balls.get(w.id);
+  if (b && b.phase !== 'lift') {
+    liftWorld(b); return;
+  }
+  if (b) balls.delete(w.id);
+  dropWorld(w);
+}
+function dropAll() {
+  const order = WORLDS.filter(w => { const b = balls.get(w.id); return !b || b.phase === 'lift'; }).map(w => w.id);
+  queue = order; queueT = 0;
+}
+function emptyJar() {
+  queue = []; let k = 0;
+  [...balls.values()].sort((a, b) => b.y - a.y).forEach(b => { if (b.phase !== 'lift') { b.liftAt = t + k * .09; k++; } });
+}
+
+/* ─────────────── Physics (scripted to read slowly, ending at the true balance point) ─────────────── */
+const SPEED = [2.0, 1.75, 1.5, 1.25, 1.1], G = 9, OMEGA = 3.1, ZETA = .33;
+function step(b, dt) {
+  if (b.liftAt && t >= b.liftAt) { b.liftAt = 0; liftWorld(b); }
+  const yPrev = b.y;
+  if (b.phase === 'fall') {
+    b.vy -= G * dt; b.y += b.vy * dt;
+    if (b.y - 1 <= TOP[0]) { ripple(b.x, 0, clamp(-b.vy / 5, .4, 1)); splash(b.x, clamp(-b.vy / 6, .35, .9), LIQ[0].col); b.vy *= .35; b.phase = 'sink'; }
+  } else if (b.phase === 'sink') {
+    const L = layerAt(b.y), vt = L < 0 ? -2.6 : -SPEED[L];
+    b.vy += (vt - b.vy) * (1 - Math.exp(-dt * 3.2)); b.y += b.vy * dt;
+    if (b.y - b.w.yEq < .28) b.phase = 'settle';
+  } else if (b.phase === 'settle' || b.phase === 'rest') {
+    const a = -OMEGA * OMEGA * (b.y - b.w.yEq) - 2 * ZETA * OMEGA * b.vy;
+    b.vy += a * dt; b.y += b.vy * dt;
+    if (b.phase === 'settle' && Math.abs(b.y - b.w.yEq) < .004 && Math.abs(b.vy) < .02) { b.phase = 'rest'; onRest(b); }
+  } else if (b.phase === 'lift') {
+    b.vy += (3.4 - b.vy) * (1 - Math.exp(-dt * 3)); b.y += b.vy * dt;
+    if (yPrev < TOP[0] && b.y >= TOP[0]) { ripple(b.x, 0, .45); splash(b.x, .3, LIQ[0].col); }
+    if (b.y > YTOP + 2.6) { balls.delete(b.w.id); syncAll(); return; }
+  }
+  /* ripples where the bottom of the world crosses a boundary on the way down */
+  const bot = b.y - 1;
+  for (let i = 1; i < LIQ.length; i++) if (b.prevBottom > TOP[i] && bot <= TOP[i]) ripple(b.x, i, clamp(-b.vy / 3, .15, .6));
+  b.prevBottom = bot;
+  b.alpha = b.phase === 'lift' ? 1 - clamp((b.y - YTOP) / 2.4, 0, 1) : clamp((t - b.born) / .35, 0, 1);
+  b.spin += b.w.spin * dt;
+}
+function onRest(b) {
+  if (focus === b) syncCaption();
+  syncDrawer();
+  if (b.w.id === 'mercury' && !seen.mercury) { seen.mercury = 1; ui && ui.toast('Mercury floats on mercury. The liquid metal is 2.5 times as dense as the planet.', 5200); }
+  if (b.w.id === 'saturn' && !seen.saturn) { seen.saturn = 1; ui && ui.toast('Saturn sinks through hexane but floats on water. In a plain bathtub it would float.', 5200); }
+}
+
+/* ─────────────── Layout ─────────────── */
+const sideW = () => clamp(W * .23, 230, 340);
+const LBL_W = () => (mobile() ? 64 : 124);
+function region() {
+  const ar = app.getBoundingClientRect(), hh = parseFloat(getComputedStyle(app).getPropertyValue('--head-h')) || 96;
+  const dock = $('dock').getBoundingClientRect(), acts = $('acts').getBoundingClientRect(), clean = app.classList.contains('clean');
+  let top, bottom = Math.min(dock.top, acts.top || dock.top) - ar.top - 12, left, right;
+  if (mobile()) {
+    top = hh + 46 + 104; left = 12; right = W - 12;
+    const tb = app.querySelector('.zw-toolbar'); if (tb) top = Math.max(top, tb.getBoundingClientRect().bottom - ar.top + 6);
+  } else {
+    const dr = $('drawer').getBoundingClientRect(), g = Math.max(sideW(), dr.width || 280) + 40;
+    top = hh + 4; left = g; right = W - g;
+    if (right - left < 260) { left = W / 2 - 130; right = W / 2 + 130; }
+  }
+  if (clean) { top = 24; bottom = H - 24; left = 24; right = W - 24; }
+  if (bottom - top < 140) bottom = top + 140;
+  return { x0: left, x1: right, y0: top, y1: bottom };
+}
+function jarTarget() {
+  const L = region(), lw = app.classList.contains('clean') ? 0 : LBL_W() + 10;
+  const r = Math.max(6, Math.min((L.x1 - L.x0 - lw) / (2 * (HW + .3)), (L.y1 - L.y0) / (YTOP + .55 + 1.25)));
+  return { r, cx: (L.x0 + L.x1) / 2 - lw / 2, fy: Math.min(L.y1 - .3 * r, (L.y0 + L.y1) / 2 + (YTOP + .6) * r / 2 + .55 * r) };
+}
+const toWorldX = sx => sx - W / 2, toWorldY = sy => H / 2 - sy;
+const wx = u => toWorldX(J.cx) + u * J.r, wy = u => toWorldY(J.fy) + u * J.r;
+const sx = x => (x - panX) * Z + W / 2, sy = y => H / 2 - (y - panY) * Z;
+
+function resize() {
+  W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight);
+  renderer.setSize(W, H, false);
+  for (const c of [camBG, camMain]) { c.left = -W / 2; c.right = W / 2; c.top = H / 2; c.bottom = -H / 2; c.updateProjectionMatrix(); }
+  nebMat.uniforms.uRes.value.set(W, H); makeStars(W, H);
+  const T = jarTarget(); if (!ready) Object.assign(J, T);
+  placeCaption();
+}
+function placeCaption() {
+  const cap = $('cap'), mid = false, side = !mobile();
+  cap.classList.toggle('mid', mid); cap.classList.toggle('side', side);
+  if (side) {
+    cap.style.setProperty('--side-w', sideW() + 'px'); cap.style.left = '28px';
+    const L = region(); cap.style.top = ((L.y0 + L.y1) / 2) + 'px';
+  } else { cap.style.left = '50%'; cap.style.top = ''; }
+}
+
+/* ─────────────── Dock ─────────────── */
+const dockEl = $('dock'), icons = [];
+WORLDS.forEach(w => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'dk'; b.dataset.id = w.id;
+  const c = document.createElement('canvas'); const sp = document.createElement('span'); sp.textContent = w.name;
+  const bd = document.createElement('i'); bd.className = 'badge'; bd.hidden = true; bd.textContent = 'IN';
+  b.append(c, sp, bd); $('dockTrack').appendChild(b);
+  icons.push({ w, b, c, bd, ctx: c.getContext('2d'), spin: hash(w.seed) * 6 });
+  b.addEventListener('click', () => onDock(w));
+});
+function sizeIcons() { icons.forEach(ic => { const s = ic.c.clientWidth || 42, d = Math.min(devicePixelRatio || 1, 2); ic.c.width = Math.round(s * d); ic.c.height = Math.round(s * d); ic.css = s; ic.d = d; }); }
+function drawIcons(dt) {
+  for (const ic of icons) {
+    ic.spin += ic.w.spin * dt * 1.4;
+    const x = ic.ctx, s = ic.css || 42; x.setTransform(ic.d, 0, 0, ic.d, 0, 0); x.clearRect(0, 0, s, s);
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    const sink = new CanvasSink(x, s); sink.t = t; sink.amp = .35;
+    const R = (s / 2 - 2.5) / Math.max(ic.w.ex[0], ic.w.ex[1]);
+    paintWorld(sink, ic.w, { x: s / 2, y: s / 2, R, spin: ic.spin, detail: 1, wb: 1.05, alpha: 1 });
+    x.globalAlpha = 1;
+  }
+}
+function syncDock() {
+  dockEl.classList.toggle('attn', balls.size === 0);
+  icons.forEach(ic => {
+    const b = balls.get(ic.w.id), inJar = !!b && b.phase !== 'lift';
+    ic.b.classList.toggle('is-in', inJar); ic.bd.hidden = !inJar;
+    ic.b.classList.toggle('is-focus', inJar && focus === b);
+    ic.b.title = `${ic.w.name} · ${ic.w.dens.toFixed(2)} g/cm³`;
+    ic.b.setAttribute('aria-label', inJar ? `Lift ${the(ic.w)} out of the jar` : `Drop ${the(ic.w)} into the jar`);
+  });
+  const live = [...balls.values()].filter(b => b.phase !== 'lift').length;
+  $('bAll').disabled = live === WORLDS.length; $('bEmpty').disabled = live === 0;
+}
+
+/* ─────────────── Liquid labels + world tags (HTML over the canvas) ─────────────── */
+const lyEls = LIQ.map(L => {
+  const d = document.createElement('div'); d.className = 'ly';
+  d.innerHTML = `<span class="sw" style="color:${L.col}"></span><span class="tx"><span class="nm"></span><span class="dn"><b>${L.dens.toFixed(2)}</b> g/cm³</span></span>`;
+  $('lys').appendChild(d); return d;
+});
+function syncLabelNames() { const m = mobile(); lyEls.forEach((d, i) => { d.querySelector('.nm').textContent = m ? LIQ[i].short : LIQ[i].name; d._h = 0; }); for (const id in tagEls) tagEls[id]._w = 0; }
+const tagEls = {};
+function tagFor(w) {
+  let e = tagEls[w.id];
+  if (!e) { e = document.createElement('div'); e.className = 'tag'; e.innerHTML = `<span style="color:${w.ink}">${w.name}</span><b>${w.dens.toFixed(2)}</b>`; $('tags').appendChild(e); tagEls[w.id] = e; }
+  return e;
+}
+function placeOverlays() {
+  const showLy = J.r * Z > 9;
+  for (let i = 0; i < LIQ.length; i++) {
+    const yMid = (TOP[i] + (i < LIQ.length - 1 ? TOP[i + 1] : 0)) / 2;
+    const X = sx(wx(HW + .35)) + 6, Y = sy(wy(yMid));
+    const e = lyEls[i]; if (!e._h) e._h = e.offsetHeight; e.style.transform = `translate(${X.toFixed(1)}px, ${(Y - e._h / 2).toFixed(1)}px)`;
+    e.style.opacity = showLy ? 1 : 0;
+  }
+  for (const id in tagEls) {
+    const b = balls.get(id), e = tagEls[id];
+    if (!b) { e.style.opacity = 0; continue; }
+    const X = sx(wx(b.x)), Y = sy(wy(b.y - 1)) + 4;
+    if (!e._w) e._w = e.offsetWidth; e.style.transform = `translate(${(X - e._w / 2).toFixed(1)}px, ${Y.toFixed(1)}px)`;
+    e.style.opacity = (b.alpha * (b.w.row ? .78 : 1) * (J.r * Z > 12 ? 1 : 0)).toFixed(2);
+    e.classList.toggle('focus', focus === b);
+  }
+}
+
+/* ─────────────── Caption + drawer ─────────────── */
+function statusOf(b) {
+  const w = b.w;
+  if (b.phase === 'fall') return 'Dropping in…';
+  if (b.phase === 'sink') { const L = layerAt(b.y); return L < 0 ? 'Dropping in…' : `Sinking through ${lname(L)}…`; }
+  if (b.phase === 'lift') return 'Lifting out…';
+  if (b.phase === 'settle') return 'Settling…';
+  return `Floats on ${lname(w.rest.low)}`;
+}
+function heavyLine(w) {
+  const others = [...balls.values()].filter(o => o.w !== w && o.phase !== 'lift').map(o => o.w);
+  const below = others.filter(o => o.dens > w.dens && o.mass < w.mass).sort((a, c) => a.mass - c.mass)[0];
+  if (below) return `${massTxt(w.mass)}, yet it floats above ${the(below)} at <b>${fmtMass(below.mass)}</b>. Heavy is not the same as dense.`;
+  const above = others.filter(o => o.dens < w.dens && o.mass > w.mass).sort((a, c) => c.mass - a.mass)[0];
+  if (above) return `Only ${massTxt(w.mass)}, yet it sinks below ${the(above)} at <b>${fmtMass(above.mass)}</b>. Heavy is not the same as dense.`;
+  return `Mass: ${massTxt(w.mass)}.`;
+}
+function syncCaption() {
+  const empty = balls.size === 0;
+  $('capPrompt').hidden = !empty; $('capWorld').hidden = empty || !focus;
+  if (!empty && focus) {
+    const w = focus.w, r = w.rest;
+    $('cWho').innerHTML = `<span style="color:${w.ink}">${w.name}</span><i>${w.kind}</i>`;
+    $('num').textContent = w.dens.toFixed(2);
+    $('lbl').textContent = statusOf(focus);
+    if (focus.phase === 'rest') {
+      const passed = LIQ.slice(0, r.up + 1).map((L, i) => lname(i));
+      $('sub').innerHTML = `Denser than ${listJoin(passed)}, lighter than ${lname(r.low)}. <b>${pct(w)}%</b> of it sits below the line.<span class="heavy">${heavyLine(w)}</span>`;
+    } else $('sub').innerHTML = `Sinks through every liquid less dense than ${w.dens.toFixed(2)} g/cm³.`;
+  }
+  placeCaption();
+}
+function worldCard(w) {
+  const r = w.rest;
+  return `<div class="pair"><span style="color:${w.ink}">${w.name}</span><i>${w.kind}</i></div>
+    <dl class="facts"><dt>Density</dt><dd><b>${w.dens.toFixed(2)}</b> g/cm³ <span style="color:var(--muted)">(water is 1)</span></dd>
+    <dt>Mass</dt><dd><b>${fmtMass(w.mass)}</b> ${w.mass === 1 ? 'Earth mass' : 'Earth masses'}</dd>
+    <dt>Floats</dt><dd>between ${lname(r.up)} and ${lname(r.low)}, with <b>${pct(w)}%</b> of it in the ${lname(r.low)}</dd></dl>
+    <p class="world-note">${w.fact}</p>`;
+}
+function liquidList() {
+  return `<ul class="rank liqs">${LIQ.map(L => `<li><span class="dot" style="color:${L.col}"></span><span class="rn">${L.name}<small>${L.note}</small></span><span class="rd">${L.dens.toFixed(2)}</span></li>`).join('')}</ul>`;
+}
+const MODEL_NOTES = `<details class="zw-more"><summary>About these models</summary><div>
+  <p class="zw-hint"><b>Scale models.</b> Each ball's mass and volume are shrunk together, so its density (mass per unit volume) stays exactly that of the real world. Floating depends only on density compared with the liquid.</p>
+  <p class="zw-hint"><b>Squeezed by gravity.</b> These are average densities, and each world's own gravity packs it tighter. A small piece of the Sun, Jupiter or Saturn would expand into gas, and a piece of Earth would relax to about 4.4 g/cm³.</p>
+  <p class="zw-hint"><b>Not uniform inside.</b> Real worlds have dense cores and lighter outer layers. The tower uses the average for the whole body.</p>
+  <p class="zw-hint"><b>Screen only.</b> The liquids are tinted so you can tell them apart. Clerici solution and mercury are toxic, and no world would survive a jar.</p></div></details>
+  <details class="zw-more"><summary>How a world settles</summary><div>
+  <p class="zw-hint">A world sinks through every liquid less dense than itself and stops on the first one that is denser. It then hangs across the boundary, partly in each liquid, where the two push it up exactly as hard as gravity pulls it down.</p>
+  <span class="formula">share below = (ρ<sub>world</sub> − ρ<sub>upper</sub>) ÷ (ρ<sub>lower</sub> − ρ<sub>upper</sub>)</span>
+  <p class="zw-hint">Liquids that sit next to each other must not mix, so the tower alternates oily, watery, fluorinated, watery and metal layers.</p></div></details>`;
+function syncDrawer() {
+  const body = $('drBody'), eye = $('drEye'), mini = $('drMini');
+  const live = [...balls.values()].filter(b => b.phase !== 'lift');
+  if (!live.length) {
+    eye.textContent = 'The tower'; mini.textContent = '5 liquids';
+    body.innerHTML = `<p class="rule">A world <b>sinks</b> through every liquid less dense than itself and <b>floats</b> on the first one that is denser.</p>
+      <p class="sec-h">Five liquids that never mix</p>${liquidList()}${MODEL_NOTES}`;
+    return;
+  }
+  const f = focus && focus.phase !== 'lift' ? focus.w : live[0].w;
+  eye.textContent = 'In the jar'; mini.textContent = `${live.length} of ${WORLDS.length}`;
+  const sorted = live.slice().sort((a, b) => b.w.yEq - a.w.yEq);
+  const rows = sorted.map(b => `<li data-id="${b.w.id}" title="Show ${b.w.name}"><span class="dot" style="color:${b.w.ink}"></span><span class="rn">${b.w.name}<small>${b.phase === 'rest' ? 'on ' + lname(b.w.rest.low) : statusOf(b).replace('…', '')}</small></span><span class="rd">${b.w.dens.toFixed(2)}</span></li>`).join('');
+  body.innerHTML = `${worldCard(f)}<p class="sec-h">Top to bottom</p><ul class="rank">${rows}</ul>
+    <details class="zw-more"><summary>The five liquids</summary><div>${liquidList()}</div></details>${MODEL_NOTES}`;
+}
+function syncAll() { syncDock(); syncCaption(); syncDrawer(); }
+
+/* ─────────────── Buttons ─────────────── */
+$('bAll').onclick = dropAll;
+$('drBody').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (!li) return; const b = balls.get(li.dataset.id); if (b && b.phase !== 'lift') { focus = b; syncAll(); } });
+$('bEmpty').onclick = emptyJar;
+const track = $('dockTrack');
+function syncNav() { $('dkPrev').disabled = track.scrollLeft < 4; $('dkNext').disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4; }
+$('dkPrev').onclick = () => track.scrollBy({ left: -track.clientWidth * .7 });
+$('dkNext').onclick = () => track.scrollBy({ left: track.clientWidth * .7 });
+track.addEventListener('scroll', syncNav, { passive: true });
+function setDockH() { app.style.setProperty('--dock-h', dockEl.offsetHeight + 'px'); syncNav(); }
+
+/* ─────────────── Zoom, pan, tap a world ─────────────── */
+function fit() { Zt = 1; panTx = 0; panTy = 0; }
+function zoomAbout(k, x, y, instant) {
+  const Zn = clamp(Zt * k, 1, 5);
+  const ptx = x - (x - panTx) * Zt / Zn, pty = y - (y - panTy) * Zt / Zn;
+  Zt = Zn; panTx = Zn === 1 ? 0 : ptx; panTy = Zn === 1 ? 0 : pty;
+  if (instant) { Z = Zt; panX = panTx; panY = panTy; }
+}
+function screenToWorld(px, py) { return [(px - W / 2) / Z + panX, (H / 2 - py) / Z + panY]; }
+stage.addEventListener('wheel', e => {
+  e.preventDefault(); const r = stage.getBoundingClientRect(), p = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+  zoomAbout(Math.exp(-e.deltaY * .0015), p[0], p[1], true);
+}, { passive: false });
+const ptrs = new Map(); let pinch0 = 0, pinchZ = 1, tap = null;
+stage.addEventListener('pointerdown', e => {
+  stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY } : null;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); pinchZ = Zt; }
+});
+stage.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 6) tap = null;
+  if (ptrs.size === 1 && Zt > 1.001) { panTx -= dx / Z; panTy += dy / Z; panX = panTx; panY = panTy; }
+  else if (ptrs.size === 2 && pinch0) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = stage.getBoundingClientRect();
+    const m = screenToWorld((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+    zoomAbout((pinchZ * d / pinch0) / Zt, m[0], m[1], true);
+  }
+});
+const endPtr = e => {
+  if (tap && ptrs.size === 1) {
+    const r = stage.getBoundingClientRect(), p = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+    let hit = null, hd = 1e9;
+    balls.forEach(b => { if (b.phase === 'lift') return; const d = Math.hypot(p[0] - wx(b.x), p[1] - wy(b.y)) / J.r; if (d < 1.05 && (d < hd || (hit && hit.w.row && !b.w.row))) { hit = b; hd = d; } });
+    if (hit && hit !== focus) { focus = hit; syncAll(); }
+  }
+  tap = null; ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0;
+};
+stage.addEventListener('pointerup', endPtr); stage.addEventListener('pointercancel', endPtr);
+
+/* ─────────────── Drawing ─────────────── */
+function drawJar(b) {
+  const R = J.r, ow = HW + .16, top = YTOP + .1, cr = CORNER + .16, base = -.16, cy = base + cr, ink = '#a2afff';
+  const outline = [];
+  for (let i = 0; i <= 10; i++) { const u = i / 10; outline.push(wx(-ow), wy(top - u * (top - cy))); }
+  for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI / 2; outline.push(wx(-ow + cr + Math.cos(a) * cr), wy(cy + Math.sin(a) * cr)); }
+  for (let i = 1; i < 16; i++) { const u = i / 16; outline.push(wx(-ow + cr + u * (2 * ow - 2 * cr)), wy(base)); }
+  for (let i = 0; i <= 12; i++) { const a = 1.5 * Math.PI + i / 12 * Math.PI / 2; outline.push(wx(ow - cr + Math.cos(a) * cr), wy(cy + Math.sin(a) * cr)); }
+  for (let i = 0; i <= 10; i++) { const u = i / 10; outline.push(wx(ow), wy(cy + u * (top - cy))); }
+  const lw = clamp(R * .07, 1.4, 3.2) / Math.pow(Z, .6);
+  b.line(outline, ink, .9, lw, false, 3);
+  /* the mouth: an open ellipse, back half faint */
+  const ry = .42, rx = ow + .1, back = [], front = [];
+  for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI; back.push(wx(Math.cos(a) * rx), wy(top + Math.sin(a) * ry)); front.push(wx(Math.cos(a) * rx), wy(top - Math.sin(a) * ry)); }
+  b.line(back, ink, .35, lw * .8, false, 5); b.line(front, ink, .9, lw, false, 6);
+  /* a lip band just under the mouth */
+  const lip = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI; lip.push(wx(Math.cos(a) * rx), wy(top - .32 - Math.sin(a) * ry)); }
+  b.line(lip, ink, .45, lw * .7, false, 8);
+  /* glass highlights */
+  b.line([wx(-HW + .38), wy(YTOP - 1.2), wx(-HW + .38), wy(2.2)], '#eef0f8', .26, lw * 1.6, false, 11);
+  b.line([wx(-HW + .7), wy(YTOP - 1.6), wx(-HW + .7), wy(YTOP - 4)], '#eef0f8', .2, lw, false, 12);
+  b.line([wx(HW - .4), wy(TOP[2] - .4), wx(HW - .4), wy(1.4)], '#eef0f8', .14, lw * 1.2, false, 13);
+}
+function drawBall(batch, b) {
+  const X = wx(b.x), bob = b.phase === 'rest' ? .012 * Math.sin(t * 1.3 + b.w.seed) : 0, Y = wy(b.y + bob), R = J.r, rz = R * Z;
+  const a = b.alpha * (b.w.row ? .74 : 1);
+  if (a <= .01) return;
+  batch.disc(X, Y, R * 1.01, '#0b0a22', .92 * b.alpha);
+  const det = rz > 75 ? 2 : rz > 16 ? 1 : 0;
+  paintWorld(batch, b.w, { x: X, y: Y, R, spin: b.spin, detail: det, wb: clamp(rz * .03, 1, 2.4) / Z, alpha: a, parts: 'all' });
+}
+function drawFocus(batch, b) {
+  const X = wx(b.x), Y = wy(b.y), r = J.r * 1.2, n = 28;
+  for (let i = 0; i < n; i += 2) { const a0 = i / n * TAU + t * .25, a1 = (i + 1) / n * TAU + t * .25; batch.line([X + Math.cos(a0) * r, Y + Math.sin(a0) * r, X + Math.cos((a0 + a1) / 2) * r, Y + Math.sin((a0 + a1) / 2) * r, X + Math.cos(a1) * r, Y + Math.sin(a1) * r], '#f466b6', .85 * b.alpha, 1.8 / Z, false, i); }
+}
+function drawArrow(b, ax, ay, bx, by, tt) {
+  const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, bob = Math.sin(tt * 3.2) * 7;
+  ax += ux * bob; ay += uy * bob; bx += ux * bob; by += uy * bob;
+  const side = ax > bx ? -1 : 1, bend = Math.min(110, L * .32) * side;
+  const qx = (ax + bx) / 2 + (-uy) * bend, qy = (ay + by) / 2 + ux * bend, pts = [];
+  for (let i = 0; i <= 40; i++) { const u = i / 40, v = 1 - u; pts.push(toWorldX(v * v * ax + 2 * v * u * qx + u * u * bx), toWorldY(v * v * ay + 2 * v * u * qy + u * u * by)); }
+  b.line(pts, '#a2afff', .95, 3.2, false, 7);
+  const tx = bx - qx, ty = by - qy, tl = Math.hypot(tx, ty) || 1, hx = tx / tl, hy = ty / tl, hl = 17;
+  for (const s of [-1, 1]) {
+    const c = Math.cos(.5 * s), sn = Math.sin(.5 * s), rx = -(hx * c - hy * sn), ry = -(hx * sn + hy * c);
+    b.line([toWorldX(bx), toWorldY(by), toWorldX(bx + rx * hl * .5), toWorldY(by + ry * hl * .5), toWorldX(bx + rx * hl), toWorldY(by + ry * hl)], '#f466b6', .95, 3.2, false, 11 + s);
+  }
+}
+
+/* ─────────────── Frame loop ─────────────── */
+let iconTick = 0, capTick = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+  const T = jarTarget(), k = 1 - Math.exp(-dt * 6);
+  J.r += (T.r - J.r) * k; J.cx += (T.cx - J.cx) * k; J.fy += (T.fy - J.fy) * k;
+  Z += (Zt - Z) * (1 - Math.exp(-dt * 8)); panX += (panTx - panX) * (1 - Math.exp(-dt * 8)); panY += (panTy - panY) * (1 - Math.exp(-dt * 8));
+  camMain.zoom = Z; camMain.position.set(panX, panY, 5); camMain.updateProjectionMatrix();
+
+  if (queue.length) { queueT -= dt; if (queueT <= 0) { const id = queue.shift(), w = WORLDS.find(x => x.id === id); const b = balls.get(id); if (!b || b.phase === 'lift') { if (b) balls.delete(id); dropWorld(w); } queueT = .55; } }
+  balls.forEach(b => step(b, dt));
+
+  /* splash droplets */
+  for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.vy -= G * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y < TOP[0] && d.vy < 0) drops.splice(i, 1); }
+
+  /* tower uniforms */
+  const x0 = wx(-HW), x1 = wx(HW), y0 = wy(0), y1 = wy(YTOP);
+  towerU.uBox.value.set(x0, y0, x1, y1); towerU.uRad.value = CORNER * J.r; towerU.uR.value = J.r; towerU.uT.value = t;
+  for (let i = 0; i < 5; i++) towerU.uTop.value[i] = wy(TOP[i]);
+  for (let i = 0; i < MAXEV; i++) { const e = events[i]; if (e) towerU.uEv.value[i].set(wx(e.xu), e.t0, e.k, e.amp); else towerU.uEv.value[i].set(0, -99, -1, 0); }
+  for (const m of [towerFill, towerTint]) { m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); m.scale.set(x1 - x0 + 4, y1 - y0 + 4, 1); }
+
+  const zf = Math.pow(Z, .8);
+  backB.begin(t); frontB.begin(t); glassB.begin(t); uiB.begin(t);
+  backB.amp = frontB.amp = .8 / zf; glassB.amp = .7 / zf;
+  const list = [...balls.values()].sort((a, b) => a.w.row - b.w.row);
+  for (const b of list) drawBall(b.w.row ? backB : frontB, b);
+  drawJar(glassB);
+  if (focus && balls.size > 1 && focus.phase !== 'lift') drawFocus(glassB, focus);
+  for (const d of drops) { const sp = Math.hypot(d.vx, d.vy) || 1; glassB.line([wx(d.x), wy(d.y), wx(d.x - d.vx / sp * .16), wy(d.y - d.vy / sp * .16)], d.col, .85, clamp(J.r * .06, 1.2, 2.6) / Z, false, d.seed); }
+  if (balls.size === 0 && !queue.length && !app.classList.contains('clean')) {
+    /* point from the prompt into the jar's mouth */
+    const ar = app.getBoundingClientRect(), c = $('capPrompt').getBoundingClientRect();
+    const mouthY = sy(wy(YTOP + .9)), jl = sx(wx(-HW));
+    let ax, ay, bx, by;
+    if (mobile()) { ax = c.left - ar.left + c.width * .3; ay = c.bottom - ar.top + 14; bx = sx(wx(-1.5)); by = mouthY - 6; }
+    else { ax = c.right - ar.left + 4; ay = c.top - ar.top + c.height * .35; bx = jl + J.r * Z * 3; by = mouthY - 8; }
+    if (c.width && Math.hypot(bx - ax, by - ay) > 40) drawArrow(uiB, ax, ay, bx, by, t);
+  }
+  backB.end(); frontB.end(); glassB.end(); uiB.end();
+
+  nebMat.uniforms.uT.value = t; starMat.uniforms.uT.value = t;
+  renderer.clear();
+  renderer.render(sceneBG, camBG); renderer.render(sceneMain, camMain); renderer.render(sceneUI, camBG);
+
+  placeOverlays();
+  if (focus && focus.phase !== 'rest' && (capTick = (capTick + 1) % 6) === 0) { const s = statusOf(focus); if ($('lbl').textContent !== s) { $('lbl').textContent = s; syncDrawer(); } }
+  if ((iconTick = (iconTick + 1) % 2) === 0) drawIcons(dt * 2);
+  requestAnimationFrame(frame);
+}
+
+/* ─────────────── Boot ─────────────── */
+let ui = null;
+function resetAll() { balls.clear(); queue = []; focus = null; events.length = 0; drops.length = 0; for (const id in tagEls) tagEls[id].style.opacity = 0; fit(); syncAll(); }
+ui = ZwUI.init({
+  toolbar: { direction: 'horizontal', position: 'top-right' },
+  onLayout: () => placeCaption(),
+  onZoom: d => { const fx = focus ? wx(focus.x) : wx(0), fy = focus ? wy(focus.y) : wy(YTOP / 2); zoomAbout(d > 0 ? 1.5 : 1 / 1.5, Zt > 1 ? panTx : fx, Zt > 1 ? panTy : fy, false); },
+  onFit: () => fit(),
+  onReset: () => { resetAll(); ui.toast('The jar is empty again. Drop a world in.'); },
+  onClean: () => placeCaption()
+});
+if (window.ResizeObserver) { new ResizeObserver(() => { resize(); sizeIcons(); }).observe(stage); new ResizeObserver(placeCaption).observe($('drawer')); }
+function toolDir() { if (ui) ui.setToolbar({ direction: mobile() ? 'vertical' : 'horizontal' }); }
+addEventListener('resize', () => { toolDir(); resize(); sizeIcons(); setDockH(); syncLabelNames(); });
+toolDir(); resize(); sizeIcons(); syncLabelNames(); syncAll(); setDockH(); ready = true;
+WORLDS.forEach(tagFor);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { setDockH(); syncLabelNames(); });
+requestAnimationFrame(t0 => { last = t0; requestAnimationFrame(frame); });
+})();
+</script>
+
+</body></html>

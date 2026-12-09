@@ -1,0 +1,2340 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Inside the Worlds</title>
+<script>/* ZWOSMOS SIMULATION UI · v3.1 — inlined kit (see ZwosmosUI.js in the project) */
+(function (global) {
+  'use strict';
+
+  const CSS = `
+:root {
+  --space-950: #08071a; --space-900: #0e0d23; --space-850: #181028;
+  --ink: #eef0f8; --ink-soft: #cdd2e0; --muted: #999abc; --on-accent: #12102a;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --accent-cyan: #42e2ff; --accent-lavender: #a2afff; --accent-pink: #f466b6;
+  --highlight-teal: #1d445b; --highlight-plum: #4b2144;
+  --warn: #ffb35c;
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+  --frost: linear-gradient(160deg, rgba(60, 56, 120, 0.20) 0%, rgba(14, 13, 35, 0.26) 60%, rgba(30, 14, 44, 0.30) 100%);
+  --frost-blur: blur(9px) saturate(160%);
+  --frost-edge: rgba(255, 255, 255, 0.18);
+  --frost-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.30);
+  --frost-fill: rgba(20, 16, 44, 0.32);
+  --frost-solid: rgba(14, 13, 35, 0.82);
+  --zw-scrim: linear-gradient(180deg, rgba(8,7,26,.78) 0%, rgba(8,7,26,.45) 60%, rgba(8,7,26,0) 100%);
+  --zw-stage-bg: transparent;
+  --panel-w: 344px;
+  --tool-w: 46px;
+  --tool-h: 46px;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.zw-app { position: relative; height: 100%; overflow: hidden; background: var(--zw-stage-bg); --head-h: 96px; --pane: calc(var(--panel-w) + 24px); --gap: 12px; }
+.zw-app:fullscreen { width: 100%; height: 100%; }
+.zw-app.panel-off { --pane: 0px; }
+.zw-stage { position: absolute; inset: 0; overflow: hidden; background: var(--zw-stage-bg); touch-action: none; }
+.zw-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.zw-app.zw-fill { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; z-index: 2147483000 !important; margin: 0 !important; border-radius: 0 !important; }
+html.zw-fill-lock, html.zw-fill-lock body { overflow: hidden !important; }
+:where(body) { color: var(--ink); }
+:where(body) ::selection { background: rgba(66, 226, 255, .35); color: var(--ink); }
+:where(body) :where(button, input, select, textarea, optgroup, option) { font-family: inherit; }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)) {
+  color: var(--ink); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-sm);
+  padding: 6px 12px; font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):hover { background: var(--zw-grad-highlight); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+:where(body) :where(input:not([type]), input[type=text], input[type=number], input[type=search], input[type=email], input[type=url], input[type=tel], input[type=password], input[type=date], input[type=time], textarea, select:not(.zw-select)) {
+  color: var(--ink); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 6px 8px; font-size: 13px; }
+:where(body) :where(input, textarea, select):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+:where(body) :where(option, optgroup) { color: var(--ink); background: var(--space-900); }
+:where(body) ::placeholder { color: var(--muted); opacity: 1; }
+:where(body) :where(input[type=checkbox], input[type=radio], progress, meter) { accent-color: var(--accent-cyan); }
+:where(body) :where(a, a:visited) { color: var(--accent-cyan); text-underline-offset: 2px; }
+:where(body) :where(a:hover) { color: var(--ink); }
+:where(body) :where(mark) { color: var(--ink); background: rgba(66, 226, 255, .22); border-radius: 3px; padding: 0 .15em; }
+:where(body) :where(code, kbd, samp, pre) { font-family: var(--font-mono); color: var(--ink); }
+:where(body) :where(code, kbd, samp) { background: rgba(255, 255, 255, .07); border-radius: 4px; padding: .05em .35em; font-size: .92em; }
+:where(body) :where(kbd) { border: 1px solid var(--hairline); border-bottom-width: 2px; }
+:where(body) :where(pre) { background: rgba(255, 255, 255, .05); border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 10px 12px; overflow: auto; font-size: 12px; }
+:where(body) :where(th, td) { color: inherit; border-color: var(--hairline); }
+:where(body) :where(th) { color: var(--ink-soft); text-align: left; font-weight: 600; }
+:where(body) :where(hr) { border: 0; border-top: 1px solid var(--hairline); }
+:where(body) :where(fieldset) { border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+:where(body) :where(legend, summary, label, caption, figcaption, dt, dd, li) { color: inherit; }
+:where(body) :where(dialog, [popover]) { color: var(--ink); background: var(--space-900); border: 1px solid var(--frost-edge); border-radius: var(--radius-md); box-shadow: var(--frost-shadow); }
+:where(body) :where(dialog)::backdrop { background: rgba(8, 7, 26, .6); }
+:where(svg text:not([fill]):not([fill] *), svg tspan:not([fill]):not([fill] *)) { fill: currentColor; }
+:where(svg) { color: inherit; }
+.zw-header { position: absolute; z-index: 9; top: 0; left: 0; right: 0; box-sizing: border-box; padding: 12px 340px 22px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; background: var(--zw-scrim); transition: opacity .25s var(--zw-ease); }
+.zw-brand { order: -1; font: 700 10.5px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.zw-brand b { color: var(--accent-lavender); font-weight: 700; }
+.zw-title { margin: 0; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; text-wrap: balance; }
+.zw-intro { margin: 2px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.zw-glass { background: var(--frost); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); text-shadow: 0 1px 2px rgba(8,7,26,.55); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .zw-glass { background: var(--frost-solid); } }
+.zw-toolbar { position: absolute; z-index: 12; display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 5px; border-radius: 14px; box-sizing: border-box; }
+.zw-app[data-tools-pos="top-right"]    .zw-toolbar { top: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="top-left"]     .zw-toolbar { top: var(--gap); left: var(--gap); }
+.zw-app[data-tools-pos="bottom-right"] .zw-toolbar { bottom: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="bottom-left"]  .zw-toolbar { bottom: var(--gap); left: var(--gap); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar { flex-direction: column; }
+.zw-icon-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[aria-pressed="true"] { color: var(--accent-cyan); border-color: rgba(66,226,255,.45); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-toolbar .sep { flex: none; width: 1px; align-self: stretch; margin: 4px 2px; background: var(--frost-edge); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar .sep { width: auto; height: 1px; margin: 2px 4px; }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-right"] .zw-panel { top: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] { --pane: calc(var(--panel-w) + 24px + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"].panel-off { --pane: calc(var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] .zw-panel { right: calc(var(--gap) + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-right"] .zw-panel { bottom: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-left"] .zw-header { padding-top: calc(var(--gap) + var(--tool-h) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-header { padding-left: calc(var(--gap) + var(--tool-w) + 16px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-hud { left: calc(var(--gap) + var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-left"] .zw-viewbar { bottom: calc(var(--gap) + var(--tool-h) + 10px); }
+.zw-app:not([data-tools-pos="top-right"]) .zw-header { padding-right: calc(var(--pane) + 16px); }
+.zw-panel { position: absolute; z-index: 10; top: var(--gap); right: var(--gap); bottom: var(--gap); width: var(--panel-w); box-sizing: border-box; display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden; transition: transform .35s var(--zw-ease), opacity .25s var(--zw-ease), height .3s var(--zw-ease); }
+.zw-app.panel-off .zw-panel { transform: translateX(calc(100% + 80px)); opacity: 0; pointer-events: none; }
+.zw-panel__handle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex: none; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; color: var(--ink); font: 700 11px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.zw-panel__handle em { font-style: normal; color: var(--accent-cyan); letter-spacing: .08em; }
+.zw-panel__handle:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; }
+.zw-panel__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.zw-sec { display: flex; flex-direction: column; gap: 10px; }
+.zw-sec + .zw-sec { padding-top: 14px; border-top: 1px solid var(--hairline); }
+.zw-sec h2 { margin: 0; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.zw-hud { position: absolute; z-index: 11; top: calc(var(--head-h) + 2px); left: 16px; width: min(300px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; transition: opacity .25s var(--zw-ease); }
+.zw-drawer { pointer-events: auto; width: 100%; box-sizing: border-box; border-radius: var(--radius-md); overflow: hidden; }
+.zw-drawer__head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px 9px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.zw-drawer__head .zw-eyebrow { flex: 1; }
+.zw-drawer__head:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; border-radius: var(--radius-md); }
+.zw-drawer__chev { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--zw-ease); }
+.zw-drawer__body { padding: 0 12px 10px; }
+.zw-drawer__mini { display: none; white-space: nowrap; font: 700 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.zw-drawer.collapsed { width: auto; }
+.zw-drawer.collapsed .zw-drawer__head { width: auto; }
+.zw-drawer.collapsed .zw-drawer__chev { transform: rotate(-90deg); }
+.zw-drawer.collapsed .zw-drawer__body { display: none; }
+.zw-drawer.collapsed .zw-drawer__mini { display: inline; }
+.zw-viewbar { position: absolute; z-index: 11; bottom: 16px; left: calc((100% - var(--pane, 0px)) / 2); transform: translateX(-50%); max-width: calc(100% - var(--pane, 0px) - 24px); transition: left .35s var(--zw-ease), opacity .25s var(--zw-ease), bottom .3s var(--zw-ease); }
+.zw-viewbar .zw-seg { border-radius: 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.zw-viewbar button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 38px; padding: 6px 14px; }
+.zw-viewbar button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.zw-viewbar button b { font-weight: inherit; }
+.zw-viewbar button[disabled] { opacity: .4; pointer-events: none; }
+.zw-toast { position: absolute; z-index: 20; left: calc((100% - var(--pane, 0px)) / 2); top: calc(var(--head-h) + 4px); transform: translate(-50%, -8px); opacity: 0; pointer-events: none; max-width: min(460px, calc(100% - 140px)); padding: 9px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.4; text-align: center; transition: opacity .25s var(--zw-ease), transform .25s var(--zw-ease); }
+.zw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.zw-app.clean .zw-header, .zw-app.clean .zw-hud, .zw-app.clean .zw-panel, .zw-app.clean .zw-viewbar, .zw-app.clean [data-zw-overlay] { opacity: 0 !important; pointer-events: none !important; }
+.zw-app.clean .zw-panel { transform: translateX(calc(100% + 80px)); }
+.zw-eyebrow { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.zw-seg { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-md); }
+.zw-seg button { flex: 1; min-height: 34px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-seg button:hover { background: var(--zw-grad-highlight); color: var(--ink); }
+.zw-seg button[aria-pressed="true"] { background: var(--zw-grad-accent); color: var(--on-accent); text-shadow: none; }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.zw-viewbar .zw-seg button { flex: none; }
+.zw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--frost-fill); color: var(--ink); font: 700 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { background: var(--zw-grad-highlight); border-color: rgba(255,255,255,.22); }
+.zw-btn:focus-visible { outline: none; box-shadow: var(--shadow-glow); }
+.zw-btn--primary { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-btn--primary:hover { background: var(--zw-grad-accent); filter: brightness(1.08); box-shadow: 0 0 18px rgba(244,102,182,.35); }
+.zw-btn[disabled] { opacity: .45; pointer-events: none; }
+.zw-field { display: flex; flex-direction: column; gap: 4px; }
+.zw-field__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.zw-field__head output { font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zw-scale { display: flex; justify-content: space-between; font: 500 10.5px var(--font-sans); color: var(--muted); }
+.zw-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.zw-hint b { color: var(--ink-soft); }
+.zw-app input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.zw-app input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); box-shadow: 0 0 0 1px var(--hairline); }
+.zw-app input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); }
+.zw-app input[type=range]:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 6px; }
+.zw-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.zw-sw:last-child { border-bottom: 0; }
+.zw-sw strong { font-size: 13.5px; font-weight: 600; }
+.zw-sw small { grid-column: 1; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.zw-sw input { grid-row: 1 / span 2; grid-column: 2; appearance: none; -webkit-appearance: none; margin: 0; width: 42px; height: 24px; border-radius: var(--radius-pill); background: var(--space-950); border: 1px solid var(--hairline); position: relative; cursor: pointer; transition: background .2s var(--zw-ease); }
+.zw-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.zw-sw input:checked { background: var(--zw-grad-accent); border-color: transparent; }
+.zw-sw input:checked::after { transform: translateX(18px); background: var(--on-accent); }
+.zw-sw input:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-select { width: 100%; min-height: 38px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--frost-fill); color: var(--ink); border: 1px solid var(--hairline); font: 600 13px var(--font-sans); }
+.zw-select option { background: var(--space-900); }
+.zw-select:focus-visible { outline: 2px solid var(--accent-cyan); }
+.zw-tag { display: inline-block; white-space: nowrap; font: 700 11px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--ink-soft); }
+.zw-tag.hot { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-tour { border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; background: linear-gradient(135deg, rgba(29,68,91,.28), rgba(75,33,68,.28)); display: flex; flex-direction: column; gap: 8px; }
+.zw-tour h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.zw-tour p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+details.zw-more { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: rgba(255,255,255,.025); }
+details.zw-more summary { cursor: pointer; padding: 10px 12px; font: 700 13px/1.3 var(--font-sans); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.zw-more summary::-webkit-details-marker { display: none; }
+details.zw-more summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--accent-cyan); }
+details.zw-more[open] summary::after { content: "−"; }
+details.zw-more > div { padding: 0 12px 12px; }
+@media (max-width: 760px) {
+  .zw-app, .zw-app.panel-off { --pane: 0px !important; --gap: 10px; }
+  .zw-header, .zw-app[data-tools-dir][data-tools-pos] .zw-header { padding: 10px 14px 12px; }
+  .zw-title { font-size: 26px; }
+  .zw-intro { font-size: 12.5px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .zw-brand { display: none; }
+  .zw-app[data-tools-dir][data-tools-pos] .zw-toolbar { top: calc(var(--head-h) + 2px); right: 10px; bottom: auto; left: auto; gap: 4px; padding: 4px; }
+  .zw-toolbar .zw-icon-btn { width: 30px; height: 30px; border-radius: 9px; }
+  .zw-toolbar .zw-icon-btn svg { width: 16px; height: 16px; }
+  .zw-toolbar [data-zw="panel"] { display: none; }
+  .zw-toolbar .sep { display: none; }
+  .zw-hud, .zw-app[data-tools-dir][data-tools-pos] .zw-hud { left: 10px; top: calc(var(--head-h) + 2px); width: calc(100% - 20px); }
+  .zw-app[data-tools-dir="horizontal"] .zw-hud .zw-drawer.collapsed { max-width: calc(100% - 232px); }
+  .zw-app[data-tools-dir="vertical"][data-tools-pos] .zw-hud { width: calc(100% - 70px); }
+  .zw-drawer__head { padding: 8px 10px; gap: 6px; }
+  .zw-drawer.collapsed .zw-drawer__head .zw-eyebrow { display: none; }
+  .zw-app[data-tools-dir="horizontal"] .zw-drawer:not(.collapsed) { margin-top: 44px; }
+  .zw-panel, .zw-app[data-tools-dir][data-tools-pos] .zw-panel { top: auto; right: 8px; left: 8px; bottom: 8px; width: auto; height: 50%; }
+  .zw-panel.collapsed, .zw-app[data-tools-dir][data-tools-pos] .zw-panel.collapsed { height: 42px; }
+  .zw-app.panel-off .zw-panel { transform: none; opacity: 1; pointer-events: auto; }
+  .zw-panel__handle { padding: 12px 14px; }
+  .zw-panel__handle::before { content: ""; width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); order: 2; }
+  .zw-panel__handle span { order: 1; } .zw-panel__handle em { order: 3; }
+  .zw-viewbar, .zw-app[data-tools-dir][data-tools-pos] .zw-viewbar { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(var(--sheet-h, 42px) + 14px); }
+  .zw-viewbar .zw-seg { justify-content: center; }
+  .zw-viewbar .zw-seg button { flex: 1; justify-content: center; padding: 6px 10px; font-size: 12px; min-height: 34px; gap: 5px; }
+  .zw-viewbar button b { display: none; }
+  .zw-toast { left: 50%; top: calc(var(--head-h) + 48px); max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zw-seg button, .zw-btn, .zw-icon-btn, .zw-panel, .zw-toast, .zw-viewbar, .zw-drawer__chev { transition: none; }
+}
+`;
+
+  (function injectStyles() {
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('zw-ui-fonts')) {
+      const pre = document.createElement('link'); pre.rel = 'preconnect'; pre.href = 'https://fonts.googleapis.com';
+      const f = document.createElement('link'); f.id = 'zw-ui-fonts'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap';
+      head.appendChild(pre); head.appendChild(f);
+    }
+    if (!document.getElementById('zw-ui-style')) {
+      const s = document.createElement('style'); s.id = 'zw-ui-style'; s.textContent = CSS;
+      head.insertBefore(s, head.firstChild);
+    }
+  })();
+
+  const TOKEN_NAMES = ['ink', 'ink-soft', 'muted', 'on-accent', 'accent-cyan', 'accent-lavender', 'accent-pink',
+    'highlight-teal', 'highlight-plum', 'warn', 'space-950', 'space-900', 'space-850', 'hairline'];
+  const colors = {};
+  TOKEN_NAMES.forEach(n => {
+    const key = n.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+    Object.defineProperty(colors, key, {
+      enumerable: true,
+      get: () => (getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || null)
+    });
+  });
+
+  (function patchCanvasText() {
+    const P = global.CanvasRenderingContext2D && global.CanvasRenderingContext2D.prototype;
+    if (!P || P.__zwText) return;
+    const desc = Object.getOwnPropertyDescriptor(P, 'fillStyle');
+    const fillText = P.fillText;
+    if (!desc || !desc.set || !fillText) return;
+    const touched = new WeakSet();
+    Object.defineProperty(P, 'fillStyle', {
+      configurable: true, enumerable: desc.enumerable,
+      get() { return desc.get.call(this); },
+      set(v) { touched.add(this); desc.set.call(this, v); }
+    });
+    P.fillText = function () {
+      if (touched.has(this)) return fillText.apply(this, arguments);
+      const prev = desc.get.call(this);
+      desc.set.call(this, colors.ink || '#eef0f8');
+      try { return fillText.apply(this, arguments); } finally { desc.set.call(this, prev); }
+    };
+    P.__zwText = true;
+  })();
+
+  function audit(opts = {}) {
+    const minRatio = opts.minRatio || 3;
+    const parse = c => { const m = (c || '').match(/[\d.]+/g); return m ? m.map(Number) : null; };
+    const lum = rgb => { const [r, g, b] = rgb.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+    const ratio = (a, b) => { const [h, l] = a > b ? [a, b] : [b, a]; return (h + .05) / (l + .05); };
+    const sceneL = lum([8, 7, 26]);
+    function bgBehind(el) {
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+          return /rgb\(66, 226, 255|rgb\(162, 175, 255|rgb\(244, 102, 182/.test(cs.backgroundImage) ? null : sceneL;
+        }
+        const c = parse(cs.backgroundColor);
+        if (c && (c.length < 4 || c[3] > 0.6)) return lum(c);
+      }
+      return sceneL;
+    }
+    const hits = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: t => t.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    });
+    const seen = new Set();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const el = t.parentElement;
+      if (!el || seen.has(el) || el.closest('script,style,noscript,template')) continue;
+      seen.add(el);
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || !el.getClientRects().length) continue;
+      const isSvg = el instanceof SVGElement;
+      const fg = parse(isSvg ? cs.fill : (cs.webkitTextFillColor && !/0\)$|transparent/.test(cs.webkitTextFillColor) ? cs.webkitTextFillColor : cs.color));
+      if (!fg || (fg.length > 3 && fg[3] === 0)) continue;
+      const bl = bgBehind(el);
+      if (bl === null) continue;
+      const r = ratio(lum(fg), bl);
+      if (r < minRatio) {
+        const path = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList.length ? '.' + [...el.classList].join('.') : '');
+        hits.push({ element: path, text: t.nodeValue.trim().slice(0, 40), colour: isSvg ? cs.fill : cs.color, contrast: +r.toFixed(2), node: el });
+      }
+    }
+    if (!opts.quiet) {
+      if (hits.length) { console.warn(`ZwUI.audit: ${hits.length} hard-to-read text element(s)`); console.table(hits.map(({ node, ...h }) => h)); }
+      else console.info('ZwUI.audit: all visible text reads fine on the dark UI.');
+    }
+    return hits;
+  }
+
+  const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+  const FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+  const ICONS = {
+    fullscreen: '<path d="' + FS_IN + '"/>',
+    'zoom-in': '<path d="M12 5v14M5 12h14"/>',
+    'zoom-out': '<path d="M5 12h14"/>',
+    fit: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    clean: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'
+  };
+  const LABELS = { fullscreen: 'Full screen', 'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', fit: 'Fit to screen', reset: 'Reset', clean: 'Hide interface', panel: 'Hide controls' };
+  const DIRS = ['horizontal', 'vertical'];
+  const POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
+
+  function iconBtn(name) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zw-icon-btn'; b.dataset.zw = name;
+    b.setAttribute('aria-label', LABELS[name]); b.title = LABELS[name];
+    if (name === 'clean') b.setAttribute('aria-pressed', 'false');
+    if (name === 'panel') b.setAttribute('aria-pressed', 'true');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+    return b;
+  }
+
+  function init(opts = {}) {
+    const app = document.querySelector('.zw-app');
+    if (!app) { console.warn('ZwUI: no .zw-app element found'); return null; }
+    const header = app.querySelector('.zw-header');
+    const panel = app.querySelector('.zw-panel');
+    const handle = app.querySelector('.zw-panel__handle');
+    const btn = name => app.querySelector(`[data-zw="${name}"]`);
+    const isMobile = () => innerWidth <= 760;
+    const call = (fn, ...a) => typeof fn === 'function' && fn(...a);
+    const tb = opts.toolbar === false ? null : (opts.toolbar || {});
+
+    let toolbar = app.querySelector('.zw-toolbar');
+    if (!toolbar && tb) {
+      toolbar = document.createElement('div');
+      toolbar.className = 'zw-toolbar zw-glass';
+      toolbar.setAttribute('role', 'toolbar'); toolbar.setAttribute('aria-label', 'View tools');
+      const names = ['fullscreen'];
+      if (opts.onZoom) names.push('zoom-out', 'zoom-in');
+      if (opts.onFit) names.push('fit');
+      if (opts.onReset) names.push('reset');
+      names.forEach(n => toolbar.appendChild(iconBtn(n)));
+      const sep = document.createElement('span'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true');
+      toolbar.appendChild(sep);
+      toolbar.appendChild(iconBtn('clean'));
+      if (panel) toolbar.appendChild(iconBtn('panel'));
+      app.appendChild(toolbar);
+    }
+
+    function orderZoom() {
+      const zi = btn('zoom-in'), zo = btn('zoom-out');
+      if (!zi || !zo || zi.parentNode !== zo.parentNode) return;
+      if (app.dataset.toolsDir === 'vertical') zi.parentNode.insertBefore(zi, zo);
+      else zo.parentNode.insertBefore(zo, zi);
+    }
+    function setToolbar(o = {}) {
+      if (o.direction !== undefined) app.dataset.toolsDir = DIRS.includes(o.direction) ? o.direction : 'horizontal';
+      if (o.position !== undefined) app.dataset.toolsPos = POSITIONS.includes(o.position) ? o.position : 'top-right';
+      if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+      orderZoom(); relayout();
+    }
+    if (!DIRS.includes(app.dataset.toolsDir)) app.dataset.toolsDir = 'horizontal';
+    if (!POSITIONS.includes(app.dataset.toolsPos)) app.dataset.toolsPos = 'top-right';
+    if (tb && tb.direction) app.dataset.toolsDir = DIRS.includes(tb.direction) ? tb.direction : 'horizontal';
+    if (tb && tb.position) app.dataset.toolsPos = POSITIONS.includes(tb.position) ? tb.position : 'top-right';
+    if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+    orderZoom();
+
+    let panelOpen = !isMobile();
+    let clean = false;
+    let wasMobile = isMobile();
+
+    function freeSpace() {
+      if (clean || !panel) return { right: 0, bottom: 0 };
+      if (isMobile()) return { right: 0, bottom: panel.offsetHeight + 62 };
+      if (!panelOpen) {
+        const vRight = app.dataset.toolsDir === 'vertical' && app.dataset.toolsPos.endsWith('right');
+        return { right: vRight && toolbar ? toolbar.offsetWidth + 12 : 0, bottom: 0 };
+      }
+      const a = app.getBoundingClientRect(), p = panel.getBoundingClientRect();
+      return { right: Math.max(0, Math.round(a.right - p.left + 12)), bottom: 0 };
+    }
+    function layout() {
+      if (header) app.style.setProperty('--head-h', header.offsetHeight + 'px');
+      if (panel) app.style.setProperty('--sheet-h', panel.offsetHeight + 'px');
+      call(opts.onLayout, freeSpace());
+    }
+    function relayout() { layout(); setTimeout(layout, 380); }
+
+    function applyPanel() {
+      if (!panel) return;
+      const m = isMobile();
+      app.classList.toggle('panel-off', !panelOpen && !m);
+      panel.classList.toggle('collapsed', !panelOpen && m);
+      if (handle) {
+        handle.setAttribute('aria-expanded', panelOpen);
+        const em = handle.querySelector('em'); if (em) em.textContent = panelOpen ? 'Hide' : 'Show';
+      }
+      const pb = btn('panel');
+      if (pb) { pb.setAttribute('aria-pressed', panelOpen); const l = panelOpen ? 'Hide controls' : 'Show controls'; pb.setAttribute('aria-label', l); pb.title = l; }
+      relayout();
+    }
+    function togglePanel(force) { panelOpen = typeof force === 'boolean' ? force : !panelOpen; if (clean) setClean(false); applyPanel(); }
+
+    function setClean(on) {
+      clean = !!on; app.classList.toggle('clean', clean);
+      const b = btn('clean');
+      if (b) {
+        b.setAttribute('aria-pressed', clean); const l = clean ? 'Show interface' : 'Hide interface';
+        b.setAttribute('aria-label', l); b.title = clean ? l + ' (Esc)' : l;
+        const slash = b.querySelector('.slash'); if (slash) slash.style.display = clean ? '' : 'none';
+      }
+      if (clean) toast('Interface hidden. Press the eye button or Esc to bring it back.');
+      call(opts.onClean, clean);
+      relayout();
+    }
+
+    function setDrawer(d, open) {
+      d.classList.toggle('collapsed', !open);
+      const h = d.querySelector('.zw-drawer__head'); if (h) h.setAttribute('aria-expanded', open);
+    }
+    const drawers = [...app.querySelectorAll('.zw-drawer')];
+    drawers.forEach(d => {
+      const h = d.querySelector('.zw-drawer__head');
+      if (h) h.addEventListener('click', () => setDrawer(d, d.classList.contains('collapsed')));
+    });
+
+    const fsBtn = btn('fullscreen');
+    let filled = false;
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const nativeOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(app.requestFullscreen || app.webkitRequestFullscreen);
+    const isFull = () => !!nativeEl() || filled;
+    function syncFs() {
+      const on = isFull();
+      if (fsBtn) {
+        const path = fsBtn.querySelector('path'); if (path) path.setAttribute('d', on ? FS_OUT : FS_IN);
+        const l = on ? 'Exit full screen' : 'Full screen'; fsBtn.setAttribute('aria-label', l); fsBtn.title = l;
+        fsBtn.setAttribute('aria-pressed', on);
+      }
+      call(opts.onFullscreen, on);
+      relayout();
+    }
+    function setFill(on) {
+      filled = on; app.classList.toggle('zw-fill', on);
+      document.documentElement.classList.toggle('zw-fill-lock', on);
+      syncFs();
+    }
+    function setFullscreen(on) {
+      if (on === isFull()) return;
+      if (!on) {
+        if (filled) setFill(false);
+        else if (nativeEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+      }
+      if (!nativeOK()) { setFill(true); return; }
+      try {
+        const p = (app.requestFullscreen || app.webkitRequestFullscreen).call(app);
+        if (p && p.catch) p.catch(() => setFill(true));
+      } catch (e) { setFill(true); }
+    }
+    if (fsBtn) { fsBtn.hidden = false; fsBtn.addEventListener('click', () => setFullscreen(!isFull())); }
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+
+    const on = (name, fn) => { const b = btn(name); if (b) b.addEventListener('click', fn); };
+    on('zoom-in', () => call(opts.onZoom, 1));
+    on('zoom-out', () => call(opts.onZoom, -1));
+    on('fit', () => call(opts.onFit));
+    on('reset', () => call(opts.onReset));
+    on('clean', () => setClean(!clean));
+    on('panel', () => togglePanel());
+    if (handle) handle.addEventListener('click', () => togglePanel());
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (clean) setClean(false);
+      else if (filled) setFill(false);
+    });
+
+    const viewBtns = [...app.querySelectorAll('.zw-viewbar [data-view]')];
+    function setView(name) { viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name)); }
+    viewBtns.forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); call(opts.onView, b.dataset.view); }));
+
+    let toastEl = app.querySelector('.zw-toast'); let toastT;
+    if (!toastEl) {
+      toastEl = document.createElement('div'); toastEl.className = 'zw-toast zw-glass';
+      toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); app.appendChild(toastEl);
+    }
+    function toast(msg, ms = 4200) {
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    function applyViewOffset(cam, w, h) {
+      const f = freeSpace();
+      if (f.right) cam.setViewOffset(w + f.right, h, f.right, 0, w, h);
+      else if (f.bottom) cam.setViewOffset(w, h + f.bottom * 0.6, 0, f.bottom * 0.6, w, h);
+      else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+    }
+
+    function applyBreakpoint() {
+      const m = isMobile(); panelOpen = !m; drawers.forEach(d => setDrawer(d, !m)); applyPanel();
+    }
+    addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; applyBreakpoint(); } else layout(); });
+    if (window.ResizeObserver) {
+      if (header) new ResizeObserver(layout).observe(header);
+      if (panel) new ResizeObserver(layout).observe(panel);
+    }
+    applyBreakpoint();
+    if (opts.audit) setTimeout(() => audit(), 600);
+
+    return {
+      toast, setView, togglePanel, setClean, setDrawer, setFullscreen, setToolbar,
+      freeSpace, applyViewOffset, layout,
+      get fullscreen() { return isFull(); }, get panelOpen() { return panelOpen; }, get clean() { return clean; }
+    };
+  }
+
+  global.ZwUI = { init, audit, colors, version: '3.1' };
+})(window);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+/* Layout: full-bleed WebGL scene, Zwosmos glass UI around it (UI kit v3);
+   a giant animated layer title sits bottom-left, a step rail on the right edge of the free area.
+   Palette comes from the kit tokens; the cut faces use a temperature ramp (rock → red → orange → white-hot). */
+:root {
+  --page-bg: #05040f;
+  --t-rock: #4d4540; --t-red: #9e1f0d; --t-orange: #f5731a; --t-amber: #ffa838; --t-white: #fff4dc;
+  --seismic: #5fd4c4;
+  --display: "Noto Sans", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { background: var(--page-bg); }
+body { color: var(--ink, #eef0f8); }
+.zw-app { --zw-stage-bg: var(--page-bg); }
+
+/* ── Scene overlays ── */
+.ov { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+#leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#leaders path { fill: none; stroke: rgba(238, 240, 248, .55); stroke-width: 1; transition: opacity .35s ease; }
+#leaders circle { fill: var(--ink, #eef0f8); transition: opacity .35s ease; }
+#leaders .big { stroke: url(#leadGrad); stroke-width: 1.4; }
+.lbl { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; padding: 5px 9px 5px 7px; border-radius: 999px;
+  font: 600 12px/1.1 var(--font-sans); color: var(--ink); white-space: nowrap; background: rgba(10, 8, 28, .62); border: 1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .35s ease; will-change: transform; }
+.lbl.on { opacity: 1; }
+.lbl .sw { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 8px currentColor; }
+.lbl small { font: 500 11px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Big animated layer title */
+#bigLabel { position: absolute; left: 22px; bottom: 86px; max-width: min(460px, calc(100% - var(--pane) - 60px)); z-index: 8;
+  display: flex; flex-direction: column; gap: 6px; transition: opacity .35s ease, transform .45s var(--zw-ease); }
+#bigLabel.out { opacity: 0; transform: translateY(10px); }
+#bigEyebrow { font: 700 11px/1.2 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-lavender); }
+#bigName { margin: 0; font: 800 clamp(34px, 5.2vw, 64px)/1.02 var(--display); letter-spacing: -1px; text-wrap: balance; color: var(--t-amber); text-shadow: 0 2px 18px rgba(5,4,15,.7); }
+#bigSub { margin: 0; font: 500 15px/1.5 var(--font-sans); color: var(--ink-soft); max-width: 46ch; text-shadow: 0 1px 8px rgba(5,4,15,.9); }
+.w { display: inline-block; white-space: nowrap; }
+.c { display: inline-block; opacity: 0; transform: translateY(.45em) scale(.96); animation: cIn .55s var(--zw-ease) forwards; animation-delay: calc(var(--i) * 22ms); }
+.t { opacity: 0; animation: tIn .2s linear forwards; animation-delay: calc(var(--i) * 9ms + 250ms); }
+@keyframes cIn { to { opacity: 1; transform: none; } }
+@keyframes tIn { to { opacity: 1; } }
+
+/* Step rail */
+#rail { position: absolute; z-index: 9; right: calc(var(--pane) + 14px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 7px; pointer-events: auto; transition: right .35s var(--zw-ease), opacity .25s; }
+#rail button { position: relative; width: 10px; height: 10px; padding: 0; border-radius: 6px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); cursor: pointer; transition: height .3s var(--zw-ease), background .3s; }
+#rail button:hover, #rail button:focus-visible { border-color: var(--accent-cyan); outline: none; }
+#rail button[aria-current="step"] { height: 28px; background: linear-gradient(180deg, var(--accent-cyan), var(--accent-lavender) 50%, var(--accent-pink)); border-color: transparent; }
+#rail button span { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); white-space: nowrap; font: 600 12px var(--font-sans); color: var(--ink); background: rgba(10,8,28,.8); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--hairline); opacity: 0; pointer-events: none; transition: opacity .2s; }
+#rail button:hover span, #rail button:focus-visible span { opacity: 1; }
+
+/* Probe pill near the bead */
+#probePill { position: absolute; left: 0; top: 0; z-index: 8; padding: 4px 8px; border-radius: 8px; font: 600 12px/1.2 var(--font-mono); color: var(--on-accent);
+  background: var(--accent-cyan); box-shadow: 0 0 18px rgba(66,226,255,.45); white-space: nowrap; opacity: 0; transition: opacity .3s; font-variant-numeric: tabular-nums; }
+#probePill.on { opacity: 1; }
+
+/* End card */
+#endCard { position: absolute; z-index: 9; top: 50%; left: calc((100% - var(--pane)) / 2); width: min(400px, calc(100% - 40px)); box-sizing: border-box;
+  transform: translate(-50%, -50%) translateX(60vw); opacity: 0; padding: 22px; border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: 10px;
+  transition: transform .8s var(--zw-ease), opacity .5s ease; pointer-events: none; }
+#endCard.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+#endCard h3 { margin: 0; font: 800 34px/1 var(--display); background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; }
+#endCard p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+#endCard .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+/* View bar contents */
+.step-chip { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 38px; font: 600 13px var(--font-sans); color: var(--ink); white-space: nowrap; }
+.step-chip span { font: 600 11px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.step-chip b { min-width: 9.5em; font-weight: 700; }
+
+/* ── Panel content ── */
+.world-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.world-head h3 { margin: 0; font: 800 26px/1 var(--display); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: 10px; overflow: hidden; }
+.facts div { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; background: rgba(12, 10, 32, .55); min-width: 0; }
+.facts span { font: 600 10.5px/1.2 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.facts b { font: 600 14px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
+#now h3 { margin: 0 0 4px; font: 800 19px/1.2 var(--display); display: flex; align-items: center; gap: 8px; }
+#now h3 .sw { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+#now p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+.kv { display: grid; grid-template-columns: 7.2em 1fr; margin: 4px 0 8px; border-top: 1px solid var(--hairline); }
+.kv dt, .kv dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 13px; line-height: 1.4; }
+.kv dt { color: var(--muted); font-weight: 600; font-size: 12px; }
+.kv dd { color: var(--ink); min-width: 0; }
+.kv dd .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.badge { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 999px; font: 700 9.5px/1.2 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; vertical-align: 1px; }
+.badge.seis { color: var(--seismic); border: 1px solid rgba(95,212,196,.5); }
+.badge.est { color: var(--warn); border: 1px solid rgba(255,179,92,.5); }
+.note { padding: 9px 11px; border-radius: 10px; background: linear-gradient(135deg, rgba(29,68,91,.3), rgba(75,33,68,.3)); border: 1px solid var(--hairline); font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+.volbar { display: flex; height: 16px; border-radius: 6px; overflow: hidden; border: 1px solid var(--hairline); }
+.volbar i { display: block; height: 100%; }
+.vollist { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; margin-top: 8px; font-size: 12.5px; }
+.vollist i { width: 9px; height: 9px; border-radius: 50%; }
+.vollist b { font: 600 12px var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+#stack { display: flex; flex-direction: column; gap: 4px; }
+#stack button { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; width: 100%; padding: 8px 10px; text-align: left; border-radius: 10px; border: 1px solid transparent; background: rgba(255,255,255,.03); color: var(--ink); cursor: pointer; font: 600 13px var(--font-sans); }
+#stack button:hover { background: var(--zw-grad-highlight); }
+#stack button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+#stack button[aria-current="true"] { border-color: rgba(66,226,255,.45); background: rgba(66,226,255,.08); }
+#stack i { width: 12px; height: 12px; border-radius: 50%; }
+#stack small { font: 500 11.5px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-direction: column; gap: 4px; }
+.legend .bar { height: 12px; border-radius: 6px; border: 1px solid var(--hairline); }
+.legend .ticks { display: flex; justify-content: space-between; font: 500 10.5px var(--font-mono); color: var(--muted); }
+.src { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+
+/* Probe drawer */
+.readout { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 10px 0 4px; font-size: 12.5px; }
+.readout dt { color: var(--muted); font-weight: 600; }
+.readout dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+#probeUi[hidden], #probeHint[hidden] { display: none !important; }
+#probeUi { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+#probeToggle { width: 100%; }
+#fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-soft); font-size: 15px; z-index: 7; }
+
+@media (max-width: 760px) {
+  #bigLabel { left: 14px; right: 14px; max-width: none; bottom: calc(var(--sheet-h, 42px) + 70px); gap: 4px; }
+  #bigName { font-size: 32px; }
+  #bigSub { font-size: 13px; }
+  #rail { display: none; }
+  .lbl { font-size: 10.5px; padding: 4px 7px 4px 6px; }
+  .lbl small { display: none; }
+  .step-chip b { min-width: 0; }
+  #endCard { left: 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c, .t { animation: none; opacity: 1; transform: none; filter: none; }
+  #endCard, #bigLabel { transition: none; }
+}
+
+/* Gradient fills: paint under the border too, so a transparent border never shows the gradient wrapping (cyan/pink hairlines) */
+.zw-app *, .zw-app *::before, .zw-app *::after { background-origin: border-box !important; }
+
+/* ── Modes ── */
+.mode-grid .zw-panel, .mode-grid .zw-hud, .mode-grid .zw-viewbar, .mode-grid #rail, .mode-grid #bigLabel,
+.mode-grid .ov, .mode-grid #endCard, .mode-grid #picker,
+.mode-grid .zw-toolbar [data-zw="zoom-in"], .mode-grid .zw-toolbar [data-zw="zoom-out"], .mode-grid .zw-toolbar [data-zw="fit"],
+.mode-grid .zw-toolbar [data-zw="reset"], .mode-grid .zw-toolbar [data-zw="panel"] { display: none !important; }
+
+/* ── Home grid: bento, sized by rank of each body's radius ── */
+#home { display: none; position: absolute; z-index: 8; left: 0; right: 0; top: var(--head-h); bottom: 0; overflow-y: auto; padding: 4px 20px 18px; box-sizing: border-box;
+  flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; transition: opacity .35s ease, transform .4s var(--zw-ease); }
+.mode-grid #home { display: flex; }
+#home.leaving { opacity: 0; transform: scale(1.04); }
+.home-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; max-width: 1320px; margin: 0 auto; }
+.home-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+#orderSeg button { flex: none; padding: 6px 14px; }
+.home-grid { flex: 1; min-height: 520px; width: 100%; max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cell { grid-column: var(--gc); grid-row: var(--gr); position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; overflow: hidden;
+  padding: 8px 12px 12px; border-radius: 16px; border: 1px solid var(--hairline); box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 50%, rgba(12,10,32,.5) 100%); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .25s ease, box-shadow .25s ease; }
+.cell:hover, .cell:focus-visible { border-color: rgba(66,226,255,.5); box-shadow: 0 0 0 1px rgba(66,226,255,.25), 0 10px 30px rgba(0,0,0,.35); outline: none; }
+.cell.ready { border-color: rgba(66,226,255,.38); }
+.cell .slot { display: block; flex: 1 1 auto; min-height: 40px; width: 100%; }
+.cell .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: none; }
+.cell .kind { font: 700 9.5px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cell .nm { font: 800 17px/1.1 var(--display); letter-spacing: -.3px; }
+.cell .meta { font-size: 12px; line-height: 1.35; color: var(--ink-soft); }
+.cell .meta b { font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.cell .core, .cell .chips { display: none; }
+.cell .status { margin-top: 6px; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  font: 700 11.5px/1.2 var(--font-sans); color: var(--on-accent); background: var(--zw-grad-accent); }
+.cell .status svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cell .soon { position: absolute; top: 9px; right: 10px; font: 700 9px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  padding: 4px 6px; border-radius: 999px; border: 1px solid var(--hairline); background: rgba(8,7,26,.45); }
+.cell[data-shape="one"] .kind, .cell[data-shape="one"] .soon { display: none; }
+.cell[data-shape="one"] .nm { font-size: 15px; }
+.cell[data-shape="one"] .meta { font-size: 11px; }
+.cell[data-shape="one"] .meta b { font-size: 11px; }
+.cell[data-shape="wide"] { flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
+.cell[data-shape="wide"] .slot { height: 100%; width: auto; aspect-ratio: 1; flex: none; max-width: 48%; }
+.cell[data-shape="wide"] .txt { flex: 1 1 auto; }
+.cell[data-shape="wide"] .core, .cell[data-shape="tall"] .core, .cell[data-shape="big"] .core, .cell[data-shape="sun"] .core { display: block; }
+.cell[data-shape="wide"] .nm, .cell[data-shape="tall"] .nm { font-size: 19px; }
+.cell[data-shape="big"] .nm { font-size: 24px; }
+.cell[data-shape="sun"] { padding: 10px 18px 18px; }
+.cell[data-shape="sun"] .nm { font-size: 36px; }
+.cell[data-shape="sun"] .meta { font-size: 13.5px; }
+.cell[data-shape="sun"] .meta b { font-size: 13.5px; }
+.cell[data-shape="sun"] .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.cell .chips i { font: 600 11.5px/1 var(--font-sans); font-style: normal; color: var(--ink-soft); padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(255,168,56,.35); background: rgba(255,140,40,.08); }
+@media (max-height: 700px) and (min-width: 761px) { .cell[data-shape="one"] .meta { display: none; } }
+/* ── World picker ── */
+#picker { position: absolute; z-index: 13; left: 16px; top: calc(var(--head-h) + 2px); }
+#pickBtn { width: 50px; height: 50px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
+#pickBtn:hover, #pickBtn:focus-visible, #picker.open #pickBtn { border-color: var(--accent-cyan); box-shadow: var(--shadow-glow); outline: none; }
+#pickBtn .pk-ico { width: 42px; height: 42px; }
+#pickList { display: none; margin-top: 8px; width: 244px; max-height: calc(100vh - var(--head-h) - 150px); overflow-y: auto; padding: 6px; border-radius: 16px; box-sizing: border-box;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+#picker.open #pickList { display: block; animation: pkIn .25s var(--zw-ease); }
+@keyframes pkIn { from { opacity: 0; transform: translateY(-6px); } }
+.pk-item { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; width: 100%; padding: 5px 8px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--ink); text-align: left; cursor: pointer; font: 600 13.5px/1.2 var(--font-sans); }
+.pk-item:hover, .pk-item:focus-visible { background: rgba(255,255,255,.07); outline: none; }
+.pk-item[aria-current="true"] { background: rgba(66,226,255,.10); box-shadow: inset 0 0 0 1px rgba(66,226,255,.35); }
+.pk-item small { display: block; margin-top: 2px; font: 500 11px var(--font-sans); color: var(--muted); }
+.pk-item.soon .pk-name { color: var(--ink-soft); }
+.pk-ico { display: block; width: 40px; height: 40px; }
+.pk-ico.grid { display: grid; place-items: center; }
+.pk-ico.grid svg { width: 22px; height: 22px; fill: none; stroke: var(--accent-lavender); stroke-width: 1.8; }
+#pickCanvas { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
+@media (min-width: 761px) { .zw-app .zw-hud { top: calc(var(--head-h) + 62px); } }
+@media (max-width: 760px) {
+  .zw-drawer.collapsed .zw-drawer__mini { display: none !important; }
+  #picker { left: 10px; }
+  #pickBtn { width: 40px; height: 40px; }
+  #pickBtn .pk-ico { width: 34px; height: 34px; }
+  body .zw-app[data-tools-dir][data-tools-pos] .zw-hud { left: 58px; width: calc(100% - 68px); }
+  body .zw-app[data-tools-dir="horizontal"] .zw-hud .zw-drawer.collapsed { max-width: calc(100% - 186px); }
+}
+@media (max-width: 760px) {
+  #home { top: calc(var(--head-h) + 44px); padding: 4px 10px 20px; }
+  .home-bar { flex-direction: column; align-items: stretch; gap: 6px; }
+  #orderSeg button { flex: 1; padding: 6px 8px; font-size: 12px; }
+  .home-grid { flex: none; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 150px; grid-auto-flow: row dense; gap: 8px; }
+  .cell { grid-column: auto / span var(--sw, 1); grid-row: auto / span var(--sh, 1); padding: 6px 10px 10px; }
+  .cell[data-shape="wide"], .cell[data-shape="tall"] { --sw: 2; flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
+  .cell[data-shape="wide"] .slot, .cell[data-shape="tall"] .slot { height: 100%; width: auto; aspect-ratio: 1; flex: none; max-width: 45%; }
+  .cell[data-shape="tall"] .txt { flex: 1 1 auto; }
+  .cell[data-shape="big"] { --sw: 2; --sh: 2; }
+  .cell[data-shape="sun"] { --sw: 2; --sh: 3; padding: 8px 14px 14px; }
+  .cell[data-shape="sun"] .nm { font-size: 28px; }
+  .cell[data-shape="sun"] .chips i { font-size: 10.5px; padding: 4px 7px; }
+  .cell[data-shape="one"] .meta.r { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { #home, .cell { transition: none; } #picker.open #pickList { animation: none; } }
+
+.pk-row { display: flex; align-items: center; gap: 10px; }
+#pickLabel { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 4px 6px; border: 0; background: transparent; color: var(--ink); cursor: pointer; text-align: left; text-shadow: 0 1px 6px rgba(5,4,15,.9); }
+#pickLabel b { font: 700 13.5px/1.2 var(--font-sans); }
+#pickLabel span { display: inline-flex; align-items: center; gap: 3px; font: 500 12px/1.2 var(--font-sans); color: var(--muted); }
+#pickLabel svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+#pickLabel:hover b, #picker.open #pickLabel b { color: var(--accent-cyan); }
+#picker.open #pickLabel svg { transform: rotate(180deg); }
+@media (max-width: 760px) {
+  .pk-row { position: relative; }
+  #pickLabel { position: absolute; left: 0; top: 43px; padding: 0; white-space: nowrap; }
+  #pickLabel b { font-size: 9.5px; letter-spacing: .04em; }
+  #pickLabel span { display: none; }
+}
+</style>
+<div class="zw-app mode-grid">
+  <main class="zw-stage" id="stage" aria-label="A world, cut open in 3D"><canvas id="scene"></canvas></main>
+
+  <div class="ov" data-zw-overlay>
+    <svg id="leaders" aria-hidden="true">
+      <defs><linearGradient id="leadGrad" x1="0" x2="1"><stop offset="0" stop-color="#ffa838"/><stop offset="1" stop-color="#fff4dc"/></linearGradient></defs>
+    </svg>
+    <div id="labels"></div>
+    <div id="probePill"></div>
+  </div>
+
+  <div id="bigLabel" class="out" data-zw-overlay aria-live="polite">
+    <div id="bigEyebrow"></div>
+    <h2 id="bigName"></h2>
+    <p id="bigSub"></p>
+  </div>
+
+  <header class="zw-header">
+    <h1 class="zw-title">Inside the Worlds</h1>
+    <p class="zw-intro">Scroll to cut Earth open, pull its five layers apart, and lower a probe from the surface to the centre.</p>
+    <div class="zw-brand"><b>Zwosmos</b> · Interactives · Earth test</div>
+  </header>
+
+  <section id="home" aria-label="All worlds">
+    <div class="home-bar">
+      <p class="home-note">Bigger tiles for bigger worlds: ranked by size, not drawn to scale.</p>
+      <div class="zw-seg" id="orderSeg" role="group" aria-label="Arrange worlds">
+        <button type="button" data-o="order" aria-pressed="true">Order from the Sun</button>
+        <button type="button" data-o="size" aria-pressed="false">Largest first</button>
+      </div>
+    </div>
+    <div class="home-grid" id="homeGrid"></div>
+  </section>
+
+  <div id="picker">
+    <div class="pk-row">
+      <button id="pickBtn" class="zw-glass" type="button" aria-label="Browse worlds" aria-expanded="false" aria-controls="pickList"><span class="pk-ico"></span></button>
+      <button id="pickLabel" type="button" aria-hidden="true" tabindex="-1"><b>Browse worlds</b><span>Viewing Earth <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    </div>
+    <div id="pickList" class="zw-glass" role="menu" aria-label="Worlds"></div>
+    <canvas id="pickCanvas" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="zw-hud">
+    <div class="zw-drawer zw-glass" id="probeDrawer">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow">Depth probe</span>
+        <span class="zw-drawer__mini" id="probeMini" style="color:var(--accent-cyan)">Probe</span>
+        <span class="zw-tag" id="probeTag">Off</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body">
+        <button class="zw-btn zw-btn--primary" id="probeToggle" type="button">Lower the probe</button>
+        <div id="probeUi" hidden>
+          <div class="zw-field">
+            <div class="zw-field__head"><label for="depth">Depth below surface</label><output id="depthOut" for="depth">0 km</output></div>
+            <input type="range" id="depth" min="0" max="6371" step="1" value="2890">
+            <div class="zw-scale"><span>Surface</span><span id="depthScaleMax">Centre</span></div>
+          </div>
+          <dl class="readout">
+            <dt>Layer</dt><dd id="pLayer">Crust</dd>
+            <dt>Temperature</dt><dd id="pTemp">15 °C</dd>
+            <dt id="pPresT">Pressure</dt><dd id="pPres">0 GPa</dd>
+            <dt id="pDensT">Density</dt><dd id="pDens">2.6 g/cm³</dd>
+            <dt>State</dt><dd id="pState">Solid</dd>
+          </dl>
+        </div>
+        <p class="zw-hint" id="probeHint" style="margin-top:8px">Opens the to-scale cutaway and drills a line from the surface to the centre, reading out the layer and conditions at each depth.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav id="rail" aria-label="Steps" data-zw-overlay></nav>
+
+  <section id="endCard" class="zw-glass" aria-label="Next world">
+    <span class="zw-eyebrow">World 11 of 11 done</span>
+    <h3>All 11 worlds</h3>
+    <p>You have been inside every world from the Sun out to Pluto.</p>
+    <p>Go back to the grid to pick one, or start again from the Sun.</p>
+    <div class="row">
+      <button class="zw-btn zw-btn--primary" id="replayBtn" type="button">Start again from the Sun</button>
+      <button class="zw-btn" id="backBtn" type="button">Back to the layers</button>
+      <button class="zw-btn" id="homeBtn" type="button">All worlds</button>
+    </div>
+  </section>
+
+  <nav class="zw-viewbar" aria-label="Step through Earth">
+    <div class="zw-seg zw-glass">
+      <button id="prevBtn" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="step-chip" role="status"><span id="stepNum">1/10</span><b id="stepName">Whole Earth</b></div>
+      <button id="nextBtn" type="button" aria-label="Next step"><b>Next</b><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button id="probeBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v14"/><circle cx="12" cy="19" r="2.2"/><path d="M8 7h8"/></svg><span>Probe</span></button>
+    </div>
+  </nav>
+
+  <aside class="zw-panel zw-glass" aria-label="Earth details">
+    <button class="zw-panel__handle" aria-expanded="true"><span>Earth · inside</span><em>Hide</em></button>
+    <div class="zw-panel__scroll">
+      <section class="zw-sec">
+        <div class="world-head"><h3 id="worldName">Earth</h3><span class="zw-tag" id="worldTag">World 4 of 11</span></div>
+        <div class="facts" id="facts"></div>
+      </section>
+      <section class="zw-sec">
+        <h2 id="nowEyebrow">Now showing</h2>
+        <div id="now"></div>
+      </section>
+      <section class="zw-sec">
+        <h2>Layers · tap to jump</h2>
+        <div id="stack"></div>
+      </section>
+      <section class="zw-sec">
+        <h2 id="legendTitle">Cut-face colour = temperature</h2>
+        <div class="legend"><div class="bar" id="legendBar"></div><div class="ticks" id="legendTicks"></div></div>
+        <p class="zw-hint" id="legendHint"></p>
+      </section>
+      <section class="zw-sec">
+        <h2>Settings</h2>
+        <div>
+          <label class="zw-sw"><strong>Layer labels</strong><small>Names and leader lines on the 3D model.</small><input type="checkbox" id="optLabels" checked></label>
+          <label class="zw-sw"><strong>Spin</strong><small>The world turns while it is whole.</small><input type="checkbox" id="optSpin" checked></label>
+          <label class="zw-sw"><strong>Auto-play</strong><small>Moves to the next step every few seconds.</small><input type="checkbox" id="optAuto"></label>
+        </div>
+        <label class="zw-field"><span class="zw-field__head">Quality</span>
+          <select class="zw-select" id="optQuality"><option value="0">Low · fastest</option><option value="1">Medium</option><option value="2">High · sharpest</option></select></label>
+      </section>
+      <section class="zw-sec">
+        <h2>Sources</h2>
+        <details class="zw-more"><summary>Where the numbers come from</summary><div>
+          <ol class="src" id="srcList"></ol>
+          <p class="zw-hint" id="srcNote" style="margin-top:8px"></p>
+        </div></details>
+      </section>
+    </div>
+  </aside>
+</div>
+<script>(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const early = t => ease(t / 0.6);
+const late = t => ease((t - 0.4) / 0.6);
+const fmt = (n, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isPhone = () => innerWidth <= 760;
+function interp(tab, x) {
+  if (x <= tab[0][0]) return tab[0][1];
+  for (let i = 0; i < tab.length - 1; i++) { const [x0, y0] = tab[i], [x1, y1] = tab[i + 1]; if (x <= x1) return x1 === x0 ? y1 : y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+  return tab[tab.length - 1][1];
+}
+
+/* ═════════════ WORLD DATA ═════════════
+   Layers listed outside → in. r = drawn radius (fraction of the body), rk = real radius in km.
+   mat = interior surface look, cap = cut-face pattern.
+   prof = temperature profile on drawn radius (inside → out); scale says how to colour it. */
+const SRC = {
+  nssdc: ['NASA NSSDC Planetary Fact Sheet', 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/'],
+  sun: ['NASA NSSDC Sun Fact Sheet', 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html'],
+  msfc: ['NASA Marshall: the solar interior', 'https://solarscience.msfc.nasa.gov/interior.shtml'],
+  ucar: ['UCAR: inside the Sun', 'https://scied.ucar.edu/sun-features-regions'],
+  sunLayers: ['NASA: layers of the Sun', 'https://www.nasa.gov/?p=415242'],
+  mercury: ['NASA Goddard: Mercury’s solid inner core (2019)', 'https://www.nasa.gov/feature/goddard/2019/mercurys-spin-and-gravity-reveals-the-planets-inner-solid-core/'],
+  venus: ['Margot et al. 2021, moment of inertia of Venus', 'https://arxiv.org/pdf/2103.01504'],
+  venusModels: ['EGU25: Venus interior models', 'https://meetingorganizer.copernicus.org/EGU25/EGU25-10767.html'],
+  esrf: ['ESRF: temperature at Earth’s inner-core boundary (Science 2013)', 'https://www.esrf.fr/news/general/Earth-Center-Hotter'],
+  usgs: ['USGS: the interior of the Earth', 'https://pubs.usgs.gov/unnumbered/7000024/report.pdf'],
+  moon: ['Phys.org: the Moon’s solid inner core (Nature 2023)', 'https://phys.org/news/2023-05-evidence-moon-core-solid-earth.html'],
+  marsLayer: ['IPGP: molten layer above Mars’s core (Nature 2023)', 'https://www.ipgp.fr/en/news-and-agenda/news/insight-seismic-data-reveals-a-molten-layer-at-the-base-of-the-martian-mantle/'],
+  marsCore: ['NSFC: Mars’s solid inner core (Nature 2025)', 'https://www.nsfc.gov.cn/english/site_1/news/A2/2025/10-30/471.html'],
+  jupiter: ['NASA: Jupiter facts', 'https://science.nasa.gov/jupiter/jupiter-facts/'],
+  juno: ['SwRI Juno mission: Jupiter’s interior', 'https://www.missionjuno.swri.edu/jupiter/the-interior/'],
+  saturn: ['Caltech: diffuse core in Saturn (2021)', 'https://authors.library.caltech.edu/records/3cfjn-nw512'],
+  cnesSaturn: ['CNES: Saturn', 'https://cnes.fr/en/saturn'],
+  uranus: ['CNES: Uranus', 'https://cnes.fr/en/folders/planet-uranus'],
+  uranusLec: ['University of Oregon: Uranus structure', 'https://pages.uoregon.edu/jschombe/ast121/lectures/lec20.html'],
+  neptune: ['EBSCO Research Starters: Neptune’s interior', 'https://ebsco.com/research-starters/astronomy-and-astrophysics/neptunes-interior'],
+  pluto: ['NASA: Pluto facts', 'https://science.nasa.gov/dwarf-planets/pluto/facts/'],
+  plutoOcean: ['Brown University: Pluto’s subsurface ocean (2016)', 'https://www.brown.edu/news/2016-06-21/pluto']
+};
+const NM = 'Not measured';
+const WORLD_DATA = {
+  sun: {
+    R: 695700, depthBy: 'Model', temps: 'Model',
+    facts: [['Radius', '695,700 km'], ['Mass', '1.989×10³⁰ kg'], ['Mean density', '1.41 g/cm³'], ['Surface', '5,772 K'], ['Axial tilt', '7.25°'], ['Rotation', '25.4 days']],
+    intro: 'A ball of plasma 695,700 km in radius, with a fusion core at 15.7 million K. Scroll to cut it open.',
+    whole: 'The Sun holds about 99.8% of the solar system’s mass. What you see is the photosphere; above it sit the chromosphere and the much hotter corona.',
+    cut: 'Zones are drawn to scale except the photosphere, only about 500 km thick, which is drawn thicker so it shows.',
+    scale: { type: 'logRaw', min: 4000, max: 1.6e7 }, unit: 'K', legend: ['4,000 K', '~250,000 K', '16 million K'], sourced: true,
+    prof: [[0, 1.57e7], [0.25, 7e6], [0.7, 2e6], [0.975, 6600], [1, 4400]],
+    glow: [1.0, 0.6, 0.2], halo: true,
+    src: ['sun', 'msfc', 'ucar', 'sunLayers'],
+    layers: [
+      { name: 'Photosphere', r: [0.975, 1], rk: [695200, 695700], cap: 5, depth: 'Top ~500 km', thick: '~500 km (drawn thicker)', temp: '6,600 K at the bottom → 4,400 K at the top; 5,772 K effective', state: 'Glowing plasma', made: 'About 91% hydrogen and 9% helium by atoms, with traces of oxygen, carbon and iron', line: 'The visible surface: a thin skin of glowing gas.', note: 'Above it sit the chromosphere (~2,500 km thick, up to ~30,000 K) and the corona, at 500,000 K to a few million K.' },
+      { name: 'Convection zone', r: [0.7, 0.975], rk: [486990, 695200], mat: 5, depth: '0.5–209,000 km', thick: '~209,000 km (outer 30%)', temp: '~2 million °C at the base → ~5,700 °C at the top', state: 'Churning plasma', made: 'Hydrogen and helium plasma', line: 'Hot plasma rises, cools and sinks, carrying heat to the surface.', note: 'Convection moves energy here far faster than light can push through the zone below.' },
+      { name: 'Radiative zone', r: [0.25, 0.7], rk: [173925, 486990], mat: 5, depth: '209,000–522,000 km', thick: '~313,000 km', temp: '~7 million K → ~2 million K', state: 'Dense plasma, no convection', made: 'Hydrogen and helium plasma', line: 'Energy creeps outward as light, bouncing from particle to particle.', note: 'At its top, the thin tachocline is where the Sun’s magnetic field is thought to be generated.' },
+      { name: 'Core', r: [0, 0.25], rk: [0, 173925], mat: 5, depth: '522,000–695,700 km', thick: 'Inner ~25% of the radius', temp: '15.7 million K at the centre', pres: '~2.5×10¹¹ bar at the centre', dens: '~162 g/cm³ at the centre', state: 'Plasma under extreme pressure', made: 'Hydrogen fusing into helium', line: 'The only natural fusion reactor in the solar system.', note: 'About half the Sun’s mass is packed in here. Each second it turns about 600 million tonnes of hydrogen into helium.' }
+    ]
+  },
+  mercury: {
+    R: 2440, depthBy: 'Gravity data', temps: NM, surfT: '167 °C average at the surface',
+    facts: [['Radius', '2,440 km'], ['Mass', '0.330×10²⁴ kg'], ['Mean density', '5.43 g/cm³'], ['Mean surface temp', '167 °C'], ['Axial tilt', '0.03°'], ['Length of day', '176 Earth days']],
+    intro: 'The smallest planet, and mostly metal inside. Scroll to cut it open.',
+    whole: 'Mercury is the closest planet to the Sun. Its cratered surface hides a core that fills most of the planet.',
+    cut: 'All layers are drawn to scale. The metal core reaches about 85% of the way to the surface.',
+    scale: { type: 'rel' }, legend: ['Cooler', 'Hotter'], sourced: false,
+    prof: [[0, 1], [0.41, 0.9], [0.82, 0.7], [1, 0.08]],
+    src: ['mercury'],
+    layers: [
+      { name: 'Rocky shell', r: [0.82, 1], rk: [2000, 2440], cap: 13, depth: '0–~440 km', thick: '~440 km', temp: '167 °C average at the surface; deeper not measured', state: 'Solid rock', made: 'Silicate rock: crust and mantle together', line: 'A thin rock shell over an enormous metal core.', note: 'This shell is only about 18% of Mercury’s radius, far thinner than Earth’s mantle and crust.' },
+      { name: 'Outer core', r: [0.41, 0.82], rk: [1000, 2000], mat: 3, depth: '~440–1,440 km', thick: '~1,000 km', temp: NM, state: 'Liquid metal', made: 'Molten iron with nickel', line: 'Molten iron that still powers a weak magnetic field.', note: 'The whole core, liquid and solid, spans about 4,000 km.' },
+      { name: 'Inner core', r: [0, 0.41], rk: [0, 1000], mat: 4, depth: '~1,440–2,440 km', thick: 'Radius ~1,000 km', temp: NM, state: 'Solid metal', made: 'Iron', line: 'A solid iron ball about 2,000 km wide, close to the size of Earth’s.', note: 'Found in 2019 from MESSENGER’s gravity and spin data.' }
+    ]
+  },
+  venus: {
+    R: 6052, depthBy: 'Spin + gravity', temps: NM, surfT: '464 °C at the surface',
+    facts: [['Radius', '6,052 km'], ['Mass', '4.87×10²⁴ kg'], ['Mean density', '5.24 g/cm³'], ['Mean surface temp', '464 °C'], ['Axial tilt', '177.4°'], ['Length of day', '117 Earth days']],
+    intro: 'Earth’s near twin in size, under clouds hot enough to melt lead. Scroll to cut it open.',
+    whole: 'Thick clouds of sulfuric acid hide the surface. A 92-bar carbon dioxide atmosphere keeps it at 464 °C.',
+    cut: 'Sizes follow the best estimate of the core (~3,000–3,500 km radius). The crust is drawn thicker so it shows.',
+    scale: { type: 'rel' }, legend: ['Cooler', 'Hotter'], sourced: false,
+    prof: [[0, 1], [0.537, 0.8], [0.985, 0.42], [1, 0.32]],
+    glow: [1.0, 0.85, 0.55],
+    src: ['venus', 'venusModels'],
+    layers: [
+      { name: 'Crust', r: [0.985, 1], rk: [6022, 6052], cap: 13, depth: '0 to ~10–70 km', thick: '~10–70 km (models; drawn thicker)', temp: '464 °C at the surface', state: 'Solid basalt', made: 'Basaltic rock', line: 'A single unbroken plate of basalt, baked at 464 °C.', note: 'Venus shows no plate tectonics; heat seems to escape in bursts of planet-wide volcanism instead.' },
+      { name: 'Mantle', r: [0.537, 0.985], rk: [3250, 6022], mat: 1, depth: '~30–2,800 km', thick: '~2,800 km', temp: NM, state: 'Hot solid rock', made: 'Silicate rock', line: 'A hot rocky mantle, probably much like Earth’s.', note: 'No seismometer has ever worked on Venus, so this layer is inferred from gravity and spin.' },
+      { name: 'Core', r: [0, 0.537], rk: [0, 3250], mat: 3, depth: '~2,800–6,052 km', thick: 'Radius ~3,000–3,500 km', temp: NM, state: 'Unknown: solid, liquid or both', made: 'Probably iron–nickel', line: 'A metal core about the size of Earth’s, state unknown.', note: 'Its size was first measured in 2021 by tracking Venus’s spin with radar. Venus has no global magnetic field.' }
+    ]
+  },
+  earth: {
+    R: 6371, depthBy: 'Seismic', temps: 'Estimate',
+    facts: [['Mean radius', '6,371 km'], ['Mass', '5.97×10²⁴ kg'], ['Mean density', '5.51 g/cm³'], ['Mean surface temp', '15 °C'], ['Axial tilt', '23.4°'], ['Length of day', '24.0 h']],
+    intro: 'A rocky world 6,371 km in radius, hotter inside than you would guess. Scroll to cut it open.',
+    whole: 'Oceans cover about 71% of the surface; clouds and a thin atmosphere wrap it. Everything else in this model is underneath.',
+    cut: 'Radii are true to scale, except the crust: about 35 km thick on average, it is drawn about 4× thicker so it shows.',
+    scale: { type: 'lin', min: 15, max: 6100 }, legend: ['0 °C', '2,000', '4,000', '6,000 °C'], sourced: true, earth: true,
+    glow: [0.28, 0.58, 1.0],
+    src: ['nssdc', 'esrf', 'usgs'],
+    layers: [
+      { name: 'Crust', r: [0.98, 1], rk: [6336, 6371], cap: 13, depth: '0 to 5–70 km', thick: '5–70 km (about 35 km on average)', temp: '15 °C at the surface → ~500–900 °C at its base', pres: '0 → ~1 GPa', dens: '2.6–2.9 g/cm³', state: 'Brittle solid rock', made: 'Continents: granite-like rock rich in silicon and aluminium. Ocean floor: basalt.', line: 'The thin rocky skin we live on, 5 to 70 km thick. On a 30 cm globe it would be under 1 mm.', note: 'Broken into tectonic plates that drift a few centimetres a year. Drawn about 4× thicker than scale here so it shows.' },
+      { name: 'Upper mantle', r: [0.8964, 0.98], rk: [5711, 6336], mat: 1, depth: '35–660 km', thick: '~625 km', temp: '~500–900 °C → ~1,650 °C', pres: '~1 → 24 GPa', dens: '3.4 → 4.0 g/cm³', state: 'Solid rock that flows slowly; partly molten in a soft zone below the plates', made: 'Peridotite, mostly olivine and pyroxene. Between 410 and 660 km olivine squeezes into denser crystals (the transition zone).', line: 'Hot rock that creeps a few centimetres a year and carries the plates on its back.', note: 'Volcanic magma mostly starts here, where falling pressure lets hot rock partly melt.' },
+      { name: 'Lower mantle', r: [0.5462, 0.8964], rk: [3480, 5711], mat: 2, depth: '660–2,890 km', thick: '~2,230 km', temp: '~1,650 °C → ~4,000 °C near the core', pres: '24 → 136 GPa', dens: '4.4 → 5.6 g/cm³', state: 'Solid, churning over millions of years', made: 'Bridgmanite and ferropericlase: high-pressure forms of magnesium–iron silicate and oxide.', line: 'Earth’s biggest layer: over half of its volume, solid yet slowly churning.', note: 'Bridgmanite is probably the most common mineral on Earth, yet it only exists at these pressures.' },
+      { name: 'Outer core', r: [0.1915, 0.5462], rk: [1220, 3480], mat: 3, depth: '2,890–5,150 km', thick: '~2,260 km', temp: '~4,000 °C → ~6,000 °C', pres: '136 → 329 GPa', dens: '9.9 → 12.2 g/cm³', state: 'Liquid metal', made: 'Iron–nickel with about 10% lighter elements, probably oxygen, sulfur and silicon.', line: 'A sea of molten iron whose currents generate Earth’s magnetic field.', note: 'Earthquake shear waves cannot cross it. That gap is how seismologists know it is liquid.' },
+      { name: 'Inner core', r: [0, 0.1915], rk: [0, 1220], mat: 4, depth: '5,150–6,371 km', thick: 'Radius ~1,220 km', temp: '~6,000 °C (±500) at its boundary', pres: '329 → 364 GPa', dens: '12.8 → 13.1 g/cm³', state: 'Solid metal', made: 'Iron–nickel alloy.', line: 'A solid iron ball about 70% the size of the Moon, as hot as the Sun’s surface.', note: 'It stays solid despite the heat because of the crushing pressure. Inge Lehmann found it in 1936 from earthquake echoes.' }
+    ]
+  },
+  moon: {
+    R: 1737, depthBy: 'Seismic', temps: NM, surfT: '−20 °C average at the surface',
+    facts: [['Radius', '1,737 km'], ['Mass', '0.073×10²⁴ kg'], ['Mean density', '3.34 g/cm³'], ['Mean surface temp', '−20 °C'], ['Axial tilt', '6.7°'], ['Length of day', '29.5 Earth days']],
+    intro: 'Earth’s companion: a dry rocky world with a small iron heart. Scroll to cut it open.',
+    whole: 'The same face always points at Earth. Dark plains of old lava sit among bright, heavily cratered highlands.',
+    cut: 'Sizes follow seismic data from the Apollo seismometers, reanalysed in 2023. The crust is drawn thicker so it shows.',
+    scale: { type: 'rel' }, legend: ['Cooler', 'Hotter'], sourced: false,
+    prof: [[0, 0.85], [0.1485, 0.8], [0.208, 0.7], [0.975, 0.15], [1, 0.05]],
+    src: ['moon'],
+    layers: [
+      { name: 'Crust', r: [0.975, 1], rk: [1697, 1737], cap: 13, depth: '0 to tens of km', thick: 'Tens of km; thicker on the far side (drawn thicker)', temp: '−20 °C average; swings widely between day and night', state: 'Solid rock', made: 'Pale anorthosite highlands and dark basalt plains (the maria)', line: 'A battered rocky crust; the dark patches are old lava plains.', note: 'The maria are basalt that flooded huge impact basins billions of years ago.' },
+      { name: 'Mantle', r: [0.208, 0.975], rk: [362, 1697], mat: 2, depth: '~40–1,375 km', thick: '~1,300 km', temp: NM, state: 'Solid rock; possibly partly molten at the base', made: 'Silicate rock', line: 'Most of the Moon: rock that once overturned as it cooled.', note: 'Denser material sank toward the core while lighter material rose, which helps explain where volcanic elements ended up.' },
+      { name: 'Outer core', r: [0.1485, 0.208], rk: [258, 362], mat: 3, depth: '~1,375–1,479 km', thick: '~100 km', temp: NM, state: 'Liquid metal', made: 'Molten iron-rich metal', line: 'A thin fluid layer around the inner core.', note: 'The whole core is only about 20% of the Moon’s radius.' },
+      { name: 'Inner core', r: [0, 0.1485], rk: [0, 258], mat: 4, depth: '~1,479–1,737 km', thick: 'Radius ~258 km', temp: NM, dens: '~7.8 g/cm³', state: 'Solid metal', made: 'Probably iron', line: 'A solid iron ball about 500 km wide.', note: 'Its density, about 7,800 kg/m³, is close to that of iron (2023 study).' }
+    ]
+  },
+  mars: {
+    R: 3396, depthBy: 'Seismic', temps: NM, surfT: '−65 °C average at the surface',
+    facts: [['Radius', '3,396 km'], ['Mass', '0.642×10²⁴ kg'], ['Mean density', '3.93 g/cm³'], ['Mean surface temp', '−65 °C'], ['Axial tilt', '25.2°'], ['Length of day', '24.7 h']],
+    intro: 'The red planet, mapped from the inside by marsquakes. Scroll to cut it open.',
+    whole: 'Iron-oxide dust turns Mars red. NASA’s InSight lander listened to marsquakes from 2018 to 2022 and mapped its interior.',
+    cut: 'Sizes follow InSight data, including the 2023 and 2025 revisions. The crust and the molten layer are drawn thicker so they show.',
+    scale: { type: 'rel' }, legend: ['Cooler', 'Hotter'], sourced: false,
+    prof: [[0, 1], [0.177, 0.9], [0.486, 0.76], [0.515, 0.72], [0.985, 0.15], [1, 0.03]],
+    glow: [1.0, 0.55, 0.4],
+    src: ['marsLayer', 'marsCore'],
+    layers: [
+      { name: 'Crust', r: [0.985, 1], rk: [3350, 3396], cap: 13, depth: '0 to tens of km', thick: 'Tens of km (drawn thicker)', temp: '−65 °C average at the surface', state: 'Solid rock', made: 'Basaltic rock under iron-oxide dust', line: 'Rusty basalt rock, dusted red by iron oxide.', note: 'Mars has no global magnetic field today, so its surface is exposed to the solar wind.' },
+      { name: 'Mantle', r: [0.515, 0.985], rk: [1750, 3350], mat: 1, depth: 'To ~1,650 km', thick: '~1,600 km', temp: NM, state: 'Solid rock', made: 'Silicate rock', line: 'A solid rocky mantle, with no plate tectonics today.', note: 'InSight’s seismometer mapped it from marsquakes between 2018 and 2022.' },
+      { name: 'Molten layer', r: [0.486, 0.515], rk: [1650, 1750], mat: 11, cap: 11, depth: 'Just above the core', thick: 'Tens of km (drawn thicker)', temp: NM, state: 'Molten rock, partly molten on top', made: 'Molten silicate rock enriched in heavier elements', line: 'A blanket of molten rock wrapped around the core.', note: 'Found in 2023; it showed the core is smaller and denser than first thought.' },
+      { name: 'Outer core', r: [0.177, 0.486], rk: [600, 1650], mat: 3, depth: '~1,750–2,800 km', thick: '~1,050 km', temp: NM, dens: '~6.5 g/cm³ (whole core)', state: 'Liquid metal', made: 'Iron–nickel with light elements', line: 'Liquid metal, but no longer making a global magnetic field.', note: 'The core’s radius is 1,650 ± 20 km.' },
+      { name: 'Inner core', r: [0, 0.177], rk: [0, 600], mat: 4, depth: '~2,800–3,396 km', thick: 'Radius ~600 km', temp: NM, state: 'Solid metal', made: 'Iron–nickel with 12–16% sulfur, 6.7–9% oxygen and up to 3.8% carbon', line: 'A solid centre about one-fifth of Mars’s radius.', note: 'Reported in Nature in September 2025: the first solid inner core detected on another planet.' }
+    ]
+  },
+  jupiter: {
+    R: 71492, depthBy: 'Model (Juno)', temps: 'Model',
+    facts: [['Radius', '71,492 km'], ['Mass', '1,898×10²⁴ kg'], ['Mean density', '1.33 g/cm³'], ['Temp at 1 bar', '−110 °C'], ['Axial tilt', '3.1°'], ['Length of day', '9.9 h']],
+    intro: 'The largest planet: mostly hydrogen, squeezed into a metal deep down. Scroll to cut it open.',
+    whole: 'Jupiter has no solid surface. Its bands are clouds of ammonia and water riding winds that run east and west.',
+    cut: 'Depths are approximate: Juno shows the layers blend into one another. The cloud layer is drawn thicker so it shows.',
+    scale: { type: 'logK', min: -150, max: 30000 }, legend: ['−150 °C', '~1,700 °C', '30,000 °C'], sourced: true,
+    prof: [[0, 30000], [0.3, 16000], [0.5, 8000], [0.965, 1000], [1, -150]],
+    glow: [1.0, 0.85, 0.6],
+    src: ['jupiter', 'juno'],
+    layers: [
+      { name: 'Atmosphere', r: [0.965, 1], rk: [69000, 71492], cap: 6, depth: 'Cloud decks span ~71 km', thick: 'Thin; drawn thicker', temp: '−150 to +1,000 °C', state: 'Gas', made: 'Hydrogen and helium; clouds of ammonia ice, ammonium hydrosulfide and water', line: 'Striped cloud decks riding winds that blow east and west.', note: 'The Great Red Spot is a storm wider than Earth that reaches about 500 km below the cloud tops.' },
+      { name: 'Liquid hydrogen', r: [0.5, 0.965], rk: [35750, 69000], mat: 6, depth: 'Down to roughly halfway', thick: '~33,000 km', temp: '~1,000 → 8,000 °C', state: 'Liquid hydrogen', made: 'Hydrogen and helium', line: 'The solar system’s largest ocean, made of hydrogen.', note: 'Pressure squeezes the gas into a liquid with no clear surface between them.' },
+      { name: 'Metallic hydrogen', r: [0.3, 0.5], rk: [21450, 35750], mat: 7, depth: 'From about halfway down', thick: 'Approximate', temp: '~8,000 → 16,000 °C', state: 'Liquid metal', made: 'Hydrogen with its electrons squeezed free, plus helium', line: 'Hydrogen crushed into a liquid metal that conducts electricity.', note: 'Its churning, driven by Jupiter’s fast spin, makes a magnetic field 16 to 54 times as strong as Earth’s.' },
+      { name: 'Dilute core', r: [0, 0.3], rk: [0, 21450], mat: 10, cap: 10, depth: 'Central region; edges blurred', thick: 'Larger than expected', temp: '~16,000 → 30,000+ °C', state: 'Partly dissolved', made: 'Rock, ice and metal mixed into metallic hydrogen', line: 'A fuzzy core with no sharp edge, partly dissolved into the hydrogen around it.', note: 'Juno’s gravity data showed the core is bigger than expected and not solid.' }
+    ]
+  },
+  saturn: {
+    R: 60268, depthBy: 'Ring seismology', temps: 'Model',
+    facts: [['Radius', '60,268 km'], ['Mass', '568×10²⁴ kg'], ['Mean density', '0.69 g/cm³'], ['Temp at 1 bar', '−140 °C'], ['Axial tilt', '26.7°'], ['Length of day', '10.7 h']],
+    intro: 'A gas giant lighter than water, with a fuzzy core across 60% of its radius. Scroll to cut it open.',
+    whole: 'Saturn’s rings are billions of chunks of water ice. The planet is mostly hydrogen and helium.',
+    cut: 'The diffuse core is drawn to its measured extent of about 60% of the radius. The cloud layer is drawn thicker so it shows.',
+    scale: { type: 'logK', min: -140, max: 11700 }, legend: ['−140 °C', '~1,000 °C', '11,700 °C'], sourced: true,
+    prof: [[0, 11700], [0.6, 6000], [0.97, 200], [1, -140]],
+    glow: [1.0, 0.9, 0.7], rings: true,
+    src: ['saturn', 'cnesSaturn'],
+    layers: [
+      { name: 'Atmosphere', r: [0.97, 1], rk: [58500, 60268], cap: 6, depth: 'Outermost layer', thick: 'Thin; drawn thicker', temp: '−140 °C at 1 bar', state: 'Gas', made: 'Hydrogen and helium with clouds of ammonia and water', line: 'Pale cloud bands over a planet less dense than water.', note: 'Winds here can reach about 1,800 km/h.' },
+      { name: 'Liquid hydrogen', r: [0.6, 0.97], rk: [36160, 58500], mat: 6, depth: 'Down to ~40% of the radius', thick: '~22,000 km', temp: 'Up to ~6,000 °C', state: 'Liquid hydrogen', made: 'Hydrogen and helium', line: 'A deep layer where hydrogen gas condenses into liquid.', note: 'Saturn radiates more than twice as much heat as it receives from the Sun.' },
+      { name: 'Diffuse core', r: [0, 0.6], rk: [0, 36160], mat: 10, cap: 10, depth: 'Inner ~60% of the radius', thick: 'Radius ~36,000 km', temp: '11,700 °C or more at the centre', state: 'Fluid, layered by density', made: '~17 Earth masses of ice and rock blended into metallic hydrogen', line: 'A huge fuzzy core spread across 60% of Saturn’s radius.', note: 'Measured from waves that Saturn’s own vibrations raise in its rings (Cassini data, 2021).' }
+    ]
+  },
+  uranus: {
+    R: 25559, depthBy: 'Model', temps: 'Model',
+    facts: [['Radius', '25,559 km'], ['Mass', '86.8×10²⁴ kg'], ['Mean density', '1.27 g/cm³'], ['Temp at 1 bar', '−195 °C'], ['Axial tilt', '97.8°'], ['Length of day', '17.2 h']],
+    intro: 'An ice giant spinning on its side, with the coldest atmosphere of any planet. Scroll to cut it open.',
+    whole: 'Methane in the upper atmosphere absorbs red light, which gives Uranus its pale blue-green colour.',
+    cut: 'Layer sizes follow the standard model; only Voyager 2 has visited (1986). Nothing is drawn thicker than scale.',
+    scale: { type: 'logK', min: -195, max: 4700 }, legend: ['−195 °C', '~350 °C', '~4,700 °C'], sourced: true,
+    prof: [[0, 4700], [0.2, 4300], [0.8, 1500], [1, -195]],
+    glow: [0.6, 0.95, 1.0],
+    src: ['uranus', 'uranusLec'],
+    layers: [
+      { name: 'Atmosphere', r: [0.8, 1], rk: [20447, 25559], cap: 6, depth: 'Outer ~20% of the radius', thick: '~5,000 km', temp: '−224 °C at the cloud tops', state: 'Gas', made: 'Hydrogen and helium, with methane that tints it blue-green', line: 'The coldest planetary atmosphere in the solar system.', note: 'Uranus spins on its side, tilted 97.8°.' },
+      { name: 'Icy mantle', r: [0.2, 0.8], rk: [5112, 20447], mat: 8, cap: 8, depth: '~5,000–20,000 km', thick: '~10,000+ km', temp: 'Thousands of °C', state: 'Hot, dense fluid', made: 'Water, ammonia and methane: “ices” kept fluid by heat and pressure', line: 'A hot, electrically conducting “water-ammonia ocean”.', note: 'Deep inside, methane may break apart and rain carbon down as diamond.' },
+      { name: 'Rocky core', r: [0, 0.2], rk: [0, 5112], mat: 2, depth: 'Inner ~20% of the radius', thick: 'About 0.55 Earth masses', temp: '~4,700 °C', state: 'Probably solid', made: 'Rock (silicates) and iron–nickel', line: 'A small rocky core, cool for a giant planet’s centre.', note: 'Its low internal heat helps make Uranus the coldest planet.' }
+    ]
+  },
+  neptune: {
+    R: 24764, depthBy: 'Model', temps: 'Model',
+    facts: [['Radius', '24,764 km'], ['Mass', '102×10²⁴ kg'], ['Mean density', '1.64 g/cm³'], ['Temp at 1 bar', '−200 °C'], ['Axial tilt', '28.3°'], ['Length of day', '16.1 h']],
+    intro: 'The outermost planet: deep blue, windy and hot at heart. Scroll to cut it open.',
+    whole: 'Neptune receives far less sunlight than Uranus, yet its cloud tops are about as warm, because it leaks more heat from inside.',
+    cut: 'Layer sizes follow interior models; only Voyager 2 has visited (1989). Nothing is drawn thicker than scale.',
+    scale: { type: 'logK', min: -200, max: 6730 }, legend: ['−200 °C', '~450 °C', '~6,700 °C'], sourced: true,
+    prof: [[0, 6730], [0.26, 6000], [0.85, 1500], [1, -200]],
+    glow: [0.4, 0.6, 1.0],
+    src: ['neptune', 'uranus'],
+    layers: [
+      { name: 'Atmosphere', r: [0.85, 1], rk: [21050, 24764], cap: 6, depth: 'Outer ~15% of the radius', thick: '~3,700 km', temp: '−200 °C at 1 bar', state: 'Gas', made: 'Hydrogen, helium and methane', line: 'Deep-blue methane clouds over hydrogen and helium.', note: 'Neptune gives off more heat than it receives from the Sun.' },
+      { name: 'Icy mantle', r: [0.26, 0.85], rk: [6440, 21050], mat: 8, cap: 8, depth: '~3,700–18,300 km', thick: '~14,600 km', temp: 'Thousands of °C', state: 'Hot, slushy fluid', made: 'Water, ammonia and methane', line: 'A slushy, electrically conducting mantle of hot ices.', note: 'Around 7,000 km down, methane may break apart into diamond crystals.' },
+      { name: 'Rocky core', r: [0, 0.26], rk: [0, 6440], mat: 2, depth: 'Central ~6,400 km', thick: 'About Earth-sized', temp: '~7,000 K (~6,700 °C); some models give ~8,000 °C', state: 'Probably solid', made: 'Iron, nickel and silicate rock', line: 'An Earth-sized rocky core, squeezed denser than Earth’s rock.', note: 'Estimates of the core’s mass vary widely between models.' }
+    ]
+  },
+  pluto: {
+    R: 1188, depthBy: 'Model', temps: NM, surfT: '−226 to −240 °C at the surface',
+    facts: [['Radius', '1,188 km'], ['Mass', '0.0130×10²⁴ kg'], ['Mean density', '1.85 g/cm³'], ['Mean surface temp', '−225 °C'], ['Axial tilt', '119.5°'], ['Length of day', '6.4 Earth days']],
+    intro: 'A dwarf planet of ice and rock, possibly hiding an ocean. Scroll to cut it open.',
+    whole: 'New Horizons flew past in 2015 and found mountains of water ice and a bright heart-shaped plain of nitrogen ice.',
+    cut: 'Layer sizes are model estimates; whether the ocean is there is still debated. Nothing is drawn thicker than scale.',
+    scale: { type: 'rel' }, legend: ['Cooler', 'Hotter'], sourced: false,
+    prof: [[0, 0.24], [0.68, 0.15], [0.75, 0.1], [1, 0]], glowK: 0.15,
+    src: ['pluto', 'plutoOcean'],
+    layers: [
+      { name: 'Ice shell', r: [0.75, 1], rk: [888, 1188], cap: 12, depth: '0–~300 km', thick: '~300 km or more', temp: '−226 to −240 °C at the surface', state: 'Solid ice', made: 'Water ice coated with frozen nitrogen and methane', line: 'A thick shell of water ice, frosted with frozen nitrogen and methane.', note: 'Pluto’s tallest mountains are huge blocks of water ice.' },
+      { name: 'Ocean (possible)', r: [0.68, 0.75], rk: [808, 888], mat: 9, cap: 9, depth: 'Below ~300 km', thick: 'Uncertain', temp: NM, state: 'Probably liquid water', made: 'Water, possibly with ammonia', line: 'A possible ocean of liquid water hidden under the ice.', note: 'Pluto shows no sign of shrinking globally, which suggests the ocean has not frozen (2016 study).' },
+      { name: 'Rocky core', r: [0, 0.68], rk: [0, 808], mat: 2, depth: 'Central ~800 km', thick: 'Radius ~800 km (model)', temp: NM, state: 'Solid rock', made: 'Rock', line: 'A rocky core whose radioactive heat may keep the ocean liquid.', note: 'Pluto is about two-thirds the diameter of Earth’s Moon.' }
+    ]
+  }
+};
+
+
+/* Earth detail tables (depth km → value) for the probe */
+const E_TEMP = [[0, 15], [35, 600], [100, 1300], [410, 1480], [660, 1650], [2700, 2500], [2890, 4000], [5150, 5900], [6371, 6100]];
+const E_PRES = [[0, 0], [35, 1], [410, 13.4], [660, 23.8], [2891, 135.8], [5150, 328.9], [6371, 363.9]];
+const E_DENS = [[0, 2.6], [35, 2.9], [35, 3.38], [410, 3.54], [410, 3.72], [660, 3.99], [660, 4.38], [2891, 5.57], [2891, 9.90], [5150, 12.17], [5150, 12.76], [6371, 13.09]];
+
+/* one glow palette for every world: t = 0 (coolest in that world) → 1 (hottest) */
+const PAL = [[0, [0.27, 0.26, 0.29]], [0.12, [0.40, 0.20, 0.13]], [0.28, [0.62, 0.12, 0.05]], [0.44, [0.86, 0.25, 0.06]], [0.6, [0.97, 0.45, 0.10]], [0.76, [1.0, 0.66, 0.22]], [0.9, [1.0, 0.84, 0.48]], [1, [1.0, 0.96, 0.86]]];
+function palRGB(t) {
+  t = clamp(t, 0, 1);
+  for (let i = 0; i < PAL.length - 1; i++) { const [a, ca] = PAL[i], [b, cb] = PAL[i + 1]; if (t <= b) { const f = (t - a) / (b - a); return ca.map((c, k) => lerp(c, cb[k], f)); } }
+  return PAL[PAL.length - 1][1];
+}
+const rgbCss = c => `rgb(${c.map(v => Math.round(v * 255)).join(',')})`;
+const PAL_CSS = `linear-gradient(90deg, ${PAL.map(([t, c]) => `${rgbCss(c)} ${t * 100}%`).join(', ')})`;
+
+/* ═════════════ UI KIT ═════════════ */
+let free = { right: 0, bottom: 0 };
+let resizeFn = () => {};
+let P = 0, T = 0, announced = -1, arriveTime = 0;
+let zoomF = 1, userYaw = 0, userPitch = 0, velYaw = 0;
+const ui = ZwUI.init({
+  toolbar: { direction: 'horizontal', position: 'top-right' },
+  onLayout: f => { free = f; resizeFn(); },
+  onZoom: d => { zoomF = clamp(zoomF * (d > 0 ? 0.82 : 1.22), 0.45, 2.4); },
+  onFit: () => { zoomF = 1; userYaw = 0; userPitch = 0; velYaw = 0; },
+  onReset: () => { zoomF = 1; userYaw = 0; userPitch = 0; velYaw = 0; setProbe(false); goTo(0); ui.toast(`Back to the whole ${W_DEF.name}.`); }
+});
+
+/* ═════════════ THREE ═════════════ */
+const canvas = $('#scene'), stageEl = $('#stage'), app = $('.zw-app');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) {
+  const fb = document.createElement('div'); fb.id = 'fallback';
+  fb.textContent = 'This model needs WebGL, which is turned off or unavailable in this browser. Try another browser or device.';
+  stageEl.appendChild(fb); return;
+}
+renderer.setClearColor(0x05040f, 1);
+renderer.autoClear = false;
+const bgScene = new THREE.Scene();
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.03, 300);
+
+const NOISE = `
+uniform float uOct;
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<6;i++){ if(float(i)>=uOct) break; s+=a*snoise(p); p=p*2.02+vec3(1.7,9.2,3.1); a*=0.5; } return s; }
+vec3 hash3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453); }
+vec2 voronoi(vec3 x){ vec3 n=floor(x), f=fract(x); float d1=8.0, d2=8.0;
+  for(int k=-1;k<=1;k++) for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+    vec3 g=vec3(float(i),float(j),float(k)); vec3 r=g+hash3(n+g)-f; float d=dot(r,r);
+    if(d<d1){ d2=d1; d1=d; } else if(d<d2){ d2=d; } }
+  return vec2(sqrt(d1),sqrt(d2)); }
+`;
+
+/* temperature texture for the current world: drawn radius 0..1 → glow colour */
+const TEX_N = 512;
+const texData = new Uint8Array(TEX_N * 4);
+const tempTex = new THREE.DataTexture(texData, TEX_N, 1, THREE.RGBAFormat);
+tempTex.magFilter = THREE.LinearFilter; tempTex.minFilter = THREE.LinearFilter;
+
+const U = {
+  uPhi: { value: 0 }, uTime: { value: 0 }, uSpin: { value: 0.6 }, uOct: { value: 5 },
+  uSun: { value: new THREE.Vector3(-0.55, 0.38, 0.74).normalize() }, uTempTex: { value: tempTex }, uGlow: { value: 1 }
+};
+
+const SHELL_VS = `
+varying vec3 vPos; varying vec3 vN; varying vec3 vWP;
+void main(){ vPos=position; vN=normalize(mat3(modelMatrix)*normal); vec4 wp=modelMatrix*vec4(position,1.0); vWP=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`;
+
+/* interior surfaces: 1 rock · 2 deep rock · 3 liquid metal · 4 solid metal · 5 plasma · 6 liquid hydrogen
+   7 metallic hydrogen · 8 hot ices · 9 water ocean · 10 fuzzy core · 11 molten rock */
+const SHELL_FS = `
+uniform float uPhi,uTime,uDim,uR,uType,uInner,uGlow; uniform vec3 uSun; uniform sampler2D uTempTex;
+varying vec3 vPos; varying vec3 vN; varying vec3 vWP;
+${NOISE}
+vec3 tcol(float r){ return texture2D(uTempTex, vec2(clamp(r,0.002,0.998),0.5)).rgb; }
+void main(){
+  if(uPhi>0.001){ float a=atan(vPos.z,vPos.x); if(abs(a)<uPhi*0.5) discard; }
+  vec3 N=normalize(vN); if(uInner>0.5) N=-N;
+  vec3 L=normalize(uSun); vec3 V=normalize(cameraPosition-vWP);
+  float diff=max(dot(N,L),0.0);
+  float fr=pow(1.0-max(dot(N,V),0.0),3.0);
+  float spec=pow(max(dot(reflect(-L,N),V),0.0),28.0);
+  vec3 p=vPos/uR;
+  vec3 b=tcol(uR-0.01);
+  vec3 col;
+  if(uInner>0.5){
+    vec3 bi=tcol(uR);
+    float n=fbm(p*4.0+vec3(0.0,uTime*0.02,0.0));
+    col=bi*vec3(1.0,0.8,0.6)*(0.55+0.35*n)*(0.85+0.25*diff);
+  } else if(uType<1.5){
+    float t=uTime*0.04; vec3 q=p*3.2;
+    float r1=1.0-abs(snoise(q+vec3(0.0,t,0.0)));
+    float r2=1.0-abs(snoise(q*2.3+vec3(t,0.0,-t)));
+    float cells=pow(r1,4.0)*0.8+pow(r2,6.0)*0.5;
+    vec3 rock=mix(vec3(0.10,0.04,0.035),vec3(0.34,0.13,0.06),0.5+0.5*fbm(q*1.5));
+    vec3 hot=mix(vec3(1.0,0.40,0.09),b,0.4);
+    col=rock*(0.3+0.9*diff)+(hot*cells*0.95+hot*fr*0.35)*uGlow;
+  } else if(uType<2.5){
+    float t=uTime*0.025; vec3 q=p*2.2;
+    float cells=pow(1.0-abs(snoise(q+vec3(t,0.0,0.0))),5.0);
+    vec3 rock=mix(vec3(0.17,0.05,0.03),vec3(0.50,0.18,0.05),0.5+0.5*fbm(q*2.0+vec3(0.0,t,0.0)));
+    rock=mix(rock,b*0.5,0.3);
+    vec3 hot=mix(vec3(1.0,0.56,0.15),b,0.4);
+    col=rock*(0.45+0.7*diff)+(hot*cells*1.05+hot*fr*0.35)*uGlow;
+  } else if(uType<3.5){
+    vec3 q=p*2.2; float t=uTime*0.12;
+    vec3 w=vec3(fbm(q+vec3(t,0.0,0.0)),fbm(q+vec3(0.0,t*0.7,5.2)),fbm(q+vec3(3.1,0.0,t)));
+    float f=fbm(q*1.5+w*1.8+vec3(0.0,0.0,t*0.5));
+    vec3 molten=mix(b*0.55,mix(b,vec3(1.0,0.95,0.78),0.45),smoothstep(-0.3,0.5,f));
+    col=molten*(0.78+0.32*diff)+vec3(1.0,0.9,0.7)*spec*0.55+vec3(1.0,0.75,0.35)*fr*0.4;
+  } else if(uType<4.5){
+    vec2 vv=voronoi(p*5.0);
+    float edge=smoothstep(0.0,0.09,vv.y-vv.x);
+    vec3 bc=mix(vec3(1.0,0.97,0.88),tcol(0.05),0.35);
+    float shimmer=0.93+0.07*sin(uTime*2.0+vv.x*22.0);
+    col=bc*(0.72+0.3*vv.x)*mix(0.55,1.0,edge)*shimmer+vec3(1.0)*pow(max(dot(reflect(-L,N),V),0.0),60.0)*0.6+vec3(1.0,0.9,0.6)*fr*0.4;
+  } else if(uType<5.5){
+    float t=uTime*0.06;
+    float g=fbm(p*4.0+vec3(0.0,t,0.0));
+    float c=1.0-abs(snoise(p*7.0+vec3(t)));
+    col=b*(0.8+0.35*g)+b*pow(c,4.0)*0.45+b*fr*0.5;
+  } else if(uType<6.5){
+    float w=fbm(p*2.5+vec3(uTime*0.03,0.0,0.0));
+    float bands=sin(p.y*14.0+w*3.0);
+    vec3 tint=mix(b,vec3(0.78,0.74,0.88),0.35);
+    col=tint*(0.6+0.22*bands+0.25*diff)+b*fr*0.35;
+  } else if(uType<7.5){
+    vec3 q=p*2.0; float t=uTime*0.1;
+    float f=fbm(q+vec3(fbm(q+vec3(t)),fbm(q-vec3(t)),0.0)*1.5);
+    vec3 metal=mix(vec3(0.62,0.66,0.76),b,0.45);
+    col=metal*(0.6+0.35*f+0.22*diff)+vec3(0.9,0.95,1.0)*spec*0.55+b*fr*0.35;
+  } else if(uType<8.5){
+    float f=fbm(p*3.0+vec3(0.0,uTime*0.04,0.0));
+    vec3 ice=vec3(0.55,0.82,0.95);
+    col=mix(ice,b,0.3)*(0.58+0.35*f+0.25*diff)+vec3(0.8,0.95,1.0)*fr*0.35;
+  } else if(uType<9.5){
+    float f=fbm(p*5.0+vec3(uTime*0.05,0.0,0.0));
+    vec3 water=vec3(0.05,0.24,0.46);
+    col=water*(0.6+0.4*f+0.6*diff)+vec3(0.8,0.9,1.0)*spec*0.6+vec3(0.3,0.6,0.9)*fr*0.35;
+  } else if(uType<10.5){
+    vec3 bc=tcol(0.04);
+    float f=fbm(p*2.2+vec3(uTime*0.05)); float g=fbm(p*6.0-vec3(uTime*0.08));
+    col=bc*(0.78+0.3*f)+tcol(uR*0.8)*0.25*g+bc*fr*0.6;
+  } else {
+    float c=1.0-abs(snoise(p*6.0+vec3(uTime*0.05,0.0,0.0)));
+    vec3 lava=vec3(1.0,0.45,0.08);
+    col=mix(vec3(0.20,0.05,0.03),lava,pow(c,3.0))+lava*fr*0.4;
+  }
+  vec3 gr=vec3(dot(col,vec3(0.299,0.587,0.114)));
+  col=mix(col,gr*0.22,uDim*0.82);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const CAP_VS = `varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+/* cut-face patterns: as SHELL types, plus 12 cracked ice and 13 rock strata */
+const CAP_FS = `
+uniform float uRin,uRout,uMat,uDim,uTime,uSeed; uniform sampler2D uTempTex;
+varying vec3 vP;
+${NOISE}
+void main(){
+  float r=length(vP.xy);
+  vec3 base=texture2D(uTempTex,vec2(clamp(r,0.002,0.998),0.5)).rgb;
+  vec3 q=vec3(vP.xy,uSeed);
+  vec3 col; float edgeK=0.6;
+  if(uMat>12.5){ float st=sin(r*900.0+snoise(q*40.0)*2.5); col=base*(0.82+0.16*st+0.08*snoise(q*120.0)); }
+  else if(uMat>11.5){ vec2 vv=voronoi(q*18.0); float crack=1.0-smoothstep(0.0,0.05,vv.y-vv.x); vec3 ice=mix(vec3(0.82,0.9,0.98),base,0.3); col=ice*(0.85+0.12*snoise(q*30.0))-crack*0.28; }
+  else if(uMat>10.5){ float c=1.0-abs(snoise(q*20.0+vec3(uTime*0.05,0.0,0.0))); col=mix(vec3(0.3,0.06,0.03),vec3(1.0,0.5,0.1),pow(c,2.0)); }
+  else if(uMat>9.5){ float f=fbm(q*5.0+vec3(0.0,uTime*0.05,0.0)); col=base*(0.88+0.25*f); edgeK=0.0; }
+  else if(uMat>8.5){ float f=fbm(q*10.0+vec3(uTime*0.08,0.0,0.0)); col=mix(base,vec3(0.06,0.26,0.5),0.65)*(0.85+0.3*f); }
+  else if(uMat>7.5){ float f=fbm(q*8.0+vec3(0.0,uTime*0.05,0.0)); col=mix(base,vec3(0.6,0.85,0.97),0.5)*(0.8+0.3*f); }
+  else if(uMat>6.5){ vec3 w=vec3(snoise(q*4.0+vec3(0.0,uTime*0.1,0.0)),snoise(q*4.0+vec3(5.0,0.0,uTime*0.1)),0.0); col=mix(base,vec3(0.7,0.74,0.84),0.3)*(0.82+0.3*fbm(q*6.0+w)); }
+  else if(uMat>5.5){ float bands=sin(vP.y*60.0+fbm(q*6.0)*4.0); col=mix(base,vec3(0.8,0.76,0.9),0.25)*(0.85+0.12*bands); }
+  else if(uMat>4.5){ float c=1.0-abs(snoise(q*14.0+vec3(0.0,uTime*0.06,0.0))); col=base*(0.82+0.28*pow(c,3.0)+0.1*fbm(q*6.0)); }
+  else if(uMat>3.5){ vec2 vv=voronoi(q*16.0); col=base*(0.85+0.22*vv.x+0.12*smoothstep(0.0,0.06,vv.y-vv.x)); }
+  else if(uMat>2.5){ vec3 w=vec3(snoise(q*4.0+vec3(0.0,uTime*0.1,0.0)),snoise(q*4.0+vec3(5.0,0.0,uTime*0.1)),0.0); col=base*(0.86+0.26*fbm(q*6.0+w*0.8+vec3(0.0,uTime*0.08,0.0))); }
+  else if(uMat>1.5){ col=base*(0.80+0.34*pow(1.0-abs(snoise(q*7.5+vec3(uTime*0.02,0.0,0.0))),4.0)+0.05*snoise(q*40.0)); }
+  else { col=base*(0.78+0.38*pow(1.0-abs(snoise(q*16.0+vec3(0.0,uTime*0.03,0.0))),3.0)+0.06*snoise(q*60.0)); }
+  float w=0.0032;
+  float edge=1.0-smoothstep(0.0,w,min(abs(r-uRin),abs(r-uRout)));
+  col=mix(col,vec3(1.0,0.97,0.92),edge*edgeK);
+  vec3 g=vec3(dot(col,vec3(0.299,0.587,0.114)));
+  col=mix(col,g*0.22,uDim*0.82);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const ATMO_VS = `varying vec3 vNv; varying vec3 vPos; void main(){ vPos=position; vNv=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+const ATMO_FS = `
+uniform float uPhi,uAtmo; uniform vec3 uCol; varying vec3 vNv; varying vec3 vPos;
+void main(){
+  if(uPhi>0.001){ float a=atan(vPos.z,vPos.x); if(abs(a)<uPhi*0.5) discard; }
+  float i=pow(clamp(0.68-dot(vNv,vec3(0.0,0.0,1.0)),0.0,1.6),3.2);
+  gl_FragColor=vec4(uCol*i*uAtmo,1.0);
+}`;
+
+/* ── background nebula + stars ── */
+const bgMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: U.uTime, uRes: { value: new THREE.Vector2(1, 1) }, uOct: U.uOct },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.9999,1.0); }`,
+  fragmentShader: `uniform vec2 uRes; uniform float uTime; varying vec2 vUv;
+  ${NOISE}
+  void main(){
+    vec2 p=(vUv-0.5)*vec2(uRes.x/uRes.y,1.0); float t=uTime*0.008;
+    float a=snoise(vec3(p*1.0,t))*0.5+0.5;
+    float b=snoise(vec3(p*0.75+vec2(3.1,1.7),t*0.8+4.0))*0.5+0.5;
+    float c=snoise(vec3(p*1.6+vec2(-2.0,0.5),t*1.2+9.0))*0.5+0.5;
+    vec3 col=vec3(0.018,0.016,0.045);
+    col+=vec3(0.19,0.055,0.19)*smoothstep(0.45,1.0,a)*0.75;
+    col+=vec3(0.03,0.15,0.18)*smoothstep(0.5,1.0,b)*0.7;
+    col+=vec3(0.08,0.05,0.15)*smoothstep(0.55,1.0,c)*0.5;
+    col+=(fract(sin(dot(vUv*uRes,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.0;
+    gl_FragColor=vec4(col,1.0);
+  }`,
+  depthTest: false, depthWrite: false
+});
+const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+bg.frustumCulled = false; bg.renderOrder = -10; bgScene.add(bg);
+let starMat;
+(function stars() {
+  const N = 1700, pos = new Float32Array(N * 3), size = new Float32Array(N), ph = new Float32Array(N), colr = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = 90, s = Math.sqrt(1 - u * u);
+    pos.set([r * s * Math.cos(th), r * u, r * s * Math.sin(th)], i * 3);
+    size[i] = Math.random() < 0.06 ? 2.6 + Math.random() * 1.6 : 1.1 + Math.random() * 1.2;
+    ph[i] = Math.random();
+    const k = Math.random(); colr.set(k < 0.2 ? [0.75, 0.85, 1.0] : k < 0.3 ? [1.0, 0.86, 0.72] : [1, 1, 1], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+  g.setAttribute('aColor', new THREE.BufferAttribute(colr, 3));
+  starMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: U.uTime, uPR: { value: 1 } },
+    vertexShader: `attribute float aSize; attribute float aPhase; attribute vec3 aColor; uniform float uTime, uPR; varying float vTw; varying vec3 vC;
+      void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); vTw=0.62+0.38*sin(uTime*(0.5+aPhase*1.7)+aPhase*40.0); gl_PointSize=aSize*uPR; vC=aColor; }`,
+    fragmentShader: `varying float vTw; varying vec3 vC; void main(){ float r=length(gl_PointCoord-0.5); float a=smoothstep(0.5,0.12,r); gl_FragColor=vec4(vC*vTw,a); }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const pts = new THREE.Points(g, starMat); pts.renderOrder = -5; pts.frustumCulled = false; bgScene.add(pts);
+})();
+
+/* ═════════════ BODIES: exteriors (grid, picker and the outer layer in the world view) ═════════════ */
+const BODIES = [
+  { k: 'sun', name: 'Sun', kind: 'Star', r: '695,700 km', core: 'Fusion core at 15.7 million K', tilt: 7.25, spin: 0.05, frame: 1.42, view: 0.12 },
+  { k: 'mercury', name: 'Mercury', kind: 'Rocky planet', r: '2,440 km', core: 'Iron core fills ~85% of its radius', tilt: 0.03, spin: 0.05 },
+  { k: 'venus', name: 'Venus', kind: 'Rocky planet', r: '6,052 km', core: 'Iron core ~3,000–3,500 km radius', tilt: 177.4, spin: 0.05 },
+  { k: 'earth', name: 'Earth', kind: 'Rocky planet', r: '6,371 km', core: 'Five layers, iron centre ~6,000 °C', tilt: 23.4, spin: 0.14 },
+  { k: 'moon', name: 'Moon', kind: 'Moon', r: '1,737 km', core: 'Small iron core, thick rocky mantle', tilt: 6.7, spin: 0.06 },
+  { k: 'mars', name: 'Mars', kind: 'Rocky planet', r: '3,396 km', core: 'Liquid core 1,650 km, solid centre', tilt: 25.2, spin: 0.13 },
+  { k: 'jupiter', name: 'Jupiter', kind: 'Gas giant', r: '71,492 km', core: 'Fuzzy core in metallic hydrogen', tilt: 3.1, spin: 0.26 },
+  { k: 'saturn', name: 'Saturn', kind: 'Gas giant', r: '60,268 km', core: 'Diffuse core out to ~60% radius', tilt: 26.7, spin: 0.24, frame: 2.55, view: 0.42 },
+  { k: 'uranus', name: 'Uranus', kind: 'Ice giant', r: '25,559 km', core: 'Rocky core under a hot icy mantle', tilt: 97.8, spin: 0.17 },
+  { k: 'neptune', name: 'Neptune', kind: 'Ice giant', r: '24,764 km', core: 'Earth-sized rocky core, icy mantle', tilt: 28.3, spin: 0.18 },
+  { k: 'pluto', name: 'Pluto', kind: 'Dwarf planet', r: '1,188 km', core: 'Rocky core under a thick ice shell', tilt: 119.5, spin: 0.04 }
+];
+BODIES.forEach((B, i) => { B.i = i; B.world = WORLD_DATA[B.k]; });
+
+const BODY_FS = `
+uniform float uBody,uTime,uSpin,uPhi,uDim; uniform vec3 uSun;
+varying vec3 vPos; varying vec3 vN; varying vec3 vWP;
+${NOISE}
+vec3 rotY(vec3 p,float a){ float c=cos(a), s=sin(a); return vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z); }
+float craters(vec3 q,float sc){ vec2 v=voronoi(q*sc); float c=v.x; return -0.26*smoothstep(0.3,0.1,c)+0.16*smoothstep(0.24,0.31,c)*smoothstep(0.4,0.31,c); }
+void main(){
+  if(uPhi>0.001){ float a=atan(vPos.z,vPos.x); if(abs(a)<uPhi*0.5) discard; }
+  vec3 N=normalize(vN), L=normalize(uSun), V=normalize(cameraPosition-vWP);
+  float diff=max(dot(N,L),0.0), mu=max(dot(N,V),0.0), fr=pow(1.0-mu,3.0);
+  vec3 p=normalize(vPos); vec3 q=rotY(p,uSpin);
+  float lat=q.y, lon=atan(q.z,q.x);
+  vec3 alb=vec3(0.5); vec3 rim=vec3(0.0); float rimK=0.0; float limb=1.0; vec3 extra=vec3(0.0);
+  vec3 col;
+  if(uBody<0.5){
+    float g=fbm(q*5.0+vec3(0.0,uTime*0.04,0.0)); float g2=snoise(q*22.0+vec3(uTime*0.15));
+    col=mix(vec3(1.0,0.48,0.08),vec3(1.0,0.86,0.5),smoothstep(-0.4,0.5,g+0.25*g2));
+    col*=0.5+0.5*pow(mu,0.45);
+    col=(col+vec3(1.0,0.55,0.15)*fr*0.5)*1.12;
+  } else {
+    if(uBody<1.5){
+      alb=vec3(0.50,0.47,0.44)*(0.85+0.25*fbm(q*3.0));
+      alb*=1.0+craters(q,6.0)+0.6*craters(q+3.1,14.0);
+    } else if(uBody<2.5){
+      float w=fbm(q*2.0+vec3(uTime*0.015,0.0,0.0)); float b=sin(lat*8.0+w*3.5);
+      alb=mix(vec3(0.84,0.70,0.46),vec3(0.97,0.90,0.72),0.5+0.5*b)*(0.88+0.12*fbm(q*6.0));
+      rim=vec3(1.0,0.85,0.55); rimK=0.5;
+    } else if(uBody<3.5){
+      float h=fbm(q*1.7)+0.18*fbm(q*6.0+3.0); float al=abs(lat);
+      float land=smoothstep(0.03,0.07,h);
+      vec3 ocean=mix(vec3(0.010,0.045,0.14),vec3(0.03,0.20,0.36),smoothstep(-0.35,0.03,h));
+      vec3 lc=mix(vec3(0.09,0.25,0.08),vec3(0.42,0.34,0.20),smoothstep(0.05,0.5,h));
+      lc=mix(lc,vec3(0.74,0.60,0.38),smoothstep(0.05,0.3,fbm(q*2.6+7.0))*smoothstep(0.55,0.25,al)*smoothstep(0.08,0.25,al));
+      alb=mix(ocean,lc,land);
+      alb=mix(alb,vec3(0.9,0.94,1.0),smoothstep(0.80,0.87,al+0.07*fbm(q*5.0)));
+      vec3 qc=rotY(p,uSpin*1.12+uTime*0.004);
+      float cl=smoothstep(0.12,0.6,fbm(qc*2.3)+0.45*fbm(qc*7.0));
+      alb=mix(alb,vec3(0.95),cl*0.8);
+      float spec=pow(max(dot(reflect(-L,N),V),0.0),42.0)*(1.0-land)*(1.0-cl);
+      extra=vec3(1.0,0.93,0.82)*spec*0.6;
+      float night=smoothstep(0.12,-0.12,dot(N,L));
+      float city=smoothstep(0.55,0.85,snoise(q*38.0)*0.5+0.5)*land*(1.0-cl)*smoothstep(0.7,0.25,al);
+      extra+=vec3(1.0,0.70,0.32)*city*night*0.7;
+      rim=vec3(0.26,0.56,1.0); rimK=0.9;
+    } else if(uBody<4.5){
+      float m=fbm(q*1.5+2.0);
+      alb=mix(vec3(0.66,0.65,0.62),vec3(0.32,0.32,0.33),smoothstep(0.0,0.3,m));
+      alb*=(0.9+0.15*fbm(q*8.0))*(1.0+craters(q,5.0)+0.7*craters(q+1.7,13.0));
+    } else if(uBody<5.5){
+      alb=mix(vec3(0.74,0.36,0.17),vec3(0.40,0.19,0.11),smoothstep(-0.05,0.35,fbm(q*2.2)));
+      alb*=0.9+0.15*fbm(q*7.0);
+      alb=mix(alb,vec3(0.95,0.93,0.9),smoothstep(0.86,0.92,abs(lat)+0.04*fbm(q*6.0)));
+      rim=vec3(1.0,0.6,0.45); rimK=0.25;
+    } else if(uBody<6.5){
+      float w=fbm(vec3(q.x*3.0,q.y*10.0,q.z*3.0)+vec3(uTime*0.01,0.0,0.0));
+      float b=sin(lat*24.0+w*2.2)+0.35*sin(lat*61.0+w*4.0);
+      alb=mix(vec3(0.74,0.55,0.39),vec3(0.93,0.88,0.78),smoothstep(-0.8,0.7,b));
+      alb=mix(alb,vec3(0.82,0.62,0.44),0.22*smoothstep(0.1,0.7,fbm(q*4.0)));
+      alb=mix(alb,vec3(0.86,0.84,0.80),smoothstep(0.72,0.95,abs(lat))*0.6);
+      float d=length(vec2((lon-0.9)*0.55,(lat+0.36)*1.5));
+      alb=mix(alb,vec3(0.75,0.32,0.20),smoothstep(0.13,0.06,d));
+      limb=0.7+0.3*pow(mu,0.4); rim=vec3(1.0,0.85,0.6); rimK=0.25;
+    } else if(uBody<7.5){
+      float w=fbm(vec3(q.x*2.0,q.y*8.0,q.z*2.0)); float b=sin(lat*16.0+w*1.8);
+      alb=mix(vec3(0.80,0.68,0.46),vec3(0.94,0.86,0.66),0.5+0.5*b);
+      limb=0.7+0.3*pow(mu,0.4); rim=vec3(1.0,0.9,0.7); rimK=0.25;
+    } else if(uBody<8.5){
+      alb=vec3(0.60,0.85,0.88)*(0.94+0.06*sin(lat*10.0+fbm(q*3.0)));
+      limb=0.75+0.25*pow(mu,0.4); rim=vec3(0.7,0.95,1.0); rimK=0.6;
+    } else if(uBody<9.5){
+      float w=fbm(q*3.0+vec3(uTime*0.02,0.0,0.0)); float b=sin(lat*11.0+w*2.0);
+      alb=mix(vec3(0.16,0.30,0.78),vec3(0.27,0.46,0.92),0.5+0.5*b);
+      float d=length(vec2((lon+0.6)*0.6,(lat+0.3)*1.6));
+      alb=mix(alb,vec3(0.07,0.12,0.38),smoothstep(0.12,0.06,d));
+      alb+=vec3(0.7)*smoothstep(0.55,0.85,snoise(vec3(lon*1.5,lat*30.0,1.0)))*smoothstep(0.1,0.4,abs(lat+0.1))*0.35;
+      limb=0.75+0.25*pow(mu,0.4); rim=vec3(0.45,0.65,1.0); rimK=0.6;
+    } else {
+      alb=mix(vec3(0.74,0.60,0.47),vec3(0.36,0.23,0.17),smoothstep(0.0,0.35,fbm(q*2.0+5.0)));
+      float d=length(vec2((lon-0.3)*0.7,(lat-0.05)*1.1));
+      alb=mix(alb,vec3(0.93,0.89,0.83),smoothstep(0.42,0.3,d+0.08*fbm(q*4.0)));
+      alb*=0.9+0.12*fbm(q*9.0);
+    }
+    col=alb*(0.03+diff*1.1)*limb+extra+rim*fr*rimK*(0.25+diff);
+  }
+  vec3 g=vec3(dot(col,vec3(0.299,0.587,0.114)));
+  col=mix(col,g*0.22,uDim*0.82);
+  gl_FragColor=vec4(col,1.0);
+}`;
+const RING_VS = `varying vec2 vR; void main(){ vR=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+const RING_FS = `uniform float uA; varying vec2 vR;
+void main(){
+  float r=length(vR); float a=0.0; vec3 c=vec3(0.86,0.78,0.62);
+  if(r<1.53){ a=0.22*smoothstep(1.24,1.3,r); c*=0.7; }
+  else if(r<1.95){ a=0.85; }
+  else if(r<2.03){ a=0.07; }
+  else { a=0.6*(1.0-smoothstep(2.2,2.27,r)); }
+  float bands=0.84+0.12*sin(r*90.0)+0.07*sin(r*230.0);
+  gl_FragColor=vec4(c*bands,a*uA);
+}`;
+function makeRing(alpha) {
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.24, 2.27, 160, 1), new THREE.ShaderMaterial({
+    uniforms: { uA: alpha }, vertexShader: RING_VS, fragmentShader: RING_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.renderOrder = 2; return ring;
+}
+const haloTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 20, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,190,90,.75)'); gr.addColorStop(0.45, 'rgba(255,120,40,.22)'); gr.addColorStop(1, 'rgba(255,90,30,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+})();
+function makeHalo(scale) {
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  halo.scale.set(scale, scale, 1); halo.renderOrder = -1; return halo;
+}
+
+const bodyScene = new THREE.Scene();
+const iconCam = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
+const iconSun = { value: new THREE.Vector3(-0.62, 0.40, 0.68).normalize() };
+const bodyGeo = new THREE.SphereGeometry(1, 96, 64);
+const zeroU = { value: 0 };
+const bodyGroups = BODIES.map((B, i) => {
+  const g = new THREE.Group(); g.visible = false;
+  g.rotation.order = 'XZY';
+  g.rotation.x = B.view != null ? B.view : 0.14;
+  g.rotation.z = -THREE.MathUtils.degToRad(B.tilt);
+  B.spinU = { value: Math.random() * 6 };
+  g.add(new THREE.Mesh(bodyGeo, new THREE.ShaderMaterial({
+    uniforms: { uBody: { value: i }, uTime: U.uTime, uSpin: B.spinU, uSun: iconSun, uOct: U.uOct, uPhi: zeroU, uDim: zeroU },
+    vertexShader: SHELL_VS, fragmentShader: BODY_FS
+  })));
+  if (B.k === 'saturn') g.add(makeRing({ value: 1 }));
+  if (B.k === 'sun') g.add(makeHalo(2.9));
+  bodyScene.add(g);
+  return g;
+});
+function spinBodies(dt) { BODIES.forEach(B => { B.spinU.value += dt * B.spin * (1 + 2.5 * (B.hov || 0)); }); }
+const tan13 = Math.tan(THREE.MathUtils.degToRad(13));
+function drawIcon(rd, i, r, clip, origin, hgt, scale) {
+  const x0 = Math.max(r.left, clip.left), x1 = Math.min(r.right, clip.right), y0 = Math.max(r.top, clip.top), y1 = Math.min(r.bottom, clip.bottom);
+  if (x1 - x0 < 2 || y1 - y0 < 2 || r.width < 2) return;
+  const B = BODIES[i];
+  bodyGroups.forEach((g, j) => { g.visible = j === i; });
+  iconCam.aspect = r.width / r.height; iconCam.updateProjectionMatrix();
+  let d = (B.frame || 1.0) / (tan13 * 0.86) / scale;
+  if (iconCam.aspect < 1) d /= iconCam.aspect;
+  iconCam.position.set(0, 0, d); iconCam.lookAt(0, 0, 0);
+  rd.setViewport(r.left - origin.left, hgt - (r.bottom - origin.top), r.width, r.height);
+  rd.setScissor(x0 - origin.left, hgt - (y1 - origin.top), x1 - x0, y1 - y0);
+  rd.clearDepth();
+  rd.render(bodyScene, iconCam);
+}
+
+/* ═════════════ WORLD VIEW ═════════════ */
+const planetRoot = new THREE.Group(); scene.add(planetRoot);
+const tiltGroup = new THREE.Group(); planetRoot.add(tiltGroup);
+const yawGroup = new THREE.Group(); tiltGroup.add(yawGroup);
+let W_DEF = null, cur = -1, LAYERS = [], STAGES = [], TEXT = [], LAST = 0;
+let slideInX = 0, nextTimer = 0;
+const uAtmo = { value: 1 }, ringA = { value: 1 };
+let atmoMesh = null, ringMesh = null, haloSprite = null;
+const NUMW = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
+
+function normT(v) {
+  const s = W_DEF.scale;
+  if (s.type === 'rel') return v;
+  if (s.type === 'lin') return (v - s.min) / (s.max - s.min);
+  if (s.type === 'logRaw') return (Math.log(v) - Math.log(s.min)) / (Math.log(s.max) - Math.log(s.min));
+  const k = x => Math.log(x + 273.15);
+  return (k(v) - k(s.min)) / (k(s.max) - k(s.min));
+}
+function drawnToReal(d) { const DR = W_DEF.DR, RK = W_DEF.RK; for (let i = 0; i < DR.length - 1; i++) if (d <= DR[i + 1]) return lerp(RK[i], RK[i + 1], (d - DR[i]) / (DR[i + 1] - DR[i])); return W_DEF.R; }
+function realToDrawn(r) { const DR = W_DEF.DR, RK = W_DEF.RK; for (let i = 0; i < RK.length - 1; i++) if (r <= RK[i + 1]) return lerp(DR[i], DR[i + 1], (r - RK[i]) / (RK[i + 1] - RK[i])); return 1; }
+function tempAtDrawn(r) { return W_DEF.earth ? interp(E_TEMP, W_DEF.R - drawnToReal(r)) : interp(W_DEF.prof, r); }
+function buildTempTex() {
+  for (let i = 0; i < TEX_N; i++) {
+    const c = palRGB(normT(tempAtDrawn(i / (TEX_N - 1))));
+    texData[i * 4] = c[0] * 255; texData[i * 4 + 1] = c[1] * 255; texData[i * 4 + 2] = c[2] * 255; texData[i * 4 + 3] = 255;
+  }
+  tempTex.needsUpdate = true;
+}
+function disposeTree(o) { o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); }); }
+
+/* depth probe 3D */
+const probe = { on: false, target: 0, shown: 0 };
+const probeGroup = new THREE.Group(); yawGroup.add(probeGroup);
+const lineGeoA = new THREE.BufferGeometry(); lineGeoA.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+const lineGeoB = new THREE.BufferGeometry(); lineGeoB.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+const lineA = new THREE.Line(lineGeoA, new THREE.LineBasicMaterial({ color: 0x42e2ff, transparent: true, opacity: 1 }));
+const lineB = new THREE.Line(lineGeoB, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 }));
+const bead = new THREE.Mesh(new THREE.SphereGeometry(0.016, 20, 16), new THREE.MeshBasicMaterial({ color: 0xbff6ff }));
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(160,245,255,1)'); g.addColorStop(0.35, 'rgba(66,226,255,.45)'); g.addColorStop(1, 'rgba(66,226,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+glow.scale.set(0.16, 0.16, 1);
+probeGroup.add(lineA, lineB, bead, glow);
+probeGroup.visible = false;
+const GP = -0.32;
+
+/* overlay: labels + leaders */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svg = $('#leaders'), labelsBox = $('#labels');
+const bigPath = document.createElementNS(SVGNS, 'path'); bigPath.setAttribute('class', 'big');
+const bigDot = document.createElementNS(SVGNS, 'circle'); bigDot.setAttribute('r', '3.2'); bigDot.setAttribute('fill', '#fff4dc');
+svg.appendChild(bigPath); svg.appendChild(bigDot);
+const pill = $('#probePill');
+
+function loadWorld(i, opts = {}) {
+  clearTimeout(nextTimer);
+  cur = i;
+  const B = BODIES[i], D = B.world;
+  W_DEF = Object.assign({}, D, { name: B.name, kind: B.kind, body: B });
+  LAYERS.forEach(L => { yawGroup.remove(L.group); disposeTree(L.group); L.lbl.remove(); L.path.remove(); L.dot.remove(); });
+  atmoMesh = ringMesh = haloSprite = null;
+  LAYERS = D.layers.map(s => Object.assign({}, s, { rIn: s.r[0], rOut: s.r[1] }));
+  const inner = LAYERS.slice().reverse();
+  W_DEF.DR = [0, ...inner.map(L => L.rOut)];
+  W_DEF.RK = [0, ...inner.map(L => L.rk[1])];
+  buildTempTex();
+  U.uGlow.value = D.glowK != null ? D.glowK : 1;
+  LAYERS.forEach((L, j) => {
+    L.d0 = D.R - L.rk[1]; L.d1 = D.R - L.rk[0];
+    L.vol = (Math.pow(L.rk[1] / D.R, 3) - Math.pow(L.rk[0] / D.R, 3)) * 100;
+    L.col = rgbCss(palRGB(normT(tempAtDrawn((L.rIn + L.rOut) / 2))));
+    L.group = new THREE.Group(); yawGroup.add(L.group);
+    L.dim = { value: 0 };
+    const shellMat = j === 0
+      ? new THREE.ShaderMaterial({ uniforms: { uBody: { value: i }, uTime: U.uTime, uSpin: U.uSpin, uSun: U.uSun, uOct: U.uOct, uPhi: U.uPhi, uDim: L.dim }, vertexShader: SHELL_VS, fragmentShader: BODY_FS })
+      : new THREE.ShaderMaterial({ uniforms: { ...U, uDim: L.dim, uR: { value: L.rOut }, uType: { value: L.mat }, uInner: { value: 0 } }, vertexShader: SHELL_VS, fragmentShader: SHELL_FS });
+    L.group.add(new THREE.Mesh(new THREE.SphereGeometry(L.rOut, 128, 96), shellMat));
+    if (L.rIn > 0) {
+      L.group.add(new THREE.Mesh(new THREE.SphereGeometry(L.rIn * 1.001, 96, 72), new THREE.ShaderMaterial({
+        uniforms: { ...U, uDim: L.dim, uR: { value: L.rIn * 1.001 }, uType: { value: 1 }, uInner: { value: 1 } },
+        vertexShader: SHELL_VS, fragmentShader: SHELL_FS, side: THREE.BackSide })));
+    }
+    const capGeo = new THREE.RingGeometry(L.rIn, L.rOut, 128, 3, -Math.PI / 2, Math.PI);
+    const mkCap = seed => new THREE.Mesh(capGeo, new THREE.ShaderMaterial({
+      uniforms: { uTime: U.uTime, uOct: U.uOct, uTempTex: U.uTempTex, uDim: L.dim, uRin: { value: L.rIn > 0 ? L.rIn : -1 }, uRout: { value: L.rOut }, uMat: { value: L.cap != null ? L.cap : L.mat }, uSeed: { value: seed } },
+      vertexShader: CAP_VS, fragmentShader: CAP_FS, side: THREE.DoubleSide }));
+    L.capA = mkCap(j * 3.1 + 0.5); L.capB = mkCap(j * 3.1 + 1.7);
+    L.group.add(L.capA, L.capB);
+  });
+  const outer = LAYERS[0].group;
+  if (D.glow) {
+    atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(1.075, 64, 48), new THREE.ShaderMaterial({
+      uniforms: { uPhi: U.uPhi, uAtmo, uCol: { value: new THREE.Color(...D.glow) } }, vertexShader: ATMO_VS, fragmentShader: ATMO_FS,
+      side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    atmoMesh.renderOrder = 3; outer.add(atmoMesh);
+  }
+  if (D.rings) { ringMesh = makeRing(ringA); outer.add(ringMesh); }
+  if (D.halo) { haloSprite = makeHalo(3.4); outer.add(haloSprite); }
+  let o = 0; LAYERS[0].off = 0;
+  for (let j = 1; j < LAYERS.length; j++) { o += LAYERS[j].rOut + 0.13; LAYERS[j].off = o; }
+
+  const n = LAYERS.length, nxt = BODIES[i + 1];
+  const tilt0 = B.tilt > 90 ? 180 - B.tilt : B.tilt;
+  const noun = B.kind === 'Star' ? 'star' : B.kind === 'Moon' ? 'moon' : B.kind === 'Dwarf planet' ? 'dwarf planet' : 'planet';
+  STAGES = [
+    { name: `Whole ${B.name}`, phi: 0, sep: 0, yaw: -65, tilt: tilt0, slide: 0, focus: -1, fit: 'planet' },
+    { name: 'Cutaway', phi: 100, sep: 0, yaw: -65, tilt: 0, slide: 0, focus: -1, fit: 'planet' },
+    { name: 'Exploded', phi: 180, sep: 1, yaw: -40, tilt: 'row', slide: 0, focus: -1, fit: 'row' },
+    ...LAYERS.map((L, j) => ({ name: L.name, phi: 180, sep: 1, yaw: -40, tilt: 'row', slide: 0, focus: j, fit: 'focus' })),
+    { name: 'Back together', phi: 0, sep: 0, yaw: -65, tilt: tilt0, slide: 0, focus: -1, fit: 'planet' },
+    { name: nxt ? `Next: ${nxt.name}` : 'All 11 worlds', phi: 0, sep: 0, yaw: -65, tilt: tilt0, slide: 1, focus: -1, fit: 'planet', next: true }
+  ];
+  LAST = STAGES.length - 1;
+  TEXT = [
+    { eb: `World ${i + 1} of 11 · ${B.kind}`, name: B.name, sub: D.intro, cool: true },
+    { eb: 'Cutaway · to scale', name: 'Cut open', sub: D.cut },
+    { eb: 'Exploded view', name: `${NUMW[n]} layers`, sub: `From the ${LAYERS[0].name.toLowerCase()} down to the ${LAYERS[n - 1].name.toLowerCase()}, pulled apart.` },
+    ...LAYERS.map((L, j) => ({ eb: `Layer ${j + 1} of ${n} · ${L.depth}`, name: L.name, sub: L.line })),
+    { eb: 'Reassembled', name: 'Back together', sub: `${NUMW[n]} layers, one ${noun}.`, cool: true },
+    null
+  ];
+
+  LAYERS.forEach(L => {
+    L.lbl = document.createElement('div'); L.lbl.className = 'lbl';
+    L.lbl.innerHTML = `<i class="sw" style="background:${L.col};color:${L.col}"></i><span>${L.name}</span><small>${L.depth}</small>`;
+    labelsBox.appendChild(L.lbl);
+    L.path = document.createElementNS(SVGNS, 'path'); L.dot = document.createElementNS(SVGNS, 'circle'); L.dot.setAttribute('r', '2.6');
+    svg.insertBefore(L.dot, bigPath); svg.insertBefore(L.path, L.dot);
+  });
+
+  setProbe(false, true);
+  ui.setDrawer($('#probeDrawer'), false);
+  depthIn.max = D.R; depthIn.step = Math.max(1, Math.round(D.R / 3000));
+  depthIn.value = Math.round(D.R - LAYERS[n - 1].rk[1]);
+  $('#depthScaleMax').textContent = `Centre · ${fmt(D.R)} km`;
+  renderPanel();
+  bigLabel.classList.add('out');
+  $('#endCard').classList.remove('on');
+  T = P = opts.stage != null ? clamp(opts.stage, 0, LAST) : 0;
+  announced = -1;
+  slideInX = opts.slideFrom || 0;
+  userYaw = 0; userPitch = 0; velYaw = 0;
+  updateNav();
+  if (typeof setHeader === 'function' && mode === 'world') setHeader();
+  updatePickerCurrent();
+}
+
+/* ═════════════ TEXT ANIMATION ═════════════ */
+function splitChars(text, cls, startIdx = 0) {
+  let i = startIdx;
+  return text.split(' ').map(w => `<span class="w">${[...w].map(ch => `<span class="${cls}" style="--i:${i++}">${ch === '<' ? '&lt;' : ch === '&' ? '&amp;' : ch}</span>`).join('')}</span>`).join(' ');
+}
+const bigLabel = $('#bigLabel'), bigEyebrow = $('#bigEyebrow'), bigName = $('#bigName'), bigSub = $('#bigSub');
+const WARM = [[255, 244, 220], [255, 168, 56], [245, 115, 26]], COOL = [[66, 226, 255], [162, 175, 255], [244, 102, 182]];
+function gradAt(st, x) { const s = x * (st.length - 1), i = Math.min(st.length - 2, Math.floor(s)), f = s - i; return `rgb(${st[i].map((v, k) => Math.round(lerp(v, st[i + 1][k], f))).join(',')})`; }
+function showBigText(s) {
+  const t = TEXT[s];
+  if (!t) { bigLabel.classList.add('out'); return; }
+  bigEyebrow.textContent = t.eb;
+  bigName.innerHTML = splitChars(t.name, 'c');
+  const cs = bigName.querySelectorAll('.c'), stops = t.cool ? COOL : WARM;
+  cs.forEach((c, i) => { c.style.color = gradAt(stops, cs.length > 1 ? i / (cs.length - 1) : 0); });
+  bigSub.innerHTML = splitChars(t.sub, 't');
+  bigName.setAttribute('aria-label', t.name);
+  bigLabel.classList.remove('out');
+}
+
+/* ═════════════ PANEL ═════════════ */
+const stackEl = $('#stack');
+stackEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTo(3 + +b.dataset.i); });
+const badge = (txt, kind) => `<span class="badge ${kind}">${txt}</span>`;
+function renderPanel() {
+  const D = W_DEF;
+  $('#worldName').textContent = D.name;
+  $('#worldTag').textContent = `World ${cur + 1} of 11 · ${D.kind}`;
+  $('.zw-panel__handle span').textContent = `${D.name} · inside`;
+  $('.zw-panel').setAttribute('aria-label', `${D.name} details`);
+  $('#facts').innerHTML = D.facts.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+  stackEl.innerHTML = LAYERS.map((L, j) => `<button type="button" data-i="${j}"><i style="background:${L.col}"></i><span>${L.name}</span><small>${L.depth}</small></button>`).join('');
+  $('#legendBar').style.background = PAL_CSS;
+  $('#legendTicks').innerHTML = D.legend.map(s => `<span>${s}</span>`).join('');
+  $('#legendTitle').textContent = D.sourced ? 'Cut-face colour = temperature' : 'Cut-face colour = relative heat';
+  $('#legendHint').textContent = D.sourced
+    ? `Each cut face is coloured by the estimated temperature at that depth${D.scale.type === 'lin' ? '' : ', on a logarithmic scale'}.`
+    : 'Temperatures inside have not been measured, so the colours only show which layers are hotter.';
+  const keys = ['nssdc', ...D.src.filter(k => k !== 'nssdc')];
+  $('#srcList').innerHTML = keys.map(k => `<li><a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a></li>`).join('');
+  $('#srcNote').textContent = D.earth
+    ? 'Depths, pressure and density come from the Preliminary Reference Earth Model (Dziewonski & Anderson, 1981). Mantle and crust temperatures are estimates and vary by place.'
+    : `Layer sizes: ${D.depthBy.toLowerCase()}. Temperatures: ${D.temps.toLowerCase()}.`;
+}
+const volBar = () => `<div class="volbar" role="img" aria-label="Share of volume by layer">${LAYERS.map(L => `<i style="width:${L.vol}%;background:${L.col}"></i>`).join('')}</div>
+  <div class="vollist">${LAYERS.map(L => `<i style="background:${L.col}"></i><span>${L.name}</span><b>${L.vol < 0.1 ? '<0.1' : fmt(L.vol, 1)}%</b>`).join('')}</div>`;
+function nowHTML(s) {
+  const D = W_DEF, st = STAGES[s];
+  const dB = badge(D.depthBy, 'seis');
+  if (s === 0) return `<h3>Whole ${D.name}</h3><p>${D.whole}</p><div class="note">Scroll, swipe up, or press the arrow keys to move through the steps. Drag to turn the model.</div>`;
+  if (s === 1) return `<h3>Cutaway, to scale</h3><p>${D.cut}</p>
+    <dl class="kv">${LAYERS.map(L => `<dt>${L.name}</dt><dd><span class="num">${L.depth}</span></dd>`).join('')}</dl>
+    <div class="note">Layer depths: ${D.depthBy.toLowerCase()} ${dB}. Turn on the depth probe to read conditions at any depth.</div>`;
+  if (s === 2) return `<h3>${NUMW[LAYERS.length]} layers, pulled apart</h3><p>Each shell slides out of the one around it. Share of ${D.name}’s volume:</p>${volBar()}`;
+  if (st && st.focus >= 0) {
+    const L = LAYERS[st.focus];
+    const tB = L.temp === NM ? '' : badge(D.temps === NM ? 'Surface' : 'Estimate', 'est');
+    return `<h3><i class="sw" style="background:${L.col}"></i>${L.name}</h3><p>${L.line}</p>
+      <dl class="kv">
+        <dt>Depth</dt><dd><span class="num">${L.depth}</span>${dB}</dd>
+        <dt>Thickness</dt><dd>${L.thick}</dd>
+        <dt>Temperature</dt><dd>${L.temp}${tB}</dd>
+        ${L.pres ? `<dt>Pressure</dt><dd><span class="num">${L.pres}</span></dd>` : ''}
+        ${L.dens ? `<dt>Density</dt><dd><span class="num">${L.dens}</span></dd>` : ''}
+        <dt>State</dt><dd>${L.state}</dd>
+        <dt>Made of</dt><dd>${L.made}</dd>
+        <dt>Volume</dt><dd><span class="num">${L.vol < 0.1 ? '<0.1' : fmt(L.vol, 1)}%</span> of ${D.name}</dd>
+      </dl><div class="note">${L.note}</div>`;
+  }
+  if (s === LAST - 1) return `<h3>Back together</h3><p>The layers close back up in order, from the ${LAYERS[LAYERS.length - 1].name.toLowerCase()} out to the ${LAYERS[0].name.toLowerCase()}.</p>${volBar()}`;
+  const nx = BODIES[cur + 1];
+  return nx ? `<h3>Next: ${nx.name}</h3><p>${D.name} slides out and ${nx.name} slides in, then opens the same way. Scroll back to stay with ${D.name}.</p>`
+    : `<h3>All 11 worlds</h3><p>That’s every world from the Sun to Pluto. Go back to the grid, or start again from the Sun.</p>`;
+}
+
+/* ═════════════ NAV ═════════════ */
+const rail = $('#rail');
+rail.addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTo(+b.dataset.i); });
+const prevBtn = $('#prevBtn'), nextBtn = $('#nextBtn');
+prevBtn.onclick = () => step(-1); nextBtn.onclick = () => step(1);
+$('#replayBtn').onclick = () => loadWorld(0);
+$('#backBtn').onclick = () => goTo(LAST - 2);
+function updateNav() {
+  $('#stepNum').textContent = `${T + 1}/${STAGES.length}`;
+  $('#stepName').textContent = STAGES[T].name;
+  prevBtn.disabled = T === 0 && cur === 0; nextBtn.disabled = T === LAST && cur === BODIES.length - 1;
+  if (rail.children.length !== STAGES.length) rail.innerHTML = STAGES.map((st, i) => `<button type="button" data-i="${i}" aria-label="${st.name}"><span>${st.name}</span></button>`).join('');
+  [...rail.children].forEach((b, i) => { b.querySelector('span').textContent = STAGES[i].name; b.setAttribute('aria-label', STAGES[i].name); if (i === T) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  [...stackEl.children].forEach((b, i) => b.setAttribute('aria-current', String(i === T - 3)));
+  $('#nowEyebrow').textContent = `Now showing · step ${T + 1} of ${STAGES.length}`;
+  $('#now').innerHTML = nowHTML(T);
+}
+function goTo(n) {
+  n = clamp(n, 0, LAST);
+  if (n === T) return;
+  clearTimeout(nextTimer);
+  T = n;
+  if (T !== 1 && probe.on) setProbe(false, true);
+  bigLabel.classList.add('out');
+  $('#endCard').classList.remove('on');
+  updateNav();
+}
+function step(d) {
+  if (d < 0 && T === 0 && cur > 0) { const prev = BODIES[cur - 1]; loadWorld(cur - 1, { stage: prev.world.layers.length + 3, slideFrom: -7 }); return; }
+  if (d > 0 && T === LAST && cur < BODIES.length - 1) { loadWorld(cur + 1, { slideFrom: 7 }); return; }
+  goTo(T + d);
+}
+function onArrive(s) {
+  if (s !== LAST) return;
+  if (cur < BODIES.length - 1) { nextTimer = setTimeout(() => { if (T === LAST && mode === 'world') loadWorld(cur + 1, { slideFrom: 7 }); }, reduceMotion ? 250 : 700); }
+  else $('#endCard').classList.add('on');
+}
+
+/* ═════════════ PROBE UI ═════════════ */
+const depthIn = $('#depth');
+function setProbe(on, silent) {
+  probe.on = on;
+  $('#probeUi').hidden = !on;
+  $('#probeHint').hidden = on;
+  $('#probeToggle').textContent = on ? 'Pull the probe out' : 'Lower the probe';
+  $('#probeToggle').classList.toggle('zw-btn--primary', !on);
+  $('#probeTag').textContent = on ? 'On' : 'Off';
+  $('#probeTag').classList.toggle('hot', on);
+  $('#probeBtn').setAttribute('aria-pressed', String(on));
+  if (on) {
+    probe.shown = 0; probe.target = +depthIn.value;
+    ui.setDrawer($('#probeDrawer'), true);
+    if (T !== 1) goTo(1);
+  }
+  if (!on) $('#probeMini').textContent = 'Probe';
+}
+$('#probeToggle').onclick = () => setProbe(!probe.on);
+$('#probeBtn').onclick = () => setProbe(!probe.on);
+depthIn.addEventListener('input', () => { probe.target = +depthIn.value; });
+const fmtTemp = v => (W_DEF.unit === 'K' ? (v >= 1e6 ? `~${(v / 1e6).toFixed(1)} million K` : `~${fmt(Math.round(v / 100) * 100)} K`) : `~${fmt(Math.round(v / 10) * 10)} °C`);
+function layerIndexAtReal(rk) { for (let j = 0; j < LAYERS.length; j++) if (rk >= LAYERS[j].rk[0]) return j; return LAYERS.length - 1; }
+function probeTempText(d) {
+  const D = W_DEF;
+  if (D.earth) return `~${fmt(Math.round(interp(E_TEMP, d) / 10) * 10)} °C`;
+  if (D.sourced) return fmtTemp(interp(D.prof, realToDrawn(D.R - d)));
+  if (d < D.R * 0.012 && D.surfT) return D.surfT.replace(/ at the surface| average at the surface/, '');
+  return NM;
+}
+function updateReadout(d) {
+  const D = W_DEF, L = LAYERS[layerIndexAtReal(D.R - d)];
+  $('#depthOut').textContent = `${fmt(Math.round(d))} km`;
+  $('#pLayer').textContent = L.name;
+  $('#pTemp').textContent = probeTempText(d);
+  $('#pState').textContent = L.state.split(/[;:,]/)[0];
+  const showPD = !!D.earth;
+  ['#pPresT', '#pPres', '#pDensT', '#pDens'].forEach(s => { $(s).hidden = !showPD; });
+  if (showPD) {
+    const pr = interp(E_PRES, d);
+    $('#pPres').textContent = `${fmt(pr, pr < 10 ? 1 : 0)} GPa`;
+    $('#pDens').textContent = `${fmt(interp(E_DENS, d), 2)} g/cm³`;
+  }
+  $('#probeMini').textContent = `${fmt(Math.round(d))} km`;
+}
+
+let W = 1, H = 1, tH = 0.3, tV = 0.3;
+const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
+function toScreen(v) { v3b.copy(v).project(camera); return { x: (v3b.x + 1) / 2 * W, y: (1 - v3b.y) / 2 * H, z: v3b.z }; }
+function anchorLocal(i, beta, gamma, rm, out) {
+  const ux = Math.cos(beta), uz = -Math.sin(beta), nx = Math.sin(beta), nz = Math.cos(beta);
+  const cg = Math.cos(gamma), sg = Math.sin(gamma);
+  return out.set(rm * cg * ux + nx * 0.008, rm * sg, rm * cg * uz + nz * 0.008);
+}
+function anchorWorld(i, beta, gamma) {
+  const L = LAYERS[i]; const rm = L.rIn > 0 ? (L.rIn + L.rOut) / 2 : L.rOut * 0.45;
+  anchorLocal(i, beta, gamma, rm, v3); return L.group.localToWorld(v3.clone());
+}
+
+
+/* ═════════════ HOME GRID + WORLD PICKER ═════════════ */
+let mode = 'grid', introZ = 1;
+const home = $('#home'), homeGrid = $('#homeGrid');
+const SUN_LAYERS = ['Core', 'Radiative zone', 'Convection zone', 'Photosphere', 'Chromosphere', 'Corona'];
+const cells = BODIES.map((B, i) => {
+  const el = document.createElement('button'); el.type = 'button';
+  el.className = 'cell';
+  el.dataset.k = B.k;
+  el.setAttribute('aria-label', `${B.name}, ${B.kind}, ${B.r} radius. Open the inside`);
+  el.innerHTML = `<span class="slot" aria-hidden="true"></span>
+    <span class="txt"><span class="kind">${B.kind}</span><span class="nm">${B.name}</span>
+    <span class="meta r"><b>${B.r}</b> radius</span><span class="meta core">${B.core}</span>
+    ${B.k === 'sun' ? `<span class="chips">${SUN_LAYERS.map(s => `<i>${s}</i>`).join('')}</span>` : ''}
+    <span class="status">Open the inside <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span></span>`;
+  homeGrid.appendChild(el);
+  const c = { i, el, slot: el.querySelector('.slot') };
+  el.addEventListener('mouseenter', () => { B.hover = true; });
+  el.addEventListener('mouseleave', () => { B.hover = false; });
+  el.addEventListener('focus', () => { B.hover = true; });
+  el.addEventListener('blur', () => { B.hover = false; });
+  el.addEventListener('click', () => openWorld(i));
+  return c;
+});
+/* bento layouts on an 8×4 grid: [column, row, width, height]; cell area ranks the body's size (not to scale) */
+const LAYOUTS = {
+  order: { sun: [1, 1, 3, 4], mercury: [4, 1, 1, 1], venus: [5, 1, 2, 1], earth: [7, 1, 2, 1], moon: [4, 2, 1, 1], mars: [4, 3, 1, 1],
+    jupiter: [5, 2, 2, 2], saturn: [7, 2, 2, 2], uranus: [4, 4, 2, 1], neptune: [6, 4, 2, 1], pluto: [8, 4, 1, 1] },
+  size: { sun: [1, 1, 3, 4], jupiter: [4, 1, 2, 2], saturn: [6, 1, 2, 2], uranus: [8, 1, 1, 2], neptune: [4, 3, 1, 2], earth: [5, 3, 2, 1],
+    venus: [7, 3, 2, 1], mars: [5, 4, 1, 1], mercury: [6, 4, 1, 1], moon: [7, 4, 1, 1], pluto: [8, 4, 1, 1] }
+};
+const ORDERS = { order: BODIES.map((B, i) => i), size: [0, 6, 7, 8, 9, 3, 2, 5, 1, 4, 10] };
+let gridOrder = 'order';
+function applyLayout(kind, animate) {
+  const first = animate && !reduceMotion ? cells.map(c => c.el.getBoundingClientRect()) : null;
+  gridOrder = kind;
+  ORDERS[kind].forEach(i => homeGrid.appendChild(cells[i].el));
+  cells.forEach(c => {
+    const [x, y, w, h] = LAYOUTS[kind][BODIES[c.i].k];
+    c.el.style.setProperty('--gc', `${x} / span ${w}`); c.el.style.setProperty('--gr', `${y} / span ${h}`);
+    c.el.dataset.shape = BODIES[c.i].k === 'sun' ? 'sun' : w === 2 && h === 2 ? 'big' : w === 2 ? 'wide' : h === 2 ? 'tall' : 'one';
+  });
+  document.querySelectorAll('#orderSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.o === kind)));
+  if (!first) return;
+  cells.forEach((c, j) => {
+    const a = first[j], b = c.el.getBoundingClientRect();
+    if (!b.width) return;
+    c.el.style.transition = 'none';
+    c.el.style.transformOrigin = '0 0';
+    c.el.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+    c.el.getBoundingClientRect();
+    c.el.style.transition = 'transform .6s cubic-bezier(.2,.7,.2,1)';
+    c.el.style.transform = '';
+    setTimeout(() => { c.el.style.transition = ''; c.el.style.transformOrigin = ''; }, 650);
+  });
+}
+document.querySelectorAll('#orderSeg button').forEach(b => b.addEventListener('click', () => applyLayout(b.dataset.o, true)));
+applyLayout('order', false);
+const header = { intro: $('.zw-intro'), brand: $('.zw-brand') };
+function setHeader() {
+  if (mode === 'grid') {
+    header.intro.textContent = 'Pick a world to cut it open, from the Sun out to Pluto.';
+    header.brand.innerHTML = '<b>Zwosmos</b> · Interactives · 11 worlds';
+  } else {
+    header.intro.textContent = `Scroll to cut ${W_DEF.name === 'Sun' || W_DEF.name === 'Moon' ? 'the ' + W_DEF.name : W_DEF.name} open, pull its ${NUMW[LAYERS.length].toLowerCase()} layers apart, and lower a probe from the surface to the centre.`;
+    header.brand.innerHTML = `<b>Zwosmos</b> · Interactives · ${W_DEF.name}`;
+  }
+  ui.layout();
+}
+function openWorld(i) {
+  closePicker();
+  if (mode === 'world') { if (i === cur) goTo(0); else loadWorld(i, { slideFrom: i > cur ? 7 : -7 }); return; }
+  home.classList.add('leaving');
+  setTimeout(() => {
+    mode = 'world'; app.classList.remove('mode-grid'); home.classList.remove('leaving');
+    loadWorld(i); introZ = reduceMotion ? 1 : 2.8; zoomF = 1;
+    if (!window.__itwHint) { window.__itwHint = 1; setTimeout(() => ui.toast(isPhone() ? 'Swipe up or tap Next to cut it open.' : 'Scroll, or use the arrow keys, to cut it open.'), 700); }
+    setHeader(); resize();
+  }, reduceMotion ? 0 : 360);
+}
+function goHome() {
+  closePicker(); setProbe(false, true);
+  $('#endCard').classList.remove('on'); bigLabel.classList.add('out');
+  mode = 'grid'; app.classList.add('mode-grid'); home.scrollTop = 0;
+  BODIES.forEach(B => { B.hover = false; });
+  setHeader(); resize();
+}
+$('#homeBtn').onclick = goHome;
+
+/* picker: one round button, expands to a list with live 3D icons */
+const picker = $('#picker'), pickBtn = $('#pickBtn'), pickList = $('#pickList'), pickCanvas = $('#pickCanvas');
+pickList.innerHTML = `<button type="button" class="pk-item" data-i="home"><span class="pk-ico grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><span><span class="pk-name">All worlds</span><small>Back to the grid</small></span></button>` +
+  BODIES.map((B, i) => `<button type="button" class="pk-item" data-i="${i}"><span class="pk-ico"></span><span><span class="pk-name">${B.name}</span><small>${B.kind}</small></span></button>`).join('');
+const pickItems = [...pickList.querySelectorAll('.pk-item')].filter(b => b.dataset.i !== 'home').map(b => ({ i: +b.dataset.i, ico: b.querySelector('.pk-ico') }));
+let pickerOpen = false;
+function updatePickerCurrent() {
+  [...pickList.querySelectorAll('.pk-item')].forEach(b => {
+    const i = b.dataset.i === 'home' ? -1 : +b.dataset.i;
+    if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    if (i >= 0) b.querySelector('small').textContent = i === cur ? 'Viewing now' : BODIES[i].kind;
+  });
+  const nm = W_DEF ? W_DEF.name : '';
+  $('#pickLabel span').firstChild.textContent = `Viewing ${nm} `;
+}
+function openPicker(on) {
+  pickerOpen = on; picker.classList.toggle('open', on);
+  pickBtn.setAttribute('aria-expanded', String(on));
+}
+function closePicker() { if (pickerOpen) openPicker(false); }
+pickBtn.addEventListener('click', e => { e.stopPropagation(); openPicker(!pickerOpen); });
+$('#pickLabel').addEventListener('click', e => { e.stopPropagation(); openPicker(!pickerOpen); });
+pickList.addEventListener('click', e => {
+  const b = e.target.closest('.pk-item'); if (!b) return;
+  if (b.dataset.i === 'home') goHome(); else openWorld(+b.dataset.i);
+});
+document.addEventListener('pointerdown', e => { if (pickerOpen && !picker.contains(e.target)) closePicker(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
+
+let r2 = null, pW = 0, pH = 0;
+try {
+  r2 = new THREE.WebGLRenderer({ canvas: pickCanvas, alpha: true, antialias: true });
+  r2.setClearColor(0x000000, 0); r2.autoClear = false;
+  r2.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+} catch (e) { r2 = null; }
+const pickIco = pickBtn.querySelector('.pk-ico');
+function pickerFrame() {
+  if (!r2 || mode !== 'world') return;
+  const pr = picker.getBoundingClientRect();
+  const w = Math.ceil(pr.width), h = Math.ceil(pr.height);
+  if (w < 2 || h < 2) return;
+  if (w !== pW || h !== pH) { pW = w; pH = h; r2.setSize(w, h); }
+  r2.setScissorTest(false); r2.setViewport(0, 0, w, h); r2.clear();
+  r2.setScissorTest(true);
+  drawIcon(r2, cur, pickIco.getBoundingClientRect(), pr, pr, h, 1);
+  if (pickerOpen) {
+    const lr = pickList.getBoundingClientRect();
+    pickItems.forEach(it => drawIcon(r2, it.i, it.ico.getBoundingClientRect(), lr, pr, h, 1));
+  }
+  r2.setScissorTest(false);
+}
+function gridFrame(dt) {
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear();
+  renderer.render(bgScene, camera);
+  const hr = home.getBoundingClientRect(), ar = app.getBoundingClientRect();
+  renderer.setScissorTest(true);
+  cells.forEach(c => {
+    const B = BODIES[c.i];
+    B.hov = (B.hov || 0) + ((B.hover ? 1 : 0) - (B.hov || 0)) * (1 - Math.exp(-dt * 8));
+    drawIcon(renderer, c.i, c.slot.getBoundingClientRect(), hr, ar, H, 1 + 0.08 * B.hov);
+  });
+  renderer.setScissorTest(false);
+}
+
+/* ═════════════ SETTINGS ═════════════ */
+let labelsOn = true, spinOn = true, autoOn = false;
+$('#optLabels').onchange = e => { labelsOn = e.target.checked; };
+$('#optSpin').onchange = e => { spinOn = e.target.checked; };
+$('#optAuto').onchange = e => { autoOn = e.target.checked; arriveTime = performance.now(); if (autoOn && T === LAST) goTo(0); };
+const qSel = $('#optQuality');
+function applyQuality() {
+  const q = +qSel.value, dpr = devicePixelRatio || 1;
+  renderer.setPixelRatio([1, Math.min(1.5, dpr), Math.min(2, dpr)][q]);
+  U.uOct.value = [3, 5, 6][q];
+  starMat.uniforms.uPR.value = renderer.getPixelRatio();
+  resize();
+}
+qSel.value = isPhone() ? '1' : '2';
+qSel.onchange = applyQuality;
+
+/* ═════════════ LAYOUT / CAMERA ═════════════ */
+function resize() {
+  W = stageEl.clientWidth || 1; H = stageEl.clientHeight || 1;
+  renderer.setSize(W, H, false);
+  bgMat.uniforms.uRes.value.set(W, H);
+  const headH = (document.querySelector('.zw-header') || {}).offsetHeight || 90;
+  const phone = isPhone();
+  const left = 0, right = phone ? 0 : free.right + 30;
+  const top = phone ? headH + 46 : headH * 0.55;
+  const bottom = phone ? free.bottom + 90 : 78;
+  const xc = (left + W - right) / 2, yc = (top + H - bottom) / 2;
+  let fullW, x0, fullH, y0;
+  if (xc < W / 2) { fullW = 2 * (W - xc); x0 = W - 2 * xc; } else { fullW = 2 * xc; x0 = 0; }
+  if (yc < H / 2) { fullH = 2 * (H - yc); y0 = H - 2 * yc; } else { fullH = 2 * yc; y0 = 0; }
+  camera.aspect = fullW / fullH;
+  camera.setViewOffset(fullW, fullH, x0, y0, W, H);
+  camera.updateProjectionMatrix();
+  const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  tH = tf * Math.max(80, W - left - right) / fullH;
+  tV = tf * Math.max(80, H - top - bottom) / fullH;
+}
+resizeFn = resize;
+new ResizeObserver(resize).observe(stageEl);
+
+const tmpA = new THREE.Vector3();
+function fitPoints(pts) {
+  let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  pts.forEach(({ p, r }) => { ['x', 'y', 'z'].forEach((k, j) => { mn[j] = Math.min(mn[j], p[k] - r); mx[j] = Math.max(mx[j], p[k] + r); }); });
+  const c = new THREE.Vector3((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2);
+  let d = 0;
+  pts.forEach(({ p, r }) => { d = Math.max(d, (p.z - c.z) + r * 0.3 + Math.max((Math.abs(p.x - c.x) + r) / tH, (Math.abs(p.y - c.y) + r) / tV)); });
+  return { c, d: Math.max(0.6, d * 1.06) };
+}
+function stageFit(s) {
+  const st = STAGES[s];
+  if (st.fit === 'planet') return fitPoints([{ p: new THREE.Vector3(0, 0, 0), r: W_DEF.rings && s !== 1 ? 2.2 : 1.1 }]);
+  if (st.fit === 'row') return fitPoints(LAYERS.map(L => ({ p: L.group.getWorldPosition(new THREE.Vector3()), r: L.rOut })));
+  const L = LAYERS[st.focus];
+  return fitPoints([{ p: L.group.getWorldPosition(new THREE.Vector3()), r: L.rOut * 1.08 }]);
+}
+const rowTilt = () => (W / Math.max(1, H) < 0.85 ? -55 : -6);
+const stageTilt = st => (st.tilt === 'row' ? rowTilt() : st.tilt);
+const dimFor = (st, j) => (st.focus < 0 ? 0 : j === st.focus ? 0 : 0.8);
+const extraFor = (st, j) => (st.focus >= 0 && j > st.focus ? 1.6 : 0);
+
+/* ═════════════ INPUT ═════════════ */
+let wheelAcc = 0, lastStep = 0, wheelT;
+app.addEventListener('wheel', e => {
+  if (mode !== 'world' || e.target.closest('#picker')) return;
+  if (e.target.closest('.zw-panel__scroll, .zw-hud, select')) return;
+  e.preventDefault();
+  wheelAcc += e.deltaY + e.deltaX * 0.3;
+  const now = performance.now();
+  if (Math.abs(wheelAcc) > 40 && now - lastStep > 700) { step(Math.sign(wheelAcc)); wheelAcc = 0; lastStep = now; }
+  clearTimeout(wheelT); wheelT = setTimeout(() => { wheelAcc = 0; }, 160);
+}, { passive: false });
+
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, mode: null, touch: e.pointerType !== 'mouse' };
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, tx = e.clientX - drag.x, ty = e.clientY - drag.y;
+  if (!drag.mode && Math.hypot(tx, ty) > 8) drag.mode = drag.touch && Math.abs(ty) > Math.abs(tx) * 1.1 ? 'swipe' : 'rotate';
+  if (drag.mode === 'rotate') { userYaw += dx * 0.006; velYaw = dx * 0.006; userPitch = clamp(userPitch + dy * 0.004, -0.7, 0.7); }
+  drag.lx = e.clientX; drag.ly = e.clientY;
+});
+const endDrag = e => {
+  if (!drag) return;
+  if (drag.mode === 'swipe') { const ty = e.clientY - drag.y; if (ty < -40) step(1); else if (ty > 40) step(-1); }
+  drag = null;
+};
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+addEventListener('keydown', e => {
+  if (mode !== 'world' || pickerOpen) return;
+  if (e.target.closest && e.target.closest('input, select, textarea')) return;
+  if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); step(1); }
+  else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); step(-1); }
+  else if (e.key === 'Home') goTo(0); else if (e.key === 'End') goTo(LAST);
+});
+
+/* ═════════════ FRAME ═════════════ */
+const wp = new THREE.Vector3();
+let last = performance.now(), time = 0, rowTiltCur = null;
+function layoutLabels(phi, sep, nearest, settledness) {
+  const beta = phi / 2;
+  const showAll = labelsOn && (nearest === 1 || nearest === 2) && phi > 1.2 && settledness > 0.5 && !probe.on;
+  const cx = toScreen(wp.set(0, 0, 0).applyMatrix4(yawGroup.matrixWorld));
+  if (showAll && nearest === 1) {
+    const top = toScreen(v3.set(0, 1, 0).applyMatrix4(yawGroup.matrixWorld));
+    const Rs = Math.abs(cx.y - top.y);
+    const items = LAYERS.map((L, i) => { const a = toScreen(anchorWorld(i, beta, 0.38 - i * 0.02)); return { L, a }; });
+    const colX = Math.max(10 + 150, cx.x - Rs - 30);
+    const ar = app.getBoundingClientRect();
+    const hudB = $('.zw-hud').getBoundingClientRect().bottom - ar.top, bigT = bigLabel.classList.contains('out') ? H - 90 : bigLabel.getBoundingClientRect().top - ar.top;
+    const nL = items.length;
+    let y0 = Math.max(cx.y - Rs * 0.62, hudB + 22), y1 = Math.min(cx.y + Rs * 0.62, bigT - 22);
+    if (y1 - y0 < (nL - 1) * 30) y1 = y0 + (nL - 1) * 30;
+    const ys = items.map((it, i) => ({ it, y: lerp(y0, y1, nL > 1 ? i / (nL - 1) : 0.5) }));
+    ys.forEach(({ it, y }) => {
+      const L = it.L, w = L.lbl.offsetWidth || 120, x = Math.max(8, colX - w);
+      L.lbl.style.transform = `translate(${x}px, ${y - 12}px)`; L.lbl.classList.add('on');
+      const lx = x + w + 4;
+      L.path.setAttribute('d', `M${lx},${y} L${lx + 12},${y} L${it.a.x},${it.a.y}`); L.path.style.opacity = 1;
+      L.dot.setAttribute('cx', it.a.x); L.dot.setAttribute('cy', it.a.y); L.dot.style.opacity = 1;
+    });
+  } else if (showAll && nearest === 2) {
+    const ar = app.getBoundingClientRect(), br = bigLabel.getBoundingClientRect();
+    const big = { l: br.left - ar.left - 6, r: br.right - ar.left + 6, t: br.top - ar.top - 8, b: br.bottom - ar.top + 8 };
+    const topLimit = ((document.querySelector('.zw-header') || {}).offsetHeight || 80) + 4;
+    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+    const placed = [];
+    // screen discs of every layer: the smaller layers sit in front of the bigger ones in the row
+    const discs = LAYERS.map(L => {
+      L.group.getWorldPosition(wp);
+      const c = toScreen(wp);
+      const e = toScreen(v3.set(wp.x, wp.y + L.rOut, wp.z));
+      return { x: c.x, y: c.y, r: Math.hypot(e.x - c.x, e.y - c.y) };
+    });
+    LAYERS.forEach((L, i) => {
+      let up = i % 2 === 0;
+      // pick a dot on this layer's cut face that no later (front) layer covers, leaning toward the label's side
+      const rm = L.rIn > 0 ? (L.rIn + L.rOut) / 2 : L.rOut * 0.5;
+      let a = null, bestScore = -1e9, fallback = null, bestMargin = -1e9;
+      for (let k = 0; k < 17; k++) {
+        const g = -1.35 + 2.7 * k / 16;
+        anchorLocal(i, beta, g, rm, v3);
+        const s = toScreen(L.group.localToWorld(v3));
+        let margin = 1e9;
+        for (let j = i + 1; j < LAYERS.length; j++) margin = Math.min(margin, Math.hypot(s.x - discs[j].x, s.y - discs[j].y) - discs[j].r * 1.03);
+        if (margin > bestMargin) { bestMargin = margin; fallback = s; }
+        if (margin < 8) continue;
+        const score = (up ? -s.y : s.y) * 0.35 + Math.min(margin, 40);
+        if (score > bestScore) { bestScore = score; a = s; }
+      }
+      a = a || fallback;
+      if (a.y > discs[i].y + discs[i].r * 0.15 && up) up = false;
+      else if (a.y < discs[i].y - discs[i].r * 0.15 && !up) up = true;
+      L.group.getWorldPosition(wp);
+      const top = toScreen(v3.set(wp.x, wp.y + L.rOut * 1.02, wp.z)).y, bot = toScreen(v3.set(wp.x, wp.y - L.rOut * 1.02, wp.z)).y;
+      const w = L.lbl.offsetWidth || 110, h = L.lbl.offsetHeight || 24;
+      let x = clamp(a.x - w / 2, 8, W - w - 8);
+      let y = up ? top - h - 14 : bot + 14, flipped = false;
+      for (let k = 0; k < 60; k++) {
+        const box = { l: x, r: x + w, t: y, b: y + h };
+        const bad = (!bigLabel.classList.contains('out') && hit(box, big)) || placed.some(p => hit(box, p)) || y + h > H - 70;
+        if (!bad) break;
+        if (!up && (hit(box, big) || y + h > H - 70)) { up = true; y = top - h - 14; continue; }
+        if (up && y < topLimit && !flipped) { flipped = true; up = false; y = bot + 14; continue; }
+        y += up ? -(h * 0.5) : h * 0.5;
+      }
+      y = Math.max(topLimit, y);
+      for (let k = 0; k < 8; k++) {
+        const box = { l: x, r: x + w, t: y, b: y + h }, o = placed.find(p => hit(box, p));
+        if (!o) break;
+        x = o.r + 8 + w <= W - 8 ? o.r + 8 : Math.max(8, o.l - 8 - w);
+      }
+      placed.push({ l: x, r: x + w, t: y, b: y + h });
+      L.lbl.style.transform = `translate(${x}px, ${y}px)`; L.lbl.classList.add('on');
+      const ly = up ? y + h : y;
+      L.path.setAttribute('d', `M${x + w / 2},${ly} L${a.x},${a.y}`); L.path.style.opacity = 1;
+      L.dot.setAttribute('cx', a.x); L.dot.setAttribute('cy', a.y); L.dot.style.opacity = 1;
+    });
+  } else {
+    LAYERS.forEach(L => { L.lbl.classList.remove('on'); L.path.style.opacity = 0; L.dot.style.opacity = 0; });
+  }
+  // big leader to the focused layer
+  const st = STAGES[nearest];
+  if (st.focus >= 0 && settledness > 0.85 && !bigLabel.classList.contains('out')) {
+    const a = toScreen(anchorWorld(st.focus, beta, 0.25));
+    const r = bigName.getBoundingClientRect(), ar = app.getBoundingClientRect();
+    const sx = Math.min(r.right - ar.left + 12, a.x - 20), sy = r.top - ar.top + r.height * 0.5;
+    bigPath.setAttribute('d', `M${sx},${sy} C${sx + 60},${sy} ${a.x - 40},${a.y} ${a.x},${a.y}`);
+    bigPath.style.opacity = labelsOn ? 0.9 : 0; bigDot.style.opacity = labelsOn ? 1 : 0;
+    bigDot.setAttribute('cx', a.x); bigDot.setAttribute('cy', a.y);
+  } else { bigPath.style.opacity = 0; bigDot.style.opacity = 0; }
+}
+
+function worldFrame(dt, now) {
+
+  // progress toward target
+  const rate = reduceMotion ? 14 : 2.4;
+  P += (T - P) * (1 - Math.exp(-dt * rate));
+  if (Math.abs(T - P) < 0.003) P = T;
+  const settledness = 1 - clamp(Math.abs(T - P) * 2, 0, 1);
+  if (Math.abs(T - P) < 0.35 && announced !== T) {
+    announced = T; arriveTime = now; showBigText(T); onArrive(T);
+  }
+  if (autoOn && announced === T && T < LAST && now - arriveTime > 5600) step(1);
+  if (autoOn && T === LAST && cur === BODIES.length - 1) { autoOn = false; $('#optAuto').checked = false; }
+
+  const i0 = Math.floor(P), i1 = Math.min(LAST, i0 + 1), t = P - i0;
+  const A = STAGES[i0], B = STAGES[i1];
+  const phiDeg = lerp(A.phi, B.phi, B.phi >= A.phi ? early(t) : late(t));
+  const sep = lerp(A.sep, B.sep, B.sep >= A.sep ? late(t) : early(t));
+  const yaw = lerp(A.yaw, B.yaw, ease(t));
+  const tilt = lerp(stageTilt(A), stageTilt(B), ease(t));
+  const slide = lerp(A.slide, B.slide, ease(t));
+  const phi = THREE.MathUtils.degToRad(phiDeg);
+  U.uPhi.value = phi;
+
+  // user rotation inertia
+  if (!drag) { userYaw += velYaw; velYaw *= 0.92; }
+  if (spinOn && phi < 0.02) U.uSpin.value += dt * 0.14;
+
+  slideInX *= Math.exp(-dt * (reduceMotion ? 20 : 2.4)); if (Math.abs(slideInX) < 0.002) slideInX = 0;
+  planetRoot.position.x = -slide * 7 + slideInX;
+  planetRoot.rotation.x = userPitch;
+  tiltGroup.rotation.z = THREE.MathUtils.degToRad(tilt);
+  yawGroup.rotation.y = THREE.MathUtils.degToRad(yaw) + userYaw;
+
+  const beta = phi / 2;
+  LAYERS.forEach((L, j) => {
+    L.group.position.x = L.off * sep + lerp(extraFor(A, j), extraFor(B, j), ease(t));
+    L.dim.value = lerp(dimFor(A, j), dimFor(B, j), ease(t));
+    const capOn = phi > 0.01;
+    L.capA.visible = L.capB.visible = capOn;
+    L.capA.rotation.y = -beta; L.capB.rotation.y = beta;
+  });
+  uAtmo.value = (1 - 0.75 * sep) * (1 - 0.4 * clamp(phi / 1.7, 0, 1));
+  ringA.value = 1 - clamp(phi / 0.35, 0, 1);
+  if (ringMesh) ringMesh.visible = ringA.value > 0.01;
+  if (haloSprite) haloSprite.material.opacity = 1 - clamp(phi / 0.5, 0, 1);
+  scene.updateMatrixWorld();
+
+  // camera
+  const fa = stageFit(i0), fb = stageFit(i1), te = ease(t);
+  const target = fa.c.clone().lerp(fb.c, te);
+  introZ += (1 - introZ) * (1 - Math.exp(-dt * 1.7));
+  const dist = lerp(fa.d, fb.d, te) * zoomF * introZ;
+  const el = THREE.MathUtils.degToRad(9);
+  camera.position.set(target.x, target.y + Math.sin(el) * dist, target.z + Math.cos(el) * dist);
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+
+  // probe
+  const probeVis = probe.on && phi > 1.2 && sep < 0.02 && slide < 0.01;
+  probeGroup.visible = probeVis;
+  if (probe.on) {
+    probe.shown += (probe.target - probe.shown) * (1 - Math.exp(-dt * (reduceMotion ? 30 : 3.2)));
+    const d = probe.shown, rB = realToDrawn(W_DEF.R - d);
+    const set = (geo, r0, r1) => { const a = geo.attributes.position.array; anchorLocal(0, beta, GP, r0, v3); a.set([v3.x, v3.y, v3.z], 0); anchorLocal(0, beta, GP, r1, v3); a.set([v3.x, v3.y, v3.z], 3); geo.attributes.position.needsUpdate = true; };
+    set(lineGeoA, 1.03, rB); set(lineGeoB, rB, 0);
+    anchorLocal(0, beta, GP, rB, v3); bead.position.copy(v3); glow.position.copy(v3);
+    updateReadout(d);
+    if (probeVis) {
+      const s = toScreen(bead.getWorldPosition(wp));
+      { const tt = probeTempText(d); pill.textContent = tt === NM ? `${fmt(Math.round(d))} km · ${LAYERS[layerIndexAtReal(W_DEF.R - d)].name}` : `${fmt(Math.round(d))} km · ${tt}`; }
+      pill.style.transform = `translate(${s.x + 14}px, ${s.y - 30}px)`; pill.classList.add('on');
+    } else pill.classList.remove('on');
+  } else pill.classList.remove('on');
+
+  layoutLabels(phi, sep, Math.round(P), settledness);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear();
+  renderer.render(bgScene, camera);
+  renderer.render(scene, camera);
+}
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
+  U.uTime.value = time;
+  spinBodies(dt);
+  if (mode === 'world') worldFrame(dt, now); else gridFrame(dt);
+  pickerFrame();
+  requestAnimationFrame(frame);
+}
+
+/* ═════════════ START ═════════════ */
+window.__itw = { load: loadWorld, open: openWorld, home: goHome, picker: openPicker, jump(n) { T = n; P = n; announced = -1; updateNav(); }, probe: setProbe };
+loadWorld(3);
+applyQuality();
+setHeader();
+ui.setDrawer($('#probeDrawer'), false);
+requestAnimationFrame(t => { last = t; frame(t); });
+})();
+</script>
+
+</body></html>

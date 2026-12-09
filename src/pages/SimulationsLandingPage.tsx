@@ -3,6 +3,7 @@ import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import { useTheme } from '../contexts/ThemeContext';
 import { LOCAL_SIMULATIONS } from './SimulationDetailPage';
+import { SIMULATIONS_CATALOG } from '../lib/simulationsCatalog';
 import './SimulationsLandingPage.css';
 
 /* ====== DATA ====== */
@@ -33,50 +34,7 @@ const CATS = [
   { id: 'matter', name: 'Matter & Chaos' },
 ];
 
-const SIMS: SimDef[] = [
-  { slug: 'jump-anywhere', title: 'Jump Anywhere', cat: 'planets', desc: 'Jump on every world in the Solar System and feel how surface gravity changes your leap.' },
-  { slug: 'solar-system-explorer', title: 'Solar System Explorer', cat: 'planets', three: true, desc: 'Explore the Sun, planets, moons, belts and heliosphere in 3D with true-scale distances, sizes, speeds and ride-along views.' },
-  { slug: 'tilted-worlds', title: 'Tilted Worlds', cat: 'planets', three: true, desc: 'Every planet and Pluto side by side, spinning at their real axial tilts and in their real directions.' },
-  { slug: 'moon-families', title: 'Moon Families', cat: 'planets', three: true, desc: 'Each planet with all of its moons, so whole moon families can be compared at a glance.' },
-  { slug: 'inside-the-worlds', title: 'Inside the Worlds', cat: 'planets', three: true, desc: 'Cut open the Sun, the planets and the Moon and watch their inner layers separate.' },
-  { slug: 'planet-fit', title: 'How Many Planets in a Planet?', cat: 'planets', desc: 'Pick a jar planet, pour in another and count how many fit inside to feel planet sizes.' },
-  { slug: 'sink-or-float', title: 'Sink or Float', cat: 'planets', desc: 'Drop planets into a jar of layered liquids and let density decide where each one settles.' },
-  { slug: 'same-sun-different-skies', title: 'Same Sun, Different Skies', cat: 'planets', three: true, desc: 'Stand on each world and see how big the Sun looks in its sky.' },
-  { slug: 'moon-celestial-anchor', title: 'Moon – The Celestial Anchor', cat: 'planets', three: true, desc: 'Tides, a steady axial tilt, day length and eclipses: why the Moon matters to Earth.' },
-  { slug: 'eclipse', title: 'Zwosmos Eclipse Lab', cat: 'planets', three: true, desc: 'Explore solar and lunar eclipses in 3D with umbra & penumbra shadow cones, orbital tilt, and an Earth eyepiece view.' },
-  { slug: 'analemma', title: 'Analemma', cat: 'planets', three: true, desc: "Track the Sun's figure-8 path through the year, on Earth and on other planets." },
-  { slug: 'newtons-cannon', title: "Newton's Cannon", cat: 'orbits', desc: 'Fire from a mountaintop to see how orbits work: fall short, circle the Earth or escape for good.' },
-  { slug: 'lagrange-points', title: 'Lagrange Points', cat: 'orbits', three: true, desc: 'Find the five gravitational balance points of the Earth–Moon system.' },
-  { slug: 'fabric-of-spacetime', title: 'The Fabric of Spacetime', cat: 'orbits', three: true, desc: "Drop planets and stars onto a stretchy grid to see Einstein's general relativity at work." },
-  { slug: 'gravity-lattice', title: 'The Gravity Lattice', cat: 'orbits', three: true, desc: 'Masses bend a 3D lattice of space, with clocks that tick slower near them.' },
-  { slug: 'black-hole', title: 'Black Hole', cat: 'orbits', three: true, desc: 'Mass, density, the accretion disc, the event horizon and gravitational lensing, one layer at a time.' },
-  { slug: 'retrograde-mars', title: 'Retrograde Mars', cat: 'orbits', three: true, desc: "Why Mars seems to loop backwards: Earth's view compared with the view from above the Sun." },
-  { slug: 'frames-of-motion', title: 'Frames of Motion', cat: 'orbits', desc: 'Watch how the motion of the Moon, Earth, Sun and galaxies transforms across 8 cosmic reference frames.' },
-  { slug: 'launch-window', title: 'Launch Window', cat: 'orbits', desc: 'Send a spacecraft to Mars and learn why launch windows open only every 26 months.' },
-  { slug: 'robotic-explorers', title: 'Robotic Explorers', cat: 'orbits', desc: "Where humanity's working spacecraft are today (1977–2026): probes, rovers, orbiters and observatories across the Solar System." },
-  { slug: 'electromagnetic-spectrum', title: 'Electromagnetic Spectrum', cat: 'light', three: true, desc: 'From radio waves to gamma rays: the whole electromagnetic spectrum, seen through space.' },
-  { slug: 'invisible-sky', title: 'The Invisible Sky', cat: 'light', three: true, desc: "Slide through wavelengths and reveal galaxies and objects your eyes can't see." },
-  { slug: 'chasing-light', title: 'Chasing Light', cat: 'light', three: true, desc: 'Watch light circle Earth and cross to the Sun at its real speed.' },
-  { slug: 'redshift', title: 'Redshift & Blueshift', cat: 'light', three: true, desc: 'The Doppler effect, and how redshift reveals an expanding universe.' },
-  { slug: 'lenses-and-light', title: 'Lenses & Light', cat: 'light', soon: true, desc: 'Trace the path of light through different kinds of lenses.' },
-  { slug: 'earths-invisible-shield', title: "Earth's Invisible Shield", cat: 'weather', three: true, desc: "Steer the solar wind into Earth's magnetic field, then switch the field off and see what changes." },
-  { slug: 'aurora-lab', title: 'Aurora Lab', cat: 'weather', desc: 'Turn up a solar storm and watch the Northern Lights spread across the sky.' },
-  { slug: 'scale-of-universe', title: 'The Scale of Universe', cat: 'stars', desc: 'From the Planck length to the observable universe, compared two objects at a time.' },
-  { slug: 'star-comparison', title: 'Star Comparison', cat: 'stars', desc: 'From the smallest stars to the biggest ever found, starting with our Sun.' },
-  { slug: 'inside-the-stars', title: 'Inside the Stars', cat: 'stars', three: true, desc: 'Open up every type of star and explore the layers inside.' },
-  { slug: 'constellations-gazer', title: 'Constellations Gazer', cat: 'stars', three: true, desc: 'Turn Orion around and watch it fall apart into stars at their real distances.' },
-  { slug: 'celestial-bodies', title: 'Celestial Bodies', cat: 'stars', three: true, desc: 'A visual encyclopedia of every kind of object in the universe.' },
-  { slug: 'how-long-to-get-there', title: 'How Long to Get There', cat: 'stars', three: true, desc: 'Race a walker, a jet, Voyager and light to the Moon, the Sun and the nearest star.' },
-  { slug: 'comet-map', title: 'Comet Map', cat: 'stars', desc: 'The known comets of the Solar System on their orbits, filtered by how they are named.' },
-  { slug: 'cosmic-calendar', title: 'Cosmic Calendar', cat: 'time', three: true, desc: 'The whole history of the universe squeezed into a single calendar year.' },
-  { slug: 'cosmic-calendar-sequel', title: 'Cosmic Calendar Sequel', cat: 'time', three: true, desc: "What may happen next year and thereafter, from the Sun's old age to Andromeda." },
-  { slug: 'timelines', title: 'Zwosmos Timelines', cat: 'time', desc: 'A new subject every day: a person, an event or a history, step by step.' },
-  { slug: 'voyager', title: 'Voyager 1 & 2', cat: 'time', soon: true, desc: 'From launch to today, and where the twin probes are heading next.' },
-  { slug: 'you-are-stardust', title: 'You Are Stardust', cat: 'matter', desc: 'Tap any element on the periodic table to see where in the cosmos it was made.' },
-  { slug: 'butterfly-pendulum', title: 'Butterfly Pendulum', cat: 'matter', desc: 'A chaotic double pendulum where the tiniest nudge leads to a completely different path.' },
-  { slug: 'neutrinos', title: 'Ghost Particles', cat: 'matter', soon: true, desc: 'Neutrinos, IceCube and the faint blue light they leave behind.' },
-  { slug: 'particle-family', title: 'Particle Family', cat: 'matter', soon: true, desc: 'Break an atom into its particles, then meet the whole particle family.' },
-];
+const SIMS: SimDef[] = SIMULATIONS_CATALOG;
 
 const FEATURED = ['cosmic-calendar', 'scale-of-universe', 'earths-invisible-shield', 'constellations-gazer', 'butterfly-pendulum'];
 

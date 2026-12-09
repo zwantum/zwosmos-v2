@@ -1,0 +1,1446 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Electromagnetic Spectrum</title>
+<!-- ═══ ZWOSMOS THEME v1 — CSS ═══ -->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap");
+
+/* Zwosmos Simulation Theme v1 — tokens + kit. Load before your own styles. */
+:root {
+  --space-950: #08071a;
+  --space-900: #0e0d23;
+  --space-850: #181028;
+  --glass: rgba(14, 13, 35, 0.62);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --ink: #eef0f8;
+  --ink-soft: #cdd2e0;
+  --muted: #999abc;
+  --on-accent: #12102a;
+  --accent-cyan: #42e2ff;
+  --accent-lavender: #a2afff;
+  --accent-pink: #f466b6;
+  --highlight-teal: #1d445b;
+  --highlight-plum: #4b2144;
+  --font-sans: "Noto Sans", system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --control-size: 38px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-glass: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+}
+:root {
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+}
+.zw-root, body.zw-root { margin: 0; background: var(--space-950); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.zw-title { margin: 0; font-family: var(--font-sans); font-size: clamp(36px, 6vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; }
+.zw-intro { margin: var(--space-2) 0 0; max-width: 60ch; font-size: 17px; line-height: 1.55; color: var(--muted); }
+.zw-seg { display: inline-flex; gap: var(--space-1); padding: var(--space-1); background: var(--space-850); border: 1px solid var(--hairline); border-radius: var(--radius-lg); }
+.zw-seg button { appearance: none; border: 0; margin: 0; padding: 9px 16px; border-radius: var(--radius-md); background: transparent; color: var(--ink-soft); font: 600 14px/1.3 var(--font-sans); cursor: pointer; transition: color .2s var(--zw-ease), background-color .2s var(--zw-ease); }
+.zw-seg button:hover { color: var(--ink); background: rgba(255, 255, 255, .05); }
+.zw-seg button[aria-pressed="true"], .zw-seg button[aria-selected="true"] { background: var(--zw-grad-accent); color: var(--on-accent); }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-btn { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); padding: 9px 16px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--glass); color: var(--ink); font: 600 14px/1.3 var(--font-sans); cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: border-color .2s var(--zw-ease), color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); }
+.zw-btn--primary { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; }
+.zw-btn--primary:hover { color: var(--on-accent); border-color: transparent; box-shadow: var(--shadow-glow); }
+.zw-btn:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-btn svg { width: 16px; height: 16px; }
+.zw-controls { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 20; display: flex; flex-direction: column; gap: var(--space-2); }
+.zw-controls__group { display: flex; flex-direction: column; gap: var(--space-2); }
+.zw-controls__group + .zw-controls__group { margin-top: var(--space-1); }
+.zw-icon-btn { appearance: none; width: var(--control-size); height: var(--control-size); padding: 0; display: grid; place-items: center; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--glass); color: var(--ink); box-shadow: var(--shadow-glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.zw-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); border: 1px solid transparent; color: var(--ink-soft); font: 600 14px/1.3 var(--font-sans); transition: background-color .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-row:hover { background: var(--zw-grad-highlight); border-color: var(--hairline); color: var(--ink); }
+.zw-panel { background: var(--space-900); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--shadow-glass); }
+@media (prefers-reduced-motion: reduce) { .zw-seg button, .zw-btn, .zw-icon-btn, .zw-row { transition: none; } }
+</style>
+
+<style>
+/* Electromagnetic Spectrum — built on the Zwosmos starter layout without its outer border box.
+   Layout: the 3D scene fills the whole page; a transparent header row (title left, mode switch right)
+   floats over it, then three aligned columns: controls | open view with the control stack | band guide.
+   Phones: header, open view, bottom sheet. */
+:root {
+  color-scheme: dark;
+  --frost: rgba(16, 14, 38, 0.46);
+  --frost-edge: rgba(255, 255, 255, 0.14);
+  --band-radio: #ff9d6b;
+  --band-micro: #f7d774;
+  --band-ir: #ff5c8a;
+  --band-uv: #b57cff;
+  --band-xray: #58c7ff;
+  --band-gamma: #7dffd3;
+  --band: #9cff5a;
+  --spectrum: linear-gradient(90deg,
+    var(--band-radio) 0 14.285%, var(--band-micro) 14.285% 28.571%, var(--band-ir) 28.571% 42.857%,
+    #ff2a2a 42.857%, #ff9a00 46%, #f4f400 48.5%, #2ee05a 50.5%, #20c8ff 53%, #3150ff 55.5%, #8a2be2 57.142%,
+    var(--band-uv) 57.142% 71.428%, var(--band-xray) 71.428% 85.714%, var(--band-gamma) 85.714% 100%);
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--space-950); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+
+.stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--space-950); }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#canvas.dragging { cursor: grabbing; }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12px/1.2 var(--font-sans); color: var(--ink-soft); text-shadow: 0 1px 8px rgba(0,0,0,.95); will-change: transform; transition: opacity .3s var(--zw-ease); }
+.lbl--axis { font: 700 15px/1 var(--font-mono); }
+.lbl--pill { padding: 4px 10px; border-radius: var(--radius-pill); background: rgba(8,7,26,.62); border: 1px solid currentColor; font: 700 12px/1.2 var(--font-mono); text-shadow: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.lbl--cap { font: 600 13px/1.3 var(--font-sans); color: var(--ink); text-align: center; }
+.lbl--cap small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+.lbl--dim { opacity: .45; }
+.lbl--layer { font: 600 11.5px/1.25 var(--font-sans); color: var(--muted); }
+.lbl--layer b { color: var(--ink-soft); font-weight: 700; }
+
+.zw-panel { background: var(--glass); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
+.zw-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Overlay grid: header spans the top, columns share one top and bottom edge */
+:root { --col-left: 352px; --col-right: 328px; --gutter: 24px; }
+.ui { position: absolute; inset: 0; z-index: 10; box-sizing: border-box; display: grid;
+  grid-template-columns: var(--col-left) minmax(0, 1fr) var(--col-right); grid-template-rows: auto minmax(0, 1fr);
+  column-gap: var(--space-4); padding: 0 var(--gutter) var(--gutter); pointer-events: none; }
+.ui > * { pointer-events: auto; min-width: 0; }
+.top { grid-column: 1 / -1; grid-row: 1; padding: var(--space-6) 0 var(--space-4); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-6); text-shadow: 0 2px 18px rgba(8, 7, 26, .8); }
+.top__text { min-width: 0; }
+.top .zw-title { text-shadow: none; }
+.top .zw-seg { flex: none; }
+.viewport { grid-column: 2; grid-row: 2; position: relative; pointer-events: none; }
+.viewport .zw-controls { top: 0; right: 0; pointer-events: auto; }
+
+.sheet { grid-column: 1; grid-row: 2; align-self: start; max-height: 100%; box-sizing: border-box; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.data { grid-column: 3; grid-row: 2; align-self: start; max-height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+
+.eyebrow { margin: 0; font: 700 11px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* View picker */
+.views { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.view { appearance: none; border: 1px solid transparent; background: rgba(255,255,255,.035); border-radius: var(--radius-md); padding: 8px 2px 7px; display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--ink-soft); font: 600 11.5px/1.15 var(--font-sans); cursor: pointer; min-width: 0; transition: background-color .2s var(--zw-ease), color .2s var(--zw-ease); }
+.view svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.view:hover { color: var(--ink); background: rgba(255,255,255,.07); }
+.view[aria-selected="true"] { background: var(--zw-grad-highlight); border-color: var(--hairline); color: var(--ink); }
+.view[aria-selected="true"] svg { stroke: var(--accent-cyan); }
+.view:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+
+.quick { display: flex; flex-direction: column; gap: 12px; }
+.status-row { display: flex; align-items: center; gap: 10px; }
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: var(--radius-pill); font: 700 13px/1.2 var(--font-sans); border: 1px solid var(--band); color: var(--band); background: rgba(255,255,255,.04); white-space: nowrap; transition: color .3s, border-color .3s; }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.lam-out { margin-left: auto; font: 700 24px/1 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; white-space: nowrap; }
+.lam-out small { font-size: 14px; -webkit-text-fill-color: var(--muted); letter-spacing: 0; }
+.sheet-toggle { display: none; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; }
+input[type=range]:focus { outline: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: var(--spectrum); box-shadow: 0 0 18px rgba(162,175,255,.18); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 999px; background: var(--spectrum); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -6px; border-radius: 50%; border: 0; background: radial-gradient(circle, #ffffff 0 30%, transparent 34%), var(--band); box-shadow: 0 0 0 3px rgba(8,7,26,.75), 0 0 16px var(--band); }
+input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 0; background: radial-gradient(circle, #ffffff 0 30%, transparent 34%), var(--band); box-shadow: 0 0 0 3px rgba(8,7,26,.75), 0 0 16px var(--band); }
+input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--accent-cyan), 0 0 18px rgba(66,226,255,.7); }
+input[type=range].small { height: 22px; }
+input[type=range].small::-webkit-slider-runnable-track { height: 5px; background: rgba(255,255,255,.14); box-shadow: none; }
+input[type=range].small::-moz-range-track { height: 5px; background: rgba(255,255,255,.14); }
+input[type=range].small::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; background: var(--ink); box-shadow: 0 0 0 3px rgba(8,7,26,.7); }
+input[type=range].small::-moz-range-thumb { width: 16px; height: 16px; background: var(--ink); }
+
+.bandbar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: -4px; }
+.bandbar button { appearance: none; border: 0; background: transparent; padding: 5px 1px; border-radius: var(--radius-pill); color: var(--muted); font: 600 10px/1.15 var(--font-sans); letter-spacing: -.1px; cursor: pointer; text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bandbar button:hover { color: var(--ink); background: rgba(255,255,255,.06); }
+.bandbar button[aria-pressed="true"] { color: var(--on-accent); background: var(--zw-grad-accent); font-weight: 700; box-shadow: 0 0 12px rgba(162,175,255,.35); }
+.bandbar button[aria-pressed="true"]:hover { color: var(--on-accent); background: var(--zw-grad-accent); }
+.bandbar button:focus-visible { outline: 2px solid var(--accent-cyan); }
+.axis-note { display: flex; justify-content: space-between; font: 500 10.5px/1.2 var(--font-sans); color: var(--muted); margin-top: -6px; }
+
+.tele { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 13px; }
+.tele dt { color: var(--muted); }
+.tele dd { margin: 0; text-align: right; font: 600 13px/1.35 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.tele dd.text { font-family: var(--font-sans); }
+.ebar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; }
+.ebar i { display: block; height: 100%; width: 50%; border-radius: 999px; background: linear-gradient(90deg, var(--band-radio), var(--band-micro), var(--band-ir), #f4f400, var(--band-uv), var(--band-xray), var(--band-gamma)); background-size: 352px 100%; transition: width .25s var(--zw-ease); }
+
+.tabs { display: none; gap: 4px; padding: 4px; border-radius: var(--radius-md); background: rgba(255,255,255,.04); border: 1px solid var(--hairline); }
+.tabs button { flex: 1; appearance: none; border: 0; padding: 8px; border-radius: 9px; background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--zw-grad-highlight); color: var(--ink); }
+
+.more { display: flex; flex-direction: column; gap: 14px; }
+.status { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); min-height: 1.5em; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .zw-btn { padding: 8px 12px; }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.toggles.is-off { opacity: .45; }
+.switch { display: flex; align-items: center; gap: 9px; cursor: pointer; font: 500 13px/1.25 var(--font-sans); color: var(--ink-soft); }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch__ui { flex: none; position: relative; width: 32px; height: 18px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid var(--hairline); transition: background .2s var(--zw-ease); }
+.switch__ui::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-soft); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.switch input:checked + .switch__ui { background: var(--zw-grad-accent); border-color: transparent; }
+.switch input:checked + .switch__ui::after { transform: translateX(14px); background: var(--on-accent); }
+.switch input:focus-visible + .switch__ui { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field__head { display: flex; justify-content: space-between; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.field__head output { font-family: var(--font-mono); color: var(--ink); }
+
+.curious { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: rgba(255,255,255,.025); }
+.curious summary { cursor: pointer; padding: 10px 12px; font: 700 13px/1.3 var(--font-sans); color: var(--ink); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.curious summary::-webkit-details-marker { display: none; }
+.curious summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--accent-cyan); }
+.curious[open] summary::after { content: "−"; }
+.curious summary:focus-visible { outline: 2px solid var(--accent-cyan); border-radius: var(--radius-md); }
+.curious .body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 12px; }
+.eq { display: flex; flex-direction: column; gap: 4px; }
+.eq b { font: 700 16px/1.3 var(--font-mono); color: var(--ink); }
+.eq b i { font-style: italic; color: var(--accent-cyan); }
+.eq span { font: 500 12px/1.5 var(--font-mono); color: var(--ink-soft); overflow-wrap: anywhere; }
+.eq p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* Tour */
+.tour { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+.tour__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.dots i.on { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
+.dots i.done { background: var(--accent-lavender); }
+.tour__title { margin: 0; font: 800 20px/1.2 var(--font-sans); letter-spacing: -.2px; color: var(--ink); text-wrap: balance; }
+.tour__text { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.tour__nav { display: flex; gap: 8px; }
+.tour__nav .zw-btn { padding: 8px 12px; }
+.tour__nav #tourNext { margin-left: auto; }
+
+/* Band guide */
+.band-head { display: flex; align-items: center; gap: 12px; }
+.band-orb { flex: none; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 8%, var(--band) 40%, rgba(0,0,0,.25) 100%); box-shadow: 0 0 22px var(--band); transition: background .3s, box-shadow .3s; }
+.band-head h2 { margin: 0; font: 800 20px/1.15 var(--font-sans); color: var(--ink); text-wrap: balance; }
+.band-head p { margin: 3px 0 0; font: 500 12px/1.35 var(--font-mono); color: var(--muted); }
+.lead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.block { display: flex; flex-direction: column; gap: 8px; }
+.block h3 { margin: 0; font: 700 11px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.block p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+.obs .zw-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 8px 10px; cursor: default; }
+.obs .zw-row strong { font-size: 13.5px; line-height: 1.3; color: var(--ink); min-width: 0; }
+.obs .zw-row .desc { grid-column: 1 / -1; font: 500 12px/1.45 var(--font-sans); color: var(--muted); }
+.flags { display: inline-flex; align-items: center; gap: 4px; justify-self: end; }
+.flag { display: block; width: 15px; height: 10px; border-radius: 2px; box-shadow: 0 0 0 0.5px rgba(255,255,255,.4); overflow: hidden; flex: none; }
+.flag--intl { box-shadow: none; display: grid; place-items: center; width: 12px; height: 12px; }
+.flag--intl svg { width: 12px; height: 12px; fill: none; stroke: var(--accent-cyan); stroke-width: 2; }
+.agency { font: 700 8px/1 var(--font-mono); letter-spacing: .04em; padding: 2px 3px; border-radius: 3px; color: var(--ink); background: rgba(162,175,255,.22); box-shadow: 0 0 0 0.5px rgba(255,255,255,.35); }
+.obs-note { font-size: 11.5px !important; color: var(--muted) !important; }
+.uses { display: flex; flex-wrap: wrap; gap: 6px; }
+.uses span { padding: 5px 10px; border-radius: 999px; font: 600 12px/1.2 var(--font-sans); color: var(--ink-soft); background: rgba(255,255,255,.05); border: 1px solid var(--hairline); }
+
+.loading { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: var(--space-950); color: var(--muted); font: 600 14px/1.4 var(--font-sans); transition: opacity .5s var(--zw-ease); }
+.loading.gone { opacity: 0; pointer-events: none; }
+
+@media (max-width: 1180px) and (min-width: 901px) {
+  :root { --col-left: 326px; --col-right: 290px; --gutter: 16px; }
+  .top .zw-intro { font-size: 15px; }
+}
+
+/* Phones and tablets: header on top, everything else in a bottom sheet */
+@media (max-width: 900px) {
+  .ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .top { grid-column: 1; padding: 14px 8px 8px; align-items: flex-start; gap: 10px; }
+  .top .zw-title { font-size: 30px; }
+  .top .zw-intro { font-size: 13.5px; line-height: 1.45; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .top .zw-seg button { padding: 7px 13px; font-size: 13px; }
+  .viewport { grid-column: 1; grid-row: 2; }
+  .viewport .zw-controls { top: 4px; right: 4px; }
+  .sheet { grid-column: 1; grid-row: 3; align-self: end; max-height: 50vh; padding: 12px 14px; gap: 12px; border-radius: 20px; }
+  .sheet.expanded { max-height: 72vh; }
+  .sheet-toggle { display: grid; place-items: center; appearance: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.05); color: var(--ink); cursor: pointer; flex: none; }
+  .sheet-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--zw-ease); }
+  .sheet.expanded .sheet-toggle svg { transform: rotate(180deg); }
+  .lam-out { font-size: 20px; }
+  .tour { padding-bottom: 12px; gap: 8px; }
+  .tour__title { font-size: 17px; }
+  .tour__text { font-size: 13.5px; }
+  .view { flex-direction: row; justify-content: center; padding: 7px 4px; gap: 5px; font-size: 11px; }
+  .view svg { width: 16px; height: 16px; }
+  .data { position: static; width: auto; max-height: none; overflow: visible; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .sheet:not(.expanded) .tele, .sheet:not(.expanded) .tabs, .sheet:not(.expanded) .more, .sheet:not(.expanded) .data { display: none; }
+  .sheet.expanded .tabs { display: flex; }
+  .sheet.expanded[data-tab="controls"] .data { display: none; }
+  .sheet.expanded[data-tab="guide"] .more, .sheet.expanded[data-tab="guide"] .tele { display: none; }
+}
+@media (max-width: 420px) {
+  .view span { display: none; }
+  .toggles { grid-template-columns: 1fr; }
+  .bandbar button { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view, .switch__ui, .switch__ui::after, .ebar i, .lbl { transition: none; }
+}
+</style>
+
+<div class="stage" id="stage">
+  <canvas id="canvas" aria-label="3D view of an electromagnetic wave in space. Drag to turn the view, scroll or pinch to zoom."></canvas>
+  <div class="labels" id="labels" aria-hidden="true"></div>
+
+  <div class="ui" id="ui">
+    <header class="top" id="hero">
+      <div class="top__text">
+        <h1 class="zw-title">Electromagnetic Spectrum</h1>
+        <p class="zw-intro">Light is far more than the colours we see. Slide from radio waves longer than a building to gamma rays smaller than an atom, and see what each band shows us about the universe.</p>
+      </div>
+      <div class="zw-seg" id="mode" role="group" aria-label="Mode">
+        <button type="button" data-value="explore">Explore</button>
+        <button type="button" data-value="tour">Guided tour</button>
+      </div>
+    </header>
+
+    <section class="zw-panel sheet" id="sheet" data-tab="controls" aria-label="Spectrum controls">
+      <div class="tour" id="tour" hidden>
+        <div class="tour__head">
+          <p class="eyebrow" id="tourCount">Step 1 of 8</p>
+          <div class="dots" id="tourDots" aria-hidden="true"></div>
+        </div>
+        <h2 class="tour__title" id="tourTitle"></h2>
+        <p class="tour__text" id="tourText"></p>
+        <div class="tour__nav">
+          <button type="button" class="zw-btn" id="tourBack">Back</button>
+          <button type="button" class="zw-btn zw-btn--primary" id="tourNext">Next</button>
+        </div>
+      </div>
+
+      <div class="quick">
+        <div class="views" id="views" role="tablist" aria-label="View">
+          <button type="button" class="view" role="tab" data-view="wave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0 2 3 2 3"/></svg><span>Wave</span></button>
+          <button type="button" class="view" role="tab" data-view="atmos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20a9 9 0 0 1 18 0M6.5 20a5.5 5.5 0 0 1 11 0M12 2v7M8 3l1.5 5M16 3l-1.5 5"/></svg><span>Atmosphere</span></button>
+          <button type="button" class="view" role="tab" data-view="race"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13M3 12h13M3 18h13M20 4v16"/></svg><span>Light race</span></button>
+          <button type="button" class="view" role="tab" data-view="galaxy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M12 10.5c0-5 7-6 8-1M12 13.5c0 5-7 6-8 1M13.5 12c5 0 6 7 1 8M10.5 12c-5 0-6-7-1-8"/></svg><span>Galaxy</span></button>
+        </div>
+        <div class="status-row">
+          <span class="badge" id="badge">Visible light</span>
+          <output class="lam-out" id="lamOut" for="lam">550 <small>nm</small></output>
+          <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false" aria-label="More controls and band guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+        </div>
+        <input type="range" id="lam" min="0" max="1000" step="1" value="500" aria-label="Wavelength, from long radio waves on the left to gamma rays on the right">
+        <div class="bandbar" id="bandbar"></div>
+        <div class="axis-note"><span>Longer waves · lower energy</span><span>Shorter waves · higher energy</span></div>
+        <dl class="tele">
+          <dt>Frequency</dt><dd id="oFreq">—</dd>
+          <dt>Photon energy</dt><dd id="oEnergy">—</dd>
+          <div class="ebar" aria-hidden="true"><i id="oEbar"></i></div>
+          <dt>About the size of</dt><dd class="text" id="oSize">—</dd>
+        </dl>
+      </div>
+
+      <div class="tabs" id="tabs" role="tablist" aria-label="Sheet sections">
+        <button type="button" role="tab" data-tab="controls" aria-selected="true">Controls</button>
+        <button type="button" role="tab" data-tab="guide" aria-selected="false">Band guide</button>
+      </div>
+
+      <div class="more" id="more">
+        <p class="status" id="status" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" class="zw-btn" id="pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pauseIcon" d="M9 5v14M15 5v14"/></svg><span id="pauseLbl">Pause</span></button>
+          <button type="button" class="zw-btn" id="sweep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M14 7l5 5-5 5"/></svg>Sweep spectrum</button>
+          <button type="button" class="zw-btn zw-btn--primary" id="raceBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Race again</button>
+        </div>
+        <div class="field">
+          <div class="field__head"><label for="speed">Wave speed on screen</label><output id="speedOut" for="speed">Normal</output></div>
+          <input type="range" class="small" id="speed" min="0" max="100" step="1" value="50">
+        </div>
+        <div class="toggles" id="toggles">
+          <label class="switch"><input type="checkbox" role="switch" id="tB" checked><span class="switch__ui"></span><span>Magnetic field</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tVec" checked><span class="switch__ui"></span><span>Field arrows</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tRuler" checked><span class="switch__ui"></span><span>Wavelength ruler</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tSize" checked><span class="switch__ui"></span><span>Size comparison</span></label>
+        </div>
+        <details class="curious" id="curious">
+          <summary>For the curious: the equations</summary>
+          <div class="body">
+            <div class="eq">
+              <b><i>c</i> = <i>f</i> × <i>λ</i></b>
+              <span id="eqWave">—</span>
+              <p>Speed of light equals frequency times wavelength. Every band travels at the same speed, so a shorter wave must wiggle more times each second.</p>
+            </div>
+            <div class="eq">
+              <b><i>E</i> = <i>h</i> × <i>f</i></b>
+              <span id="eqEnergy">—</span>
+              <p>Each photon carries energy equal to Planck's constant times its frequency. Higher frequency means more energy per photon.</p>
+            </div>
+            <div class="eq">
+              <b><i>λ</i><sub>peak</sub> × <i>T</i> = 2.898 × 10⁻³ m·K</b>
+              <span id="eqWien">—</span>
+              <p>Wien's law: a glowing object shines brightest at a wavelength set by its temperature. Real gamma and radio sources mostly shine for other reasons, such as fast particles and magnetic fields.</p>
+            </div>
+          </div>
+        </details>
+        <p class="note">The seven bands are drawn the same width on the slider so each one is easy to explore. In reality they span from smaller than an atom to many kilometres. The electric and magnetic fields are drawn at a similar height so both are easy to see. Drag to turn the view, scroll or pinch to zoom. Keys: Space pauses, ← → step the wavelength.</p>
+      </div>
+
+    </section>
+
+    <aside class="zw-panel data" id="data" aria-label="Band guide">
+      <div class="band-head">
+        <span class="band-orb" aria-hidden="true"></span>
+        <div><h2 id="bName">Visible light</h2><p id="bRange"></p></div>
+      </div>
+      <div class="block"><h3 id="bLeadHead">In space</h3><p class="lead" id="bLead"></p></div>
+      <div class="block"><h3>First found</h3><p id="bDisc"></p></div>
+      <div class="block obs"><h3>Telescopes that see it</h3><ul class="zw-list" id="bObs"></ul><p class="obs-note">Flags show the country that runs or hosts each telescope. ESA and ESO are European agencies; the globe marks a worldwide team.</p></div>
+      <div class="block"><h3>Uses on Earth</h3><div class="uses" id="bUses"></div></div>
+    </aside>
+    <div class="viewport" id="viewport"></div>
+  </div>
+
+  <div class="loading" id="loading">Tuning the spectrum…</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- ═══ ZWOSMOS THEME v1 — JS ═══ -->
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var ICONS = {
+    enterFull: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+    exitFull: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
+    zoomIn: "M12 5v14M5 12h14",
+    zoomOut: "M5 12h14",
+    fit: "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+    reset: "M3 12a9 9 0 1 0 2.64-6.36L3 8.3M3 3v5.3h5.3"
+  };
+  function icon(d) { var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); var p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svg.appendChild(p); return svg; }
+  function button(label, d, onClick) { var b = document.createElement("button"); b.type = "button"; b.className = "zw-icon-btn"; b.setAttribute("aria-label", label); b.title = label; b.appendChild(icon(d)); if (onClick) b.addEventListener("click", onClick); return b; }
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported(el) { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(el.requestFullscreen || el.webkitRequestFullscreen); }
+  function controls(stage, options) {
+    options = options || {};
+    var target = options.fullscreenTarget || stage;
+    if (getComputedStyle(stage).position === "static") stage.style.position = "relative";
+    var wrap = document.createElement("div"); wrap.className = "zw-controls";
+    var top = document.createElement("div"); top.className = "zw-controls__group";
+    var fsBtn = button("Full screen", ICONS.enterFull, function () {
+      try {
+        if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else { var r = (target.requestFullscreen || target.webkitRequestFullscreen).call(target); if (r && r.catch) r.catch(function () {}); }
+      } catch (e) {}
+    });
+    if (!fsSupported(target)) fsBtn.hidden = true;
+    function syncFs() { var on = fsElement() === target; fsBtn.querySelector("path").setAttribute("d", on ? ICONS.exitFull : ICONS.enterFull); fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); fsBtn.title = on ? "Exit full screen" : "Full screen"; }
+    document.addEventListener("fullscreenchange", syncFs); document.addEventListener("webkitfullscreenchange", syncFs);
+    top.appendChild(fsBtn);
+    var z = options.zoom;
+    if (z) { top.appendChild(button("Zoom in", ICONS.zoomIn, z.onIn)); top.appendChild(button("Zoom out", ICONS.zoomOut, z.onOut)); if (z.onFit) top.appendChild(button("Fit to screen", ICONS.fit, z.onFit)); }
+    wrap.appendChild(top);
+    var resetBtn = null;
+    if (options.onReset) { var bottom = document.createElement("div"); bottom.className = "zw-controls__group"; resetBtn = button("Reset", ICONS.reset, options.onReset); bottom.appendChild(resetBtn); wrap.appendChild(bottom); }
+    stage.appendChild(wrap);
+    if (options.keys !== false) {
+      document.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        var k = e.key;
+        if ((k === "f" || k === "F") && !fsBtn.hidden) fsBtn.click();
+        else if ((k === "r" || k === "R") && resetBtn) resetBtn.click();
+        else if (z && (k === "+" || k === "=")) z.onIn && z.onIn();
+        else if (z && (k === "-" || k === "_")) z.onOut && z.onOut();
+        else if (z && k === "0" && z.onFit) z.onFit();
+      });
+    }
+    return { element: wrap, fullscreenButton: fsBtn, resetButton: resetBtn };
+  }
+  function segmented(el, options) {
+    options = options || {};
+    var buttons = Array.prototype.slice.call(el.querySelectorAll("button"));
+    function select(v) { buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.value === v)); }); if (options.onChange) options.onChange(v); }
+    buttons.forEach(function (b) { b.addEventListener("click", function () { select(b.dataset.value); }); });
+    if (options.value) select(options.value);
+    return { select: select };
+  }
+  window.Zwosmos = { controls: controls, segmented: segmented, ICONS: ICONS, icon: icon };
+})();
+</script>
+
+<script>
+(function () {
+'use strict';
+document.body.classList.add('zw-root');
+const $ = (s) => document.querySelector(s);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C_LIGHT = 299792458, H_EVS = 4.135667696e-15, HC_EVNM = 1239.841984, WIEN = 2.897771955e-3;
+
+/* ═══════════════ Bands ═══════════════ */
+const VIS_LONG = Math.log10(7e-7), VIS_SHORT = Math.log10(4e-7);
+const BANDS = [
+  { id: 'radio', name: 'Radio waves', short: 'Radio', lgLong: 4, lgShort: 0, color: '#ff9d6b',
+    range: 'Longer than 1 m (this slider stops at 10 km)',
+    disc: 'Heinrich Hertz made and detected radio waves in his lab in 1887, proving that light and electricity are related.',
+    space: 'Radio shows cold hydrogen gas between the stars, spinning pulsars and jets of particles blasting out of giant black holes. The first pulsar was found in radio data in 1967 by Jocelyn Bell Burnell.',
+    atmos: 'Radio waves pass straight through the air, so radio telescopes can be built on the ground. The very longest radio waves bounce off the ionosphere instead of getting through.',
+    galaxy: 'Cold hydrogen gas reaches far beyond the stars, and jets from the central black hole light up as huge lobes above and below the disc.',
+    obs: [['GMRT', '30 dishes, each 45 m wide, near Pune, Maharashtra', ['in']], ['FAST', 'World’s largest single dish, 500 m wide, set into a valley in Guizhou', ['cn']],
+      ['Very Large Array', '27 dishes on the plains of San Agustin, New Mexico', ['us']], ['MeerKAT', '64 dishes in the Karoo desert, the forerunner of the SKA', ['za']],
+      ['Square Kilometre Array', 'Thousands of antennas being built in South Africa and Australia', ['za', 'au', 'intl']], ['Parkes (Murriyang)', '64 m dish in New South Wales that relayed Apollo 11 TV in 1969', ['au']],
+      ['LOFAR', 'Low-frequency antenna stations spread across Europe, run from the Netherlands', ['nl']], ['Ooty Radio Telescope', '530 m long cylinder on a hillside in Udhagamandalam, Tamil Nadu', ['in']]],
+    uses: ['FM and AM radio', 'TV broadcasts', 'MRI scanners', 'Ship and aircraft radio'] },
+  { id: 'micro', name: 'Microwaves', short: 'Micro', lgLong: 0, lgShort: -3, color: '#f7d774',
+    range: '1 mm to 1 m',
+    disc: 'Jagadish Chandra Bose worked with waves only a few millimetres long in Kolkata in the 1890s, decades before radar and mobile phones.',
+    space: 'The whole sky glows faintly in microwaves. This cosmic microwave background is the afterglow of the hot early universe, released about 380,000 years after the Big Bang.',
+    atmos: 'Most microwaves reach the ground, but water vapour soaks up some of them. That is why observatories like ALMA sit on high, dry plateaus.',
+    galaxy: 'Cold dust in the disc glows dimly, and behind the galaxy the whole sky shimmers with the cosmic microwave background.',
+    obs: [['Planck', 'Mapped the cosmic background glow in the finest detail, 2009–2013', ['esa']], ['WMAP', 'Measured the age and contents of the universe, 2001–2010', ['us']],
+      ['COBE', 'First found tiny ripples in the background glow; Nobel Prize 2006', ['us']], ['ALMA', '66 antennas on a 5,000 m plateau in Chile’s Atacama Desert', ['cl', 'eso', 'us', 'jp']],
+      ['Event Horizon Telescope', 'Dishes across the planet linked to image the black holes M87* (2019) and Sgr A* (2022)', ['intl']], ['South Pole Telescope', '10 m dish at the South Pole studying the background glow', ['us']]],
+    uses: ['Microwave ovens', 'Wi-Fi and Bluetooth', 'Mobile phones', 'Radar and GPS'] },
+  { id: 'ir', name: 'Infrared', short: 'IR', lgLong: -3, lgShort: VIS_LONG, color: '#ff5c8a',
+    range: '700 nm to 1 mm',
+    disc: 'William Herschel found it in 1800 when a thermometer placed just beyond the red end of a prism’s rainbow warmed up.',
+    space: 'Infrared sees through dust clouds to newborn stars and planets. It also catches light from the first galaxies, stretched into infrared as the universe expanded.',
+    atmos: 'Water vapour and carbon dioxide absorb most infrared low in the air. Only a few narrow windows get through, so infrared telescopes go up mountains or into space.',
+    galaxy: 'Warm dust in the spiral arms blazes, and old stars crowded in the centre shine through the dust that hides them in visible light.',
+    obs: [['James Webb Space Telescope', '6.5 m gold mirror at the Sun–Earth L2 point, science since 2022', ['us', 'esa', 'ca']], ['Spitzer', 'Infrared space telescope, 2003–2020', ['us']],
+      ['Herschel', 'Far-infrared space telescope with a 3.5 m mirror, 2009–2013', ['esa']], ['Subaru Telescope', '8.2 m mirror on Maunakea, Hawaii, run by Japan', ['jp']],
+      ['Mount Abu Infrared Observatory', 'PRL telescopes at Gurushikhar, Rajasthan, built for infrared', ['in']]],
+    uses: ['TV remote controls', 'Thermal cameras', 'Fibre-optic internet', 'Night vision'] },
+  { id: 'vis', name: 'Visible light', short: 'Visible', lgLong: VIS_LONG, lgShort: VIS_SHORT, color: '#9cff5a',
+    range: '400 nm (violet) to 700 nm (red)',
+    disc: 'Isaac Newton split sunlight into a rainbow with a prism in the 1660s and showed white light is a mix of colours.',
+    space: 'Our eyes work in the band where the Sun shines brightest. Visible light shows stars, glowing gas clouds and the shapes of galaxies.',
+    atmos: 'Visible light passes through clear air all the way to the ground. That is lucky for us, and it is why the oldest telescopes are optical ones.',
+    galaxy: 'Starlight outlines the spiral arms and the yellow centre. Pink knots are clouds of glowing gas where new stars are forming.',
+    obs: [['Hubble Space Telescope', '2.4 m mirror in low Earth orbit since 1990', ['us', 'esa']], ['Very Large Telescope', 'Four 8.2 m telescopes on Cerro Paranal, Chile', ['eso', 'cl']],
+      ['Keck Observatory', 'Twin 10 m telescopes on Maunakea, Hawaii', ['us']], ['Gran Telescopio Canarias', '10.4 m, the largest single optical mirror, on La Palma', ['es']],
+      ['Vera C. Rubin Observatory', 'Photographs the whole southern sky every few nights, from Chile', ['us', 'cl']], ['Extremely Large Telescope', '39 m mirror under construction in Chile’s Atacama Desert', ['eso', 'cl']],
+      ['Gaia', 'Mapped the positions of nearly 2 billion stars, 2013–2025', ['esa']], ['Devasthal Optical Telescope', '3.6 m, India’s largest optical telescope, near Nainital', ['in']],
+      ['Aditya-L1 (VELC)', 'Solar observatory at the Sun–Earth L1 point, studying the corona', ['in']]],
+    uses: ['Human vision', 'Photosynthesis', 'Lasers and barcode scanners', 'Photography'] },
+  { id: 'uv', name: 'Ultraviolet', short: 'UV', lgLong: VIS_SHORT, lgShort: -8, color: '#b57cff',
+    range: '10 nm to 400 nm',
+    disc: 'Johann Ritter found it in 1801 when silver chloride darkened fastest just beyond the violet end of the spectrum.',
+    space: 'Ultraviolet comes mostly from the hottest, youngest stars, so it shows where stars are being born right now.',
+    atmos: 'The ozone layer absorbs most ultraviolet 20 to 50 km up, which protects life on the ground. UV telescopes have to work from space.',
+    galaxy: 'Only the youngest, hottest stars stand out. The spiral arms light up and the old stars in the centre fade away.',
+    obs: [['AstroSat (UVIT)', 'India’s first space observatory, launched in 2015', ['in']], ['Hubble Space Telescope', 'Also sharp in ultraviolet, which no ground telescope can see', ['us', 'esa']],
+      ['GALEX', 'Mapped the ultraviolet sky, 2003–2013', ['us']], ['International Ultraviolet Explorer', 'Ran for nearly 19 years, 1978–1996', ['us', 'gb', 'esa']],
+      ['Solar Dynamics Observatory', 'Films the Sun in extreme ultraviolet since 2010', ['us']], ['SOHO', 'Watching the Sun from L1 since 1995', ['esa', 'us']],
+      ['Aditya-L1 (SUIT)', 'Images the Sun in near-ultraviolet light from L1', ['in']]],
+    uses: ['Sterilising water', 'Sunburn and vitamin D', 'Checking banknotes', 'Curing dental fillings'] },
+  { id: 'xray', name: 'X-rays', short: 'X-ray', lgLong: -8, lgShort: -11, color: '#58c7ff',
+    range: '10 pm to 10 nm',
+    disc: 'Wilhelm Röntgen discovered X-rays in 1895 and made an image of the bones in his wife’s hand.',
+    space: 'X-rays come from gas heated to millions of degrees: matter swirling into black holes, the remains of exploded stars and hot gas between galaxies.',
+    atmos: 'The upper atmosphere absorbs X-rays far above the ground. X-ray telescopes only work from space.',
+    galaxy: 'Ordinary stars almost vanish. You see the black hole at the centre, a halo of hot gas and bright points where dead stars pull gas from partner stars.',
+    obs: [['Chandra X-ray Observatory', 'The sharpest X-ray telescope, launched in 1999', ['us']], ['XMM-Newton', 'Large X-ray mirrors in orbit since 1999', ['esa']],
+      ['NuSTAR', 'First focusing telescope for high-energy X-rays, 2012', ['us']], ['eROSITA', 'Mapped the whole X-ray sky from the Spektr-RG spacecraft', ['de', 'ru']],
+      ['XRISM', 'Measures X-ray colours in fine detail, launched 2023', ['jp', 'us']], ['Einstein Probe', 'Wide-field X-ray sky watcher, launched 2024', ['cn']],
+      ['AstroSat (SXT, LAXPC)', 'India’s multi-wavelength space observatory', ['in']], ['XPoSat', 'India’s X-ray polarimetry satellite, launched 1 January 2024', ['in']]],
+    uses: ['Medical and dental images', 'Airport bag scanners', 'Finding the shape of DNA and proteins'] },
+  { id: 'gamma', name: 'Gamma rays', short: 'Gamma', lgLong: -11, lgShort: -13, color: '#7dffd3',
+    range: 'Shorter than 10 pm (this slider stops at 0.1 pm)',
+    disc: 'Paul Villard found a new, very penetrating radiation coming from radium in 1900.',
+    space: 'Gamma rays come from the most violent events in the universe: gamma-ray bursts, colliding neutron stars and particles smashing into gas near black holes.',
+    atmos: 'Gamma rays are stopped high in the atmosphere. Space telescopes catch them directly, and ground telescopes catch the faint blue flash they make when they hit the air.',
+    galaxy: 'A faint glow traces gas in the disc where fast particles strike it. The central black hole and its jet flare brightest.',
+    obs: [['Fermi Gamma-ray Space Telescope', 'Scanning the whole gamma-ray sky since 2008', ['us']], ['Neil Gehrels Swift Observatory', 'Swings to catch gamma-ray bursts within minutes, since 2004', ['us', 'gb', 'it']],
+      ['INTEGRAL', 'Gamma-ray space observatory, 2002–2025', ['esa']], ['LHAASO', 'Huge air-shower detector in Sichuan that caught the highest-energy gamma rays known', ['cn']],
+      ['Cherenkov Telescope Array', 'Dozens of telescopes being built in Chile and on La Palma', ['cl', 'es', 'intl']], ['MACE', '21 m telescope at Hanle, Ladakh, catching the flashes gamma rays make in the air', ['in']],
+      ['AstroSat (CZTI)', 'Also detects gamma-ray bursts', ['in']]],
+    uses: ['Cancer radiotherapy', 'Sterilising medical tools', 'PET scans', 'Keeping food fresh longer'] }
+];
+const NB = BANDS.length;
+
+/* Small flags (and agency badges) for who runs or hosts each observatory */
+function starPts(cx, cy, r) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.4 : r; p.push((cx + Math.cos(a) * rr).toFixed(2) + ',' + (cy + Math.sin(a) * rr).toFixed(2)); } return p.join(' '); }
+const UJ = '<path d="M0 0L18 12M18 0L0 12" stroke="#fff" stroke-width="2.4"/><path d="M0 0L18 12M18 0L0 12" stroke="#C8102E" stroke-width=".8"/><path d="M9 0V12M0 6H18" stroke="#fff" stroke-width="3.6"/><path d="M9 0V12M0 6H18" stroke="#C8102E" stroke-width="2"/>';
+const FLAG_SVG = {
+  in: '<rect width="18" height="4" fill="#FF9933"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#138808"/><circle cx="9" cy="6" r="1.5" fill="none" stroke="#000080" stroke-width=".55"/>',
+  us: '<rect width="18" height="12" fill="#fff"/>' + Array.from({ length: 7 }, (_, i) => '<rect y="' + (i * 24 / 13).toFixed(2) + '" width="18" height="' + (12 / 13).toFixed(2) + '" fill="#B22234"/>').join('') + '<rect width="7.6" height="6.46" fill="#3C3B6E"/>',
+  cn: '<rect width="18" height="12" fill="#DE2910"/><polygon points="' + starPts(3.3, 3.1, 1.9) + '" fill="#FFDE00"/>',
+  cl: '<rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#D52B1E"/><rect width="6" height="6" fill="#0039A6"/><polygon points="' + starPts(3, 3, 1.6) + '" fill="#fff"/>',
+  jp: '<rect width="18" height="12" fill="#fff"/><circle cx="9" cy="6" r="3.6" fill="#BC002D"/>',
+  au: '<rect width="18" height="12" fill="#012169"/><svg width="9" height="6" viewBox="0 0 18 12">' + UJ + '</svg><polygon points="' + starPts(4.5, 9, 1.5) + '" fill="#fff"/><polygon points="' + starPts(13.5, 3, .8) + '" fill="#fff"/><polygon points="' + starPts(15.6, 6, .8) + '" fill="#fff"/><polygon points="' + starPts(13.5, 10, .8) + '" fill="#fff"/><polygon points="' + starPts(11.6, 6.4, .8) + '" fill="#fff"/>',
+  za: '<rect width="18" height="6" fill="#E03C31"/><rect y="6" width="18" height="6" fill="#001489"/><polygon points="0,0 2.7,0 8.4,4.3 18,4.3 18,7.7 8.4,7.7 2.7,12 0,12" fill="#fff"/><polygon points="0,.9 1.4,0 1.6,0 7.9,4.9 18,4.9 18,7.1 7.9,7.1 1.6,12 1.4,12 0,11.1" fill="#007749"/><polygon points="0,2 5.6,6 0,10" fill="#FFB612"/><polygon points="0,2.9 4.4,6 0,9.1" fill="#000"/>',
+  es: '<rect width="18" height="12" fill="#AA151B"/><rect y="3" width="18" height="6" fill="#F1BF00"/>',
+  de: '<rect width="18" height="4" fill="#000"/><rect y="4" width="18" height="4" fill="#DD0000"/><rect y="8" width="18" height="4" fill="#FFCE00"/>',
+  gb: '<rect width="18" height="12" fill="#012169"/>' + UJ,
+  nl: '<rect width="18" height="4" fill="#AE1C28"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#21468B"/>',
+  ru: '<rect width="18" height="4" fill="#fff"/><rect y="4" width="18" height="4" fill="#0039A6"/><rect y="8" width="18" height="4" fill="#D52B1E"/>',
+  it: '<rect width="6" height="12" fill="#009246"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#CE2B37"/>',
+  ca: '<rect width="18" height="12" fill="#fff"/><rect width="4.5" height="12" fill="#D80621"/><rect x="13.5" width="4.5" height="12" fill="#D80621"/><polygon points="9,2.2 9.8,4 11.3,3.4 10.9,5.6 12.2,5.9 10.1,7.6 10.4,8.7 9.25,8.5 9.25,10 8.75,10 8.75,8.5 7.6,8.7 7.9,7.6 5.8,5.9 7.1,5.6 6.7,3.4 8.2,4" fill="#D80621"/>'
+};
+const FLAG_NAME = { in: 'India', us: 'United States', cn: 'China', cl: 'Chile', jp: 'Japan', au: 'Australia', za: 'South Africa', es: 'Spain', de: 'Germany', gb: 'United Kingdom', nl: 'Netherlands', ru: 'Russia', it: 'Italy', ca: 'Canada',
+  esa: 'European Space Agency', eso: 'European Southern Observatory', intl: 'International collaboration' };
+function flag(c) {
+  const t = FLAG_NAME[c] || c;
+  if (c === 'esa' || c === 'eso') return '<span class="agency" title="' + t + '" aria-label="' + t + '">' + c.toUpperCase() + '</span>';
+  if (c === 'intl') return '<span class="flag flag--intl" title="' + t + '" aria-label="' + t + '"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span>';
+  return '<svg class="flag" viewBox="0 0 18 12" role="img" aria-label="' + t + '"><title>' + t + '</title>' + FLAG_SVG[c] + '</svg>';
+}
+
+const SIZES = [
+  { k: 'nucleus', lg: -14, name: 'An atomic nucleus' }, { k: 'atom', lg: -10, name: 'An atom' }, { k: 'virus', lg: -7, name: 'A virus' },
+  { k: 'bacterium', lg: -6, name: 'A bacterium' }, { k: 'cell', lg: -4.7, name: 'A human cell' }, { k: 'pin', lg: -3, name: 'The head of a pin' },
+  { k: 'coin', lg: -1.6, name: 'A coin' }, { k: 'person', lg: 0.23, name: 'A person' }, { k: 'building', lg: 1.8, name: 'A tall building' }, { k: 'mountain', lg: 3.5, name: 'A mountain' }
+];
+
+function lgFromS(s) {
+  s = Math.min(0.99999, Math.max(0, s));
+  const i = Math.floor(s * NB), u = s * NB - i, b = BANDS[i];
+  return b.lgLong + (b.lgShort - b.lgLong) * u;
+}
+function sFromLg(lg) {
+  for (let i = 0; i < NB; i++) { const b = BANDS[i]; if (lg <= b.lgLong && lg >= b.lgShort) return (i + (lg - b.lgLong) / (b.lgShort - b.lgLong)) / NB; }
+  return lg > 0 ? 0 : 1;
+}
+const bandIndex = (s) => Math.min(NB - 1, Math.floor(Math.min(0.99999, s) * NB));
+
+function specRGB(nm) {
+  let r = 0, g = 0, b = 0;
+  if (nm < 440) { r = -(nm - 440) / 60; b = 1; }
+  else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+  else if (nm < 510) { g = 1; b = -(nm - 510) / 20; }
+  else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+  else if (nm < 645) { r = 1; g = -(nm - 645) / 65; }
+  else r = 1;
+  const f = nm < 420 ? 0.55 + 0.45 * (nm - 380) / 40 : nm > 680 ? 0.75 + 0.25 * (720 - nm) / 40 : 1;
+  return [r * f, g * f, b * f];
+}
+function colorForLg(lg, i) {
+  if (BANDS[i].id === 'vis') { const c = specRGB(Math.pow(10, lg) * 1e9); return new THREE.Color(Math.max(c[0], 0.08), Math.max(c[1], 0.08), Math.max(c[2], 0.08)); }
+  return new THREE.Color(BANDS[i].color);
+}
+
+/* ═══════════════ Number formatting ═══════════════ */
+function sig(x) { const a = Math.abs(x); return a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : x.toFixed(2); }
+function fmtLen(m) {
+  if (m >= 1000) return [sig(m / 1000), 'km'];
+  if (m >= 1) return [sig(m), 'm'];
+  if (m >= 1e-2) return [sig(m * 100), 'cm'];
+  if (m >= 1e-3) return [sig(m * 1000), 'mm'];
+  if (m >= 1e-6) return [sig(m * 1e6), 'µm'];
+  if (m >= 1e-9) return [sig(m * 1e9), 'nm'];
+  return [sig(m * 1e12), 'pm'];
+}
+function fmtUnit(x, units) { for (let i = units.length - 1; i >= 0; i--) { if (x >= units[i][0]) return sig(x / units[i][0]) + ' ' + units[i][1]; } return sig(x / units[0][0]) + ' ' + units[0][1]; }
+const F_UNITS = [[1, 'Hz'], [1e3, 'kHz'], [1e6, 'MHz'], [1e9, 'GHz'], [1e12, 'THz'], [1e15, 'PHz'], [1e18, 'EHz'], [1e21, 'ZHz']];
+const E_UNITS = [[1e-9, 'neV'], [1e-6, 'µeV'], [1e-3, 'meV'], [1, 'eV'], [1e3, 'keV'], [1e6, 'MeV']];
+const T_UNITS = [[1e-3, 'mK'], [1, 'K'], [1e3, 'thousand K'], [1e6, 'million K'], [1e9, 'billion K']];
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function sci(x) { const e = Math.floor(Math.log10(x)); const m = x / Math.pow(10, e); return m.toFixed(2) + ' × 10' + String(e).split('').map((c) => SUP[c]).join(''); }
+
+/* ═══════════════ Noise + small helpers ═══════════════ */
+const perm = new Uint8Array(512);
+(function () { let s = 1337; const p = Array.from({ length: 256 }, (_, i) => i); for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); const t = p[i]; p[i] = p[j]; p[j] = t; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; })();
+function vnoise(x, y, z) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+  const fx = x - X, fy = y - Y, fz = z - Z;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  const xi = X & 255, yi = Y & 255, zi = Z & 255;
+  const a = perm[xi] + yi, b = perm[xi + 1] + yi;
+  const aa = perm[a] + zi, ab = perm[a + 1] + zi, ba = perm[b] + zi, bb = perm[b + 1] + zi;
+  const x1 = perm[aa] + (perm[ba] - perm[aa]) * u, x2 = perm[ab] + (perm[bb] - perm[ab]) * u;
+  const x3 = perm[aa + 1] + (perm[ba + 1] - perm[aa + 1]) * u, x4 = perm[ab + 1] + (perm[bb + 1] - perm[ab + 1]) * u;
+  const y1 = x1 + (x2 - x1) * v, y2 = x3 + (x4 - x3) * v;
+  return (y1 + (y2 - y1) * w) / 255;
+}
+function fbm(x, y, z, oct) { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < oct; i++) { s += a * vnoise(x * f, y * f, z * f); n += a; f *= 2.03; a *= 0.5; } return s / n; }
+const CH = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+const mix = (a, b, t) => { t = t < 0 ? 0 : t > 1 ? 1 : t; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const st = (n, k) => (n - 0.5) * k + 0.5;
+function srand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function blobCanvas() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (let i = 0; i <= 16; i++) { const t = i / 16; gr.addColorStop(t, 'rgba(255,255,255,' + (Math.exp(-t * t * 4.5) * (1 - t)).toFixed(4) + ')'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return cv;
+}
+
+/* ═══════════════ Renderer, scene, sky ═══════════════ */
+const stage = $('#stage'), canvas = $('#canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.setClearColor(0x08071a, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 3000);
+const blobTex = new THREE.CanvasTexture(blobCanvas());
+const GU = { uPR: { value: renderer.getPixelRatio() }, uScale: { value: 400 } };   // shared by every point shader
+
+const sky = new THREE.Group(); scene.add(sky);
+let starMat;
+(function buildStars() {
+  const N = 2600, pos = new Float32Array(N * 3), size = new Float32Array(N), phase = new Float32Array(N), col = new Float32Array(N * 3);
+  const rnd = srand(99), tints = [[1, 1, 1], [0.8, 0.9, 1], [1, 0.92, 0.85], [0.75, 0.95, 1], [1, 0.85, 0.95]];
+  for (let i = 0; i < N; i++) {
+    const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    pos.set([s * Math.cos(th) * 600, u * 600, s * Math.sin(th) * 600], i * 3);
+    size[i] = rnd() < 0.9 ? 0.9 + rnd() * 1.3 : 2.2 + rnd() * 1.6; phase[i] = rnd();
+    const t = tints[Math.floor(rnd() * tints.length)], b = 0.55 + rnd() * 0.45; col.set([t[0] * b, t[1] * b, t[2] * b], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1)); g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  starMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uPR: GU.uPR, uDim: { value: 1 } },
+    vertexShader: 'attribute float aSize; attribute float aPhase; attribute vec3 aColor; varying vec3 vColor; varying float vTw; uniform float uTime; uniform float uPR;' +
+      'void main(){ vColor=aColor; vTw=0.62+0.38*sin(uTime*(0.5+aPhase*1.1)+aPhase*31.0); vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=aSize*uPR*(0.75+0.25*vTw); }',
+    fragmentShader: 'uniform float uDim; varying vec3 vColor; varying float vTw; void main(){ vec2 c=gl_PointCoord-0.5; float d=length(c); float a=pow(smoothstep(0.5,0.0,d),1.8)*uDim; gl_FragColor=vec4(vColor*vTw*a, a); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
+  });
+  const pts = new THREE.Points(g, starMat); pts.frustumCulled = false; sky.add(pts);
+})();
+const nebula = [];
+(function buildNebula() {
+  const rnd = srand(7);
+  const clouds = [[-0.55, 0.25, -1], [0.7, -0.3, -0.9], [0.05, -0.65, -1], [-1, -0.2, 0.2], [1, 0.4, 0.3], [0.2, 0.7, 0.8]];
+  clouds.forEach((cdir, ci) => {
+    const base = new THREE.Vector3(...cdir).normalize();
+    for (let k = 0; k < 5; k++) {
+      const p = base.clone().add(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.28)).normalize().multiplyScalar(500);
+      const m = new THREE.SpriteMaterial({ map: blobTex, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.16 + rnd() * 0.12, toneMapped: false });
+      const s = new THREE.Sprite(m); s.position.copy(p); const sc = 90 + rnd() * 120; s.scale.set(sc * (1 + rnd() * 0.5), sc, 1);
+      s.userData = { phase: ci * 1.3 + k * 0.4 + rnd() * 2, speed: 0.04 + rnd() * 0.04, base: m.opacity };
+      sky.add(s); nebula.push(s);
+    }
+  });
+})();
+const TEAL = new THREE.Color(0x1f7096), PLUM = new THREE.Color(0x7c2c6c);
+
+// Cosmic microwave background shell (shown in the galaxy view in microwaves)
+const cmbMat = (function () {
+  const W = 512, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  const stops = [[0, CH(0x0b1d5c)], [0.35, CH(0x2f7fd6)], [0.5, CH(0xe9eef2)], [0.65, CH(0xf0a640)], [1, CH(0xa11f12)]];
+  for (let j = 0; j < H; j++) {
+    const lat = (0.5 - (j + 0.5) / H) * Math.PI, cl = Math.cos(lat), y = Math.sin(lat);
+    for (let i = 0; i < W; i++) {
+      const lon = (i + 0.5) / W * 2 * Math.PI, x = cl * Math.cos(lon), z = cl * Math.sin(lon);
+      let n = st(fbm(x * 6 + 3, y * 6, z * 6, 5), 2.4); n = Math.min(1, Math.max(0, n));
+      let k = 0; while (k < stops.length - 2 && n > stops[k + 1][0]) k++;
+      const c = mix(stops[k][1], stops[k + 1][1], (n - stops[k][0]) / (stops[k + 1][0] - stops[k][0])), o = (j * W + i) * 4;
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding;
+  return new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+})();
+const cmb = new THREE.Mesh(new THREE.SphereGeometry(560, 48, 24), cmbMat); cmb.visible = false; sky.add(cmb);
+
+// Lights
+scene.add(new THREE.AmbientLight(0x3a3c5c, 0.55));
+scene.add(new THREE.HemisphereLight(0x5a9fbf, 0x4b2144, 0.35));
+const sunLight = new THREE.DirectionalLight(0xfff4e6, 1.8); sunLight.position.set(-6, 8, 10); scene.add(sunLight);
+
+/* ═══════════════ Wave fields (all motion computed on the GPU) ═══════════════ */
+const WAVE_VS = [
+  'uniform float uK; uniform float uPhase; uniform float uAmp; uniform float uL; uniform float uFront; uniform float uFadeIn; uniform float uFadeOut; uniform float uPlane; uniform float uSize; uniform float uPR; uniform float uScale;',
+  'attribute float aT; attribute float aS; varying float vA; varying float vS;',
+  'void main(){',
+  '  float x = mix(-uL, uL, aT);',
+  '  float env = smoothstep(-uL, -uL + uFadeIn, x) * (1.0 - smoothstep(uL - uFadeOut, uL, x));',
+  '  env *= 1.0 - smoothstep(uFront - 0.12, uFront, x);',
+  '  float v = sin(uK * x - uPhase);',
+  '  float a = aS * uAmp * v * env;',
+  '  vec3 p = vec3(x, a * (1.0 - uPlane), a * uPlane);',
+  '  vA = env; vS = aS * abs(v);',
+  '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
+  '  gl_Position = projectionMatrix * mv;',
+  '  gl_PointSize = uSize * uPR * uScale / max(0.1, -mv.z);',
+  '}'].join('\n');
+const SHEET_FS = 'uniform vec3 uColor; uniform float uAlpha; varying float vA; varying float vS; void main(){ float a=(0.035+0.36*vS)*vA*uAlpha; gl_FragColor=vec4(uColor, a); }';
+const DOT_FS = 'uniform vec3 uColor; uniform float uAlpha; uniform float uFall; uniform float uCore; varying float vA; varying float vS; void main(){ vec2 c=gl_PointCoord-0.5; float d=length(c); float g=exp(-d*d*uFall)*smoothstep(0.5,0.3,d); float a=g*vA*uAlpha; gl_FragColor=vec4(mix(uColor, vec3(1.0), uCore*g*g), a); }';
+const LINE_FS = 'uniform vec3 uColor; uniform float uAlpha; varying float vA; varying float vS; void main(){ gl_FragColor=vec4(uColor, 0.5*vA*uAlpha); }';
+
+class WaveField {
+  constructor(o) {
+    this.group = new THREE.Group();
+    const n = o.n || 1400;
+    this.u = { uK: { value: 1 }, uPhase: { value: 0 }, uAmp: { value: o.amp }, uL: { value: o.L }, uFront: { value: 1e4 }, uFadeIn: { value: o.fadeIn != null ? o.fadeIn : 2.6 },
+      uFadeOut: { value: o.fadeOut != null ? o.fadeOut : 2.6 }, uPlane: { value: o.plane || 0 }, uColor: { value: new THREE.Color(o.color) }, uPR: GU.uPR, uScale: GU.uScale };
+    const mat = (fs, extra, blend) => new THREE.ShaderMaterial({ uniforms: Object.assign({}, this.u, extra), vertexShader: WAVE_VS, fragmentShader: fs, transparent: true, depthWrite: false, blending: blend || THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
+    this.alpha = { value: 1 };
+    // Sheet between the axis and the curve
+    { const t = new Float32Array((n + 1) * 2), s = new Float32Array((n + 1) * 2), idx = [];
+      for (let i = 0; i <= n; i++) { t[i * 2] = t[i * 2 + 1] = i / n; s[i * 2] = 0; s[i * 2 + 1] = 1; if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n + 1) * 6), 3));
+      g.setAttribute('aT', new THREE.BufferAttribute(t, 1)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1)); g.setIndex(idx);
+      this.sheet = new THREE.Mesh(g, mat(SHEET_FS, { uAlpha: this.alpha, uSize: { value: 0 } })); this.sheet.frustumCulled = false; this.group.add(this.sheet); }
+    // Glowing edge: a dense string of soft dots, plus a wide faint halo
+    { const m = n * 2, t = new Float32Array(m), s = new Float32Array(m).fill(1);
+      for (let i = 0; i < m; i++) t[i] = i / (m - 1);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(m * 3), 3));
+      g.setAttribute('aT', new THREE.BufferAttribute(t, 1)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
+      this.core = new THREE.Points(g, mat(DOT_FS, { uAlpha: this.alpha, uSize: { value: o.dot || 0.075 }, uFall: { value: 14 }, uCore: { value: 0.55 } }));
+      this.halo = new THREE.Points(g, mat(DOT_FS, { uAlpha: { value: 0.11 }, uSize: { value: (o.dot || 0.075) * 5 }, uFall: { value: 9 }, uCore: { value: 0 } }));
+      this.haloAlpha = this.halo.material.uniforms.uAlpha;
+      this.core.frustumCulled = this.halo.frustumCulled = false; this.group.add(this.halo, this.core); }
+    // Field arrows: thin lines from the axis to the curve
+    if (o.vectors) { const m = o.vectors, t = new Float32Array(m * 2), s = new Float32Array(m * 2);
+      for (let i = 0; i < m; i++) { t[i * 2] = t[i * 2 + 1] = (i + 0.5) / m; s[i * 2] = 0; s[i * 2 + 1] = 1; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(m * 6), 3));
+      g.setAttribute('aT', new THREE.BufferAttribute(t, 1)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
+      this.vec = new THREE.LineSegments(g, mat(LINE_FS, { uAlpha: this.alpha, uSize: { value: 0 } })); this.vec.frustumCulled = false; this.group.add(this.vec); }
+  }
+  set(k, phase) { this.u.uK.value = k; this.u.uPhase.value = phase; }
+  color(c) { this.u.uColor.value.copy(c); }
+  setAlpha(a) { this.alpha.value = a; this.haloAlpha.value = 0.11 * a; }
+}
+
+/* ═══════════════ View: the wave ═══════════════ */
+const WAVE_L = 10, AMP = 1.7, VMIN = 0.34, VMAX = 7.6;
+const waveGroup = new THREE.Group(); scene.add(waveGroup);
+const fieldE = new WaveField({ amp: AMP, L: WAVE_L, plane: 0, color: 0x9cff5a, vectors: 110 });
+const fieldB = new WaveField({ amp: AMP * 0.82, L: WAVE_L, plane: 1, color: 0xb7c0ff, vectors: 110, dot: 0.06 });
+waveGroup.add(fieldE.group, fieldB.group);
+function lineMat(color, opacity) { return new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false }); }
+function seg(points, mat) { const g = new THREE.BufferGeometry().setFromPoints(points.map((p) => new THREE.Vector3(...p))); return new THREE.Line(g, mat); }
+// Travel axis with arrowhead
+const axisMat = lineMat(0xcdd2e0, 0.35);
+waveGroup.add(seg([[-WAVE_L, 0, 0], [WAVE_L + 0.9, 0, 0]], axisMat));
+const axisHead = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 18), new THREE.MeshBasicMaterial({ color: 0xcdd2e0, transparent: true, opacity: 0.55, toneMapped: false }));
+axisHead.rotation.z = -Math.PI / 2; axisHead.position.set(WAVE_L + 1.05, 0, 0); waveGroup.add(axisHead);
+// Small E and B axes near the start of the wave
+const AX0 = -WAVE_L + 3.2;
+const eAxisMat = lineMat(0x9cff5a, 0.55), bAxisMat = lineMat(0xb7c0ff, 0.55);
+waveGroup.add(seg([[AX0, -AMP - 0.3, 0], [AX0, AMP + 0.45, 0]], eAxisMat));
+const bAxis = seg([[AX0, 0, -AMP - 0.3], [AX0, 0, AMP + 0.45]], bAxisMat); waveGroup.add(bAxis);
+// Wavelength ruler
+const rulerMat = lineMat(0xffffff, 0.85);
+const rulerGeo = new THREE.BufferGeometry(); rulerGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(18), 3));
+const ruler = new THREE.LineSegments(rulerGeo, rulerMat); ruler.frustumCulled = false; waveGroup.add(ruler);
+const crestDots = [0, 1].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); s.scale.setScalar(0.42); waveGroup.add(s); return s; });
+
+/* Size comparison objects */
+const sizeHolder = new THREE.Group(); sizeHolder.position.set(0, -AMP - 2.0, 0); waveGroup.add(sizeHolder);
+const sizeObjs = {};
+const std = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.1 }, o || {}));
+function buildSize(k) {
+  const g = new THREE.Group(), rnd = srand(31);
+  if (k === 'nucleus') {
+    const p = std(0xff6a8a, { emissive: 0x4a1020 }), nn = std(0x9aa8ff, { emissive: 0x141a44 }), geo = new THREE.SphereGeometry(0.2, 24, 16);
+    for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(geo, i % 2 ? p : nn); const v = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize().multiplyScalar(Math.cbrt(rnd()) * 0.36); m.position.copy(v); g.add(m); }
+    g.userData.spin = 0.5;
+  } else if (k === 'atom') {
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 14), std(0xff6a8a, { emissive: 0x6a1a30 })));
+    const ringM = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.55, toneMapped: false });
+    const el = [];
+    for (let i = 0; i < 3; i++) {
+      const r = new THREE.Group(); r.rotation.set(i * 1.05, i * 0.6, 0);
+      r.add(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.008, 6, 90), ringM));
+      const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color: 0x6fe9ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); e.scale.setScalar(0.22); r.add(e);
+      el.push({ e, ph: i * 2.1 }); g.add(r);
+    }
+    g.userData.electrons = el; g.userData.spin = 0.2;
+  } else if (k === 'virus') {
+    const ico = new THREE.IcosahedronGeometry(0.42, 1), core = new THREE.Mesh(ico, std(0x7bd88f, { flatShading: true, emissive: 0x123a1c })); g.add(core);
+    const pos = ico.attributes.position, seen = new Set(), stalk = new THREE.CylinderGeometry(0.018, 0.018, 0.2, 6), knob = new THREE.SphereGeometry(0.05, 10, 8), sm = std(0xffc35c, { emissive: 0x3a2400 });
+    for (let i = 0; i < pos.count; i++) {
+      const v = new THREE.Vector3().fromBufferAttribute(pos, i), key = v.toArray().map((n) => n.toFixed(3)).join(); if (seen.has(key)) continue; seen.add(key);
+      const d = v.clone().normalize(), s = new THREE.Mesh(stalk, sm), kn = new THREE.Mesh(knob, sm);
+      s.position.copy(d.clone().multiplyScalar(0.5)); s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); kn.position.copy(d.clone().multiplyScalar(0.62)); g.add(s, kn);
+    }
+    g.userData.spin = 0.35;
+  } else if (k === 'bacterium') {
+    const m = std(0x8ee07a, { emissive: 0x16380e, roughness: 0.35 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.8, 28), m), c1 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 28, 14), m), c2 = c1.clone();
+    c1.position.y = 0.4; c2.position.y = -0.4; const cap = new THREE.Group(); cap.add(body, c1, c2); cap.rotation.z = Math.PI / 2.6; g.add(cap);
+    const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push(new THREE.Vector3(-0.62 - t * 0.7, -0.3 + Math.sin(t * 12) * 0.08, Math.cos(t * 12) * 0.05)); }
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.012, 6), std(0xc8f0b0)));
+    g.userData.spin = 0.25;
+  } else if (k === 'cell') {
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.66, 40, 28), new THREE.MeshStandardMaterial({ color: 0xf6a3c9, transparent: true, opacity: 0.28, roughness: 0.2, depthWrite: false, side: THREE.DoubleSide })));
+    const nuc = new THREE.Mesh(new THREE.SphereGeometry(0.25, 28, 20), std(0x9a6cff, { emissive: 0x2a1460 })); nuc.position.set(0.08, 0.05, 0); g.add(nuc);
+    const om = std(0xffc35c, { emissive: 0x3a2400 });
+    for (let i = 0; i < 9; i++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.04 + rnd() * 0.04, 10, 8), om); o.position.set((rnd() - 0.5) * 0.9, (rnd() - 0.5) * 0.9, (rnd() - 0.5) * 0.9).clampLength(0.32, 0.55); g.add(o); }
+    g.userData.spin = 0.2;
+  } else if (k === 'pin') {
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 32, 20), std(0xf466b6, { roughness: 0.25, emissive: 0x3a0a24 })); head.position.y = 0.55; g.add(head);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.012, 1.25, 16), std(0xd8dce8, { metalness: 0.9, roughness: 0.25 })); shaft.position.y = -0.1; g.add(shaft);
+    g.rotation.z = 0.3; g.userData.spin = 0.4;
+  } else if (k === 'coin') {
+    const gold = std(0xf2c35a, { metalness: 0.85, roughness: 0.3 });
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.09, 64), gold); c.rotation.x = Math.PI / 2; g.add(c);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.03, 8, 64), gold); g.add(rim);
+    const star = new THREE.Mesh(new THREE.CircleGeometry(0.28, 5), std(0xffe08a, { metalness: 0.9, roughness: 0.25 })); star.position.z = 0.05; g.add(star);
+    g.userData.spin = 0.7;
+  } else if (k === 'person') {
+    const m = std(0xa2afff, { emissive: 0x1a2050 });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 16), m); head.position.y = 0.6;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.55, 16), m); body.position.y = 0.17;
+    const limb = (x, y, h, rz) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, h, 10), m); l.position.set(x, y, 0); l.rotation.z = rz; return l; };
+    g.add(head, body, limb(-0.21, 0.2, 0.5, -0.18), limb(0.21, 0.2, 0.5, 0.18), limb(-0.08, -0.38, 0.6, 0.04), limb(0.08, -0.38, 0.6, -0.04));
+    g.userData.spin = 0.3;
+  } else if (k === 'building') {
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 192; const c = cv.getContext('2d');
+    c.fillStyle = '#1a1838'; c.fillRect(0, 0, 64, 192);
+    for (let y = 8; y < 186; y += 12) for (let x = 6; x < 60; x += 11) { c.fillStyle = rnd() < 0.55 ? '#ffd27a' : '#2c2a52'; c.fillRect(x, y, 6, 7); }
+    const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding;
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5, 0.5), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.55, roughness: 0.6 }));
+    g.add(tower); const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.02, 0.35, 6), std(0xcdd2e0)); sp.position.y = 0.92; g.add(sp);
+    g.userData.spin = 0.25;
+  } else if (k === 'mountain') {
+    const rock = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.25, 9, 3), std(0x6e6a8f, { flatShading: true, roughness: 0.9 }));
+    const snow = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.45, 9, 1), std(0xf2f4fb, { flatShading: true })); snow.position.y = 0.41;
+    g.add(rock, snow); g.position.y = -0.1; g.userData.spin = 0.15;
+  }
+  return g;
+}
+let sizeCur = null, sizeKey = '', sizeT = 1;
+function showSize(k) {
+  if (k === sizeKey) return; sizeKey = k;
+  if (!sizeObjs[k]) sizeObjs[k] = buildSize(k);
+  if (sizeCur) sizeHolder.remove(sizeCur);
+  sizeCur = sizeObjs[k]; sizeHolder.add(sizeCur); sizeT = 0;
+}
+
+/* ═══════════════ View: atmosphere window ═══════════════ */
+let atmos = null;
+const EC = new THREE.Vector3(0, -7.2, 0), ER = 5.8, ATM = 1.7;
+// h = fraction of the (exaggerated) air layer where the band is stopped; 0 = reaches the ground
+const ATM_STOP = { radio: 0, micro: 0, ir: 0.07, vis: 0, uv: 0.36, xray: 0.72, gamma: 0.5 };
+const EA = { deep: CH(0x0a2149), shallow: CH(0x1f629f), green: CH(0x3d6b34), olive: CH(0x7b8048), desert: CH(0xc9a86a), rock: CH(0x6e604f), tundra: CH(0x8a8f7c), ice: CH(0xeef3f7) };
+function paintEarth() {
+  const W = 768, H = 384, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  for (let j = 0; j < H; j++) {
+    const lat = (0.5 - (j + 0.5) / H) * Math.PI, cl = Math.cos(lat), y = Math.sin(lat), alat = Math.abs(lat) * 180 / Math.PI;
+    for (let i = 0; i < W; i++) {
+      const lon = (i + 0.5) / W * 2 * Math.PI, x = cl * Math.cos(lon), z = cl * Math.sin(lon);
+      const n = st(fbm(x * 1.7 + 2.3, y * 1.7 + 1.1, z * 1.7 - 0.7, 5), 2.3), ice = alat + (fbm(x * 6, y * 6, z * 6, 2) - 0.5) * 14, sea = 0.55;
+      let c;
+      if (n < sea) { c = mix(EA.shallow, EA.deep, Math.sqrt(Math.min(1, (sea - n) / sea * 2.4))); if (ice > 76) c = mix(c, EA.ice, ss(76, 80, ice)); }
+      else {
+        const hgt = (n - sea) / (1 - sea), dry = fbm(x * 3.1 + 7, y * 3.1, z * 3.1 + 4, 3);
+        c = mix(EA.green, EA.olive, ss(0, 0.5, hgt) + (dry - 0.5));
+        if (alat < 38) c = mix(c, EA.desert, ss(0.48, 0.6, dry) * (1 - ss(28, 38, alat)));
+        c = mix(c, EA.rock, ss(0.45, 0.85, hgt)); if (alat > 55) c = mix(c, EA.tundra, ss(55, 66, alat)); if (ice > 70) c = mix(c, EA.ice, ss(70, 74, ice));
+      }
+      const cl2 = st(fbm(x * 2.4 + 11, y * 4.6, z * 2.4, 4), 1.9), cw = ss(0.56, 0.78, cl2) * 0.85;
+      c = mix(c, [250, 252, 255], cw);
+      const o = (j * W + i) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0); return cv;
+}
+const ARC_VS = 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const ARC_FS = 'uniform vec3 uColor; uniform float uR0; uniform float uR1; uniform float uA0; uniform float uA1; uniform float uSoft; uniform float uSpan; varying vec2 vP;' +
+  'void main(){ float r = length(vP); float t = clamp((r - uR0) / (uR1 - uR0), 0.0, 1.0); float ang = abs(atan(vP.x, vP.y));' +
+  ' float a = mix(uA0, uA1, t) * smoothstep(0.0, uSoft, t) * smoothstep(1.0, 1.0 - uSoft, t) * (1.0 - smoothstep(uSpan * 0.82, uSpan, ang)); gl_FragColor = vec4(uColor, a); }';
+function arcLayer(r0, r1, color, a0, a1, soft, span) {
+  const g = new THREE.RingGeometry(r0, r1, 160, 6, Math.PI / 2 - span, span * 2);
+  const m = new THREE.ShaderMaterial({ uniforms: { uColor: { value: new THREE.Color(color) }, uR0: { value: r0 }, uR1: { value: r1 }, uA0: { value: a0 }, uA1: { value: a1 }, uSoft: { value: soft }, uSpan: { value: span } },
+    vertexShader: ARC_VS, fragmentShader: ARC_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
+  const mesh = new THREE.Mesh(g, m); mesh.position.copy(EC); mesh.position.z = 0.02; return mesh;
+}
+function buildAtmos() {
+  const grp = new THREE.Group();
+  const tex = new THREE.CanvasTexture(paintEarth()); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(ER, 96, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+  earth.position.copy(EC); earth.rotation.set(0.5, -1.2, 0); earth.renderOrder = -1; earth.material.depthWrite = false; grp.add(earth);
+  const SPAN = 0.95;
+  grp.add(arcLayer(ER, ER + ATM, 0x5aa8ff, 0.42, 0.0, 0.02, SPAN));                 // the air, thickest near the ground
+  grp.add(arcLayer(ER + ATM * 0.22, ER + ATM * 0.5, 0xffb35c, 0.24, 0.24, 0.3, SPAN)); // ozone layer
+  grp.add(arcLayer(ER + ATM * 0.74, ER + ATM * 1.02, 0x7dffd3, 0.15, 0.1, 0.35, SPAN)); // ionosphere
+  grp.add(arcLayer(ER + ATM * 0.98, ER + ATM * 1.25, 0xa2afff, 0.08, 0.0, 0.3, SPAN));  // edge of space glow
+  const beams = [], spread = 0.62;
+  BANDS.forEach((b, i) => {
+    const th = -spread + (2 * spread) * i / (NB - 1), dir = new THREE.Vector3(Math.sin(th), Math.cos(th), 0);
+    const h = ATM_STOP[b.id], rStop = ER + ATM * h + (h === 0 ? 0.02 : 0), rTop = ER + ATM + 4.6;
+    const P0 = EC.clone().add(dir.clone().multiplyScalar(rTop)), P1 = EC.clone().add(dir.clone().multiplyScalar(rStop)), PG = EC.clone().add(dir.clone().multiplyScalar(ER + 0.02));
+    const col = new THREE.Color(b.id === 'vis' ? 0xfff4d6 : b.color);
+    const lm = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending });
+    const line = seg([P0.toArray(), P1.toArray()], lm); grp.add(line);
+    let tail = null;
+    if (b.id === 'ir') { const dm = new THREE.LineDashedMaterial({ color: col, dashSize: 0.06, gapSize: 0.06, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false }); tail = seg([P1.toArray(), PG.toArray()], dm); tail.computeLineDistances(); grp.add(tail); }
+    const photons = [];
+    for (let k = 0; k < 7; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); s.scale.setScalar(0.4); grp.add(s); photons.push(s); }
+    const burst = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); burst.position.copy(P1); grp.add(burst);
+    // Where astronomers observe this band from: a dish on the ground or a satellite above the air
+    let site;
+    if (h === 0 || b.id === 'ir' || b.id === 'gamma') {
+      site = new THREE.Group();
+      const dish = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2.6), new THREE.MeshStandardMaterial({ color: 0xdfe3f2, metalness: 0.4, roughness: 0.4, side: THREE.DoubleSide }));
+      dish.rotation.x = Math.PI; dish.position.y = 0.17; const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.16, 8), std(0x9aa0b8)); post.position.y = 0.06;
+      site.add(dish, post); const sd = new THREE.Vector3(Math.sin(th + 0.045), Math.cos(th + 0.045), 0);
+      site.position.copy(EC).add(sd.clone().multiplyScalar(ER)); site.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), sd); grp.add(site);
+    }
+    let sat = null;
+    if (h > 0) {
+      sat = new THREE.Group();
+      const bodyM = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.16), std(0xf2c35a, { metalness: 0.7, roughness: 0.35 }));
+      const panelM = std(0x2a4fd6, { metalness: 0.5, roughness: 0.35, emissive: 0x0a1440 });
+      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.012), panelM), p2 = p1.clone(); p1.position.x = -0.3; p2.position.x = 0.3;
+      sat.add(bodyM, p1, p2); const sd = new THREE.Vector3(Math.sin(th - 0.07), Math.cos(th - 0.07), 0);
+      sat.position.copy(EC).add(sd.multiplyScalar(ER + ATM + 0.75)); sat.rotation.z = -th; grp.add(sat);
+    }
+    beams.push({ b, i, P0, P1, PG, line, tail, photons, burst, h, sat });
+  });
+  grp.visible = false; scene.add(grp);
+  return { grp, earth, beams };
+}
+
+/* ═══════════════ View: light race ═══════════════ */
+const RACE_L = 8.6, RACE_V = 3.2, RACE_GAP = 0.92;
+const raceGroup = new THREE.Group(); raceGroup.visible = false; scene.add(raceGroup);
+const racers = BANDS.map((b, i) => {
+  const s = (i + 0.5) / NB, lv = VMAX * Math.pow(VMIN / VMAX, s);
+  const f = new WaveField({ amp: 0.3, L: RACE_L, color: b.color, n: 900, fadeIn: 0.6, fadeOut: 0.01, dot: 0.055 });
+  if (b.id === 'vis') f.color(new THREE.Color(0xfff2c8));
+  f.group.position.y = (NB - 1) / 2 * RACE_GAP - i * RACE_GAP; raceGroup.add(f.group);
+  const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color: b.id === 'vis' ? 0xffffff : b.color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  spark.scale.setScalar(0.7); spark.position.y = f.group.position.y; raceGroup.add(spark);
+  return { f, k: 2 * Math.PI / lv, spark, b };
+});
+const lineH = NB * RACE_GAP;
+const gateMat = lineMat(0xcdd2e0, 0.4), finishMat = new THREE.LineBasicMaterial({ color: 0x42e2ff, transparent: true, opacity: 0.8, toneMapped: false });
+raceGroup.add(seg([[-RACE_L, -lineH / 2, 0], [-RACE_L, lineH / 2, 0]], gateMat));
+raceGroup.add(seg([[RACE_L, -lineH / 2, 0], [RACE_L, lineH / 2, 0]], finishMat));
+const finishGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.5, lineH), new THREE.MeshBasicMaterial({ color: 0x42e2ff, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+finishGlow.position.x = RACE_L; raceGroup.add(finishGlow);
+const race = { t: 0, done: false };
+
+/* ═══════════════ View: multiwavelength galaxy ═══════════════ */
+let galaxy = null;
+// weights per band (radio, micro, ir, vis, uv, xray, gamma) for components:
+// bulge, disc, arms, star-forming knots, dust, cold hydrogen, hot halo, X-ray binaries, black hole, jets
+const GW = [
+  [0.03, 0.02, 0.04, 0.3, 0.12, 1.0, 0.0, 0.15, 0.9, 1.0],
+  [0.02, 0.02, 0.03, 0.3, 0.75, 0.15, 0.0, 0.0, 0.35, 0.35],
+  [0.75, 0.55, 0.15, 1.0, 1.0, 0.0, 0.0, 0.0, 0.25, 0.0],
+  [1.0, 0.75, 0.85, 0.85, 0.0, 0.0, 0.0, 0.05, 0.25, 0.0],
+  [0.08, 0.04, 1.0, 0.75, 0.0, 0.0, 0.0, 0.12, 0.3, 0.0],
+  [0.02, 0.0, 0.0, 0.05, 0.0, 0.0, 0.9, 1.0, 1.0, 0.12],
+  [0.0, 0.0, 0.0, 0.0, 0.0, 0.32, 0.06, 0.45, 1.0, 0.65]
+];
+const GAL_VS = 'uniform float uW[10]; uniform vec3 uBand; uniform float uNatural; uniform float uPR; uniform float uScale; uniform float uGain;' +
+  'attribute vec3 aColor; attribute float aSize; attribute float aBright; attribute float aComp; attribute float aVar; varying vec3 vC;' +
+  'void main(){ int ci = int(aComp + 0.5); float w = 0.0; for (int k = 0; k < 10; k++) { if (k == ci) w = uW[k]; }' +
+  ' vec3 fc = uBand * (0.7 + 0.6 * aVar); vC = mix(fc, aColor, uNatural) * w * aBright * uGain;' +
+  ' vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aSize * uPR * uScale / max(0.1, -mv.z) * step(0.004, w); }';
+const GAL_FS = 'varying vec3 vC; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); float g = exp(-d * d * 12.0) * smoothstep(0.5, 0.35, d); gl_FragColor = vec4(vC * g, 1.0); }';
+function buildGalaxy() {
+  const rnd = srand(2024), gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const P = [], Cc = [], S = [], B = [], K = [], V = [];
+  const col = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+  function add(x, y, z, c, size, br, comp) { P.push(x, y, z); Cc.push(...c); S.push(size); B.push(br); K.push(comp); V.push(rnd()); }
+  const B_ = 0.3, armAt = (r, arm) => arm * Math.PI + Math.log(r / 0.7) / Math.tan(B_);
+  const yel = col(0xffd9a0), wht = col(0xfff0dc), blu = col(0xbcd4ff), pink = col(0xff6fae), dust = col(0xff9a6a), hi = col(0x8fb8ff);
+  for (let i = 0; i < 2600; i++) { const r = Math.abs(gauss()) * 0.75; const a = rnd() * Math.PI * 2, e = gauss() * 0.5; add(r * Math.cos(a), r * e * 0.65, r * Math.sin(a), yel, 0.05 + rnd() * 0.06, 0.45, 0); }
+  for (let i = 0; i < 4200; i++) { const r = Math.min(6.2, -Math.log(1 - rnd()) * 1.7); const a = rnd() * Math.PI * 2; add(r * Math.cos(a), gauss() * 0.07, r * Math.sin(a), wht, 0.04 + rnd() * 0.04, 0.32, 1); }
+  for (let i = 0; i < 6200; i++) { const arm = i % 2, r = 0.8 + Math.pow(rnd(), 0.8) * 4.9, th = armAt(r, arm) + gauss() * 0.11; const j = gauss() * 0.16;
+    add(r * Math.cos(th) + j, gauss() * 0.05, r * Math.sin(th) + gauss() * 0.16, blu, 0.05 + rnd() * 0.05, 0.6, 2); }
+  for (let c = 0; c < 140; c++) { const arm = c % 2, r = 1.1 + rnd() * 4.3, th = armAt(r, arm) + gauss() * 0.06, cx = r * Math.cos(th), cz = r * Math.sin(th);
+    for (let k = 0; k < 9; k++) add(cx + gauss() * 0.07, gauss() * 0.03, cz + gauss() * 0.07, pink, 0.07 + rnd() * 0.07, 0.9, 3); }
+  for (let i = 0; i < 3200; i++) { const arm = i % 2, r = 0.9 + Math.pow(rnd(), 0.9) * 4.6, th = armAt(r, arm) - 0.2 + gauss() * 0.08;
+    add(r * Math.cos(th) + gauss() * 0.1, gauss() * 0.04, r * Math.sin(th) + gauss() * 0.1, dust, 0.07 + rnd() * 0.07, 0.45, 4); }
+  for (let i = 0; i < 4200; i++) { let x, z; const r = 0.6 + Math.pow(rnd(), 0.7) * 8.2;
+    if (rnd() < 0.6) { const th = armAt(r, i % 2) + gauss() * 0.3; x = r * Math.cos(th); z = r * Math.sin(th); } else { const a = rnd() * Math.PI * 2; x = r * Math.cos(a); z = r * Math.sin(a); }
+    add(x + gauss() * 0.3, gauss() * 0.09, z + gauss() * 0.3, hi, 0.12 + rnd() * 0.12, 0.22, 5); }
+  for (let i = 0; i < 1400; i++) add(gauss() * 2.4, gauss() * 1.7, gauss() * 2.4, wht, 0.55 + rnd() * 0.5, 0.05, 6);
+  for (let i = 0; i < 46; i++) { const r = 0.4 + rnd() * 4.8, a = rnd() * Math.PI * 2; add(r * Math.cos(a), gauss() * 0.05, r * Math.sin(a), wht, 0.2 + rnd() * 0.1, 1.4, 7); }
+  add(0, 0, 0, col(0xfff6e0), 0.7, 2.5, 8);
+  for (let i = 0; i < 50; i++) add(gauss() * 0.06, gauss() * 0.06, gauss() * 0.06, col(0xfff6e0), 0.12, 0.8, 8);
+  for (let i = 0; i < 1500; i++) { const sgn = i % 2 ? 1 : -1, t = Math.pow(rnd(), 1.4) * 6.2, w = 0.04 + t * 0.035; add(gauss() * w, sgn * t, gauss() * w, col(0xd0c4ff), 0.08 + rnd() * 0.08, 0.45, 9); }
+  for (let i = 0; i < 1100; i++) { const sgn = i % 2 ? 1 : -1; add(gauss() * 0.75, sgn * (6.6 + gauss() * 0.55), gauss() * 0.75, col(0xd0c4ff), 0.14 + rnd() * 0.12, 0.3, 9); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aColor', new THREE.Float32BufferAttribute(Cc, 3));
+  g.setAttribute('aSize', new THREE.Float32BufferAttribute(S, 1)); g.setAttribute('aBright', new THREE.Float32BufferAttribute(B, 1));
+  g.setAttribute('aComp', new THREE.Float32BufferAttribute(K, 1)); g.setAttribute('aVar', new THREE.Float32BufferAttribute(V, 1));
+  const u = { uW: { value: GW[3].slice() }, uBand: { value: new THREE.Color(1, 1, 1) }, uNatural: { value: 1 }, uGain: { value: 1 }, uPR: GU.uPR, uScale: GU.uScale };
+  const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: GAL_VS, fragmentShader: GAL_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false;
+  const grp = new THREE.Group(); grp.add(pts); grp.rotation.x = 0.42; grp.rotation.z = -0.18; grp.visible = false; scene.add(grp);
+  return { grp, pts, u };
+}
+
+/* ═══════════════ DOM labels ═══════════════ */
+const labelLayer = $('#labels'), labels = [];
+function makeLabel(view, html, cls, color) {
+  const el = document.createElement('div'); el.className = 'lbl ' + (cls || ''); el.innerHTML = html; if (color) el.style.color = color;
+  labelLayer.appendChild(el); const L = { el, view, pos: new THREE.Vector3(), on: true, ax: -0.5, ay: -0.5 }; labels.push(L); return L;
+}
+const tmpV = new THREE.Vector3();
+function placeLabels() {
+  for (const L of labels) {
+    if (L.view !== S.view || !L.on) { if (!L.el.hidden) L.el.hidden = true; continue; }
+    tmpV.copy(L.pos); if (L.parent) L.parent.localToWorld(tmpV);
+    tmpV.project(camera);
+    if (tmpV.z > 1 || Math.abs(tmpV.x) > 1.2 || Math.abs(tmpV.y) > 1.2) { L.el.hidden = true; continue; }
+    L.el.hidden = false;
+    const x = (tmpV.x * 0.5 + 0.5) * W, y = (-tmpV.y * 0.5 + 0.5) * H;
+    L.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(' + (L.ax * 100) + '%,' + (L.ay * 100) + '%)';
+  }
+}
+const lE = makeLabel('wave', 'E', 'lbl--axis', '#9cff5a'); lE.pos.set(AX0, AMP + 0.75, 0);
+const lB = makeLabel('wave', 'B', 'lbl--axis', '#b7c0ff'); lB.pos.set(AX0, 0, AMP + 0.8);
+const lDir = makeLabel('wave', 'Travels at <b>c</b>', 'lbl--cap'); lDir.pos.set(WAVE_L + 1.1, 0.55, 0);
+const lRuler = makeLabel('wave', 'λ', 'lbl--pill', '#ffffff'); lRuler.ax = -0.5; lRuler.ay = -1.15;
+const lSize = makeLabel('wave', '', 'lbl--cap'); lSize.pos.set(0, -AMP - 3.15, 0); lSize.ay = 0;
+const raceLabels = racers.map((r) => { const L = makeLabel('race', r.b.short, 'lbl--pill', r.b.id === 'vis' ? '#fff2c8' : r.b.color); L.pos.set(-RACE_L - 0.35, r.f.group.position.y, 0); L.ax = -1; return L; });
+const lStart = makeLabel('race', 'Start', 'lbl--layer'); lStart.pos.set(-RACE_L, lineH / 2 + 0.35, 0);
+const lFinish = makeLabel('race', '<b>Finish</b>', 'lbl--layer'); lFinish.pos.set(RACE_L, lineH / 2 + 0.35, 0);
+const lClock = makeLabel('race', '', 'lbl--cap'); lClock.pos.set(0, -lineH / 2 - 0.45, 0); lClock.ay = 0;
+const lCore = makeLabel('galaxy', 'Central black hole', 'lbl--pill', '#cdd2e0'); lCore.ax = -0.5; lCore.ay = -1.6;
+let atmosLabels = [];
+
+/* ═══════════════ State ═══════════════ */
+const VIEW_CAM = {
+  wave: { target: [0, -0.75, 0], hx: 11.2, hy: 4.6, yaw: 0.52, pitch: 0.24 },
+  atmos: { target: [0, 1.15, 0], hx: 7.0, hy: 4.1, yaw: 0, pitch: 0.04 },
+  race: { target: [0, 0, 0], hx: 9.9, hy: 3.9, yaw: 0, pitch: 0.03 },
+  galaxy: { target: [0, 0, 0], hx: 8.2, hy: 6.4, yaw: 0, pitch: 0.18 }
+};
+const S = { s: 0.5, lg: -6.26, band: 3, view: 'wave', mode: 'explore', paused: false, speed: 1, yaw: 0.52, pitch: 0.24, yawT: 0.52, pitchT: 0.24, zoom: 1, dist: 30,
+  target: new THREE.Vector3(0, -0.75, 0), showB: true, showVec: true, showRuler: true, showSize: true, phase: 0, sweep: null, cycle: null };
+let W = 1, H = 1;
+const insets = { l: 0, r: 0, t: 0, b: 0 };
+
+/* ═══════════════ UI ═══════════════ */
+const ui = { lam: $('#lam'), lamOut: $('#lamOut'), badge: $('#badge'), bandbar: $('#bandbar'), oFreq: $('#oFreq'), oEnergy: $('#oEnergy'), oEbar: $('#oEbar'), oSize: $('#oSize'),
+  status: $('#status'), sheet: $('#sheet'), data: $('#data'), views: $('#views'), bName: $('#bName'), bRange: $('#bRange'), bLead: $('#bLead'), bLeadHead: $('#bLeadHead'),
+  bDisc: $('#bDisc'), bObs: $('#bObs'), bUses: $('#bUses'), eqWave: $('#eqWave'), eqEnergy: $('#eqEnergy'), eqWien: $('#eqWien'), toggles: $('#toggles') };
+BANDS.forEach((b, i) => {
+  const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = b.short; btn.title = b.name; btn.dataset.i = i;
+  btn.addEventListener('click', () => { stopAuto(); setS((i + 0.5) / NB); });
+  ui.bandbar.appendChild(btn);
+});
+let lastBand = -1, lastCard = '';
+function setStatus(t) { ui.status.textContent = t; }
+function renderCard() {
+  const b = BANDS[S.band], key = b.id + S.view; if (key === lastCard) return; lastCard = key;
+  ui.bName.textContent = b.name; ui.bRange.textContent = b.range;
+  const lead = { wave: ['In space', b.space], atmos: ['Through our air', b.atmos], race: ['In space', b.space], galaxy: ['In this galaxy', b.galaxy] }[S.view];
+  ui.bLeadHead.textContent = lead[0]; ui.bLead.textContent = lead[1];
+  ui.bDisc.textContent = b.disc;
+  ui.bObs.innerHTML = b.obs.map((o) => '<li class="zw-row"><strong>' + o[0] + '</strong><span class="flags">' + (o[2] || []).map(flag).join('') + '</span><span class="desc">' + o[1] + '</span></li>').join('');
+  ui.bUses.innerHTML = b.uses.map((u) => '<span>' + u + '</span>').join('');
+}
+function setS(s, fromSlider) {
+  S.s = Math.min(1, Math.max(0, s)); S.lg = lgFromS(S.s); S.band = bandIndex(S.s);
+  if (!fromSlider) ui.lam.value = Math.round(S.s * 1000);
+  const lam = Math.pow(10, S.lg), b = BANDS[S.band], col = colorForLg(S.lg, S.band);
+  const css = '#' + col.getHexString();
+  document.documentElement.style.setProperty('--band', css);
+  const L = fmtLen(lam); ui.lamOut.innerHTML = L[0] + ' <small>' + L[1] + '</small>';
+  ui.lam.setAttribute('aria-valuetext', L[0] + ' ' + L[1] + ', ' + b.name);
+  ui.badge.textContent = b.name;
+  const f = C_LIGHT / lam, eV = HC_EVNM / (lam * 1e9);
+  ui.oFreq.textContent = fmtUnit(f, F_UNITS); ui.oEnergy.textContent = fmtUnit(eV, E_UNITS);
+  ui.oEbar.style.width = (4 + 96 * (Math.log10(eV) + 10.5) / 18.5).toFixed(1) + '%';
+  let best = SIZES[0]; for (const z of SIZES) if (Math.abs(z.lg - S.lg) < Math.abs(best.lg - S.lg)) best = z;
+  ui.oSize.textContent = best.name.charAt(0).toLowerCase() + best.name.slice(1);
+  lSize.el.innerHTML = best.name + '<small>about the same size as this wavelength</small>';
+  showSize(best.k);
+  ui.eqWave.textContent = '299,792,458 m/s = ' + sci(f) + ' Hz × ' + sci(lam) + ' m';
+  ui.eqEnergy.textContent = sci(eV) + ' eV = 4.14 × 10⁻¹⁵ eV·s × ' + sci(f) + ' Hz';
+  const T = WIEN / lam; ui.eqWien.textContent = 'Peak at this wavelength: about ' + (T < 0.01 ? sci(T) + ' K' : fmtUnit(T, T_UNITS));
+  if (S.band !== lastBand) { lastBand = S.band; [...ui.bandbar.children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === S.band))); }
+  renderCard();
+  // Wave colour and on-screen wavelength
+  fieldE.color(col); eAxisMat.color.copy(col); lE.el.style.color = css;
+  const lv = VMAX * Math.pow(VMIN / VMAX, S.s), kNew = 2 * Math.PI / lv;
+  S.k = kNew;
+  if (galaxy) { galaxy.u.uBand.value.copy(new THREE.Color(b.color)); }
+}
+ui.lam.addEventListener('input', () => { stopAuto(); setS(ui.lam.value / 1000, true); });
+
+function setPaused(p) {
+  S.paused = p; $('#pause').setAttribute('aria-pressed', String(p));
+  $('#pauseIcon').setAttribute('d', p ? 'M7 5l12 7-12 7z' : 'M9 5v14M15 5v14'); $('#pauseLbl').textContent = p ? 'Play' : 'Pause';
+}
+$('#pause').addEventListener('click', () => setPaused(!S.paused));
+$('#sweep').addEventListener('click', () => startSweep());
+$('#raceBtn').addEventListener('click', () => startRace());
+const speedSlider = $('#speed');
+function setSpeedFromSlider() { const v = +speedSlider.value; S.speed = 0.15 * Math.pow(40, v / 100) / (0.15 * Math.pow(40, 0.5)); $('#speedOut').textContent = v < 20 ? 'Very slow' : v < 42 ? 'Slow' : v <= 58 ? 'Normal' : v < 80 ? 'Fast' : 'Very fast'; }
+speedSlider.addEventListener('input', setSpeedFromSlider);
+const tog = (id, key, fn) => $(id).addEventListener('change', (e) => { S[key] = e.target.checked; if (fn) fn(); });
+tog('#tB', 'showB'); tog('#tVec', 'showVec'); tog('#tRuler', 'showRuler'); tog('#tSize', 'showSize');
+
+function stopAuto() { S.sweep = null; S.cycle = null; }
+function startSweep() {
+  stopAuto(); if (S.view === 'race') setView('wave');
+  S.sweep = { t: 0, from: 0.01, to: 0.99, dur: 9 }; setS(0.01); setPaused(false);
+  setStatus('Sweeping from radio waves to gamma rays. Watch the wave squeeze and the energy climb.');
+}
+
+document.addEventListener('keydown', (e) => {
+  const t = e.target; if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (t && (t.isContentEditable || /^(TEXTAREA|SELECT|BUTTON)$/.test(t.tagName) || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
+  if (e.key === ' ') { e.preventDefault(); setPaused(!S.paused); }
+  else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && t.tagName !== 'INPUT') { e.preventDefault(); stopAuto(); setS(S.s + (e.key === 'ArrowRight' ? 0.01 : -0.01)); }
+});
+
+// Mobile sheet
+const mq = matchMedia('(max-width: 900px)');
+function setTab(tab) { ui.sheet.dataset.tab = tab; $('#tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab))); }
+function setExpanded(on) { ui.sheet.classList.toggle('expanded', on); $('#sheetToggle').setAttribute('aria-expanded', String(on)); }
+$('#sheetToggle').addEventListener('click', () => setExpanded(!ui.sheet.classList.contains('expanded')));
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
+function placeData() { const host = mq.matches ? ui.sheet : $('#ui'); if (ui.data.parentNode !== host) host.appendChild(ui.data); measure(); }
+mq.addEventListener ? mq.addEventListener('change', placeData) : mq.addListener(placeData);
+
+/* ═══════════════ Views ═══════════════ */
+const VIEW_STATUS = {
+  wave: 'The electric field (coloured) and magnetic field (lavender) rise and fall together, at right angles to each other and to the direction of travel.',
+  atmos: 'Seven beams of light arrive from space. Each stops where our air absorbs it. Dishes mark bands we can observe from the ground; satellites mark bands that need space.',
+  race: '',
+  galaxy: 'One spiral galaxy, seen in one band at a time. Move the slider and watch different parts of the same galaxy appear. This is an illustration, not a real image.'
+};
+function setView(v) {
+  const was = S.view; S.view = v;
+  [...ui.views.children].forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  waveGroup.visible = v === 'wave'; raceGroup.visible = v === 'race';
+  if (v === 'atmos' && !atmos) { atmos = buildAtmos(); buildAtmosLabels(); }
+  if (atmos) atmos.grp.visible = v === 'atmos';
+  if (v === 'galaxy' && !galaxy) { galaxy = buildGalaxy(); galaxy.u.uBand.value.set(BANDS[S.band].color); galaxy.u.uW.value = GW[S.band].slice(); galaxy.u.uNatural.value = S.band === 3 ? 1 : 0; }
+  if (galaxy) galaxy.grp.visible = v === 'galaxy';
+  ui.toggles.classList.toggle('is-off', v !== 'wave');
+  ui.toggles.querySelectorAll('input').forEach((i) => { i.disabled = v !== 'wave'; });
+  $('#raceBtn').hidden = v !== 'race';
+  const c = VIEW_CAM[v]; S.yawT = c.yaw; S.pitchT = c.pitch; S.zoom = 1;
+  if (v !== was) { S.yaw = c.yaw + (was ? 0.25 : 0); S.pitch = c.pitch; }
+  lastCard = ''; renderCard();
+  if (v === 'race') startRace(); else setStatus(VIEW_STATUS[v]);
+}
+ui.views.addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (!b) return; if (S.mode === 'tour') modeSeg.select('explore'); setView(b.dataset.view); });
+function startRace() { race.t = 0; race.done = false; setPaused(false); setStatus('Seven waves leave the start line at the same instant. Which one wins?'); }
+function buildAtmosLabels() {
+  atmos.beams.forEach((bm) => {
+    const L = makeLabel('atmos', bm.b.short, 'lbl--pill', bm.b.id === 'vis' ? '#fff4d6' : bm.b.color); L.pos.copy(bm.P0); L.ay = -1.25; bm.label = L; atmosLabels.push(L);
+  });
+  const at = (h, th) => EC.clone().add(new THREE.Vector3(Math.sin(th), Math.cos(th), 0).multiplyScalar(ER + ATM * h));
+  const lay = [[1.08, '<b>Ionosphere</b> · 80–600 km'], [0.36, '<b>Ozone layer</b> · 20–50 km'], [0.06, '<b>Lower air</b> · water vapour'], [-0.05, '<b>Ground</b>']];
+  lay.forEach((l) => { const L = makeLabel('atmos', l[1], 'lbl--layer'); L.pos.copy(at(l[0], 0.84)); L.ax = 0; L.ay = -0.5; atmosLabels.push(L); });
+  const sp = makeLabel('atmos', '<b>Space</b>', 'lbl--layer'); sp.pos.copy(at(1.75, 0.84)); sp.ax = 0; atmosLabels.push(sp);
+}
+
+/* ═══════════════ Camera ═══════════════ */
+function viewDist() {
+  const c = VIEW_CAM[S.view], tf = Math.tan(camera.fov * Math.PI / 360);
+  const sw = Math.max(140, W - insets.l - insets.r), sh = Math.max(140, H - insets.t - insets.b), aspect = W / H;
+  const hx = c.hx * (sw / sh < 1 ? 0.78 : 1);
+  return Math.max(c.hy * H / (sh * tf), hx * W / (sw * tf * aspect)) * 1.04;
+}
+function applyView() { const dx = (insets.l - insets.r) / 2, dy = (insets.t - insets.b) / 2; camera.aspect = W / H; camera.setViewOffset(W, H, -dx, -dy, W, H); camera.updateProjectionMatrix(); }
+function zoomBy(k) { S.zoom = Math.min(6, Math.max(0.3, S.zoom * k)); }
+function fit() { S.zoom = 1; const c = VIEW_CAM[S.view]; S.yawT = c.yaw; S.pitchT = c.pitch; }
+const pointers = new Map(); let pinch0 = 0, zoom0 = 1;
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.classList.add('dragging'); if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = S.zoom; } });
+canvas.addEventListener('pointermove', (e) => {
+  const p = pointers.get(e.pointerId); if (!p) return;
+  if (pointers.size === 1) { S.yawT -= (e.clientX - p.x) * 0.005; S.pitchT += (e.clientY - p.y) * 0.005; S.yawT = Math.max(-1.4, Math.min(1.4, S.yawT)); S.pitchT = Math.max(-1.3, Math.min(1.35, S.pitchT)); S.yaw = S.yawT; S.pitch = S.pitchT; }
+  p.x = e.clientX; p.y = e.clientY;
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0) S.zoom = Math.min(6, Math.max(0.3, zoom0 * d / pinch0)); }
+});
+function endPointer(e) { pointers.delete(e.pointerId); if (!pointers.size) canvas.classList.remove('dragging'); }
+canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
+
+/* ═══════════════ Guided tour ═══════════════ */
+const sOf = (m) => sFromLg(Math.log10(m));
+const TOUR = [
+  { title: 'Light is a wave of fields', view: 'wave', s: sOf(550e-9),
+    text: 'Light is a ripple of electric and magnetic fields moving through space. The electric field (green here) and magnetic field (lavender) rise and fall together, at right angles to each other and to the direction the wave travels.' },
+  { title: 'Wavelength and frequency', view: 'wave', s: sOf(550e-9), ruler: true,
+    text: 'The white ruler marks one wavelength, from crest to crest. Count how many crests pass a point each second and you have the frequency. For this green light that is about 545 trillion every second.' },
+  { title: 'Shorter waves carry more energy', view: 'wave', s: sOf(250e-9),
+    text: 'Squeeze the wave into ultraviolet and each packet of light, called a photon, carries more energy. That is why UV can burn skin while visible light does not. Watch the energy bar under the slider.' },
+  { title: 'One family, seven bands', view: 'wave', sweep: true,
+    text: 'Radio waves, microwaves, infrared, visible light, ultraviolet, X-rays and gamma rays are all the same thing: light. Only the wavelength changes, from kilometres down to less than the width of an atom.' },
+  { title: 'Every band travels at the same speed', view: 'race',
+    text: 'In empty space all light travels at about 300,000 km every second. Seven bands set off together and cross the finish line together. Short waves just wiggle more times on the way.' },
+  { title: 'Why telescopes go to space', view: 'atmos', s: sOf(1e-9),
+    text: 'Our air blocks most of the spectrum. Only visible light, some infrared and radio waves reach the ground. To see X-rays, gamma rays and ultraviolet, telescopes must fly above the atmosphere.' },
+  { title: 'Many skies in one', view: 'galaxy', cycle: true,
+    text: 'The same galaxy looks completely different in each band. Radio shows cold gas and jets, infrared shows warm dust, ultraviolet shows newborn stars and X-rays show the black hole. Astronomers combine them all.' },
+  { title: 'India watches every band', view: 'atmos', s: sOf(300e-9),
+    text: 'GMRT near Pune listens in radio, Devasthal near Nainital looks in visible light, AstroSat and XPoSat watch ultraviolet and X-rays from orbit, and Aditya-L1 studies the Sun. Switch to Explore and open the Band guide for each band.' }
+];
+let tourStep = 0;
+const dotsEl = $('#tourDots'); TOUR.forEach(() => dotsEl.appendChild(document.createElement('i')));
+function applyStep(i) {
+  tourStep = Math.max(0, Math.min(TOUR.length - 1, i)); const s = TOUR[tourStep];
+  stopAuto(); setPaused(false);
+  if (s.ruler) { S.showRuler = true; $('#tRuler').checked = true; }
+  if (s.s != null) setS(s.s);
+  setView(s.view);
+  if (s.sweep) { S.sweep = { t: 0, from: 0.01, to: 0.99, dur: 9 }; setS(0.01); }
+  if (s.cycle) { S.cycle = { t: 0, i: 0 }; setS(0.5 / NB); }
+  $('#tourCount').textContent = 'Step ' + (tourStep + 1) + ' of ' + TOUR.length;
+  $('#tourTitle').textContent = s.title; $('#tourText').textContent = s.text;
+  [...dotsEl.children].forEach((d, k) => { d.className = k === tourStep ? 'on' : k < tourStep ? 'done' : ''; });
+  $('#tourBack').disabled = tourStep === 0;
+  $('#tourNext').textContent = tourStep === TOUR.length - 1 ? 'Explore' : 'Next';
+}
+$('#tourBack').addEventListener('click', () => applyStep(tourStep - 1));
+$('#tourNext').addEventListener('click', () => { if (tourStep === TOUR.length - 1) modeSeg.select('explore'); else applyStep(tourStep + 1); });
+function setMode(v) {
+  S.mode = v; $('#tour').hidden = v !== 'tour';
+  if (v === 'tour') { setTab('controls'); applyStep(0); } else stopAuto();
+  measure();
+}
+
+/* ═══════════════ Reset ═══════════════ */
+function reset() {
+  if (S.mode === 'tour') { applyStep(tourStep); return; }
+  stopAuto(); setExpanded(false);
+  S.showB = S.showVec = S.showRuler = S.showSize = true; ['#tB', '#tVec', '#tRuler', '#tSize'].forEach((id) => { $(id).checked = true; });
+  speedSlider.value = 50; setSpeedFromSlider(); setPaused(false);
+  setS(sOf(550e-9)); setView('wave'); fit();
+}
+const modeSeg = Zwosmos.segmented(document.getElementById('mode'), { value: 'explore', onChange: setMode });
+Zwosmos.controls($('#viewport'), { fullscreenTarget: stage, zoom: { onIn: () => zoomBy(1.25), onOut: () => zoomBy(1 / 1.25), onFit: fit }, onReset: reset });
+
+/* ═══════════════ Layout ═══════════════ */
+function measure() {
+  const sr = stage.getBoundingClientRect(); W = Math.max(1, sr.width); H = Math.max(1, sr.height);
+  renderer.setSize(W, H, false);
+  GU.uScale.value = H / (2 * Math.tan(camera.fov * Math.PI / 360));
+  if (mq.matches) {
+    const hr = $('#hero').getBoundingClientRect(), sh = ui.sheet.getBoundingClientRect();
+    insets.l = 0; insets.r = 0; insets.t = hr.bottom - sr.top + 6; insets.b = sr.bottom - sh.top + 6;
+  } else {
+    const sh = ui.sheet.getBoundingClientRect(), dr = ui.data.getBoundingClientRect();
+    const hr = $('#hero').getBoundingClientRect();
+    insets.l = sh.right - sr.left + 8; insets.r = sr.right - dr.left + 8; insets.t = hr.bottom - sr.top; insets.b = 16;
+  }
+  applyView();
+}
+new ResizeObserver(measure).observe(stage);
+new ResizeObserver(measure).observe(ui.sheet);
+new ResizeObserver(measure).observe($('#hero'));
+
+/* ═══════════════ Frame loop ═══════════════ */
+let last = performance.now(), clock = 0;
+const easeIO = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+  const run = S.paused ? 0 : dt * (reduceMotion ? 0.4 : 1) * S.speed;
+
+  // Automations: spectrum sweep and galaxy band cycling
+  if (S.sweep && !S.paused) { S.sweep.t += dt; const k = Math.min(1, S.sweep.t / S.sweep.dur); setS(S.sweep.from + (S.sweep.to - S.sweep.from) * easeIO(k)); if (k >= 1) { S.sweep = null; setStatus('From radio to gamma: the same light, squeezed into ever shorter waves.'); } }
+  if (S.cycle && !S.paused) { S.cycle.t += dt; if (S.cycle.t > 2.6) { S.cycle.t = 0; S.cycle.i = (S.cycle.i + 1) % NB; setS((S.cycle.i + 0.5) / NB); } }
+
+  // Camera
+  const c = VIEW_CAM[S.view];
+  S.yaw += (S.yawT - S.yaw) * (1 - Math.exp(-dt * 4)); S.pitch += (S.pitchT - S.pitch) * (1 - Math.exp(-dt * 4));
+  S.target.lerp(tmpV.set(...c.target), 1 - Math.exp(-dt * 5));
+  const td = viewDist() / S.zoom; S.dist += (td - S.dist) * (1 - Math.exp(-dt * 4.5));
+  camera.position.set(S.target.x + S.dist * Math.sin(S.yaw) * Math.cos(S.pitch), S.target.y + S.dist * Math.sin(S.pitch), S.target.z + S.dist * Math.cos(S.yaw) * Math.cos(S.pitch));
+  camera.lookAt(S.target); camera.updateMatrixWorld();
+  sky.position.copy(camera.position);
+
+  // Sky ambience
+  starMat.uniforms.uTime.value = clock;
+  const cmbOn = S.view === 'galaxy' && S.band === 1;
+  cmbMat.opacity += ((cmbOn ? 0.5 : 0) - cmbMat.opacity) * (1 - Math.exp(-dt * 3)); cmb.visible = cmbMat.opacity > 0.01;
+  const nebDim = 1 - cmbMat.opacity * 1.6;
+  nebula.forEach((s) => { const k = reduceMotion ? 0.5 + 0.5 * Math.sin(s.userData.phase) : 0.5 + 0.5 * Math.sin(clock * s.userData.speed + s.userData.phase); s.material.color.copy(TEAL).lerp(PLUM, k); s.material.opacity = s.userData.base * Math.max(0, nebDim); });
+
+  // Wave view
+  if (S.view === 'wave') {
+    const VV = 2.4;
+    S.phase = (S.phase + S.k * VV * run) % (Math.PI * 2000);
+    fieldE.set(S.k, S.phase); fieldB.set(S.k, S.phase);
+    fieldB.group.visible = S.showB; bAxis.visible = S.showB; lB.on = S.showB;
+    fieldE.vec.visible = S.showVec; fieldB.vec.visible = S.showVec;
+    // Ruler between two neighbouring crests near the middle
+    ruler.visible = S.showRuler; lRuler.on = S.showRuler;
+    const lv = 2 * Math.PI / S.k, n = Math.floor((-lv * 0.5 * S.k - Math.PI / 2 - S.phase) / (2 * Math.PI)) + 1;
+    const x1 = (Math.PI / 2 + 2 * Math.PI * n + S.phase) / S.k, x2 = x1 + lv, yT = AMP + 0.38, tk = 0.16;
+    const rp = rulerGeo.attributes.position;
+    rp.setXYZ(0, x1, AMP, 0); rp.setXYZ(1, x1, yT + tk, 0); rp.setXYZ(2, x2, AMP, 0); rp.setXYZ(3, x2, yT + tk, 0); rp.setXYZ(4, x1, yT, 0); rp.setXYZ(5, x2, yT, 0);
+    rp.needsUpdate = true;
+    crestDots[0].position.set(x1, AMP, 0); crestDots[1].position.set(x2, AMP, 0); crestDots.forEach((d) => { d.visible = S.showRuler; d.material.color.copy(fieldE.u.uColor.value); });
+    const L = fmtLen(Math.pow(10, S.lg)); lRuler.el.textContent = 'λ = ' + L[0] + ' ' + L[1]; lRuler.pos.set((x1 + x2) / 2, yT + 0.12, 0);
+    // Size object
+    sizeHolder.visible = S.showSize; lSize.on = S.showSize;
+    if (sizeCur) {
+      sizeT = Math.min(1, sizeT + dt * 2.6); const e = 1 - Math.pow(1 - sizeT, 3);
+      sizeHolder.scale.setScalar(0.95 * (0.4 + 0.6 * e));
+      if (!reduceMotion) sizeCur.rotation.y += dt * (sizeCur.userData.spin || 0.3);
+      if (sizeCur.userData.electrons) sizeCur.userData.electrons.forEach((o) => { const a = clock * 2.2 + o.ph; o.e.position.set(Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0); });
+    }
+  }
+
+  // Atmosphere view
+  if (S.view === 'atmos' && atmos) {
+    atmos.earth.rotation.y += reduceMotion ? 0 : dt * 0.02;
+    const de = camera.position.distanceTo(EC); atmos.earth.scale.setScalar(de / Math.sqrt(de * de + ER * ER));   // keep the visible rim at the ground line
+    atmos.beams.forEach((bm) => {
+      const sel = bm.i === S.band, a = sel ? 1 : 0.32;
+      bm.line.material.opacity = sel ? 0.85 : 0.25; if (bm.tail) bm.tail.material.opacity = sel ? 0.6 : 0.2;
+      bm.label.el.classList.toggle('lbl--dim', !sel);
+      const len = bm.P0.distanceTo(bm.P1), spd = 1.6 / len;
+      bm.photons.forEach((p, k) => {
+        let u = ((clock * spd * (S.paused ? 0 : S.speed)) + k / bm.photons.length) % 1;
+        if (bm.b.id === 'ir' && k % 3 === 0) { p.position.lerpVectors(bm.P0, bm.PG, u); const pass = bm.P0.distanceTo(bm.P1) / bm.P0.distanceTo(bm.PG); p.material.opacity = a * Math.min(1, u / 0.06) * (u > pass ? 0.45 : 1) * Math.min(1, (1 - u) / 0.04); }
+        else { p.position.lerpVectors(bm.P0, bm.P1, u); p.material.opacity = a * Math.min(1, u / 0.06) * Math.min(1, (1 - u) / 0.04); }
+        p.scale.setScalar(sel ? 0.46 : 0.3);
+      });
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 3 + bm.i);
+      bm.burst.material.opacity = (sel ? 0.9 : 0.4) * (0.6 + 0.4 * pulse); bm.burst.scale.setScalar((sel ? 1.0 : 0.6) * (0.8 + 0.3 * pulse));
+    });
+  }
+
+  // Light race
+  if (S.view === 'race') {
+    if (!race.done) race.t += run;
+    const front = -RACE_L + RACE_V * race.t;
+    racers.forEach((r, i) => {
+      r.f.u.uFront.value = Math.min(front, RACE_L + 0.2);
+      r.f.set(r.k, r.k * RACE_V * race.t);
+      const sel = i === S.band; r.f.setAlpha(sel ? 1 : 0.55);
+      r.spark.position.x = Math.min(front, RACE_L); r.spark.material.opacity = race.t > 0 ? (sel ? 1 : 0.7) : 0;
+      r.spark.scale.setScalar(sel ? 0.9 : 0.6);
+      raceLabels[i].el.classList.toggle('lbl--dim', !sel);
+    });
+    const secs = Math.max(0, Math.min(1, (front + RACE_L) / (2 * RACE_L)));
+    lClock.el.innerHTML = race.done ? 'Photo finish: all seven arrive at the same instant<small>In space, every band travels at 299,792 km/s</small>' : 'Racing… ' + Math.round(secs * 100) + '% of the way<small>All waves move at the same speed, c</small>';
+    if (!race.done && front >= RACE_L) { race.done = true; setStatus('A seven-way tie. In space, radio waves and gamma rays travel at exactly the same speed: 299,792 km every second. Sunlight takes about 8 minutes 20 seconds to reach us.'); }
+    finishGlow.material.opacity = race.done ? 0.18 + 0.08 * Math.sin(clock * 4) : 0;
+  }
+
+  // Galaxy
+  if (S.view === 'galaxy' && galaxy) {
+    if (!reduceMotion && !S.paused) galaxy.pts.rotation.y += dt * 0.035 * S.speed;
+    const tw = GW[S.band], w = galaxy.u.uW.value, k = 1 - Math.exp(-dt * 3.5);
+    for (let i = 0; i < 10; i++) w[i] += (tw[i] - w[i]) * k;
+    galaxy.u.uNatural.value += ((S.band === 3 ? 1 : 0) - galaxy.u.uNatural.value) * k;
+    lCore.pos.set(0, 0, 0); lCore.parent = galaxy.grp; lCore.on = w[8] > 0.5 && S.band !== 3;
+  }
+
+  renderer.render(scene, camera);
+  placeLabels();
+  requestAnimationFrame(frame);
+}
+
+/* ═══════════════ Boot ═══════════════ */
+placeData();
+setSpeedFromSlider();
+requestAnimationFrame(() => {
+  setTimeout(() => {
+    setS(sOf(550e-9)); setView('wave');
+    measure(); S.dist = viewDist();
+    $('#loading').classList.add('gone'); setTimeout(() => $('#loading').remove(), 600);
+    last = performance.now(); requestAnimationFrame(frame);
+  }, 30);
+});
+})();
+</script>
+
+</body></html>

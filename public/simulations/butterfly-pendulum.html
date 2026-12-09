@@ -1,0 +1,1403 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Butterfly Pendulum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wght@600;800&family=Noto+Sans+Mono:wght@400;600&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: glass lab bench. Pendulum stage left (sticky), guided-tour or explore console right, weather explainer below.
+   Ambient: colourful Lorenz "butterfly" attractor drawn in light behind everything. Deliberately single dark theme. */
+:root{
+  color-scheme:dark;
+  --ink:#08071a;
+  --glass:rgba(17,15,38,.70);
+  --glass-hi:rgba(255,255,255,.05);
+  --line:rgba(255,255,255,.11);
+  --text:#efeefa;
+  --muted:#a6a3c7;
+  --faint:#77749b;
+  --a:#3fe3ff;
+  --b:#ff5aa8;
+  --gold:#ffd166;
+  --ok:#5ef2a0;
+  --f-display:"Noto Sans Display","Noto Sans",system-ui,sans-serif;
+  --f-body:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Noto Sans Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:16px;
+}
+html{background:var(--ink)}
+body{background:var(--ink);color:var(--text);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- ambient background ---------- */
+.app{position:relative;min-height:100%;isolation:isolate}
+.app:fullscreen{background:var(--ink);overflow:auto}
+.app:-webkit-full-screen{background:var(--ink);overflow:auto}
+.bg-wash{position:fixed;inset:-25%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(38% 32% at 22% 30%,rgba(63,227,255,.20),transparent 70%),
+    radial-gradient(34% 38% at 80% 22%,rgba(255,90,168,.18),transparent 70%),
+    radial-gradient(42% 36% at 62% 84%,rgba(255,209,102,.13),transparent 70%),
+    radial-gradient(40% 34% at 14% 82%,rgba(140,104,255,.20),transparent 70%);
+  animation:drift 26s ease-in-out infinite alternate, hue 48s linear infinite}
+@keyframes drift{to{transform:translate(5%,-4%) rotate(8deg) scale(1.1)}}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+#bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.6}
+.shell{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding-inline:16px;padding-block:22px 48px;display:flex;flex-direction:column;gap:18px}
+
+/* ---------- header ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.brand{min-width:0;max-width:660px}
+.eyebrow{margin:0 0 4px;font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eyebrow b{color:var(--gold);font-weight:600}
+h1{margin:0;font-family:var(--f-display);font-weight:800;font-size:clamp(30px,5vw,52px);line-height:1;letter-spacing:-.02em;text-wrap:balance;
+  background:linear-gradient(90deg,var(--a),#b9a2ff 50%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:10px 0 0;color:var(--muted);max-width:58ch}
+.modeseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.modeseg button{border:0;background:transparent;border-radius:10px;padding:9px 16px;font-weight:600;color:var(--muted);cursor:pointer}
+.modeseg button.on{background:linear-gradient(90deg,var(--a),var(--b));color:#0b0920}
+
+/* ---------- grid + stage ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
+.stage{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));height:min(82vh,800px);min-height:480px;border-radius:22px;border:1px solid var(--line);
+  background:radial-gradient(120% 90% at 50% 40%,rgba(20,18,46,.55),rgba(8,7,26,.8));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
+/* full screen covers the header, stage and side panel together */
+.lab{display:flex;flex-direction:column;gap:18px}
+.lab:fullscreen{background:radial-gradient(40% 45% at 20% 25%,rgba(63,227,255,.16),transparent 70%),radial-gradient(40% 45% at 85% 20%,rgba(255,90,168,.14),transparent 70%),radial-gradient(45% 40% at 60% 90%,rgba(140,104,255,.16),transparent 70%),var(--ink);padding:12px 16px;gap:10px;overflow:hidden}
+.lab:fullscreen .top{flex:none;align-items:center}
+.lab:fullscreen h1{font-size:28px}
+.lab:fullscreen .eyebrow{margin-bottom:2px}
+.lab:fullscreen .lede{display:none}
+.lab:fullscreen .grid{flex:1;min-height:0;align-items:stretch}
+.lab:fullscreen .stage{position:relative;top:auto;height:100%;min-height:0}
+.lab:fullscreen .panel{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+.lab.zwt-fill{background:radial-gradient(40% 45% at 20% 25%,rgba(63,227,255,.16),transparent 70%),radial-gradient(40% 45% at 85% 20%,rgba(255,90,168,.14),transparent 70%),radial-gradient(45% 40% at 60% 90%,rgba(140,104,255,.16),transparent 70%),var(--ink);padding:12px 16px;gap:10px;overflow:hidden}
+.lab.zwt-fill .top{flex:none;align-items:center}
+.lab.zwt-fill h1{font-size:28px}
+.lab.zwt-fill .eyebrow{margin-bottom:2px}
+.lab.zwt-fill .lede{display:none}
+.lab.zwt-fill .grid{flex:1;min-height:0;align-items:stretch}
+.lab.zwt-fill .stage{position:relative;top:auto;height:100%;min-height:0}
+.lab.zwt-fill .panel{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+.lab:-webkit-full-screen{background:radial-gradient(40% 45% at 20% 25%,rgba(63,227,255,.16),transparent 70%),radial-gradient(40% 45% at 85% 20%,rgba(255,90,168,.14),transparent 70%),radial-gradient(45% 40% at 60% 90%,rgba(140,104,255,.16),transparent 70%),var(--ink);padding:12px 16px;gap:10px;overflow:hidden}
+.lab:-webkit-full-screen .top{flex:none;align-items:center}
+.lab:-webkit-full-screen h1{font-size:28px}
+.lab:-webkit-full-screen .eyebrow{margin-bottom:2px}
+.lab:-webkit-full-screen .lede{display:none}
+.lab:-webkit-full-screen .grid{flex:1;min-height:0;align-items:stretch}
+.lab:-webkit-full-screen .stage{position:relative;top:auto;height:100%;min-height:0}
+.lab:-webkit-full-screen .panel{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+@media (max-width:940px){
+  .lab:fullscreen,.lab.zwt-fill{overflow-y:auto}
+  .lab:fullscreen .grid,.lab.zwt-fill .grid{flex:none}
+  .lab:fullscreen .stage,.lab.zwt-fill .stage{height:calc(100dvh - 150px);min-height:380px}
+  .lab:fullscreen .panel,.lab.zwt-fill .panel{height:auto;overflow:visible}
+}
+
+.grid.nopanel{grid-template-columns:minmax(0,1fr)}
+.grid.nopanel .panel{display:none}
+#sim{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sim.editable{touch-action:none}
+.legend{position:absolute;top:14px;left:16px;display:flex;flex-direction:column;gap:3px;font-size:13px;pointer-events:none;max-width:calc(100% - 90px)}
+.legend .l1{font-weight:600}
+.key{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:3px;flex-wrap:wrap}
+.key span{display:flex;align-items:center;gap:5px}
+.key i{display:inline-block;flex:none}
+.key .kj{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #2a2440}
+.key .kb{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b))}
+.key .kr{width:16px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--a),var(--b));opacity:.75}
+.legend .l2{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.clock{margin-top:6px;font-family:var(--f-mono);display:flex;align-items:baseline;gap:6px;color:var(--muted)}
+.clock b{font-size:26px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;min-width:4.5ch}
+.clock em{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px}
+.maplegend{display:flex;flex-direction:column;gap:4px;margin-top:6px;width:min(240px,100%)}
+.maplegend .grad{height:8px;border-radius:4px;background:linear-gradient(90deg,#ff508c,#ffc85a 35%,#5adcff 70%,#3c46c8)}
+.maplegend .ticks{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:10.5px;color:var(--muted)}
+.maplegend .none{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.maplegend .none i{width:12px;height:8px;border-radius:2px;background:#16142e;border:1px solid var(--line)}
+
+
+.callout{position:absolute;left:50%;transform:translateX(-50%);z-index:4;max-width:calc(100% - 32px);text-align:center;
+  background:rgba(14,12,34,.88);border:1px solid rgba(255,209,102,.55);border-radius:14px;padding:8px 16px;font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.4);pointer-events:none}
+.callout b{color:var(--gold)}
+.hint{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:13px;color:var(--muted);background:rgba(8,7,26,.65);border:1px solid var(--line);border-radius:999px;padding:5px 14px;pointer-events:none;max-width:calc(100% - 32px);text-align:center;z-index:2}
+
+.bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:3;
+  background:rgba(10,9,24,.55);border:1px solid var(--line);border-radius:16px;padding:8px 10px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.bar-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.pbtn{border:0;border-radius:12px;padding:8px 18px;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--a),var(--b));color:#0b0920;min-width:104px}
+.pbtn.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);min-width:0;font-weight:600}
+.pbtn:disabled{opacity:.4;cursor:default}
+.toggle{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:7px 12px;font-size:13px;cursor:pointer}
+.toggle[aria-pressed="true"]{border-color:rgba(255,209,102,.6);color:var(--gold)}
+.tl{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl input{flex:1;min-width:0;accent-color:var(--a)}
+.tl span{min-width:5ch}
+.tl span:last-child{text-align:right}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{flex:1 1 auto;border:0;background:transparent;border-radius:9px;padding:6px 9px;font-family:var(--f-mono);font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button.on{background:rgba(255,255,255,.13);color:var(--text)}
+.seg.small button{flex:0 0 auto;padding:5px 8px}
+
+/* ---------- panel ---------- */
+.panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:10px;min-width:0}
+.card-h{margin:0;font-family:var(--f-display);font-weight:600;font-size:17px}
+.mini-h{margin:2px 0 -4px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.note{margin:0;font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--glass-hi);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chips button.on{border-color:var(--a);color:var(--a)}
+.toggles{display:flex;flex-direction:column;gap:6px}
+.check{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+.check input{accent-color:var(--gold);width:16px;height:16px}
+
+/* story */
+.story{border-color:rgba(255,209,102,.3)}
+.story-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ch-eye{margin:0;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.dots{display:flex;gap:5px}
+.dots button{width:22px;height:6px;border-radius:3px;border:0;padding:0;background:rgba(255,255,255,.15);cursor:pointer}
+.dots button.done{background:rgba(255,209,102,.5)}
+.dots button.on{background:var(--gold)}
+.story h2{margin:0;font-family:var(--f-display);font-weight:800;font-size:23px;line-height:1.15;text-wrap:balance}
+.story-body p{margin:0;font-size:14.5px;color:#d4d2ea;max-width:60ch}
+.story-body p+p{margin-top:8px}
+.story-body strong{color:var(--text)}
+.story-nav{display:flex;gap:8px;flex-wrap:wrap}
+.story-nav .pbtn{flex:1}
+
+/* ladder */
+.ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.ladder li{display:flex;justify-content:space-between;gap:10px;padding:4px 10px;border-radius:8px;font-size:13px;color:var(--faint);transition:background .25s,color .25s}
+.ladder li span:last-child{font-family:var(--f-mono);font-size:12px}
+.ladder li.passed{color:var(--muted)}
+.ladder li.now{background:linear-gradient(90deg,rgba(63,227,255,.25),rgba(255,90,168,.25));color:var(--text);font-weight:600}
+.ladder-now{margin:0;font-size:14px}
+.ladder-now b{color:var(--gold)}
+#chart{width:100%;height:150px;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.stats div{background:var(--glass-hi);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0}
+.stats dt{font-size:11px;color:var(--muted);line-height:1.25}
+.stats dd{margin:2px 0 0;font-family:var(--f-mono);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* precision */
+.prec{display:flex;flex-direction:column;gap:6px}
+.pr{display:grid;grid-template-columns:9.5ch 1fr 6.5ch;gap:8px;align-items:center;font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums}
+.pr span{color:var(--muted);text-align:right}
+.pr b{font-weight:600;text-align:right}
+.pr-bar{height:10px;border-radius:5px;background:var(--glass-hi);overflow:hidden}
+.pr-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--a),var(--b));transition:width .5s}
+.pr.pending b{color:var(--faint)}
+.prec-sum{margin:4px 0 0;font-size:13.5px;color:var(--text)}
+.prec-sum b{color:var(--gold)}
+
+/* explainer */
+.explain-h{margin:12px 0 0;font-family:var(--f-display);font-weight:800;font-size:clamp(22px,3vw,30px);letter-spacing:-.01em;text-wrap:balance}
+.explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.explain article{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-width:0}
+.explain .tag{margin:0;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.explain h3{margin:4px 0 8px;font-family:var(--f-display);font-weight:600;font-size:18px;text-wrap:balance}
+.explain p{margin:0;font-size:14px;color:var(--muted);max-width:62ch}
+.explain p+p{margin-top:8px}
+.explain strong{color:var(--text);font-weight:600}
+
+@media (max-width:940px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .stage{position:relative;top:auto;height:72vh;min-height:440px}
+}
+@media (max-width:520px){
+  .modeseg{width:100%}
+  .modeseg button{flex:1}
+  .callout{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bg-wash{animation:none}
+  .pr-bar i,.ladder li{transition:none}
+}
+</style>
+
+<div class="app" id="app">
+  <div class="bg-wash" aria-hidden="true"></div>
+  <canvas id="bgfx" aria-hidden="true"></canvas>
+
+  <div class="shell">
+    <div class="lab" id="lab">
+    <header class="top">
+      <div class="brand">
+        <p class="eyebrow"><b>Zwosmos</b> · Chaos Lab</p>
+        <h1>Butterfly Pendulum</h1>
+        <p class="lede">Pendulums released a hair’s breadth apart. Add joints and watch a difference too small to measure take over the whole swing. This is why weather can’t be forecast far ahead.</p>
+      </div>
+      <div class="modeseg" id="modeSeg" role="group" aria-label="Mode">
+        <button type="button" data-m="explore" class="on">Explore</button>
+        <button type="button" data-m="tour">Guided tour</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="stage" id="stage" aria-label="Pendulum stage">
+        <canvas id="sim" aria-label="Pendulum simulation"></canvas>
+        <div class="legend" id="legend">
+          <span class="l1" id="leg1">2 pendulums · 1 joint</span>
+          <span class="l2" id="leg2">each starts 0.001° from the last</span>
+          <span class="key" id="key"><span><i class="kr"></i>arm</span><span><i class="kj"></i>joint</span><span><i class="kb"></i>bob (tip)</span></span>
+          <div class="clock" id="clockRow"><span>t =</span><b id="clock">0.00</b><span>s</span><em id="slowTag" hidden>slow motion</em></div>
+          <div class="maplegend" id="mapLegend" hidden>
+            <div class="grad"></div>
+            <div class="ticks"><span>flips &lt;1 s</span><span>3 s</span><span>10 s</span></div>
+            <div class="none"><i></i>can’t flip at all</div>
+          </div>
+        </div>
+
+
+        <div class="callout" id="callout" hidden aria-live="polite"></div>
+        <p class="hint" id="hint" hidden>Drag any joint to set the start, then release.</p>
+
+        <div class="bar" id="bar">
+          <div class="bar-row" id="transport">
+            <button class="pbtn" id="playBtn" type="button">Release</button>
+            <button class="pbtn ghost" id="restartBtn" type="button">Restart</button>
+            <div class="seg small" id="speedSeg" role="group" aria-label="Speed">
+              <button type="button" data-s="0.25">0.25×</button>
+              <button type="button" data-s="0.5">0.5×</button>
+              <button type="button" data-s="1" class="on">1×</button>
+              <button type="button" data-s="2">2×</button>
+              <button type="button" data-s="4">4×</button>
+              <button type="button" data-s="8">8×</button>
+            </div>
+            <button class="pbtn ghost" id="skipBtn" type="button" title="Fast-forward until the gap reaches 1 cm, then play the split at normal speed">Skip to the split</button>
+            <button class="toggle" id="mapBtn" type="button" aria-pressed="false">Predictability map</button>
+          </div>
+          <div class="tl" id="tlRow">
+            <span id="tlNow">0.0 s</span>
+            <input type="range" id="tl" min="0" max="0" step="1" value="0" aria-label="Scrub through time">
+            <span id="tlEnd">0.0 s</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" id="sidePanel">
+        <div class="card story" id="storyCard">
+          <div class="story-top">
+            <p class="ch-eye" id="chEye">Chapter 1 of 8</p>
+            <div class="dots" id="dots"></div>
+          </div>
+          <h2 id="chTitle"></h2>
+          <div class="story-body" id="chBody"></div>
+          <div class="prec prec-out" id="storyPrec" hidden></div>
+          <div class="story-nav">
+            <button class="pbtn ghost" id="prevCh" type="button">Back</button>
+            <button class="pbtn ghost" id="replayCh" type="button">Replay</button>
+            <button class="pbtn" id="nextCh" type="button">Next</button>
+          </div>
+          <label class="check"><input type="checkbox" id="autoplay" checked> Move to the next chapter on its own</label>
+        </div>
+
+        <div class="card" id="settingsCard" hidden>
+          <h2 class="card-h">Set up the experiment</h2>
+          <h3 class="mini-h">Joints per pendulum</h3>
+          <div class="seg" id="jointSeg" role="group" aria-label="Joints">
+            <button type="button" data-v="1">0</button><button type="button" data-v="2" class="on">1</button><button type="button" data-v="3">2</button><button type="button" data-v="4">3</button><button type="button" data-v="5">4</button>
+          </div>
+          <p class="note">0 joints is a simple pendulum. Each joint adds a hinge and shortens the arms, so the total length stays 2 m.</p>
+          <h3 class="mini-h">Pendulums</h3>
+          <div class="seg" id="countSeg" role="group" aria-label="Number of pendulums">
+            <button type="button" data-v="2" class="on">2</button><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="25">25</button><button type="button" data-v="50">50</button><button type="button" data-v="100">100</button>
+          </div>
+          <h3 class="mini-h">Each starts this far from the last</h3>
+          <div class="seg" id="deltaSeg" role="group" aria-label="Starting difference">
+            <button type="button" data-v="1">1°</button><button type="button" data-v="0.1">0.1°</button><button type="button" data-v="0.01">0.01°</button><button type="button" data-v="0.001" class="on">0.001°</button><button type="button" data-v="0.00001">0.00001°</button>
+          </div>
+          <h3 class="mini-h">Starting position</h3>
+          <div class="chips" id="presetChips">
+            <button type="button" data-v="wild" class="on">Wild swing</button>
+            <button type="button" data-v="top">Near the top</button>
+            <button type="button" data-v="gentle">Gentle swing</button>
+            <button type="button" data-v="random">Random</button>
+          </div>
+          <h3 class="mini-h">Gravity</h3>
+          <div class="seg" id="gSeg" role="group" aria-label="Gravity">
+            <button type="button" data-v="1.62">Moon</button><button type="button" data-v="3.71">Mars</button><button type="button" data-v="9.81" class="on">Earth</button><button type="button" data-v="24.79">Jupiter</button>
+          </div>
+          <div class="toggles">
+            <label class="check"><input type="checkbox" id="optCompare"> Show a gentle swing side by side</label>
+            <label class="check"><input type="checkbox" id="optSlow" checked> Slow down when they split</label>
+            <label class="check"><input type="checkbox" id="optTrails" checked> Trails</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-h">How big is the gap?</h2>
+          <p class="ladder-now" id="ladderNow">–</p>
+          <ul class="ladder" id="ladder"></ul>
+          <canvas id="chart" aria-label="Spread between the pendulum tips over time, on a log scale"></canvas>
+          <dl class="stats">
+            <div><dt>Spread now</dt><dd id="stGap">–</dd></div>
+            <div><dt>Visibly split at</dt><dd id="stSplit">–</dd></div>
+            <div><dt>Gap doubles every</dt><dd id="stDbl">–</dd></div>
+          </dl>
+        </div>
+
+        <div class="card">
+          <h2 class="card-h">Precision test</h2>
+          <p class="note">Times the split for two pendulums with the current setup, from 0.1° apart down to 0.000001°.</p>
+          <div class="prec prec-out" id="panelPrec"></div>
+          <button class="pbtn ghost" id="precBtn" type="button">Run precision test</button>
+        </div>
+      </aside>
+    </main>
+    </div>
+
+    <h2 class="explain-h">From a pendulum to tomorrow’s weather</h2>
+    <section class="explain">
+      <article>
+        <p class="tag">1961 · Edward Lorenz</p>
+        <h3>The butterfly effect</h3>
+        <p>Meteorologist Edward Lorenz restarted a weather simulation from a printout and typed <strong>0.506</strong> instead of the stored <strong>0.506127</strong>. The rerun matched for a while, then drifted until the two weather patterns had nothing in common.</p>
+      </article>
+      <article>
+        <p class="tag">Errors multiply</p>
+        <h3>Why forecasts expire</h3>
+        <p>In a chaotic system a small error doubles every fixed stretch of time. Measuring the start 1,000× better buys only about ten more doublings. That is why day-to-day forecasts lose their skill after about a week and stay out of reach beyond roughly two.</p>
+      </article>
+      <article>
+        <p class="tag">Ensembles</p>
+        <h3>Forecasting the spread</h3>
+        <p>Weather centres run their model dozens of times from slightly different starts. When the runs agree, the forecast is confident. When they fan out like the 100 pendulums here, it isn’t.</p>
+      </article>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   ZWOSMOS TOOL ROW · v2.2 — standalone
+   The 7 interface icons, one file, no dependencies, styles included:
+     horizontal:  full screen · − · + · fit · reset | hide interface · controls panel
+     vertical:    full screen, +, −, fit, reset | hide interface, controls panel (top to bottom)
+
+   Usage:
+     1. Load this file (or paste it inline in a script tag).
+     2. Then, in your own script:
+       const tools = ZwToolbar.mount(document.getElementById('app'), {
+         direction: 'horizontal',     // 'horizontal' (row) or 'vertical' (stack)
+         position:  'top-right',      // 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'
+         onZoom:  dir => {},          // +1 in, -1 out   (leave out → no zoom in / out buttons)
+         onFit:   () => {},           // (leave out → no fit button)
+         onReset: () => {},           // (leave out → no reset button)
+         onClean: hidden => {},       // hide-interface toggled (true = hidden)
+         onPanel: open => {},         // controls-panel toggled (true = open)
+         onFullscreen: on => {},      // entered / left full screen (real or window-filling)
+         hide:  '.my-header, .my-panel',              // elements faded out in hide-interface mode
+         panel: document.querySelector('.my-panel'),   // element shown / hidden by the panel button
+         panelOpen: true,             // starting state of the panel button
+       });
+       tools.setDirection('vertical'); tools.setPosition('top-left');
+       tools.setClean(false); tools.setPanel(true); tools.setFullscreen(true);
+
+   Placement: inside the element you pass (it gets position:relative if it is
+   static), 12px from the chosen corner. Full screen applies to that element.
+
+   Full screen is ALWAYS shown. Where the browser allows it, it uses real full
+   screen. Where it doesn't (inside a preview frame, an embed, iPhone Safari)
+   it falls back to filling the browser window, and the button still toggles
+   with the inward-corner icon and "Exit full screen". Esc leaves either mode
+   and hide-interface mode.
+
+   Buttons: zoom in/out need onZoom, fit needs onFit, reset needs onReset.
+   Full screen and hide interface are always there; the panel button appears
+   when you pass panel or onPanel. Order is fixed, except that zoom in/out
+   follow the direction: − then + in a row, + above − in a stack.
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+
+  const EASE = 'cubic-bezier(.2,.7,.2,1)';
+  const CSS = `
+.zwt-row{--zwt-cyan:#42e2ff;--zwt-ink:#eef0f8;--zwt-hair:rgba(255,255,255,.12);--zwt-edge:rgba(255,255,255,.18);
+  position:absolute;z-index:12;display:flex;flex-direction:row;align-items:center;gap:6px;padding:5px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(60,56,120,.20) 0%,rgba(14,13,35,.26) 60%,rgba(30,14,44,.30) 100%);
+  border:1px solid var(--zwt-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.03),0 12px 32px rgba(0,0,0,.30);
+  -webkit-backdrop-filter:blur(9px) saturate(160%);backdrop-filter:blur(9px) saturate(160%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.zwt-row{background:rgba(14,13,35,.82)}}
+.zwt-row[data-position="top-right"]{top:12px;right:12px}
+.zwt-row[data-position="top-left"]{top:12px;left:12px}
+.zwt-row[data-position="bottom-right"]{bottom:12px;right:12px}
+.zwt-row[data-position="bottom-left"]{bottom:12px;left:12px}
+.zwt-row[data-direction="vertical"]{flex-direction:column}
+.zwt-btn{appearance:none;-webkit-appearance:none;margin:0;width:34px;height:34px;display:grid;place-items:center;padding:0;
+  border-radius:10px;border:1px solid var(--zwt-hair);background:rgba(255,255,255,.04);color:var(--zwt-ink);cursor:pointer;
+  transition:color .2s ${EASE},border-color .2s ${EASE},box-shadow .2s ${EASE}}
+.zwt-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.zwt-btn:hover,.zwt-btn:focus-visible{color:var(--zwt-cyan);border-color:var(--zwt-cyan);outline:none;
+  box-shadow:0 0 0 1px rgba(66,226,255,.55),0 0 16px rgba(66,226,255,.25)}
+.zwt-btn:active{transform:translateY(1px)}
+.zwt-btn[aria-pressed="true"]{color:var(--zwt-cyan);border-color:rgba(66,226,255,.45)}
+.zwt-btn[hidden]{display:none}
+.zwt-sep{flex:none;background:var(--zwt-edge);width:1px;align-self:stretch;margin:4px 2px}
+.zwt-row[data-direction="vertical"] .zwt-sep{width:auto;height:1px;margin:2px 4px}
+.zwt-hidden{opacity:0!important;pointer-events:none!important}
+.zwt-faded{transition:opacity .25s ${EASE}}
+.zwt-fill{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;z-index:2147483000!important}
+html.zwt-fill-lock,html.zwt-fill-lock body{overflow:hidden!important}
+@media (max-width:760px){.zwt-row{gap:4px;padding:4px}.zwt-btn{width:30px;height:30px;border-radius:9px}.zwt-btn svg{width:16px;height:16px}
+  .zwt-row[data-position$="right"]{right:10px}.zwt-row[data-position$="left"]{left:10px}}
+@media (prefers-reduced-motion:reduce){.zwt-btn,.zwt-faded{transition:none}}`;
+
+  const ICON = {
+    fs: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    zoomIn: '<path d="M12 5v14M5 12h14"/>',
+    zoomOut: '<path d="M5 12h14"/>',
+    fit: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="zwt-slash" d="M4 4l16 16" style="display:none"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'
+  };
+  const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+  const FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+  const DIRECTIONS = ['horizontal', 'vertical'];
+  const POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
+
+  function injectCSS() {
+    if (document.getElementById('zwt-style')) return;
+    const s = document.createElement('style'); s.id = 'zwt-style'; s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  function makeBtn(name, label, icon, pressed) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zwt-btn'; b.dataset.zw = name;
+    b.setAttribute('aria-label', label); b.title = label;
+    if (pressed !== undefined) b.setAttribute('aria-pressed', String(pressed));
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>';
+    return b;
+  }
+
+  function mount(target, o) {
+    o = o || {};
+    target = target || document.body;
+    injectCSS();
+    if (target !== document.body && getComputedStyle(target).position === 'static') target.style.position = 'relative';
+    const call = (fn, ...a) => typeof fn === 'function' && fn(...a);
+    const hideList = () => !o.hide ? [] : (typeof o.hide === 'string' ? [...document.querySelectorAll(o.hide)] : [].concat(o.hide));
+
+    const row = document.createElement('div');
+    row.className = 'zwt-row'; row.setAttribute('role', 'toolbar'); row.setAttribute('aria-label', 'View tools');
+
+    let zi = null, zo = null;
+    function orderZoom() {
+      // horizontal: − then + (smaller → bigger, left to right); vertical: + on top of −
+      if (!zi || !zo) return;
+      if (row.dataset.direction === 'vertical') row.insertBefore(zi, zo);
+      else row.insertBefore(zo, zi);
+    }
+    function setDirection(d) {
+      d = DIRECTIONS.includes(d) ? d : 'horizontal';
+      row.dataset.direction = d; row.setAttribute('aria-orientation', d);
+      orderZoom();
+    }
+    function setPosition(p) { row.dataset.position = POSITIONS.includes(p) ? p : 'top-right'; }
+    setDirection(o.direction); setPosition(o.position);
+
+    /* 1 · full screen — real when allowed, window-filling otherwise */
+    const fs = makeBtn('fullscreen', 'Full screen', ICON.fs);
+    const fsTarget = target === document.body ? document.documentElement : target;
+    let filled = false;                        // window-filling fallback active
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const nativeOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+      !!(fsTarget.requestFullscreen || fsTarget.webkitRequestFullscreen);
+    const isFull = () => !!nativeEl() || filled;
+    function syncFs() {
+      const on = isFull();
+      fs.querySelector('path').setAttribute('d', on ? FS_OUT : FS_IN);
+      fs.setAttribute('aria-pressed', String(on));
+      const l = on ? 'Exit full screen' : 'Full screen'; fs.setAttribute('aria-label', l); fs.title = l;
+      call(o.onFullscreen, on);
+      dispatchEvent(new Event('resize'));       // let canvases re-measure
+    }
+    function setFill(on) {
+      filled = on;
+      fsTarget.classList.toggle('zwt-fill', on);
+      document.documentElement.classList.toggle('zwt-fill-lock', on);
+      syncFs();
+    }
+    function setFullscreen(on) {
+      if (on === isFull()) return;
+      if (!on) {
+        if (filled) setFill(false);
+        else if (nativeEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+      }
+      if (!nativeOK()) { setFill(true); return; }
+      try {
+        const p = (fsTarget.requestFullscreen || fsTarget.webkitRequestFullscreen).call(fsTarget);
+        if (p && p.catch) p.catch(() => setFill(true));
+      } catch (e) { setFill(true); }
+    }
+    fs.addEventListener('click', () => setFullscreen(!isFull()));
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+    row.appendChild(fs);
+
+    /* 2–4 · zoom (only when the sim zooms) */
+    if (o.onZoom) {
+      zi = makeBtn('zoom-in', 'Zoom in', ICON.zoomIn); zi.addEventListener('click', () => call(o.onZoom, 1));
+      zo = makeBtn('zoom-out', 'Zoom out', ICON.zoomOut); zo.addEventListener('click', () => call(o.onZoom, -1));
+      row.append(zi, zo); orderZoom();
+    }
+    if (o.onFit) { const f = makeBtn('fit', 'Fit to screen', ICON.fit); f.addEventListener('click', () => call(o.onFit)); row.appendChild(f); }
+
+    /* 5 · reset */
+    if (o.onReset) { const r = makeBtn('reset', 'Reset', ICON.reset); r.addEventListener('click', () => call(o.onReset)); row.appendChild(r); }
+
+    const sep = document.createElement('span'); sep.className = 'zwt-sep'; sep.setAttribute('aria-hidden', 'true');
+    row.appendChild(sep);
+
+    /* 6 · hide interface */
+    let clean = false;
+    const eye = makeBtn('clean', 'Hide interface', ICON.eye, false);
+    function setClean(on) {
+      clean = !!on;
+      hideList().forEach(el => { el.classList.add('zwt-faded'); el.classList.toggle('zwt-hidden', clean); });
+      target.classList.toggle('zw-clean', clean);
+      eye.setAttribute('aria-pressed', String(clean));
+      const l = clean ? 'Show interface' : 'Hide interface';
+      eye.setAttribute('aria-label', l); eye.title = clean ? l + ' (Esc)' : l;
+      eye.querySelector('.zwt-slash').style.display = clean ? '' : 'none';
+      call(o.onClean, clean);
+    }
+    eye.addEventListener('click', () => setClean(!clean));
+    row.appendChild(eye);
+
+    /* 7 · controls panel */
+    let panelOpen = o.panelOpen !== false;
+    const pb = makeBtn('panel', 'Hide controls', ICON.panel, panelOpen);
+    function setPanel(open) {
+      panelOpen = !!open;
+      if (clean) setClean(false);
+      if (o.panel) { o.panel.classList.add('zwt-faded'); o.panel.classList.toggle('zwt-hidden', !panelOpen); }
+      pb.setAttribute('aria-pressed', String(panelOpen));
+      const l = panelOpen ? 'Hide controls' : 'Show controls'; pb.setAttribute('aria-label', l); pb.title = l;
+      call(o.onPanel, panelOpen);
+    }
+    pb.addEventListener('click', () => setPanel(!panelOpen));
+    if (o.panel === undefined && !o.onPanel) pb.hidden = true;   // nothing to toggle
+    row.appendChild(pb);
+    if (o.panel && !panelOpen) o.panel.classList.add('zwt-faded', 'zwt-hidden');
+
+    /* Esc: leave hide-interface first, then the window-filling full screen
+       (real full screen is left by the browser itself on Esc) */
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (clean) setClean(false);
+      else if (filled) setFill(false);
+    });
+
+    target.appendChild(row);
+    return {
+      element: row, setDirection, setPosition, setClean, setPanel, setFullscreen,
+      get clean() { return clean; }, get panelOpen() { return panelOpen; }, get fullscreen() { return isFull(); }
+    };
+  }
+
+  global.ZwToolbar = { mount };
+})(window);
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const RAD = Math.PI / 180, H = 1 / 500, REC0 = 1 / 15, HIST_CAP = 2400, SKIP_GAP = 0.01, SKIP_MAX = 900, TRAIL = 1 / 60, TL = 72, SPLIT = 0.5, LTOT = 2;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cs = getComputedStyle(document.documentElement);
+  const tok = (n, f) => (cs.getPropertyValue(n).trim() || f);
+  const C = { a: tok('--a', '#3fe3ff'), b: tok('--b', '#ff5aa8'), gold: tok('--gold', '#ffd166'), muted: tok('--muted', '#a6a3c7'), faint: tok('--faint', '#77749b'), text: tok('--text', '#efeefa') };
+  const PRESETS = { wild: [120, 150, 130, 160, 140], top: [172, 178, 175, 179, 176], gentle: [25, 20, 18, 15, 12] };
+  const GNAME = { 1.62: 'Moon', 3.71: 'Mars', 9.81: 'Earth', 24.79: 'Jupiter' };
+
+  /* ---------- physics: chain of N equal point masses on equal massless rods ---------- */
+  function makePhys(N, g) {
+    const l = LTOT / N, ge = g / l, n2 = 2 * N;
+    const M = new Float64Array(N * N), r = new Float64Array(N), s = new Float64Array(N), c = new Float64Array(N);
+    const y = new Float64Array(n2), k1 = new Float64Array(n2), k2 = new Float64Array(n2), k3 = new Float64Array(n2), k4 = new Float64Array(n2), t = new Float64Array(n2);
+    function deriv(y, dy) {
+      for (let i = 0; i < N; i++) { s[i] = Math.sin(y[i]); c[i] = Math.cos(y[i]); }
+      for (let i = 0; i < N; i++) {
+        let a = -ge * (N - i) * s[i];
+        for (let j = 0; j < N; j++) {
+          const m = N - (i > j ? i : j);
+          M[i * N + j] = m * (c[i] * c[j] + s[i] * s[j]);
+          a -= m * (s[i] * c[j] - c[i] * s[j]) * y[N + j] * y[N + j];
+        }
+        r[i] = a; dy[i] = y[N + i];
+      }
+      for (let p = 0; p < N; p++) {
+        const d = M[p * N + p];
+        for (let q = p + 1; q < N; q++) {
+          const f = M[q * N + p] / d;
+          for (let j = p; j < N; j++) M[q * N + j] -= f * M[p * N + j];
+          r[q] -= f * r[p];
+        }
+      }
+      for (let i = N - 1; i >= 0; i--) {
+        let a = r[i];
+        for (let j = i + 1; j < N; j++) a -= M[i * N + j] * dy[N + j];
+        dy[N + i] = a / M[i * N + i];
+      }
+    }
+    function rk4(S, o, h) {
+      for (let i = 0; i < n2; i++) y[i] = S[o + i];
+      deriv(y, k1); for (let i = 0; i < n2; i++) t[i] = y[i] + h / 2 * k1[i];
+      deriv(t, k2); for (let i = 0; i < n2; i++) t[i] = y[i] + h / 2 * k2[i];
+      deriv(t, k3); for (let i = 0; i < n2; i++) t[i] = y[i] + h * k3[i];
+      deriv(t, k4); for (let i = 0; i < n2; i++) S[o + i] = y[i] + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+    }
+    function tip(S, o, out) { let x = 0, yy = 0; for (let i = 0; i < N; i++) { x += l * Math.sin(S[o + i]); yy += l * Math.cos(S[o + i]); } out[0] = x; out[1] = yy; }
+    return { N, l, rk4, tip };
+  }
+
+  /* ---------- world state ---------- */
+  const W = {
+    mode: 'explore', links: 2, count: 2, delta: 0.001, g: 9.81, startKey: 'wild', start: PRESETS.wild.map(d => d * RAD),
+    compare: false, slowmo: true, trails: true, speed: 1, zoom: 1, view: 'pend',
+    playing: false, n: 0, t: 0, systems: [], histN: [], viewIdx: null, freeze: 0, slow: 0, slowFired: false,
+    lastRec: 0, lastTr: 0, chapter: 0, autoplay: true, advanceAt: 0, chartDirty: true, ended: false
+  };
+  const tipBuf = [0, 0], tipBuf2 = [0, 0];
+
+  function makeSystem(startArr, label) {
+    const N = W.links, P = W.count, phys = makePhys(N, W.g), n2 = 2 * N;
+    const S = new Float64Array(P * n2);
+    for (let k = 0; k < P; k++) {
+      for (let i = 0; i < N; i++) S[k * n2 + i] = startArr[i];
+      S[k * n2] += k * W.delta * RAD;
+    }
+    return { N, P, n2, phys, S, label, hist: [], gap: [], splitAt: null, low: null, dbl: null, d0: 0,
+      trail: new Float32Array(P * TL * 2), trHead: 0, trLen: 0 };
+  }
+  function spread(sys, S) {
+    const { phys, P, n2 } = sys; phys.tip(S, 0, tipBuf);
+    let m = 0;
+    for (let k = 1; k < P; k++) { phys.tip(S, k * n2, tipBuf2); const d = Math.hypot(tipBuf2[0] - tipBuf[0], tipBuf2[1] - tipBuf[1]); if (d > m) m = d; }
+    return m;
+  }
+  function derived(sys, t, d, live) {
+    if (sys.splitAt === null && d > SPLIT) {
+      sys.splitAt = t;
+      if (live) onSplit(sys, t);
+    }
+    const dLow = 4 * sys.d0, dHigh = 0.2;
+    if (dHigh > dLow * 8) {
+      if (!sys.low && d >= dLow) sys.low = [t, d];
+      if (sys.low && sys.dbl === null && d >= dHigh) sys.dbl = (t - sys.low[0]) * Math.LN2 / Math.log(d / sys.low[1]);
+    }
+  }
+  function record(live) {
+    W.histN.push(W.n); W.lastRec = W.t;
+    for (const sys of W.systems) {
+      sys.hist.push(sys.S.slice());
+      const d = spread(sys, sys.S); sys.gap.push(d);
+      derived(sys, W.t, d, live);
+    }
+    if (W.histN.length > HIST_CAP) { // keep memory flat: drop every other snapshot, then record half as often
+      const keep = (_, i) => i % 2 === 0 || i === W.histN.length - 1;
+      W.histN = W.histN.filter(keep);
+      for (const sys of W.systems) { sys.hist = sys.hist.filter(keep); sys.gap = sys.gap.filter(keep); }
+      W.recInt *= 2;
+    }
+    W.chartDirty = true;
+  }
+  function pushTrail() {
+    W.lastTr = W.t;
+    for (const sys of W.systems) {
+      const { P, n2, phys } = sys;
+      for (let k = 0; k < P; k++) { phys.tip(sys.S, k * n2, tipBuf); const o = (k * TL + sys.trHead) * 2; sys.trail[o] = tipBuf[0]; sys.trail[o + 1] = tipBuf[1]; }
+      sys.trHead = (sys.trHead + 1) % TL; sys.trLen = Math.min(TL, sys.trLen + 1);
+    }
+  }
+  function build() {
+    const gentle = PRESETS.gentle.map(d => d * RAD);
+    W.systems = W.compare
+      ? [makeSystem(gentle, 'Gentle start'), makeSystem(W.start, W.mode === 'tour' ? 'Wild start' : 'Your start')]
+      : [makeSystem(W.start, null)];
+    W.n = 0; W.t = 0; W.histN = []; W.viewIdx = null; W.freeze = 0; W.slow = 0; W.slowFired = false; W.ended = false; W.recInt = REC0; W.skip = null;
+    for (const sys of W.systems) sys.d0 = spread(sys, sys.S);
+    record(false); pushTrail();
+    $('callout').hidden = true;
+    syncAll(); updateStats();
+  }
+  function stepAll() {
+    for (const sys of W.systems) for (let k = 0; k < sys.P; k++) sys.phys.rk4(sys.S, k * sys.n2, H);
+    W.n++; W.t = W.n * H;
+  }
+  const mainSys = () => W.systems[W.systems.length - 1];
+
+  /* ---------- split moment ---------- */
+  let calloutTimer = 0;
+  function showCallout(html, ms) {
+    const el = $('callout'); el.innerHTML = html; el.hidden = false;
+    clearTimeout(calloutTimer); calloutTimer = setTimeout(() => { el.hidden = true; }, ms || 4000);
+  }
+  function onSplit(sys, t) {
+    const who = sys.label ? sys.label + ': ' : '';
+    showCallout(`${who}<b>split at ${t.toFixed(1)} s</b>. A ${W.delta}° difference is now ${fmtLen(SPLIT)}+ apart.`, 4500);
+    if (W.slowmo && !W.slowFired) { W.slowFired = true; W.freeze = 1.1; W.slow = 3.2; }
+  }
+
+  /* ---------- formatting ---------- */
+  function fmtT(t) { return t < 60 ? t.toFixed(1) + ' s' : Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + ' min'; }
+  function startSkip() {
+    if (W.view === 'map') return;
+    resumeFromView();
+    if (mainSys().splitAt !== null) return;
+    W.skip = { until: W.t + SKIP_MAX }; W.playing = true; W.freeze = 0; W.advanceAt = 0;
+    showCallout('Fast-forwarding until the gap reaches <b>1 cm</b>…', 60000);
+    syncAll();
+  }
+  function endSkip(found) {
+    W.skip = null;
+    if (found) {
+      W.freeze = 0.8;
+      showCallout(`Skipped to <b>${fmtT(W.t)}</b>. The gap is now ${fmtLen(spread(mainSys(), mainSys().S))} and doubling. Watch.`, 4500);
+    } else {
+      W.playing = false;
+      showCallout(`No split after ${SKIP_MAX / 60} minutes of swinging. This start is <b>regular, not chaotic</b>: its errors grow slowly instead of doubling.`, 9000);
+    }
+    syncAll();
+  }
+  $('skipBtn').addEventListener('click', startSkip);
+  function fmtLen(m) {
+    if (!isFinite(m)) return '–';
+    const f = (v, u) => Number(v.toPrecision(2)) + ' ' + u;
+    if (m < 1e-6) return f(m * 1e9, 'nm');
+    if (m < 1e-3) return f(m * 1e6, 'µm');
+    if (m < 1e-2) return f(m * 1e3, 'mm');
+    if (m < 1) return f(m * 100, 'cm');
+    return m.toFixed(2) + ' m';
+  }
+  const LADDER = [
+    [2, 'The whole pendulum', '2 m'],
+    [0.5, 'Visibly split', '50 cm'],
+    [0.1, 'The palm of a hand', '10 cm'],
+    [0.025, 'A coin', '2.5 cm'],
+    [0.004, 'An ant', '4 mm'],
+    [5e-4, 'A grain of sand', '0.5 mm'],
+    [7e-5, 'The width of a hair', '70 µm'],
+    [2e-6, 'A bacterium', '2 µm'],
+    [1e-7, 'A virus', '100 nm'],
+    [1e-9, 'A few atoms', '1 nm']
+  ];
+  $('ladder').innerHTML = LADDER.map(r => `<li><span>${r[1]}</span><span>${r[2]}</span></li>`).join('');
+  let ladderIdx = -2;
+  function updateLadder(d) {
+    let idx = -1;
+    for (let i = 0; i < LADDER.length; i++) if (d >= LADDER[i][0]) { idx = i; break; }
+    if (idx === ladderIdx) return; ladderIdx = idx;
+    $('ladder').querySelectorAll('li').forEach((li, i) => { li.classList.toggle('now', i === idx); li.classList.toggle('passed', idx >= 0 && i > idx); });
+    $('ladderNow').innerHTML = idx < 0 ? 'Smaller than a few atoms' :
+      idx === 0 ? 'As wide as <b>the whole pendulum</b>' :
+      idx === 1 ? '<b>Visibly split</b>: past half a metre' :
+      `Bigger than <b>${LADDER[idx][1].toLowerCase()}</b>`;
+  }
+
+  /* ---------- UI sync ---------- */
+  function setSeg(id, val) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === +val || b.dataset.v === val)); }
+  function syncControls() {
+    setSeg('jointSeg', W.links); setSeg('countSeg', W.count); setSeg('deltaSeg', W.delta); setSeg('gSeg', W.g);
+    $('presetChips').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === W.startKey));
+    $('optCompare').checked = W.compare; $('optSlow').checked = W.slowmo; $('optTrails').checked = W.trails;
+    $('speedSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.s === W.speed));
+  }
+  function syncAll() {
+    const j = W.links - 1;
+    const isMap = W.view === 'map';
+    $('leg1').textContent = isMap ? 'Predictability map · 1 joint' : `${W.count} pendulums · ${j === 0 ? 'no joints' : j + (j === 1 ? ' joint' : ' joints')}`;
+    $('leg2').textContent = isMap ? 'Earth gravity · tap a pixel to launch it' : `each starts ${W.delta}° from the last · ${GNAME[W.g]} gravity`;
+    $('clockRow').hidden = isMap; $('mapLegend').hidden = !isMap;
+    $('mapBtn').setAttribute('aria-pressed', isMap);
+    $('mapBtn').textContent = isMap ? 'Back to pendulums' : 'Predictability map';
+    ['playBtn', 'restartBtn', 'speedSeg'].forEach(id => $(id).hidden = isMap);
+    $('tlRow').hidden = isMap;
+    const atStart = W.n === 0 && !W.playing && W.viewIdx === null;
+    $('playBtn').textContent = W.playing ? 'Pause' : atStart ? 'Release' : 'Play';
+    const ms = W.systems.length ? mainSys() : null;
+    $('skipBtn').disabled = !ms || ms.splitAt !== null || !!W.skip;
+    $('skipBtn').textContent = W.skip ? 'Skipping…' : 'Skip to the split';
+    $('skipBtn').hidden = isMap;
+    $('hint').hidden = !(atStart && !isMap && W.mode === 'explore');
+    $('sim').classList.toggle('editable', atStart || isMap);
+    $('storyCard').hidden = W.mode !== 'tour';
+    $('settingsCard').hidden = W.mode !== 'explore';
+    $('modeSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === W.mode));
+    placeHint();
+  }
+  function placeHint() { const b = ($('bar').offsetHeight + 22) + 'px'; $('hint').style.bottom = b; $('callout').style.bottom = b; }
+  function updateStats() {
+    const sys = mainSys(), idx = W.viewIdx === null ? sys.gap.length - 1 : W.viewIdx;
+    const d = sys.gap[idx], t = W.histN[idx] * H;
+    $('stGap').textContent = fmtLen(d);
+    $('stSplit').textContent = sys.splitAt !== null && sys.splitAt <= t + 1e-9 ? sys.splitAt.toFixed(1) + ' s' : (t > 0 ? 'not yet' : '–');
+    $('stDbl').textContent = sys.dbl !== null ? sys.dbl.toFixed(2) + ' s' : (0.2 <= 4 * sys.d0 * 8 ? 'start too far' : t > 0 ? (W.links === 1 ? 'not doubling' : 'measuring') : '–');
+    updateLadder(d);
+    $('clock').textContent = t.toFixed(2);
+    $('slowTag').hidden = !(W.slow > 0 && W.playing);
+    const last = W.histN.length - 1;
+    const tl = $('tl'); tl.max = last; tl.value = W.viewIdx === null ? last : W.viewIdx;
+    $('tlNow').textContent = fmtT(t);
+    $('tlEnd').textContent = fmtT(W.histN[last] * H);
+  }
+
+  /* ---------- transport ---------- */
+  function resumeFromView() {
+    if (W.viewIdx === null) return;
+    const i = W.viewIdx, last = W.histN.length - 1;
+    if (i < last) {
+      W.histN.length = i + 1;
+      for (const sys of W.systems) {
+        sys.hist.length = i + 1; sys.gap.length = i + 1;
+        sys.S.set(sys.hist[i]);
+        sys.splitAt = null; sys.low = null; sys.dbl = null;
+        for (let q = 0; q <= i; q++) derived(sys, W.histN[q] * H, sys.gap[q], false);
+        sys.trLen = 0;
+      }
+      W.n = W.histN[i]; W.t = W.n * H; W.ended = false;
+    }
+    W.viewIdx = null; W.lastRec = W.t; W.lastTr = W.t;
+  }
+  function play() {
+    if (W.view === 'map') return;
+    resumeFromView();
+    if (W.ended) return;
+    W.playing = true; syncAll();
+  }
+  function pause() { W.playing = false; if (W.skip) { W.skip = null; $('callout').hidden = true; } syncAll(); }
+  $('playBtn').addEventListener('click', () => { W.playing ? pause() : play(); W.advanceAt = 0; });
+  $('restartBtn').addEventListener('click', () => {
+    if (W.mode === 'tour') { applyChapter(W.chapter); return; }
+    build(); syncAll();
+  });
+  $('speedSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; W.speed = +b.dataset.s; syncControls(); });
+  $('tl').addEventListener('input', () => {
+    const v = +$('tl').value, last = W.histN.length - 1;
+    W.playing = false; W.advanceAt = 0;
+    W.viewIdx = v >= last ? null : v;
+    W.chartDirty = true; syncAll(); updateStats();
+  });
+  $('mapBtn').addEventListener('click', () => {
+    if (W.view === 'map') { W.view = 'pend'; }
+    else { W.view = 'map'; W.playing = false; ensureMap(); }
+    syncAll();
+  });
+
+  /* ---------- explore settings ---------- */
+  function exploreChange(fn) { fn(); W.playing = false; build(); syncControls(); }
+  function segHandler(id, fn) { $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; exploreChange(() => fn(b.dataset.v)); }); }
+  segHandler('jointSeg', v => { W.links = +v; });
+  segHandler('countSeg', v => { W.count = +v; });
+  segHandler('deltaSeg', v => { W.delta = +v; });
+  segHandler('gSeg', v => { W.g = +v; });
+  $('presetChips').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    exploreChange(() => {
+      W.startKey = b.dataset.v;
+      W.start = b.dataset.v === 'random'
+        ? Array.from({ length: 5 }, (_, i) => (i === 0 ? (Math.random() < .5 ? -1 : 1) * (100 + Math.random() * 75) : Math.random() * 360 - 180) * RAD)
+        : PRESETS[b.dataset.v].map(d => d * RAD);
+    });
+  });
+  $('optCompare').addEventListener('change', e => exploreChange(() => { W.compare = e.target.checked; }));
+  $('optSlow').addEventListener('change', e => { W.slowmo = e.target.checked; });
+  $('optTrails').addEventListener('change', e => { W.trails = e.target.checked; });
+  $('modeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.m === W.mode) return;
+    if (b.dataset.m === 'tour') { W.mode = 'tour'; applyChapter(0); }
+    else startExplore();
+    syncAll();
+  });
+  function startExplore() { W.mode = 'explore'; W.advanceAt = 0; W.view = 'pend'; W.playing = false; W.skip = null; build(); syncControls(); syncAll(); }
+
+  /* ---------- precision test ---------- */
+  const PDELTAS = [0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001];
+  let precTok = 0, precRes = null, precCfg = '';
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  async function runPrecision() {
+    const my = ++precTok;
+    const N = W.links, g = W.g, st = W.start.slice(0, N), PT = 60;
+    precCfg = `${N - 1} joint${N === 2 ? '' : 's'}, ${GNAME[g]}`;
+    precRes = PDELTAS.map(() => undefined); renderPrecision();
+    for (let q = 0; q < PDELTAS.length; q++) {
+      const phys = makePhys(N, g), n2 = 2 * N, S = new Float64Array(2 * n2);
+      for (let i = 0; i < N; i++) { S[i] = st[i]; S[n2 + i] = st[i]; }
+      S[n2] += PDELTAS[q] * RAD;
+      let split = null, steps = PT / H;
+      for (let n = 1; n <= steps && split === null; n++) {
+        phys.rk4(S, 0, H); phys.rk4(S, n2, H);
+        if (n % 5 === 0) { phys.tip(S, 0, tipBuf); phys.tip(S, n2, tipBuf2); if (Math.hypot(tipBuf[0] - tipBuf2[0], tipBuf[1] - tipBuf2[1]) > SPLIT) split = n * H; }
+        if (n % 4000 === 0) { await tick(); if (my !== precTok) return; }
+      }
+      precRes[q] = split; renderPrecision();
+    }
+  }
+  function renderPrecision() {
+    const html = !precRes ? '' : PDELTAS.map((d, q) => {
+      const v = precRes[q], pend = v === undefined;
+      const w = v ? Math.min(100, v / 60 * 100) : (v === null ? 100 : 0);
+      return `<div class="pr${pend ? ' pending' : ''}"><span>${d}°</span><div class="pr-bar"><i style="width:${w}%;${v === null ? 'opacity:.25' : ''}"></i></div><b>${pend ? '…' : v === null ? '>60 s' : v.toFixed(1) + ' s'}</b></div>`;
+    }).join('') + precSummary();
+    document.querySelectorAll('.prec-out').forEach(el => { el.innerHTML = html; });
+  }
+  function precSummary() {
+    if (!precRes || precRes.some(v => v === undefined)) return `<p class="note">Timing ${precCfg}…</p>`;
+    const f = precRes.filter(v => v !== null);
+    if (f.length < 2) return `<p class="prec-sum">No split within 60 s (${precCfg}). Without chaos, errors grow slowly instead of doubling.</p>`;
+    const i0 = precRes.findIndex(v => v !== null), i1 = precRes.length - 1 - [...precRes].reverse().findIndex(v => v !== null);
+    const per = (precRes[i1] - precRes[i0]) / (i1 - i0);
+    return `<p class="prec-sum">${precCfg}: each 10× more precise start bought only about <b>${per.toFixed(1)} s</b> more.</p>`;
+  }
+  $('precBtn').addEventListener('click', runPrecision);
+
+  /* ---------- guided tour ---------- */
+  const CH = [
+    { eye: 'No joints', title: 'A simple pendulum keeps its promises',
+      cfg: { links: 1, count: 2, delta: 0.001, startKey: 'wild', compare: false, speed: 1 }, dur: 12,
+      body: `<p>Two simple pendulums, released <strong>0.001°</strong> apart. Their tips start about the width of a hair apart, and that gap barely grows.</p><p>A simple pendulum is predictable. Clocks relied on that for 300 years.</p>` },
+    { eye: 'One joint', title: 'Add one joint',
+      cfg: { links: 2, count: 2, delta: 0.001, startKey: 'wild', compare: false, speed: 1 }, dur: 16,
+      body: `<p>The same two pendulums, the same 0.001° difference, but now each has a hinge halfway down.</p><p>For a few seconds they look identical. Watch the size ladder: the gap climbs from hair to sand grain to coin, doubling again and again, until the pendulums split.</p>` },
+    { eye: 'Precision', title: 'Measuring better barely helps',
+      cfg: { links: 2, count: 2, delta: 0.00001, startKey: 'wild', compare: false, speed: 1 }, dur: 18, prec: true,
+      body: `<p>This run starts <strong>100× closer</strong>, at 0.00001°. It still splits, only a few seconds later.</p><p>Below, the same split is timed for starts from 0.1° down to 0.000001°. Each 10× improvement buys a small, fixed amount of extra time. Precision adds; errors multiply.</p>` },
+    { eye: 'A hundred runs', title: 'One start, a hundred futures',
+      cfg: { links: 2, count: 100, delta: 0.001, startKey: 'wild', compare: false, speed: 1 }, dur: 16,
+      body: `<p>100 pendulums, each 0.001° further than the last. At first they move as one bright line. Then the line frays and blooms into colour.</p><p>This is an <strong>ensemble</strong>. Weather centres run their models the same way, many times from nearly the same start, to see where the runs agree.</p>` },
+    { eye: 'Control', title: 'Not every swing is chaotic',
+      cfg: { links: 2, count: 50, delta: 0.001, startKey: 'wild', compare: true, speed: 1 }, dur: 16,
+      body: `<p>Left: 50 pendulums released low. Right: the same 50 released high. Same joint, same tiny differences.</p><p>The gentle swing stays together. Chaos needs enough energy for the arms to whirl over the top.</p>` },
+    { eye: 'More joints', title: 'More joints, faster chaos',
+      cfg: { links: 4, count: 50, delta: 0.001, startKey: 'wild', compare: false, speed: 1 }, dur: 12,
+      body: `<p>Three joints, 50 pendulums. More moving parts give a small error more ways to grow, so the bloom arrives in about half the time.</p><p>The atmosphere has countless moving parts.</p>` },
+    { eye: 'The map', title: 'A map of predictability', view: 'map',
+      cfg: { links: 2, count: 2, delta: 0.001, startKey: 'wild', compare: false, speed: 1 }, dur: null,
+      body: `<p>Every pixel is a different start for a one-joint pendulum: top arm angle across, lower arm angle up. Colour shows how soon an arm flips over the top.</p><p>Calm regions sit right next to wild ones, and the borders between them are endlessly tangled. <strong>Tap any pixel</strong> to launch that start.</p>` },
+    { eye: 'Weather', title: 'Why forecasts stop at about ten days',
+      cfg: { links: 3, count: 100, delta: 0.001, startKey: 'wild', compare: false, speed: 1 }, dur: null,
+      body: `<p>The atmosphere is a chaotic system with countless joints. Every forecast starts from measurements with small errors, and those errors double, over days instead of seconds.</p><p>So forecasts are reliable for about a week, and day-to-day weather beyond roughly two weeks is out of reach. Better instruments push that limit out only a little.</p>` }
+  ];
+  $('dots').innerHTML = CH.map((c, i) => `<button type="button" data-i="${i}" aria-label="Chapter ${i + 1}: ${c.title}"></button>`).join('');
+  $('dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyChapter(+b.dataset.i); });
+  function applyChapter(i) {
+    W.chapter = i; W.mode = 'tour'; W.advanceAt = 0;
+    const ch = CH[i], c = ch.cfg;
+    W.links = c.links; W.count = c.count; W.delta = c.delta; W.startKey = c.startKey; W.start = PRESETS[c.startKey].map(d => d * RAD);
+    W.compare = c.compare; W.speed = c.speed; W.g = 9.81; W.slowmo = true; W.trails = true; W.zoom = 1;
+    W.view = ch.view || 'pend';
+    build();
+    $('chEye').textContent = `Chapter ${i + 1} of ${CH.length} · ${ch.eye}`;
+    $('chTitle').textContent = ch.title;
+    $('chBody').innerHTML = ch.body;
+    $('storyPrec').hidden = !ch.prec;
+    $('dots').querySelectorAll('button').forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('done', k < i); });
+    $('prevCh').disabled = i === 0;
+    $('nextCh').textContent = i === CH.length - 1 ? 'Explore on your own' : 'Next';
+    if (ch.prec) runPrecision();
+    if (W.view === 'map') { W.playing = false; ensureMap(); }
+    else { W.playing = true; W.freeze = 0.9; }
+    syncControls(); syncAll();
+  }
+  $('prevCh').addEventListener('click', () => { if (W.chapter > 0) applyChapter(W.chapter - 1); });
+  $('nextCh').addEventListener('click', nextChapter);
+  $('replayCh').addEventListener('click', () => applyChapter(W.chapter));
+  $('autoplay').addEventListener('change', e => { W.autoplay = e.target.checked; if (!W.autoplay) W.advanceAt = 0; });
+  function nextChapter() {
+    if (W.chapter < CH.length - 1) applyChapter(W.chapter + 1);
+    else startExplore();
+  }
+
+  /* ---------- stage drawing ---------- */
+  const sim = $('sim'), sctx = sim.getContext('2d');
+  let dpr = 1, SW = 0, SH = 0;
+  function sizeSim() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    SW = sim.clientWidth; SH = sim.clientHeight;
+    sim.width = Math.round(SW * dpr); sim.height = Math.round(SH * dpr);
+    placeHint();
+  }
+  function availBox() { const barH = $('bar').offsetHeight + 24; return { top: 64, h: Math.max(120, SH - barH - 64 - 10) }; }
+  function geomFor(i, n) {
+    const w = SW / n, x0 = i * w, a = availBox();
+    const sc = Math.max(14, Math.min(w - (SW < 700 ? 112 : 40), a.h) / 2 / 2.12) * W.zoom;
+    return { sc, px: x0 + w / 2, py: a.top + a.h / 2, x0, w };
+  }
+  function pendColor(k, P) {
+    if (P === 2) return k === 0 ? C.a : C.b;
+    return `hsl(${190 + k / (P - 1) * 150} 95% 64%)`;
+  }
+  function drawSystem(c, sys, g, S, live) {
+    const { P, N, n2, phys } = sys, l = phys.l;
+    // reach guide
+    c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1;
+    c.beginPath(); c.arc(g.px, g.py, LTOT * g.sc, 0, Math.PI * 2); c.stroke();
+    const alpha = P <= 4 ? 1 : Math.max(0.16, 1.5 / Math.sqrt(P));
+    const lw = P <= 4 ? 3 : P <= 25 ? 1.6 : 1.15;
+    const tipR = P <= 4 ? 9 : P <= 25 ? 4 : 2.6, jR = P <= 4 ? 6 : P <= 25 ? 3 : 1.8;
+    c.globalCompositeOperation = 'lighter';
+    // trails (live only)
+    if (W.trails && live && sys.trLen > 1) {
+      for (let k = P - 1; k >= 0; k--) {
+        c.strokeStyle = pendColor(k, P); c.lineWidth = P <= 4 ? 2 : 1;
+        const segs = 4, per = Math.ceil((sys.trLen - 1) / segs);
+        for (let s = 0; s < segs; s++) {
+          const from = s * per, to = Math.min(sys.trLen - 1, from + per); if (from >= to) break;
+          c.globalAlpha = alpha * 0.75 * ((s + 1) / segs) ** 1.5;
+          c.beginPath();
+          for (let q = from; q <= to; q++) {
+            const idx = ((sys.trHead - sys.trLen + q) % TL + TL) % TL, o = (k * TL + idx) * 2;
+            const x = g.px + sys.trail[o] * g.sc, y = g.py + sys.trail[o + 1] * g.sc;
+            q === from ? c.moveTo(x, y) : c.lineTo(x, y);
+          }
+          c.stroke();
+        }
+      }
+    }
+    c.globalAlpha = alpha;
+    const jointPts = [];
+    for (let k = P - 1; k >= 0; k--) {
+      const col = pendColor(k, P), o = k * n2;
+      let x = g.px, y = g.py;
+      c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(x, y);
+      const pts = [];
+      for (let i = 0; i < N; i++) { x += l * Math.sin(S[o + i]) * g.sc; y += l * Math.cos(S[o + i]) * g.sc; c.lineTo(x, y); pts.push(x, y); }
+      c.stroke();
+      jointPts.push(pts);
+      if (P <= 4) { c.shadowColor = col; c.shadowBlur = 16; }
+      c.fillStyle = col;
+      c.beginPath(); c.arc(pts[(N - 1) * 2], pts[(N - 1) * 2 + 1], tipR, 0, Math.PI * 2); c.fill();
+      c.shadowBlur = 0;
+    }
+    c.globalCompositeOperation = 'source-over';
+    // joints: gold hinges with a dark rim, drawn over the arms
+    if (N > 1) {
+      c.globalAlpha = P <= 4 ? 1 : Math.max(0.35, alpha * 1.6);
+      c.fillStyle = C.gold; c.strokeStyle = '#1a1530'; c.lineWidth = P <= 4 ? 2 : 0.8;
+      for (const pts of jointPts) for (let i = 0; i < N - 1; i++) {
+        c.beginPath(); c.arc(pts[i * 2], pts[i * 2 + 1], jR, 0, Math.PI * 2); c.fill(); if (P <= 25) c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+    c.fillStyle = C.text; c.beginPath(); c.arc(g.px, g.py, 4.5, 0, Math.PI * 2); c.fill();
+    if (sys.label) {
+      c.font = '600 13px "Noto Sans", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+      c.fillStyle = C.muted; c.fillText(sys.label, g.px, availBox().top + availBox().h + 6);
+    }
+  }
+  function drawHandles(c, sys, g) {
+    const { N, phys } = sys, l = phys.l, S = sys.S;
+    let x = g.px, y = g.py;
+    c.strokeStyle = 'rgba(255,209,102,.85)'; c.lineWidth = 1.5; c.setLineDash([4, 4]);
+    for (let i = 0; i < N; i++) {
+      x += l * Math.sin(S[i]) * g.sc; y += l * Math.cos(S[i]) * g.sc;
+      c.beginPath(); c.arc(x, y, i === N - 1 ? 17 : 13, 0, Math.PI * 2); c.stroke();
+    }
+    c.setLineDash([]);
+  }
+  function drawStage() {
+    const c = sctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, SW, SH);
+    if (W.view === 'map') { drawMap(c); return; }
+    const n = W.systems.length;
+    W.systems.forEach((sys, i) => {
+      const g = geomFor(i, n);
+      const S = W.viewIdx === null ? sys.S : sys.hist[W.viewIdx];
+      drawSystem(c, sys, g, S, W.viewIdx === null);
+      if (W.n === 0 && !W.playing && W.mode === 'explore' && i === n - 1) drawHandles(c, sys, g);
+    });
+    if (n === 2) {
+      c.strokeStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.moveTo(SW / 2, 60); c.lineTo(SW / 2, availBox().top + availBox().h); c.stroke();
+    }
+  }
+
+  /* dragging joints to set the start */
+  let drag = -1;
+  function local(e) { const r = sim.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function jointHit(mx, my) {
+    const n = W.systems.length, sys = mainSys(), g = geomFor(n - 1, n), l = sys.phys.l;
+    let x = g.px, y = g.py, best = -1, bd = 32;
+    for (let i = 0; i < sys.N; i++) { x += l * Math.sin(sys.S[i]) * g.sc; y += l * Math.cos(sys.S[i]) * g.sc; const d = Math.hypot(mx - x, my - y); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  sim.addEventListener('pointerdown', e => {
+    const [mx, my] = local(e);
+    if (W.view === 'map') { mapPick(mx, my); return; }
+    if (!(W.n === 0 && !W.playing && W.mode === 'explore')) return;
+    drag = jointHit(mx, my); if (drag < 0) return;
+    sim.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  sim.addEventListener('pointermove', e => {
+    const [mx, my] = local(e);
+    if (W.view === 'map') { mapHover(mx, my); return; }
+    if (drag < 0) { sim.style.cursor = W.n === 0 && !W.playing && W.mode === 'explore' && jointHit(mx, my) >= 0 ? 'grab' : 'default'; return; }
+    sim.style.cursor = 'grabbing';
+    const n = W.systems.length, sys = mainSys(), g = geomFor(n - 1, n), l = sys.phys.l;
+    let x = 0, y = 0;
+    for (let i = 0; i < drag; i++) { x += l * Math.sin(W.start[i]); y += l * Math.cos(W.start[i]); }
+    W.start[drag] = Math.atan2((mx - g.px) / g.sc - x, (my - g.py) / g.sc - y);
+    W.startKey = 'custom'; build(); syncControls();
+  });
+  const endDrag = () => { drag = -1; sim.style.cursor = 'default'; };
+  sim.addEventListener('pointerup', endDrag);
+  sim.addEventListener('pointercancel', endDrag);
+  sim.addEventListener('pointerleave', () => { if (W.view === 'map') { mapHoverPt = null; } });
+
+  /* ---------- predictability map (worker) ---------- */
+  const MAP_T = 10;
+  let mapRes = 0, mapCanvas = null, mapCtx = null, mapImg = null, mapData = null, mapRows = 0, mapWorker = null, mapHoverPt = null;
+  const wsrc = `onmessage=e=>{const{res,g,T}=e.data,h=0.02,PI=Math.PI;let k0=0,k1=0;
+function acc(t1,t2,w1,w2){const d=t1-t2,den=3-Math.cos(2*d);k0=(-g*3*Math.sin(t1)-g*Math.sin(t1-2*t2)-2*Math.sin(d)*(w2*w2+w1*w1*Math.cos(d)))/den;k1=(2*Math.sin(d)*(w1*w1*2+g*2*Math.cos(t1)+w2*w2*Math.cos(d)))/den;}
+function flip(a,b){if(2*Math.cos(a)+Math.cos(b)>1)return -1;let t1=a,t2=b,w1=0,w2=0;const n=Math.round(T/h);
+for(let s=1;s<=n;s++){acc(t1,t2,w1,w2);const a1=w1,b1=w2,c1=k0,d1=k1;acc(t1+h/2*a1,t2+h/2*b1,w1+h/2*c1,w2+h/2*d1);const a2=w1+h/2*c1,b2=w2+h/2*d1,c2=k0,d2=k1;
+acc(t1+h/2*a2,t2+h/2*b2,w1+h/2*c2,w2+h/2*d2);const a3=w1+h/2*c2,b3=w2+h/2*d2,c3=k0,d3=k1;acc(t1+h*a3,t2+h*b3,w1+h*c3,w2+h*d3);const a4=w1+h*c3,b4=w2+h*d3,c4=k0,d4=k1;
+t1+=h/6*(a1+2*a2+2*a3+a4);t2+=h/6*(b1+2*b2+2*b3+b4);w1+=h/6*(c1+2*c2+2*c3+c4);w2+=h/6*(d1+2*d2+2*d3+d4);if(t1>PI||t1<-PI||t2>PI||t2<-PI)return s*h;}return 0;}
+const half=Math.ceil(res/2);for(let j=0;j<half;j++){const row=new Float32Array(res),mir=new Float32Array(res);const b=PI-(j+0.5)/res*2*PI;
+for(let i=0;i<res;i++){const a=-PI+(i+0.5)/res*2*PI,v=flip(a,b);row[i]=v;mir[res-1-i]=v;}postMessage({j,row,jm:res-1-j,mir});}postMessage({done:1});};`;
+  const STOPS = [[0, 255, 80, 140], [0.35, 255, 200, 90], [0.7, 90, 220, 255], [1, 60, 70, 200]];
+  function mapColor(v) {
+    if (v < 0) return [22, 20, 46];
+    if (v === 0) return [40, 46, 120];
+    let u = Math.log(v / 0.5) / Math.log(MAP_T / 0.5); u = Math.max(0, Math.min(1, u));
+    for (let s = 1; s < STOPS.length; s++) if (u <= STOPS[s][0]) {
+      const A = STOPS[s - 1], B = STOPS[s], f = (u - A[0]) / (B[0] - A[0]);
+      return [A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, A[3] + (B[3] - A[3]) * f];
+    }
+    return STOPS[3].slice(1);
+  }
+  function ensureMap() {
+    if (mapWorker || mapData) return;
+    mapRes = Math.min(SW, SH) < 560 ? 140 : 200;
+    mapCanvas = document.createElement('canvas'); mapCanvas.width = mapCanvas.height = mapRes; mapCtx = mapCanvas.getContext('2d');
+    mapImg = mapCtx.createImageData(mapRes, mapRes); mapData = new Float32Array(mapRes * mapRes).fill(NaN); mapRows = 0;
+    for (let i = 0; i < mapImg.data.length; i += 4) { mapImg.data[i] = 14; mapImg.data[i + 1] = 12; mapImg.data[i + 2] = 32; mapImg.data[i + 3] = 255; }
+    try {
+      mapWorker = new Worker(URL.createObjectURL(new Blob([wsrc], { type: 'text/javascript' })));
+      mapWorker.onmessage = e => {
+        const m = e.data;
+        if (m.done) { mapWorker.terminate(); mapWorker = null; return; }
+        [[m.j, m.row], [m.jm, m.mir]].forEach(([j, row]) => {
+          for (let i = 0; i < mapRes; i++) {
+            mapData[j * mapRes + i] = row[i];
+            const col = mapColor(row[i]), p = (j * mapRes + i) * 4;
+            mapImg.data[p] = col[0]; mapImg.data[p + 1] = col[1]; mapImg.data[p + 2] = col[2];
+          }
+          mapRows++;
+        });
+        mapCtx.putImageData(mapImg, 0, 0);
+      };
+      mapWorker.postMessage({ res: mapRes, g: 9.81, T: MAP_T });
+    } catch (err) { mapWorker = null; }
+  }
+  function mapBox() { const a = availBox(); const top = $('legend').offsetHeight + 34, bottom = a.top + a.h - 30; const side = Math.max(120, Math.min(SW - 90, bottom - top)); return { x: (SW - side) / 2 + 12, y: top + (bottom - top - side) / 2, side }; }
+  function drawMap(c) {
+    const b = mapBox();
+    if (mapCanvas) { c.imageSmoothingEnabled = false; c.drawImage(mapCanvas, b.x, b.y, b.side, b.side); }
+    c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; c.strokeRect(b.x - .5, b.y - .5, b.side + 1, b.side + 1);
+    c.font = '11px "Noto Sans Mono", ui-monospace, monospace'; c.fillStyle = C.muted;
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    [['-180°', 0], ['0°', .5], ['180°', 1]].forEach(([t, f]) => c.fillText(t, b.x + f * b.side, b.y + b.side + 5));
+    c.fillText('top arm angle', b.x + b.side / 2, b.y + b.side + 18);
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    [['180°', 0], ['0°', .5], ['-180°', 1]].forEach(([t, f]) => c.fillText(t, b.x - 6, b.y + f * b.side));
+    c.save(); c.translate(b.x - 40, b.y + b.side / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('lower arm angle', 0, 0); c.restore();
+    if (mapRows < mapRes) {
+      c.textAlign = 'center'; c.fillStyle = C.text; c.font = '600 13px "Noto Sans", system-ui, sans-serif';
+      c.fillText(`Drawing the map… ${Math.round(mapRows / Math.max(1, mapRes) * 100)}%`, b.x + b.side / 2, b.y - 12);
+    }
+    // marker for the classic wild start
+    const mark = (a, bb, col) => { const x = b.x + (a / (2 * Math.PI) + .5) * b.side, y = b.y + (.5 - bb / (2 * Math.PI)) * b.side; c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.stroke(); };
+    const wrap = v => Math.atan2(Math.sin(v), Math.cos(v));
+    mark(wrap(W.start[0]), wrap(W.start[1]), 'rgba(255,255,255,.9)');
+    if (mapHoverPt) {
+      const { a, bb } = mapHoverPt;
+      mark(a, bb, C.gold);
+      const j = Math.floor((.5 - bb / (2 * Math.PI)) * mapRes), i = Math.floor((a / (2 * Math.PI) + .5) * mapRes);
+      const v = mapData ? mapData[j * mapRes + i] : NaN;
+      const txt = `${Math.round(a / RAD)}°, ${Math.round(bb / RAD)}° · ` + (isNaN(v) ? 'still drawing' : v < 0 ? 'can’t flip' : v === 0 ? 'no flip in 10 s' : `flips at ${v.toFixed(1)} s`);
+      c.font = '600 12.5px "Noto Sans", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillStyle = C.gold;
+      c.fillText(txt, b.x + b.side / 2, b.y - 12 - (mapRows < mapRes ? 16 : 0));
+    }
+  }
+  function mapAngles(mx, my) {
+    const b = mapBox(); const fx = (mx - b.x) / b.side, fy = (my - b.y) / b.side;
+    if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return null;
+    return { a: (fx - .5) * 2 * Math.PI, bb: (.5 - fy) * 2 * Math.PI };
+  }
+  function mapHover(mx, my) { mapHoverPt = mapAngles(mx, my); sim.style.cursor = mapHoverPt ? 'crosshair' : 'default'; }
+  function mapPick(mx, my) {
+    const p = mapAngles(mx, my); if (!p) return;
+    W.mode = 'explore'; W.view = 'pend'; W.links = 2; W.compare = false; W.startKey = 'custom';
+    W.start = [p.a, p.bb, ...PRESETS.wild.slice(2).map(d => d * RAD)];
+    build(); syncControls(); W.playing = true; W.freeze = 0.6; syncAll();
+  }
+
+  /* ---------- spread chart ---------- */
+  const chart = $('chart'), cctx = chart.getContext('2d');
+  let CW = 0, CHh = 0;
+  function sizeChart() { CW = chart.clientWidth; CHh = chart.clientHeight; chart.width = Math.round(CW * dpr); chart.height = Math.round(CHh * dpr); W.chartDirty = true; }
+  function drawChart() {
+    if (!W.chartDirty || !CW) return; W.chartDirty = false;
+    const c = cctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, CW, CHh);
+    const L = 44, R = 10, T = 8, B = 20, pw = CW - L - R, ph = CHh - T - B;
+    const tEnd = W.histN.length ? W.histN[W.histN.length - 1] * H : 0;
+    const step = [5, 10, 30, 60, 120, 300, 600, 1200].find(v => Math.max(20, tEnd) / v <= 6) || 1800;
+    const xmax = Math.max(20, Math.ceil((tEnd + 1e-6) / step) * step);
+    const X = t => L + t / xmax * pw, Y = lg => T + (1 - lg) / 10 * ph;
+    c.font = '10.5px "Noto Sans Mono", ui-monospace, monospace';
+    c.textBaseline = 'middle';
+    [[-9, '1 nm'], [-6, '1 µm'], [-3, '1 mm'], [0, '1 m']].forEach(([lg, lab]) => {
+      c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(L, Y(lg)); c.lineTo(L + pw, Y(lg)); c.stroke();
+      c.fillStyle = C.muted; c.textAlign = 'right'; c.fillText(lab, L - 6, Y(lg));
+    });
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let t = 0; t <= xmax; t += step) { c.fillStyle = C.faint; c.fillText(t < 60 || t % 60 ? t + ' s' : t / 60 + ' min', X(t), T + ph + 5); }
+    const ys = Y(Math.log10(SPLIT));
+    c.strokeStyle = 'rgba(255,209,102,.55)'; c.setLineDash([4, 4]);
+    c.beginPath(); c.moveTo(L, ys); c.lineTo(L + pw, ys); c.stroke(); c.setLineDash([]);
+    c.fillStyle = C.gold; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText('visibly split', L + 4, ys - 2);
+    const lgOf = d => Math.max(-9.6, Math.min(1, Math.log10(Math.max(d, 1e-12))));
+    W.systems.forEach((sys, si) => {
+      const n = sys.gap.length; if (!n) return;
+      const isMain = si === W.systems.length - 1;
+      let stroke = C.muted;
+      if (isMain) { const gr = c.createLinearGradient(L, 0, L + pw, 0); gr.addColorStop(0, C.a); gr.addColorStop(1, C.b); stroke = gr; }
+      c.beginPath();
+      for (let i = 0; i < n; i++) { const x = X(W.histN[i] * H), y = Y(lgOf(sys.gap[i])); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.strokeStyle = stroke; c.lineWidth = isMain ? 2 : 1.5; c.lineJoin = 'round';
+      if (!isMain) c.setLineDash([3, 3]);
+      c.stroke(); c.setLineDash([]);
+      if (!isMain) { c.fillStyle = C.muted; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('gentle', L + pw, Y(lgOf(sys.gap[n - 1])) - 3); }
+    });
+    if (W.viewIdx !== null) {
+      const x = X(W.histN[W.viewIdx] * H);
+      c.strokeStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + ph); c.stroke();
+    }
+    const sys = mainSys(), idx = W.viewIdx === null ? sys.gap.length - 1 : W.viewIdx;
+    if (idx >= 0) { c.fillStyle = C.text; c.beginPath(); c.arc(X(W.histN[idx] * H), Y(lgOf(sys.gap[idx])), 3, 0, Math.PI * 2); c.fill(); }
+  }
+
+  /* ---------- main loop ---------- */
+  let last = performance.now(), accum = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (W.playing && W.viewIdx === null && W.view === 'pend') {
+      if (W.freeze > 0) W.freeze -= dt;
+      else {
+        const sp = W.speed * (W.slow > 0 ? 0.25 : 1);
+        if (W.slow > 0) W.slow -= dt;
+        accum += dt * sp;
+        const f0 = performance.now(), budget = W.skip ? 28 : 18;
+        if (W.skip) accum = 1e9;
+        while (accum >= H) {
+          accum -= H;
+          stepAll();
+          if (W.t - W.lastTr >= TRAIL - 1e-9) pushTrail();
+          if (W.t - W.lastRec >= W.recInt - 1e-9) record(true);
+          if (W.freeze > 0) break;
+          if (W.skip && (W.n & 31) === 0) {
+            const ms = mainSys(), g = spread(ms, ms.S);
+            if (g >= SKIP_GAP || ms.splitAt !== null) { endSkip(true); accum = 0; break; }
+            if (W.t >= W.skip.until) { endSkip(false); accum = 0; break; }
+          }
+          if ((W.n & 15) === 0 && performance.now() - f0 > budget) { if (!W.skip) accum = 0; break; }
+        }
+        if (W.skip) accum = 0;
+      }
+      updateStats();
+      const ch = CH[W.chapter];
+      if (W.mode === 'tour' && W.autoplay && ch.dur && W.t >= ch.dur && !W.advanceAt) W.advanceAt = now + 2500;
+    }
+    if (W.mode === 'tour' && W.advanceAt && now >= W.advanceAt && W.playing) { W.advanceAt = 0; nextChapter(); }
+    drawStage(); drawChart();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Zwosmos tool row (vertical) ---------- */
+  // full screen targets header + stage + panel; the tool row itself sits on the stage
+  const zwTools = ZwToolbar.mount($('lab'), {
+    direction: 'vertical',
+    position: 'top-right',
+    onZoom: d => { W.zoom = d > 0 ? Math.min(3, W.zoom * 1.25) : Math.max(0.4, W.zoom / 1.25); },
+    onFit: () => { W.zoom = 1; },
+    onReset: () => { W.zoom = 1; $('restartBtn').click(); },
+    onFullscreen: () => requestAnimationFrame(() => { sizeSim(); sizeChart(); }),
+    hide: '#legend, #bar, #hint, #callout',
+    panel: $('sidePanel'),
+    panelOpen: true,
+    onPanel: open => { document.querySelector('.grid').classList.toggle('nopanel', !open); requestAnimationFrame(() => { sizeSim(); sizeChart(); }); }
+  });
+  $('stage').appendChild(zwTools.element);
+
+  /* ---------- ambient Lorenz butterfly ---------- */
+  const bg = $('bgfx'), bctx = bg.getContext('2d');
+  let BW = 0, BH = 0, rot = 0, hue = 0;
+  function sizeBg() {
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    BW = innerWidth; BH = innerHeight; bg.width = Math.round(BW * d); bg.height = Math.round(BH * d);
+    bctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  const NP = 340, parts = [];
+  function lor(p, dt) {
+    const dx = 10 * (p.y - p.x), dy = p.x * (28 - p.z) - p.y, dz = p.x * p.y - 8 / 3 * p.z;
+    p.x += dx * dt; p.y += dy * dt; p.z += dz * dt;
+  }
+  for (let i = 0; i < NP; i++) {
+    const p = { x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: 20 + Math.random() * 5 };
+    const pre = 300 + Math.random() * 1500 | 0;
+    for (let j = 0; j < pre; j++) lor(p, 0.005);
+    parts.push(p);
+  }
+  function proj(p, s, cx, cy) { const x = p.x * Math.cos(rot) - p.y * Math.sin(rot); return [cx + x * s, cy - p.z * s]; }
+  function bgFrame() {
+    const s = Math.min(BW / 60, BH / 62), cx = BW / 2, cy = BH / 2 + 25 * s;
+    bctx.globalCompositeOperation = 'destination-out';
+    bctx.fillStyle = 'rgba(0,0,0,0.055)'; bctx.fillRect(0, 0, BW, BH);
+    bctx.globalCompositeOperation = 'lighter';
+    bctx.lineWidth = 1.3; bctx.lineCap = 'round';
+    rot += 0.0016; hue = (hue + 0.18) % 360;
+    for (let i = 0; i < NP; i++) {
+      const p = parts[i], a = proj(p, s, cx, cy);
+      lor(p, 0.0035); lor(p, 0.0035);
+      const b = proj(p, s, cx, cy);
+      bctx.strokeStyle = `hsla(${(hue + i / NP * 300) % 360} 95% 62% / .55)`;
+      bctx.beginPath(); bctx.moveTo(a[0], a[1]); bctx.lineTo(b[0], b[1]); bctx.stroke();
+    }
+    if (!reduce) requestAnimationFrame(bgFrame);
+  }
+  function bgStatic() {
+    bctx.clearRect(0, 0, BW, BH); bctx.globalCompositeOperation = 'lighter'; bctx.lineWidth = 1;
+    const s = Math.min(BW / 60, BH / 62), cx = BW / 2, cy = BH / 2 + 25 * s;
+    for (let k = 0; k < 140; k++) for (let i = 0; i < NP; i++) {
+      const p = parts[i], a = proj(p, s, cx, cy); lor(p, 0.004); const b = proj(p, s, cx, cy);
+      bctx.strokeStyle = `hsla(${i / NP * 300} 90% 60% / .12)`;
+      bctx.beginPath(); bctx.moveTo(a[0], a[1]); bctx.lineTo(b[0], b[1]); bctx.stroke();
+    }
+  }
+
+  /* ---------- boot ---------- */
+  function sizeAll() { sizeSim(); sizeChart(); }
+  new ResizeObserver(sizeAll).observe($('stage'));
+  new ResizeObserver(sizeChart).observe(chart);
+  addEventListener('resize', () => { sizeBg(); if (reduce) bgStatic(); });
+  sizeAll(); sizeBg();
+  renderPrecision();
+  startExplore();
+  if (reduce) bgStatic(); else requestAnimationFrame(bgFrame);
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

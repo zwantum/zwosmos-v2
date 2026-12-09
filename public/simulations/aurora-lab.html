@@ -1,0 +1,1049 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Aurora Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   ZWOSMOS SIMULATION UI · v2
+   Full-bleed scene, floating header, frosted-glass panels, 7-button tool row,
+   collapsible info drawers, floating view bar, hide-interface mode.
+   First used in "Earth's Invisible Shield".
+
+   Fonts (put in <head>):
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap">
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  /* Space palette */
+  --space-950: #08071a; --space-900: #0e0d23; --space-850: #181028;
+  --ink: #eef0f8; --ink-soft: #cdd2e0; --muted: #999abc; --on-accent: #12102a;
+  --hairline: rgba(255, 255, 255, 0.12);
+  /* Accents (Butterfly Pendulum family) */
+  --accent-cyan: #42e2ff; --accent-lavender: #a2afff; --accent-pink: #f466b6;
+  --highlight-teal: #1d445b; --highlight-plum: #4b2144;
+  --warn: #ffb35c;
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  /* Type */
+  --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Spacing + shape */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+  /* Frosted glass: light tint + soft blur, so moving scene detail shows through as blurred glints */
+  --frost: linear-gradient(160deg, rgba(60, 56, 120, 0.20) 0%, rgba(14, 13, 35, 0.26) 60%, rgba(30, 14, 44, 0.30) 100%);
+  --frost-blur: blur(9px) saturate(160%);
+  --frost-edge: rgba(255, 255, 255, 0.18);
+  --frost-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.30);
+  --frost-fill: rgba(20, 16, 44, 0.32);           /* inner controls on glass */
+  --frost-solid: rgba(14, 13, 35, 0.82);          /* fallback when blur is unsupported */
+  /* Layout */
+  --panel-w: 344px;
+  color-scheme: dark;
+}
+
+/* ── 2. Page + full-bleed stage ────────────────────────────────────────── */
+html, body { height: 100%; }
+body { margin: 0; background: var(--space-950); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.zw-app { position: relative; height: 100%; overflow: hidden; background: var(--space-950); --head-h: 96px; --pane: calc(var(--panel-w) + 24px); }
+.zw-app:fullscreen { width: 100%; height: 100%; }
+.zw-app.panel-off { --pane: 0px; }
+.zw-stage { position: absolute; inset: 0; overflow: hidden; background: var(--space-950); touch-action: none; }
+.zw-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+/* ── 3. Floating header (fades into the scene) ─────────────────────────── */
+.zw-header { position: absolute; z-index: 9; top: 0; left: 0; right: 0; box-sizing: border-box; padding: 12px 340px 22px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; background: linear-gradient(180deg, rgba(8,7,26,.78) 0%, rgba(8,7,26,.45) 60%, rgba(8,7,26,0) 100%); transition: opacity .25s var(--zw-ease); }
+.zw-brand { order: -1; font: 700 10.5px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.zw-brand b { color: var(--accent-lavender); font-weight: 700; }
+.zw-title { margin: 0; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; text-wrap: balance; }
+.zw-intro { margin: 2px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+/* ── 4. Glass surface (shared by every floating card) ──────────────────── */
+.zw-glass { background: var(--frost); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); text-shadow: 0 1px 2px rgba(8,7,26,.55); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .zw-glass { background: var(--frost-solid); } }
+
+/* ── 5. Tool row: 7 icon buttons, top-right ────────────────────────────── */
+.zw-toolbar { position: absolute; z-index: 12; top: 12px; right: 12px; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 14px; }
+.zw-icon-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[aria-pressed="true"] { color: var(--accent-cyan); border-color: rgba(66,226,255,.45); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-toolbar .sep { width: 1px; align-self: stretch; margin: 4px 2px; background: var(--frost-edge); }
+
+/* ── 6. Controls panel (desktop dock → phone bottom sheet) ─────────────── */
+.zw-panel { position: absolute; z-index: 10; top: 62px; right: 12px; bottom: 12px; width: var(--panel-w); box-sizing: border-box; display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden; transition: transform .35s var(--zw-ease), opacity .25s var(--zw-ease), height .3s var(--zw-ease); }
+.zw-app.panel-off .zw-panel { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+.zw-panel__handle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex: none; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; color: var(--ink); font: 700 11px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.zw-panel__handle em { font-style: normal; color: var(--accent-cyan); letter-spacing: .08em; }
+.zw-panel__handle:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; }
+.zw-panel__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.zw-sec { display: flex; flex-direction: column; gap: 10px; }
+.zw-sec + .zw-sec { padding-top: 14px; border-top: 1px solid var(--hairline); }
+.zw-sec h2 { margin: 0; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* ── 7. Info drawers (top-left, collapse to a pill) ────────────────────── */
+.zw-hud { position: absolute; z-index: 11; top: calc(var(--head-h) + 2px); left: 16px; width: min(300px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; transition: opacity .25s var(--zw-ease); }
+.zw-drawer { pointer-events: auto; width: 100%; box-sizing: border-box; border-radius: var(--radius-md); overflow: hidden; }
+.zw-drawer__head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px 9px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.zw-drawer__head .zw-eyebrow { flex: 1; }
+.zw-drawer__head:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; border-radius: var(--radius-md); }
+.zw-drawer__chev { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--zw-ease); }
+.zw-drawer__body { padding: 0 12px 10px; }
+.zw-drawer__mini { display: none; white-space: nowrap; font: 700 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; }  /* indicator shown only when collapsed */
+.zw-drawer.collapsed { width: auto; }
+.zw-drawer.collapsed .zw-drawer__head { width: auto; }
+.zw-drawer.collapsed .zw-drawer__chev { transform: rotate(-90deg); }
+.zw-drawer.collapsed .zw-drawer__body { display: none; }
+.zw-drawer.collapsed .zw-drawer__mini { display: inline; }
+
+/* ── 8. View bar (bottom-centre of the free area) ──────────────────────── */
+.zw-viewbar { position: absolute; z-index: 11; bottom: 16px; left: calc((100% - var(--pane, 0px)) / 2); transform: translateX(-50%); max-width: calc(100% - var(--pane, 0px) - 24px); transition: left .35s var(--zw-ease), opacity .25s var(--zw-ease), bottom .3s var(--zw-ease); }
+.zw-viewbar .zw-seg { border-radius: 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.zw-viewbar button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 38px; padding: 6px 14px; }
+.zw-viewbar button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.zw-viewbar button b { font-weight: inherit; }   /* wrap the long part of a label in <b> so phones can drop it */
+.zw-viewbar button[disabled] { opacity: .4; pointer-events: none; }
+
+/* ── 9. Toast ──────────────────────────────────────────────────────────── */
+.zw-toast { position: absolute; z-index: 20; left: calc((100% - var(--pane, 0px)) / 2); top: calc(var(--head-h) + 4px); transform: translate(-50%, -8px); opacity: 0; pointer-events: none; max-width: min(460px, calc(100% - 140px)); padding: 9px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.4; text-align: center; transition: opacity .25s var(--zw-ease), transform .25s var(--zw-ease); }
+.zw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 10. Hide-interface mode (scene + tool row only) ───────────────────── */
+.zw-app.clean .zw-header, .zw-app.clean .zw-hud, .zw-app.clean .zw-panel, .zw-app.clean .zw-viewbar, .zw-app.clean [data-zw-overlay] { opacity: 0 !important; pointer-events: none !important; }
+.zw-app.clean .zw-panel { transform: translateX(calc(100% + 24px)); }
+
+/* ── 11. Controls that live inside glass ───────────────────────────────── */
+.zw-eyebrow { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.zw-seg { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-md); }
+.zw-seg button { flex: 1; min-height: 34px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-seg button:hover { background: var(--zw-grad-highlight); color: var(--ink); }
+.zw-seg button[aria-pressed="true"] { background: var(--zw-grad-accent); color: var(--on-accent); text-shadow: none; }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.zw-viewbar .zw-seg button { flex: none; }
+.zw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--frost-fill); color: var(--ink); font: 700 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { background: var(--zw-grad-highlight); border-color: rgba(255,255,255,.22); }
+.zw-btn:focus-visible { outline: none; box-shadow: var(--shadow-glow); }
+.zw-btn--primary { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-btn--primary:hover { background: var(--zw-grad-accent); filter: brightness(1.08); box-shadow: 0 0 18px rgba(244,102,182,.35); }
+.zw-btn[disabled] { opacity: .45; pointer-events: none; }
+.zw-field { display: flex; flex-direction: column; gap: 4px; }
+.zw-field__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.zw-field__head output { font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zw-scale { display: flex; justify-content: space-between; font: 500 10.5px var(--font-sans); color: var(--muted); }
+.zw-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.zw-hint b { color: var(--ink-soft); }
+.zw-app input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.zw-app input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); box-shadow: 0 0 0 1px var(--hairline); }
+.zw-app input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); }
+.zw-app input[type=range]:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 6px; }
+.zw-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.zw-sw:last-child { border-bottom: 0; }
+.zw-sw strong { font-size: 13.5px; font-weight: 600; }
+.zw-sw small { grid-column: 1; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.zw-sw input { grid-row: 1 / span 2; grid-column: 2; appearance: none; -webkit-appearance: none; margin: 0; width: 42px; height: 24px; border-radius: var(--radius-pill); background: var(--space-950); border: 1px solid var(--hairline); position: relative; cursor: pointer; transition: background .2s var(--zw-ease); }
+.zw-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.zw-sw input:checked { background: var(--zw-grad-accent); border-color: transparent; }
+.zw-sw input:checked::after { transform: translateX(18px); background: var(--on-accent); }
+.zw-sw input:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-select { width: 100%; min-height: 38px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--frost-fill); color: var(--ink); border: 1px solid var(--hairline); font: 600 13px var(--font-sans); }
+.zw-select option { background: var(--space-900); }
+.zw-select:focus-visible { outline: 2px solid var(--accent-cyan); }
+.zw-tag { display: inline-block; white-space: nowrap; font: 700 11px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--ink-soft); }
+.zw-tag.hot { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-tour { border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; background: linear-gradient(135deg, rgba(29,68,91,.28), rgba(75,33,68,.28)); display: flex; flex-direction: column; gap: 8px; }
+.zw-tour h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.zw-tour p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+details.zw-more { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: rgba(255,255,255,.025); }
+details.zw-more summary { cursor: pointer; padding: 10px 12px; font: 700 13px/1.3 var(--font-sans); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.zw-more summary::-webkit-details-marker { display: none; }
+details.zw-more summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--accent-cyan); }
+details.zw-more[open] summary::after { content: "−"; }
+details.zw-more > div { padding: 0 12px 12px; }
+
+/* ── 12. Phones (keep this block last so it wins) ──────────────────────── */
+@media (max-width: 760px) {
+  .zw-app, .zw-app.panel-off { --pane: 0px; }
+  .zw-header { padding: 10px 14px 12px; }
+  .zw-title { font-size: 26px; }
+  .zw-intro { font-size: 12.5px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .zw-brand { display: none; }
+  /* tool row moves under the header; the sheet handle replaces the panel button */
+  .zw-toolbar { top: calc(var(--head-h) + 2px); right: 10px; gap: 4px; padding: 4px; }
+  .zw-toolbar .zw-icon-btn { width: 30px; height: 30px; border-radius: 9px; }
+  .zw-toolbar .zw-icon-btn svg { width: 16px; height: 16px; }
+  .zw-toolbar [data-zw="panel"], .zw-toolbar .sep { display: none; }
+  /* drawers: collapsed pill beside the tool row; open card drops below it */
+  .zw-hud { left: 10px; top: calc(var(--head-h) + 2px); width: calc(100% - 20px); }
+  .zw-hud .zw-drawer.collapsed { max-width: calc(100% - 232px); }
+  .zw-drawer__head { padding: 8px 10px; gap: 6px; }
+  .zw-drawer.collapsed .zw-drawer__head .zw-eyebrow { display: none; }
+  .zw-drawer:not(.collapsed) { margin-top: 44px; }
+  /* bottom sheet: collapsed shows just its handle */
+  .zw-panel { top: auto; right: 8px; left: 8px; bottom: 8px; width: auto; height: 50%; }
+  .zw-panel.collapsed { height: 42px; }
+  .zw-app.panel-off .zw-panel { transform: none; opacity: 1; pointer-events: auto; }
+  .zw-panel__handle { padding: 12px 14px; }
+  .zw-panel__handle::before { content: ""; width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); order: 2; }
+  .zw-panel__handle span { order: 1; } .zw-panel__handle em { order: 3; }
+  /* view bar sits right above the sheet */
+  .zw-viewbar { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(var(--sheet-h, 42px) + 14px); }
+  .zw-viewbar .zw-seg { justify-content: center; }
+  .zw-viewbar .zw-seg button { flex: 1; justify-content: center; padding: 6px 10px; font-size: 12px; min-height: 34px; gap: 5px; }
+  .zw-viewbar button b { display: none; }
+  .zw-toast { left: 50%; top: calc(var(--head-h) + 48px); max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zw-seg button, .zw-btn, .zw-icon-btn, .zw-panel, .zw-toast, .zw-viewbar, .zw-drawer__chev { transition: none; }
+}
+
+
+/* ── Aurora Lab additions (built on the v2 tokens) ─────────────────────── */
+@media (min-width:761px){
+  .zw-toolbar{flex-direction:column;top:12px;right:max(12px,calc(var(--pane) - 2px));transition:right .35s var(--zw-ease)}
+  .zw-toolbar .sep{width:auto;height:1px;margin:2px 4px;align-self:stretch}
+  .zw-panel{top:12px}
+  .zw-header{padding-right:calc(var(--pane) + 72px)}
+  .zw-app.clean .zw-toolbar{right:12px}
+}
+.aur-reads{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.aur-read{background:var(--frost-fill);border:1px solid var(--hairline);border-radius:var(--radius-sm);padding:6px 8px;min-width:0}
+.aur-read .k{font-size:10.5px;line-height:1.3;color:var(--muted)}
+.aur-read .val{font:600 13px/1.35 var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aur-meter{height:8px;border-radius:var(--radius-pill);background:var(--space-950);border:1px solid var(--hairline);overflow:hidden;margin-top:8px}
+.aur-meter i{display:block;height:100%;background:var(--zw-grad-accent);transition:width .4s var(--zw-ease)}
+.aur-big{font:800 22px/1.1 var(--font-sans)}
+.aur-msg{margin-top:8px}
+.aur-events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.aur-events.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.aur-events .zw-btn{padding:8px 6px}
+.zw-presets button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px;min-width:0}
+.zw-presets small{font:600 10px var(--font-mono);opacity:.75}
+.aur-dots{display:flex;gap:5px}
+.aur-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18)}
+.aur-dots i.done{background:var(--accent-lavender)}
+.aur-dots i.on{background:var(--accent-cyan)}
+.aur-tourhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.zw-tour .linkish{background:none;border:0;padding:0;color:var(--accent-lavender);font:600 12px var(--font-sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+.zw-tour .linkish:hover{color:var(--accent-cyan)}
+.zw-stage canvas{cursor:grab}
+.zw-stage canvas.drag{cursor:grabbing}
+.zw-viewbar button .n{font:600 11px var(--font-mono);opacity:.7}
+</style>
+
+<div class="zw-app">
+  <main class="zw-stage" id="stage" aria-label="Aurora simulation"><canvas id="cv"></canvas></main>
+
+  <header class="zw-header">
+    <h1 class="zw-title">Aurora Lab</h1>
+    <p class="zw-intro">Follow the Sun's particles to Earth, through the magnetic shield and into the air, then see the lights from the ground.</p>
+    <div class="zw-brand"><b>Zwosmos</b> · Interactives</div>
+  </header>
+
+  <div class="zw-hud">
+    <div class="zw-drawer zw-glass" id="spaceDrawer">
+      <button class="zw-drawer__head" type="button" aria-expanded="true">
+        <span class="zw-eyebrow">Space weather</span>
+        <span class="zw-drawer__mini" id="kpMini" style="color:var(--accent-cyan)">Kp 2</span>
+        <span class="zw-tag" id="kpTag">Quiet</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body" id="hudBody"></div>
+    </div>
+  </div>
+
+  <div class="zw-toolbar zw-glass" role="toolbar" aria-label="View tools">
+    <button class="zw-icon-btn" type="button" data-zw="fullscreen" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="zw-icon-btn" type="button" data-zw="zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="zw-icon-btn" type="button" data-zw="zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="zw-icon-btn" type="button" data-zw="fit" aria-label="Fit to screen" title="Fit to screen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <button class="zw-icon-btn" type="button" data-zw="reset" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="zw-icon-btn" type="button" data-zw="clean" aria-pressed="false" aria-label="Hide interface" title="Hide interface"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button>
+    <button class="zw-icon-btn" type="button" data-zw="panel" aria-pressed="true" aria-label="Hide controls" title="Hide controls"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+  </div>
+
+  <nav class="zw-viewbar" aria-label="Journey scenes">
+    <div class="zw-seg zw-glass" role="group" aria-label="Scene">
+      <button type="button" data-view="space" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3.5"/><path d="M11 9l4 1M11 15l4-1M11 12h5"/><circle cx="20" cy="12" r="1.6"/></svg><span>Sun<b> to Earth</b></span></button>
+      <button type="button" data-view="magnet" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="2.5"/><path d="M9 9.5C4 5 3 19 9 14.5M9 9.5c6-5 13-2 13 2.5s-7 7.5-13 2.5"/></svg><span><b>Magnetic </b>shield</span></button>
+      <button type="button" data-view="atmos" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 15h14M7 10h10M12 3v4"/><circle cx="12" cy="7" r="1.4"/></svg><span><b>Upper </b>atmosphere</span></button>
+      <button type="button" data-view="sky" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 18l5-6 4 4 3-3 6 5"/><path d="M5 8c2-3 5-4 7-2s5 1 7-2"/></svg><span>Night sky</span></button>
+    </div>
+  </nav>
+
+  <aside class="zw-panel zw-glass" aria-label="Controls">
+    <button class="zw-panel__handle" type="button" aria-expanded="true"><span>Controls</span><em>Hide</em></button>
+    <div class="zw-panel__scroll" id="panelScroll"></div>
+  </aside>
+
+  <div class="zw-toast zw-glass" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   ZWOSMOS SIMULATION UI · v2 — behaviour
+   Pairs with zwosmos-ui-v2.css. No dependencies.
+
+   Usage:
+     const ui = ZwUI.init({
+       onLayout: free => { ... },        // free = { right, bottom } px the UI covers; re-frame your scene
+       onZoom: dir => { ... },           // dir = +1 (in) or -1 (out)
+       onFit: () => { ... },
+       onReset: () => { ... },
+       onView: name => { ... },          // name from the view button's data-view
+     });
+     ui.toast('Message');
+     ui.applyViewOffset(threeCamera, width, height);   // optional three.js helper
+     ui.setView('overview');                           // highlights a view button without calling onView
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+  const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+  const FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+
+  function init(opts = {}) {
+    const app = document.querySelector('.zw-app');
+    const header = app.querySelector('.zw-header');
+    const panel = app.querySelector('.zw-panel');
+    const handle = app.querySelector('.zw-panel__handle');
+    const btn = name => app.querySelector(`[data-zw="${name}"]`);
+    const isMobile = () => innerWidth <= 760;
+    const call = (fn, ...a) => typeof fn === 'function' && fn(...a);
+
+    let panelOpen = !isMobile();
+    let clean = false;
+    let wasMobile = isMobile();
+
+    /* ── free space the scene can use ── */
+    function freeSpace() {
+      if (clean || !panel) return { right: 0, bottom: 0 };
+      if (isMobile()) return { right: 0, bottom: panel.offsetHeight + 62 };
+      return { right: panelOpen ? panel.offsetWidth + 24 : 0, bottom: 0 };
+    }
+    function layout() {
+      if (header) app.style.setProperty('--head-h', header.offsetHeight + 'px');
+      if (panel) app.style.setProperty('--sheet-h', panel.offsetHeight + 'px');
+      call(opts.onLayout, freeSpace());
+    }
+    function relayout() { layout(); setTimeout(layout, 380); } // after CSS transitions settle
+
+    /* ── panel: desktop dock slides away, phone sheet collapses to its handle ── */
+    function applyPanel() {
+      if (!panel) return;
+      const m = isMobile();
+      app.classList.toggle('panel-off', !panelOpen && !m);
+      panel.classList.toggle('collapsed', !panelOpen && m);
+      if (handle) {
+        handle.setAttribute('aria-expanded', panelOpen);
+        const em = handle.querySelector('em'); if (em) em.textContent = panelOpen ? 'Hide' : 'Show';
+      }
+      const pb = btn('panel');
+      if (pb) { pb.setAttribute('aria-pressed', panelOpen); const l = panelOpen ? 'Hide controls' : 'Show controls'; pb.setAttribute('aria-label', l); pb.title = l; }
+      relayout();
+    }
+    function togglePanel(force) { panelOpen = typeof force === 'boolean' ? force : !panelOpen; if (clean) setClean(false); applyPanel(); }
+
+    /* ── hide-interface mode ── */
+    function setClean(on) {
+      clean = on; app.classList.toggle('clean', on);
+      const b = btn('clean');
+      if (b) {
+        b.setAttribute('aria-pressed', on); const l = on ? 'Show interface' : 'Hide interface';
+        b.setAttribute('aria-label', l); b.title = on ? l + ' (Esc)' : l;
+        const slash = b.querySelector('.slash'); if (slash) slash.style.display = on ? '' : 'none';
+      }
+      if (on) toast('Interface hidden. Press the eye button or Esc to bring it back.');
+      relayout();
+    }
+
+    /* ── drawers ── */
+    function setDrawer(d, open) {
+      d.classList.toggle('collapsed', !open);
+      const h = d.querySelector('.zw-drawer__head'); if (h) h.setAttribute('aria-expanded', open);
+    }
+    const drawers = [...app.querySelectorAll('.zw-drawer')];
+    drawers.forEach(d => {
+      const h = d.querySelector('.zw-drawer__head');
+      if (h) h.addEventListener('click', () => setDrawer(d, d.classList.contains('collapsed')));
+    });
+
+    /* ── full screen (whole app, header included) ── */
+    const fsBtn = btn('fullscreen');
+    if (fsBtn) {
+      if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) fsBtn.hidden = true;
+      fsBtn.addEventListener('click', () => {
+        const fe = document.fullscreenElement || document.webkitFullscreenElement;
+        try {
+          if (fe) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+          else { const p = (app.requestFullscreen || app.webkitRequestFullscreen).call(app); if (p && p.catch) p.catch(() => toast('Full screen is not allowed here.')); }
+        } catch (e) { toast('Full screen is not allowed here.'); }
+      });
+      const sync = () => {
+        const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        const path = fsBtn.querySelector('path'); if (path) path.setAttribute('d', on ? FS_OUT : FS_IN);
+        const l = on ? 'Exit full screen' : 'Full screen'; fsBtn.setAttribute('aria-label', l); fsBtn.title = l;
+      };
+      document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+    }
+
+    /* ── remaining tool buttons ── */
+    const on = (name, fn) => { const b = btn(name); if (b) b.addEventListener('click', fn); };
+    on('zoom-in', () => call(opts.onZoom, 1));
+    on('zoom-out', () => call(opts.onZoom, -1));
+    on('fit', () => call(opts.onFit));
+    on('reset', () => call(opts.onReset));
+    on('clean', () => setClean(!clean));
+    on('panel', () => togglePanel());
+    if (handle) handle.addEventListener('click', () => togglePanel());
+    addEventListener('keydown', e => { if (e.key === 'Escape' && clean) setClean(false); });
+
+    /* ── view bar ── */
+    const viewBtns = [...app.querySelectorAll('.zw-viewbar [data-view]')];
+    function setView(name) { viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name)); }
+    viewBtns.forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); call(opts.onView, b.dataset.view); }));
+
+    /* ── toast ── */
+    const toastEl = app.querySelector('.zw-toast'); let toastT;
+    function toast(msg, ms = 4200) {
+      if (!toastEl) return;
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    /* ── three.js helper: keep the scene centred in the free area ── */
+    function applyViewOffset(cam, w, h) {
+      const f = freeSpace();
+      if (f.right) cam.setViewOffset(w + f.right, h, f.right, 0, w, h);
+      else if (f.bottom) cam.setViewOffset(w, h + f.bottom * 0.6, 0, f.bottom * 0.6, w, h);
+      else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+    }
+
+    /* ── responsive defaults: phones start with sheet + drawers collapsed ── */
+    function applyBreakpoint() {
+      const m = isMobile(); panelOpen = !m; drawers.forEach(d => setDrawer(d, !m)); applyPanel();
+    }
+    addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; applyBreakpoint(); } else layout(); });
+    if (window.ResizeObserver) {
+      if (header) new ResizeObserver(layout).observe(header);
+      if (panel) new ResizeObserver(layout).observe(panel);
+    }
+    applyBreakpoint();
+
+    return { toast, setView, togglePanel, setClean, setDrawer, freeSpace, applyViewOffset, layout };
+  }
+
+  global.ZwUI = { init };
+})(window);
+
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'), ctx=cv.getContext('2d'), stage=$('#stage');
+const FONT="'Noto Sans',system-ui,sans-serif", MONO="'Noto Sans Mono',ui-monospace,monospace";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- state ---------- */
+const DEF={speed:450,density:6,bz:-2,energy:6,storm:25,fieldOn:true,loc:'tromso',preset:null};
+const S={...DEF,scene:'space',mode:'sandbox',tier:'school',step:0,zoom:1,panX:0,panY:0};
+const G={t:0,stormT:0,stormDur:32,cme:null,flareT:0,hitT:0,saved:null,tracerT:0};
+
+const LOCS={
+  tromso:{name:'Tromsø, Norway',mlat:67},
+  fairbanks:{name:'Fairbanks, Alaska',mlat:65},
+  reykjavik:{name:'Reykjavík, Iceland',mlat:64},
+  edinburgh:{name:'Edinburgh, Scotland',mlat:57},
+  munich:{name:'Munich, Germany',mlat:48},
+  hanle:{name:'Hanle, Ladakh (India)',mlat:25},
+  ranchi:{name:'Ranchi, India',mlat:14},
+  hobart:{name:'Hobart, Tasmania',mlat:-54}
+};
+
+const SCENES={
+  space:{title:'Sun to Earth',
+    kids:'The Sun is always blowing a wind made of tiny charged bits. Press CME to throw a giant burst of them at Earth!',
+    school:'The solar wind is a stream of charged particles, mostly electrons and protons, leaving the Sun at 300–900 km/s. A coronal mass ejection (CME) is a huge cloud of them. It takes 1–3 days to reach Earth.',
+    deep:'The solar wind drags the Sun\'s magnetic field (the IMF) along with it. Transit time = 150 million km ÷ speed. A solar flare is a burst of light that arrives in about 8 minutes; it is the slower CME that drives big auroras.'},
+  magnet:{title:'Magnetic shield',
+    kids:'Earth has an invisible magnetic shield. It pushes most of the Sun\'s wind away, but some sneaks in near the North and South Poles.',
+    school:'Earth\'s magnetic field forms a bubble called the magnetosphere. It is squashed on the Sun side and stretched into a long tail on the night side. When the incoming field points south (Bz negative), the two fields link up and energy pours in.',
+    deep:'Magnetopause nose sits about 10 Earth radii out at typical pressure (Shue et al. 1998 model, used here). Southward IMF drives dayside reconnection. Energy stored in the tail is released by tail reconnection during substorms, firing electrons along field lines into the auroral ovals.'},
+  atmos:{title:'Upper atmosphere',
+    kids:'The tiny bits zoom down and bump into the air. Each bump makes the air glow green, red or purple!',
+    school:'Electrons hit oxygen and nitrogen 100–300 km up. The atoms get excited, then let go of the energy as light. Oxygen glows green around 100–250 km and red higher up. Nitrogen adds blue and purple along the lower edge.',
+    deep:'Oxygen\'s green line (557.7 nm) comes from a state that lasts about 0.7 s. The red line (630.0 nm) state lasts about 110 s, so it only survives up high where collisions are rare. Faster electrons go deeper: about 1 keV stops near 200 km, about 10 keV near 110 km.'},
+  sky:{title:'Night sky',
+    kids:'Pick a place on Earth. Make a big space storm and see if the lights reach you!',
+    school:'Auroras form in a ring, the auroral oval, around each magnetic pole. Bigger storms (higher Kp) push the ring toward the equator, so people farther away can see it.',
+    deep:'Here the oval\'s equator-side edge sits near 66° − 2.2 × Kp magnetic latitude. Green light can be seen about 10° beyond the oval. Tall red arcs (400 km and up) can be seen up to about 24° away, low on the horizon. Magnetic latitude matters, not geographic latitude.'}
+};
+
+const STEPS=[
+  {scene:'space',title:'It starts at the Sun',set:{speed:450,density:6,bz:-2,energy:6,storm:20},
+   kids:'Our tiny electron gets blown off the super-hot Sun. Watch the glowing one!',
+   school:'Our electron leaves the Sun\'s outer atmosphere, the corona, which is over 1 million °C. It joins the solar wind streaming out in every direction.',
+   deep:'At these temperatures the gas is plasma: electrons and ions are no longer bound together, so they respond to magnetic fields.'},
+  {scene:'space',title:'A storm cloud launches',cme:true,set:{speed:450,density:6,bz:-2,energy:6,storm:20},
+   kids:'Boom! The Sun throws out a giant cloud. Our electron rides along inside it.',
+   school:'A coronal mass ejection hurls billions of tonnes of plasma into space. Our electron rides inside it and crosses 150 million km in 1–3 days.',
+   deep:'This CME travels at 1,500 km/s, so it arrives in about 28 hours. The clock on screen runs in simulated hours.'},
+  {scene:'magnet',title:'Earth\'s shield',set:{speed:700,density:14,bz:6,energy:6,storm:10},
+   kids:'Near Earth, the magnetic shield blocks the way. Most bits slide around it, like water around a boat.',
+   school:'Near Earth, the magnetosphere blocks the way. Here the CME\'s field points north, so the fields don\'t link up. Most particles are pushed around the bubble.',
+   deep:'With Bz north, very little energy gets in, even from a fast wind. That\'s why forecasters watch Bz so closely.'},
+  {scene:'magnet',title:'The fields connect',storm:true,set:{speed:700,density:14,bz:-10,energy:8,storm:80},
+   kids:'Now the shield opens a door! Our electron gets swept into Earth\'s long magnetic tail.',
+   school:'Now the CME\'s field points south. It links up with Earth\'s field on the day side, and our electron is swept over the top into the long night-side tail.',
+   deep:'This is dayside reconnection. The connected field lines get dragged back by the solar wind, loading energy into the tail lobes.'},
+  {scene:'magnet',title:'The tail snaps',storm:true,set:{speed:700,density:14,bz:-10,energy:8,storm:80},
+   kids:'The stretched tail snaps like a rubber band and flings our electron back toward the North Pole!',
+   school:'Energy builds up in the tail until the stretched field lines snap and reconnect. That flings our electron back toward Earth, sliding along a field line down to the pole.',
+   deep:'This is a substorm. Electrons are accelerated to a few keV, and the field lines guide them into rings about 20° from each magnetic pole.'},
+  {scene:'atmos',title:'Diving into the air',storm:true,set:{speed:700,density:14,bz:-10,energy:8,storm:80},
+   kids:'Our electron spirals down into the air and bumps into an oxygen atom.',
+   school:'Our electron spirals down the field line into the upper atmosphere, slowing as it goes. About 150 km up, it hits an oxygen atom.',
+   deep:'The spiral is gyration around the field line. The denser the air, the more often it collides, so most energy is dumped near the bottom of its path.'},
+  {scene:'atmos',title:'A flash of green',storm:true,focus:true,set:{speed:700,density:14,bz:-10,energy:8,storm:80},
+   kids:'Bump! The oxygen atom gets excited, then calms down and gives off a tiny flash of green light.',
+   school:'The hit lifts the oxygen atom into an excited state. In about 0.7 seconds it settles back and gives off a photon of green light at 557.7 nm. Watch the close-up.',
+   deep:'Higher up, oxygen can be excited into a state that lasts about 110 s before giving off red light at 630.0 nm. Lower down, a collision steals the energy first, so the red never appears.'},
+  {scene:'sky',title:'Millions at once',storm:true,set:{speed:700,density:14,bz:-10,energy:8,storm:80,loc:'tromso'},
+   kids:'Trillions of electrons do this at once. From the ground, we see dancing curtains of light! Try other places in the list.',
+   school:'Trillions of electrons do this every second, tracing the shape of Earth\'s magnetic field. From the ground we see moving curtains of light. Change the location, then try the Sandbox to make your own storm.',
+   deep:'The curtains are thin sheets of current about 1 km thick but thousands of km long, lined up along field lines.'}
+];
+
+/* ---------- physics ---------- */
+function stormF(){ if(G.stormT<=0) return 0; const el=G.stormDur-G.stormT; return Math.min(1,el/2)*Math.min(1,G.stormT/10); }
+function eff(){
+  let v=S.speed,n=S.density,bz=S.bz,E=S.energy;
+  if(S.tier==='kids'){const s=S.storm/100; v=350+s*550; n=4+s*16; bz=4-s*18; E=4+s*6;}
+  const f=stormF();
+  if(f>0){v+=400*f; n*=1+1.2*f; bz-=8*f; E+=3*f;}
+  return {v,n,bz,E};
+}
+function kpOf(e){return clamp(0.5+(e.v-300)/150+Math.max(0,-e.bz)/3+(e.n-5)/12,0,9);}
+function pdynOf(e){return 1.67e-6*e.n*e.v*e.v;}
+function r0Of(e){return (10.22+1.29*Math.tanh(0.184*(e.bz+8.14)))*Math.pow(pdynOf(e),-1/6.6);}
+function alphaOf(e){return (0.58-0.007*e.bz)*(1+0.024*Math.log(pdynOf(e)));}
+function shue(th,r0,al){return r0*Math.pow(2/(1+Math.cos(th)),al);}
+function ovalOf(kp){return 66-2.2*kp;}
+function stopAlt(E){return 95+110*Math.exp(-(E-1)/4);}
+function kpWord(kp){return kp<3?'Quiet':kp<5?'Active':kp<7?'Storm':kp<8.5?'Strong storm':'Extreme storm';}
+function kpColor(kp){return kp<3?'#3fe0c5':kp<5?'#5dffa0':kp<7?'#ffd166':'#ff6b6b';}
+function visibility(e,kp){
+  const L=LOCS[S.loc], hemi=L.mlat<0?'south':'north', abs=Math.abs(L.mlat), oval=ovalOf(kp), d=oval-abs;
+  if(!S.fieldOn) return {state:'none',hemi,oval,d,msg:'Shield off: no auroral oval forms, so there are no curtains.'};
+  if(d<=0) return {state:'overhead',hemi,oval,d,base:clamp(26+(-d)*1.5,26,40),msg:'Aurora overhead! The oval is right above you.'};
+  if(d<=10) return {state:'horizon',hemi,oval,d,base:-6+(1-d/10)*24,msg:`Visible low in the ${hemi}ern sky.`};
+  if(d<=24&&kp>=7) return {state:'faint',hemi,oval,d,base:-30+(1-(d-10)/14)*14,msg:'Only a faint red glow near the horizon, like Ladakh saw in May 2024.'};
+  const need=abs+(kp>=7?24:10);
+  return {state:'none',hemi,oval,d,msg: (66-2.2*9-24>abs)?'Too far from the oval. Even at Kp 9 the lights don\'t reach this far.':`Not visible. The oval edge is at ${oval.toFixed(0)}°; it needs to reach about ${Math.min(66,abs+10).toFixed(0)}°.`};
+}
+
+/* ---------- canvas transform (scene framed inside the area the UI leaves free) ---------- */
+let W=0,H=0,DPR=1,fit=1,FREE={right:0,bottom:0},FR={x:0,y:0,w:1,h:1};
+const appEl=document.querySelector('.zw-app');
+function frameRect(){
+  const mobile=innerWidth<=760, clean=appEl.classList.contains('clean');
+  const headH=parseFloat(getComputedStyle(appEl).getPropertyValue('--head-h'))||96;
+  const top=clean?12:headH+(mobile?44:0);
+  const bottom=clean?12:(FREE.bottom||70);
+  const tb=document.querySelector('.zw-toolbar');const tbw=(!mobile&&!clean&&tb)?tb.offsetWidth+12:0;
+  FR={x:0,y:top,w:Math.max(1,W-(FREE.right||0)-tbw),h:Math.max(1,H-top-bottom)};
+  fit=Math.min(FR.w/1000,FR.h/600);
+}
+function resize(){
+  const r=stage.getBoundingClientRect(); DPR=Math.min(2,window.devicePixelRatio||1);
+  W=Math.max(1,r.width); H=Math.max(1,r.height);
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  frameRect(); buildNebula();
+}
+const K=()=>fit*S.zoom;
+const CX=()=>FR.x+FR.w/2,CY=()=>FR.y+FR.h/2;
+function toScreen(x,y){const k=K();return [CX()+(x-500)*k+S.panX,CY()+(y-300)*k+S.panY];}
+function worldTf(){const k=K();ctx.setTransform(DPR*k,0,0,DPR*k,DPR*(CX()-500*k+S.panX),DPR*(CY()-300*k+S.panY));}
+function screenTf(){ctx.setTransform(DPR,0,0,DPR,0,0);}
+function WB(){const k=K();return {l:(0-CX()-S.panX)/k+500,r:(W-CX()-S.panX)/k+500,t:(0-CY()-S.panY)/k+300,b:(H-CY()-S.panY)/k+300};}
+const labels=[];
+function label(x,y,txt,o={}){labels.push([x,y,txt,o]);}
+function flushLabels(){
+  screenTf();
+  for(const [x,y,txt,o] of labels){
+    const [sx,sy]=toScreen(x,y);
+    ctx.font=`${o.w||500} ${o.size||12}px ${o.mono?MONO:FONT}`;
+    ctx.textAlign=o.align||'left'; ctx.textBaseline=o.base||'middle';
+    if(o.bg){const m=ctx.measureText(txt);const pw=m.width+14,ph=(o.size||12)+10;let bx=sx+(o.dx||0)-(o.align==='center'?pw/2:o.align==='right'?pw-7:7);
+      ctx.fillStyle='rgba(8,7,26,.72)';ctx.strokeStyle=o.bg;ctx.lineWidth=1;rr(bx,sy+(o.dy||0)-ph/2,pw,ph,8);ctx.fill();ctx.stroke();}
+    ctx.fillStyle=o.color||'rgba(238,240,248,.9)';
+    ctx.fillText(txt,sx+(o.dx||0),sy+(o.dy||0));
+  }
+  labels.length=0;
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+/* ---------- background: soft nebula + crisp stars ---------- */
+let neb=null;
+const stars=Array.from({length:240},()=>({x:Math.random(),y:Math.random(),r:rnd(.35,1.25),p:rnd(0,6.28),s:rnd(.6,2.2),b:rnd(.45,1)}));
+function buildNebula(){
+  const w=Math.max(2,Math.round(W/3)),h=Math.max(2,Math.round(H/3));
+  neb=document.createElement('canvas');neb.width=w;neb.height=h;const c=neb.getContext('2d');
+  const blobs=[[.18,.25,.55,'120,60,170',.42],[.78,.7,.6,'30,150,150',.30],[.55,.15,.45,'170,80,200',.22],[.3,.85,.5,'40,120,160',.22],[.9,.2,.4,'90,70,190',.2]];
+  for(const [x,y,r,col,a] of blobs){const R=r*Math.max(w,h);const g=c.createRadialGradient(x*w,y*h,0,x*w,y*h,R);
+    g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.55,`rgba(${col},${a*.35})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,w,h);}
+}
+function drawSpaceBg(alpha=1){
+  screenTf(); ctx.fillStyle='#05040b'; ctx.fillRect(0,0,W,H);
+  if(neb){ctx.save();ctx.globalAlpha=alpha*(0.85+0.15*Math.sin(G.t*.15));ctx.imageSmoothingEnabled=true;
+    const dx=Math.sin(G.t*.03)*12,dy=Math.cos(G.t*.025)*8;ctx.drawImage(neb,-20+dx,-20+dy,W+40,H+40);ctx.restore();}
+  for(const s of stars){const tw=reduce?1:0.55+0.45*Math.sin(G.t*s.s+s.p);ctx.globalAlpha=s.b*tw*alpha;ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,6.283);ctx.fill();}
+  ctx.globalAlpha=1;
+}
+
+/* ---------- scene: Sun to Earth ---------- */
+const SUN={x:80,y:300,r:92}, EARTH1={x:900,y:300};
+const space={parts:[],acc:0,
+  init(){this.parts=[];this.acc=0;},
+  update(dt,e){
+    this.acc+=e.n*7*dt;
+    while(this.acc>1&&this.parts.length<1400){this.acc--;const a=rnd(-.62,.62);
+      this.parts.push({x:SUN.x+SUN.r*Math.cos(a),y:SUN.y+SUN.r*Math.sin(a),a,s:rnd(.85,1.15)});}
+    const sp=e.v/450*150;
+    for(const p of this.parts){p.x+=Math.cos(p.a)*sp*p.s*dt;p.y+=Math.sin(p.a)*sp*p.s*dt;}
+    const wb=WB();this.parts=this.parts.filter(p=>p.x<wb.r+20&&p.y>wb.t-20&&p.y<wb.b+20);
+  },
+  draw(e,kp){
+    drawSpaceBg(); worldTf();
+    const flare=G.flareT>0?G.flareT/1.6:0;
+    let g=ctx.createRadialGradient(SUN.x,SUN.y,SUN.r*.6,SUN.x,SUN.y,SUN.r*2.6+flare*80);
+    g.addColorStop(0,`rgba(255,190,90,${.55+flare*.4})`);g.addColorStop(1,'rgba(255,120,40,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(SUN.x,SUN.y,SUN.r*2.6+flare*80,0,6.283);ctx.fill();
+    g=ctx.createRadialGradient(SUN.x-20,SUN.y-20,10,SUN.x,SUN.y,SUN.r);g.addColorStop(0,'#fff3c4');g.addColorStop(.6,'#ffc04d');g.addColorStop(1,'#ff8a2a');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(SUN.x,SUN.y,SUN.r,0,6.283);ctx.fill();
+    if(flare>0){ctx.fillStyle=`rgba(255,255,240,${flare*.7})`;ctx.beginPath();ctx.arc(SUN.x+40,SUN.y-35,18+flare*20,0,6.283);ctx.fill();
+      const hx=lerp(SUN.x+SUN.r,EARTH1.x,clamp((1.6-G.flareT)/.5,0,1));ctx.strokeStyle=`rgba(255,255,230,${.4+flare*.5})`;ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(SUN.x+SUN.r,SUN.y);ctx.lineTo(hx,SUN.y);ctx.stroke();
+      label((SUN.x+EARTH1.x)/2,SUN.y-22,'Flare light arrives in 8 min 20 s',{align:'center',color:'#fff3c4',bg:'rgba(255,240,200,.35)'});}
+    ctx.fillStyle='rgba(255,196,120,.75)';
+    for(const p of this.parts){ctx.fillRect(p.x-1.1,p.y-1.1,2.2,2.2);}
+    if(G.cme){const p=G.cme.p,R=SUN.r+p*(EARTH1.x-SUN.x-SUN.r);
+      for(let i=0;i<3;i++){ctx.strokeStyle=`rgba(255,120,90,${.28-i*.08})`;ctx.lineWidth=26-i*7;ctx.beginPath();ctx.arc(SUN.x,SUN.y,R-i*10,-.5,.5);ctx.stroke();}
+      ctx.strokeStyle='rgba(255,170,140,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(SUN.x,SUN.y,R,-.5,.5);ctx.stroke();
+      label(SUN.x+R*Math.cos(-.5),SUN.y+R*Math.sin(-.5)-14,`CME · 1,500 km/s · hour ${Math.round(p*28)} of 28`,{align:'center',color:'#ffc2b0',bg:'rgba(255,140,110,.45)'});}
+    // Earth
+    const hit=G.hitT>0?G.hitT:0;
+    ctx.strokeStyle=`rgba(157,139,255,${.55+hit*.4})`;ctx.lineWidth=1.5;ctx.beginPath();
+    for(let th=-2.3;th<=2.3;th+=.05){const r=shue(Math.abs(th),r0Of(e),alphaOf(e))*2.2;const x=EARTH1.x-r*Math.cos(th),y=EARTH1.y-r*Math.sin(th);th<=-2.29?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
+    ctx.fillStyle='#3b82f6';ctx.beginPath();ctx.arc(EARTH1.x,EARTH1.y,9,0,6.283);ctx.fill();
+    ctx.fillStyle='rgba(10,20,40,.6)';ctx.beginPath();ctx.arc(EARTH1.x,EARTH1.y,9,-1.57,1.57);ctx.fill();
+    if(hit>0){ctx.strokeStyle=`rgba(93,255,160,${hit})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(EARTH1.x,EARTH1.y,14+20*(1-hit),0,6.283);ctx.stroke();}
+    // tracer
+    if(S.mode==='guided'&&S.step<2){const t=(G.tracerT%7)/7;const x=lerp(SUN.x+SUN.r,EARTH1.x-24,t),y=SUN.y-6+Math.sin(t*20)*3;tracerDot(x,y);label(x,y-18,'your electron',{align:'center',color:'#5dffa0',size:11});}
+    // ruler
+    ctx.strokeStyle='rgba(190,178,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(SUN.x+SUN.r,540);ctx.lineTo(EARTH1.x,540);ctx.moveTo(SUN.x+SUN.r,532);ctx.lineTo(SUN.x+SUN.r,548);ctx.moveTo(EARTH1.x,532);ctx.lineTo(EARTH1.x,548);ctx.stroke();
+    const days=1.496e8/e.v/86400;
+    label((SUN.x+SUN.r+EARTH1.x)/2,526,'1 AU ≈ 150 million km',{align:'center',color:'#a8a1c4'});
+    label((SUN.x+SUN.r+EARTH1.x)/2,558,`Solar wind at ${Math.round(e.v)} km/s takes ${days.toFixed(1)} days to arrive`,{align:'center',color:'#a8a1c4',size:11});
+    label(SUN.x+10,SUN.y+SUN.r+26,'Sun',{align:'center',w:600,size:13});
+    label(EARTH1.x+14,EARTH1.y+34,'Earth',{align:'right',w:600,size:13});
+    label(EARTH1.x+14,EARTH1.y+50,'size not to scale',{align:'right',color:'#776f93',size:11});
+    label(330,96,'Solar wind',{color:'#ffc477',w:600,size:13});
+  }
+};
+function tracerDot(x,y){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,0,x,y,16);g.addColorStop(0,'rgba(93,255,160,.95)');g.addColorStop(1,'rgba(93,255,160,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,16,0,6.283);ctx.fill();ctx.fillStyle='#eafff2';ctx.beginPath();ctx.arc(x,y,3,0,6.283);ctx.fill();ctx.restore();}
+
+/* ---------- scene: Magnetic shield ---------- */
+const EX=330,EY=300,RE=22;
+function poleTarget(sign){return [EX+.25*RE,EY-sign*.97*RE];}
+function bez(p0,p1,p2,t){const u=1-t;return [u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]];}
+const magnet={parts:[],prec:[],sparks:[],acc:0,pacc:0,xFlash:0,xTimer:0,oval:0,
+  init(){this.parts=[];this.prec=[];this.sparks=[];this.acc=0;this.pacc=0;},
+  update(dt,e,kp){
+    const r0=r0Of(e),al=alphaOf(e),sp=e.v/450*170;
+    const wb=WB();this.acc+=e.n*9*dt*clamp((wb.b-wb.t)/560,1,3);
+    while(this.acc>1&&this.parts.length<1600){this.acc--;this.parts.push({x:Math.min(-30,wb.l-10),y:rnd(wb.t,wb.b),vx:sp*rnd(.9,1.1),vy:0});}
+    for(const p of this.parts){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      const px=(p.x-EX)/RE,py=(p.y-EY)/RE,r=Math.hypot(px,py);
+      if(S.fieldOn){const th=Math.acos(clamp(-px/r,-1,1));const rb=shue(th,r0,al);
+        if(r<rb&&th<2.6){const nx=px/r,ny=py/r;p.x=EX+nx*rb*RE;p.y=EY+ny*rb*RE;let tx=-ny,ty=nx;if(tx<0){tx=-tx;ty=-ty;}const s=Math.hypot(p.vx,p.vy);p.vx=tx*s;p.vy=ty*s;}}
+      else if(r<1.02){p.dead=true;if(Math.random()<.5)this.sparks.push({x:p.x,y:p.y,l:1});}
+    }
+    this.parts=this.parts.filter(p=>!p.dead&&p.x<wb.r+20&&p.y>wb.t-40&&p.y<wb.b+40);
+    const coup=Math.max(0,-e.bz);
+    if(S.fieldOn){
+      this.xTimer-=dt;if(coup>0&&this.xTimer<=0){this.xTimer=clamp(6-coup*.25,1.6,6);this.xFlash=1;for(let i=0;i<Math.round(6+coup*1.5);i++)this.spawnPrec(rnd(0,.15));}
+      this.pacc+=(coup*.6+kp*.25)*dt;while(this.pacc>1){this.pacc--;this.spawnPrec(0);}
+    }
+    for(const q of this.prec){q.t+=dt*q.s;if(q.t>=1){q.done=true;this.oval=Math.min(1,this.oval+.05);}}
+    this.prec=this.prec.filter(q=>!q.done);
+    for(const s of this.sparks)s.l-=dt*1.6;this.sparks=this.sparks.filter(s=>s.l>0);
+    this.xFlash=Math.max(0,this.xFlash-dt*.8);this.oval=Math.max(0,this.oval-dt*.15);
+  },
+  spawnPrec(t0){const sign=Math.random()<.5?1:-1;this.prec.push({t:t0,s:rnd(.35,.55),sign,j:rnd(-.6,.6)});},
+  draw(e,kp){
+    drawSpaceBg(); worldTf();
+    const r0=r0Of(e),al=alphaOf(e);
+    const wbr=WB().r;const shape=(scale,a,thMax)=>{ctx.beginPath();let first=true;for(let th=-thMax;th<=thMax+1e-6;th+=.03){const r=shue(Math.abs(th),r0*scale,a)*RE;const x=EX-r*Math.cos(th),y=EY-r*Math.sin(th);if(x>wbr+60)continue;first?(ctx.moveTo(x,y),first=false):ctx.lineTo(x,y);}};
+    if(S.fieldOn){
+      shape(1.32,al+.12,2.35);ctx.setLineDash([6,7]);ctx.strokeStyle='rgba(255,196,120,.45)';ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);
+      shape(1,al,2.75);ctx.fillStyle='rgba(157,139,255,.07)';ctx.fill();ctx.strokeStyle='rgba(157,139,255,.85)';ctx.lineWidth=2;ctx.stroke();
+      // closed dipole lines
+      const dayK=L=>Math.min(1,(r0*.92)/L), stretch=1+Math.max(0,-e.bz)*.05;
+      ctx.strokeStyle='rgba(120,220,255,.42)';ctx.lineWidth=1.1;
+      for(const L of [2.2,3.4,5,7]){
+        const lmax=Math.acos(Math.sqrt(1/L));
+        for(const side of [-1,1]){ctx.beginPath();
+          for(let la=-lmax;la<=lmax+1e-6;la+=.02){const r=L*Math.cos(la)**2;let x=r*Math.cos(la);x*= side<0?dayK(L):(1+Math.max(0,L-3)*.22*stretch);const X=EX+side*x*RE,Y=EY-r*Math.sin(la)*RE;la<=-lmax+1e-6?ctx.moveTo(X,Y):ctx.lineTo(X,Y);}
+          ctx.stroke();}
+      }
+      // open tail lines
+      ctx.strokeStyle='rgba(120,220,255,.28)';
+      for(let i=0;i<4;i++){for(const s of [1,-1]){const la=(70+i*4)*Math.PI/180;const x0=EX+Math.cos(la)*RE*.4,y0=EY-s*Math.sin(la)*RE;
+        ctx.beginPath();ctx.moveTo(x0,y0);ctx.bezierCurveTo(EX+2*RE,EY-s*(3.2+i*.9)*RE,EX+8*RE,EY-s*(1.6+i*.55)*RE,Math.max(1040,wbr+20),EY-s*(1.4+i*.7)*RE);ctx.stroke();}}
+    }
+    ctx.fillStyle='rgba(255,196,120,.7)';for(const p of this.parts)ctx.fillRect(p.x-1,p.y-1,2,2);
+    // precipitation
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(const q of this.prec){const xl=[EX+16*RE,EY+q.sign*q.j*8],c=[EX+7*RE,EY-q.sign*5*RE],pt=poleTarget(q.sign);const [x,y]=bez(xl,c,pt,q.t);
+      ctx.fillStyle='rgba(93,255,160,.85)';ctx.beginPath();ctx.arc(x,y,1.8,0,6.283);ctx.fill();}
+    ctx.restore();
+    // reconnection markers
+    if(S.fieldOn&&e.bz<0){
+      const nx=EX-r0*RE;xMark(nx,EY,.6+.4*Math.sin(G.t*3),'#c77dff');
+      if(this.xFlash>0){xMark(EX+16*RE,EY,this.xFlash,'#5dffa0');label(EX+16*RE,EY+26,'Tail reconnection',{align:'center',color:'#5dffa0',size:11,bg:'rgba(93,255,160,.4)'});}
+    }
+    // Earth
+    const g=ctx.createRadialGradient(EX-8,EY-8,2,EX,EY,RE);g.addColorStop(0,'#7cc4ff');g.addColorStop(1,'#1f5fbf');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(EX,EY,RE,0,6.283);ctx.fill();
+    ctx.fillStyle='rgba(6,10,26,.6)';ctx.beginPath();ctx.arc(EX,EY,RE,-1.5708,1.5708);ctx.fill();
+    if(S.fieldOn){const b=clamp(kp/9*.8+this.oval*.5,.08,1);ctx.save();ctx.globalCompositeOperation='lighter';
+      for(const s of [1,-1]){ctx.strokeStyle=`rgba(93,255,160,${b})`;ctx.lineWidth=3+b*3;ctx.beginPath();ctx.ellipse(EX,EY-s*RE*.86,RE*.42,RE*.12,0,0,6.283);ctx.stroke();}ctx.restore();}
+    for(const s of this.sparks){ctx.fillStyle=`rgba(255,140,100,${s.l})`;ctx.beginPath();ctx.arc(s.x,s.y,2+3*(1-s.l),0,6.283);ctx.fill();}
+    // tracer
+    if(S.mode==='guided'&&S.step>=2&&S.step<=4){const pt=this.tracerPos(r0,al);if(pt){tracerDot(pt[0],pt[1]);label(pt[0],pt[1]-18,'your electron',{align:'center',color:'#5dffa0',size:11});}}
+    // labels
+    if(S.fieldOn){
+      const bs=shue(.75,r0*1.32,al+.12)*RE;label(EX-bs*Math.cos(.75)+10,EY-bs*Math.sin(.75),'Bow shock',{color:'#ffc477'});
+      const mp=shue(.8,r0,al)*RE;label(EX-mp*Math.cos(.8)+12,EY+mp*Math.sin(.8),'Magnetopause',{color:'#b7a9ff',w:600});
+      label(800,EY-4,'Magnetotail',{align:'center',color:'#8fe3ff',w:600});
+      label(800,EY+14,'(night side)',{align:'center',color:'#776f93',size:11});
+      if(S.tier==='explorer')label(EX-r0*RE,EY+46,`Nose ${r0.toFixed(1)} R⊕`,{align:'center',mono:true,color:'#c77dff',size:11});
+      label(EX,EY-RE-26,'Auroral oval',{align:'center',color:'#5dffa0',size:11});
+    } else {
+      label(EX+40,EY+90,'Shield off: the wind hits the atmosphere directly.',{color:'#ff9b85',bg:'rgba(255,120,100,.5)'});
+      label(EX+40,EY+118,'Over billions of years this stripped most of Mars\'s air.',{color:'#ffcfc4',size:11,bg:'rgba(255,120,100,.3)'});
+    }
+    label(40,40,'Solar wind →',{color:'#ffc477',w:600});
+    label(EX,EY+RE+16,'Earth',{align:'center',w:600,size:12});
+    if(S.tier!=='kids')label(40,575,`IMF Bz ${e.bz>=0?'+':''}${e.bz.toFixed(0)} nT · ${e.bz<0?'south: fields connect':'north: shield mostly closed'}`,{color:e.bz<0?'#c77dff':'#a8a1c4',size:11,mono:true});
+  },
+  tracerPos(r0,al){
+    const t=(G.tracerT%11)/11;
+    if(t<.25){const u=t/.25;const th=.55;const rb=shue(th,r0,al);const tx=EX-rb*Math.cos(th)*RE,ty=EY-rb*Math.sin(th)*RE;return [lerp(-20,tx,u),lerp(ty,ty,u)];}
+    if(t<.55){const u=(t-.25)/.3;const th=lerp(.55,2.2,u);const rb=shue(th,r0,al)*.97;return [EX-rb*Math.cos(th)*RE,EY-rb*Math.sin(th)*RE];}
+    const th=2.2,rb=shue(th,r0,al)*.97,a=[EX-rb*Math.cos(th)*RE,EY-rb*Math.sin(th)*RE],xl=[EX+16*RE,EY];
+    if(t<.68){const u=(t-.55)/.13;return [lerp(a[0],xl[0],u),lerp(a[1],xl[1],u)];}
+    const u=(t-.68)/.32;return bez(xl,[EX+7*RE,EY-5*RE],poleTarget(1),u);
+  }
+};
+function xMark(x,y,a,col){ctx.save();ctx.globalAlpha=clamp(a,0,1);ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-8,y-8);ctx.lineTo(x+8,y+8);ctx.moveTo(x+8,y-8);ctx.lineTo(x-8,y+8);ctx.stroke();ctx.restore();}
+
+/* ---------- scene: Upper atmosphere ---------- */
+const altY=a=>560-a*1.3;
+const COL={red:'255,90,90',green:'93,255,160',blue:'150,120,255'};
+const atmos={atoms:[],els:[],flashes:[],acc:0,inset:{type:'green',t:0},
+  init(){this.els=[];this.flashes=[];this.acc=0;
+    this.atoms=Array.from({length:340},()=>{const a=clamp(-Math.log(Math.random())*75+70,70,395);return {x:rnd(170,980),a,o:a>150?Math.random()<.75:Math.random()<.35};});},
+  update(dt,e,kp){
+    if(!S.fieldOn){this.els.length=0;}
+    else{this.acc+=(2+kp*2.4+e.n*.5)*dt;
+      while(this.acc>1&&this.els.length<160){this.acc--;this.els.push({x:rnd(200,960),a:400,ph:rnd(0,6.28),s:rnd(.8,1.2),stop:stopAlt(e.E)*rnd(.9,1.12)});}}
+    for(const p of this.els){p.a-=95*p.s*dt*(p.a>250?1.3:1);if(p.a<=p.stop){p.done=true;this.emit(p.x,p.a);}}
+    this.els=this.els.filter(p=>!p.done);
+    for(const f of this.flashes)f.l-=dt/f.life;this.flashes=this.flashes.filter(f=>f.l>0);
+    this.inset.t+=dt;
+    if(S.mode==='guided'&&S.step>=5){const t=G.tracerT%6;if(t<dt*1.5&&G.tracerT>1){this.emit(560,152,'green',true);}}
+  },
+  emit(x,a,force,big){
+    let type=force;if(!type){if(a>235)type=Math.random()<.85?'red':'green';else if(a>112)type=Math.random()<.12&&a>190?'red':'green';else type=Math.random()<.6?'blue':'green';}
+    const life=type==='red'?3.2:type==='green'?1.3:.45;
+    this.flashes.push({x,a,type,l:1,life,big});
+    if(big||Math.random()<.04){this.inset={type,t:0};}
+  },
+  draw(e,kp){
+    drawSpaceBg(.6); worldTf();
+    const g=ctx.createLinearGradient(0,altY(400),0,altY(0));g.addColorStop(0,'rgba(5,4,14,0)');g.addColorStop(.75,'rgba(20,22,58,.75)');g.addColorStop(1,'rgba(36,44,92,.95)');
+    ctx.fillStyle=g;ctx.fillRect(130,altY(400),880,altY(0)-altY(400));
+    ctx.fillStyle='#07060d';ctx.fillRect(130,altY(0),880,40);
+    // layer bands + axis
+    ctx.strokeStyle='rgba(190,178,255,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(130,altY(400));ctx.lineTo(130,altY(0));ctx.stroke();
+    for(let a=0;a<=400;a+=50){ctx.beginPath();ctx.moveTo(124,altY(a));ctx.lineTo(130,altY(a));ctx.stroke();label(118,altY(a),`${a} km`,{align:'right',mono:true,size:11,color:'#776f93'});}
+    ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(190,178,255,.2)';
+    for(const a of [400,100,85,50,12]){ctx.beginPath();ctx.moveTo(130,altY(a));ctx.lineTo(1000,altY(a));ctx.stroke();}ctx.setLineDash([]);
+    // atoms
+    for(const t of this.atoms){ctx.fillStyle=t.o?'rgba(255,170,140,.35)':'rgba(150,170,255,.3)';ctx.beginPath();ctx.arc(t.x,altY(t.a),t.o?1.4:1.8,0,6.283);ctx.fill();}
+    // flashes
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    for(const f of this.flashes){const y=altY(f.a),R=(f.big?26:10)+(1-f.l)*(f.big?20:8),al=f.l*(f.big?1:.8);
+      const gg=ctx.createRadialGradient(f.x,y,0,f.x,y,R);gg.addColorStop(0,`rgba(${COL[f.type]},${al})`);gg.addColorStop(1,`rgba(${COL[f.type]},0)`);ctx.fillStyle=gg;ctx.beginPath();ctx.arc(f.x,y,R,0,6.283);ctx.fill();}
+    // electrons (helix)
+    for(const p of this.els){const y=altY(p.a);const x=p.x+Math.sin(p.a*.35+p.ph)*3;ctx.fillStyle='rgba(180,240,255,.9)';ctx.beginPath();ctx.arc(x,y,1.6,0,6.283);ctx.fill();
+      ctx.strokeStyle='rgba(180,240,255,.18)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(p.x,y-14);ctx.stroke();}
+    ctx.restore();
+    // tracer
+    if(S.mode==='guided'&&S.step>=5){const t=(G.tracerT%6)/6;if(t<.8){const a=lerp(400,152,t/.8);const x=560+Math.sin(a*.35)*5;tracerDot(x,altY(a));label(x+20,altY(a),'your electron',{color:'#5dffa0',size:11});}
+      else label(560,altY(152)+34,'oxygen atom hit at ~150 km',{align:'center',color:'#5dffa0',size:11,bg:'rgba(93,255,160,.4)'});}
+    // stop altitude marker
+    if(S.fieldOn&&S.tier!=='kids'){const sa=stopAlt(e.E);ctx.strokeStyle='rgba(63,224,197,.55)';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(140,altY(sa));ctx.lineTo(195,altY(sa));ctx.stroke();ctx.setLineDash([]);
+      label(144,altY(sa)-10,`${e.E.toFixed(0)} keV stop`,{size:11,color:'#3fe0c5',mono:true});}
+    this.drawInset();
+    // labels
+    label(830,altY(400)+12,'ISS orbit ~400 km',{align:'right',size:11,color:'#a8a1c4'});
+    label(990,altY(100)+12,'Kármán line · edge of space',{align:'right',size:11,color:'#a8a1c4'});
+    label(990,altY(12)-12,'Airliners ~11 km',{align:'right',size:11,color:'#a8a1c4'});
+    if(S.tier!=='kids'){label(830,altY(300),'Thermosphere',{align:'right',size:11,color:'#776f93'});label(990,altY(67),'Mesosphere',{align:'right',size:11,color:'#776f93'});label(990,altY(30),'Stratosphere',{align:'right',size:11,color:'#776f93'});}
+    if(!S.fieldOn)label(560,240,'Shield off: no electrons are guided down here.',{align:'center',color:'#ff9b85',bg:'rgba(255,120,100,.5)'});
+    // legend
+    const lg=[['red','Oxygen · red 630 nm · above ~240 km'],['green','Oxygen · green 557.7 nm · 100–240 km'],['blue','Nitrogen · blue/purple · below ~110 km']];
+    lg.forEach(([k,t],i)=>{const y=altY(395)+ (i)*0; label(150,altY(388)+i*18,'● '+(S.tier==='kids'?t.split('·')[0]+'· '+t.split('·')[1].trim().split(' ')[0]:t),{size:11,color:`rgb(${COL[k]})`});});
+  },
+  drawInset(){
+    const x0=735,y0=240,w=245,h=150;const focus=S.mode==='guided'&&S.step===6;
+    ctx.fillStyle='rgba(12,10,26,.82)';ctx.strokeStyle=focus?`rgba(93,255,160,${.6+.4*Math.sin(G.t*4)})`:'rgba(190,178,255,.3)';ctx.lineWidth=focus?2:1;rr(x0,y0,w,h,12);ctx.fill();ctx.stroke();
+    const it=this.inset,type=it.type,col=COL[type];const cyc=type==='red'?5:3.4;const t=(it.t%cyc)/cyc;
+    const cx=x0+80,cy=y0+80;
+    ctx.fillStyle='rgba(255,170,140,.9)';ctx.beginPath();ctx.arc(cx,cy,6,0,6.283);ctx.fill();
+    const excited=t>.25&&t<.7;const orbit=excited?30:20;
+    ctx.strokeStyle='rgba(190,178,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,20,0,6.283);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,30,0,6.283);ctx.setLineDash([2,3]);ctx.stroke();ctx.setLineDash([]);
+    const ang=G.t*3;ctx.fillStyle=excited?`rgb(${col})`:'#cfe8ff';ctx.beginPath();ctx.arc(cx+Math.cos(ang)*orbit,cy+Math.sin(ang)*orbit,3.2,0,6.283);ctx.fill();
+    if(t<.25){const u=t/.25;ctx.fillStyle='#b4f0ff';ctx.beginPath();ctx.arc(cx-70+u*45,cy-40+u*28,2.4,0,6.283);ctx.fill();}
+    if(excited){ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(cx,cy,0,cx,cy,40);gg.addColorStop(0,`rgba(${col},.35)`);gg.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=gg;ctx.beginPath();ctx.arc(cx,cy,40,0,6.283);ctx.fill();ctx.restore();}
+    if(t>=.7){const u=(t-.7)/.3;ctx.strokeStyle=`rgba(${col},${1-u*.5})`;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=40;i++){const px=cx+30+u*70+i*1.2;const py=cy+Math.sin(i*.6)*4;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();}
+    const stage=t<.25?'1 · electron hits':t<.7?'2 · atom excited':'3 · photon released';
+    const nm=type==='red'?'630.0 nm · state lasts ~110 s':type==='green'?'557.7 nm · state lasts ~0.7 s':'427.8 nm · nitrogen ion';
+    label(x0+12,y0+16,'Close-up',{size:11,color:'#776f93'});
+    label(x0+12,y0+34,stage,{size:11,color:'#ece9f7'});
+    label(x0+12,y0+h-16,(type==='blue'?'N₂⁺ · ':'O atom · ')+(S.tier==='kids'?(type==='red'?'red light':type==='green'?'green light':'purple light'):nm),{size:11,color:`rgb(${col})`});
+  }
+};
+
+/* ---------- scene: Night sky ---------- */
+const sprites={};
+function raySprite(red,fringe){const key=Math.round(red*10)+'_'+(fringe?1:0);if(sprites[key])return sprites[key];
+  const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,256);
+  g.addColorStop(0,'rgba(255,70,90,0)');g.addColorStop(.12,`rgba(255,70,90,${.55*red})`);g.addColorStop(.42,`rgba(220,120,110,${.35*red+.1})`);
+  g.addColorStop(.62,'rgba(93,255,160,.75)');g.addColorStop(.88,'rgba(120,255,170,1)');
+  g.addColorStop(.95,fringe?'rgba(190,110,255,.6)':'rgba(120,255,170,.7)');g.addColorStop(1,fringe?'rgba(190,110,255,0)':'rgba(120,255,170,0)');
+  x.fillStyle=g;x.fillRect(0,0,4,256);return sprites[key]=c;}
+const HOR=470; const elY=el=>HOR-el/90*430;
+const sky={init(){},update(){},
+  draw(e,kp){
+    drawSpaceBg(.35); worldTf();
+    const g=ctx.createLinearGradient(0,0,0,HOR);g.addColorStop(0,'rgba(4,5,16,.4)');g.addColorStop(1,'rgba(18,26,52,.9)');ctx.fillStyle=g;ctx.fillRect(-1500,-800,4000,HOR+800);
+    const v=visibility(e,kp);
+    if(v.state!=='none'){
+      const bright=clamp(.25+kp/9*.65+(e.n-5)/60,.15,1)*(v.state==='faint'?.6:1);
+      const redAmt=clamp(.25+(10-e.E)/12+(kp>=7?.4:0),.15,1)*(v.state==='faint'?1.4:1);
+      const fringe=e.E>=8&&kp>=4;
+      const spr=raySprite(clamp(redAmt,0,1),fringe);
+      const rayH=v.state==='overhead'?220+kp*12:150+kp*14;
+      const wbs=WB(),X0=Math.min(-60,wbs.l-40),X1=Math.max(1060,wbs.r+40);
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      for(let c=0;c<3;c++){
+        for(let x=X0;x<=X1;x+=4){
+          const wob=reduce?0:Math.sin(x*.004+G.t*.22+c*2.1)*5+Math.sin(x*.011-G.t*.5+c)*2.5;
+          const base=elY(v.base+wob+c*4.5);const fx=x+Math.sin(x*.009+G.t*.35+c*3)*14;
+          const fl=reduce?.85:.55+.45*(.5+.5*Math.sin(G.t*2.4+x*.17+c*5))*(.6+.4*Math.sin(x*.021+G.t*.8+c));
+          const env=Math.pow(Math.sin(clamp((x-X0)/(X1-X0),0,1)*Math.PI),.6)*(0.55+0.45*Math.sin(x*.006+c*1.7+G.t*.1));
+          ctx.globalAlpha=clamp(bright*fl*env*(c===0?.75:.5),0,1);
+          const rh=rayH*(.72+.28*Math.sin(x*.05+c*4+G.t*.3)*Math.sin(x*.013+c));ctx.drawImage(spr,fx,base-rh,11,rh*1.06);
+        }
+      }
+      ctx.restore();ctx.globalAlpha=1;
+    }
+    // ground
+    const seed=S.loc.length*7.3;{const gg=ctx.createLinearGradient(0,HOR-60,0,HOR+260);gg.addColorStop(0,'#0e1426');gg.addColorStop(1,'#05040b');ctx.fillStyle=gg;}ctx.beginPath();ctx.moveTo(-1500,1200);ctx.lineTo(-1500,HOR+10);
+    for(let x=-1500;x<=2500;x+=20){const hgt=(S.loc==='hanle'||S.loc==='tromso'?60:22)*(.5+.5*Math.sin(x*.008+seed))+(S.loc==='hanle'?40:12)*Math.abs(Math.sin(x*.021+seed*2));ctx.lineTo(x,HOR+8-hgt);}
+    ctx.lineTo(2500,1200);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(190,178,255,.15)';ctx.beginPath();ctx.moveTo(-1500,HOR);ctx.lineTo(2500,HOR);ctx.stroke();
+    for(const el of [10,30,60]){ctx.setLineDash([2,6]);ctx.strokeStyle='rgba(190,178,255,.12)';ctx.beginPath();ctx.moveTo(0,elY(el));ctx.lineTo(1000,elY(el));ctx.stroke();ctx.setLineDash([]);label(8,elY(el)-8,`${el}° up`,{size:11,mono:true,color:'#776f93'});}
+    label(500,560,`Facing ${v.hemi} · ${v.hemi==='north'?'aurora borealis':'aurora australis'}`,{align:'center',size:12,color:'#a8a1c4'});
+  }
+};
+
+const SCN={space,magnet,atmos,sky};
+
+/* ---------- live readings drawer ---------- */
+const PRESETS=[
+  {id:'quiet',name:'Quiet',kp:'Kp 1',set:{speed:380,density:4,bz:2},storm:5},
+  {id:'active',name:'Active',kp:'Kp 3',set:{speed:500,density:8,bz:-4},storm:30},
+  {id:'storm',name:'Storm',kp:'Kp 6',set:{speed:650,density:12,bz:-8},storm:55},
+  {id:'severe',name:'Severe',kp:'Kp 8',set:{speed:750,density:15,bz:-10},storm:75},
+  {id:'extreme',name:'Extreme',kp:'Kp 9',set:{speed:950,density:25,bz:-18},storm:100}];
+const READS={
+  space:[['tr','Wind transit'],['v','Wind speed'],['p','Dynamic pressure',1]],
+  magnet:[['r0','Magnetopause nose'],['bz','IMF Bz'],['p','Dynamic pressure',1]],
+  atmos:[['stop','Electrons stop at'],['col','Main colour'],['e','Electron energy',1]],
+  sky:[['vis','Your location'],['oval','Oval edge'],['mlat','Magnetic latitude',1]]};
+const hudBody=$('#hudBody'),kpMini=$('#kpMini'),kpTag=$('#kpTag');
+function renderDrawer(){
+  let h='';
+  if(S.tier==='kids'){h+=`<div class="aur-big" id="r-word">Quiet</div><div class="aur-meter"><i id="r-meter" style="width:10%"></i></div>`;}
+  else{const items=[['kp','Kp index']].concat(READS[S.scene].filter(r=>!r[2]||S.tier==='explorer'));
+    h+=`<div class="aur-reads">${items.map(([id,k])=>`<div class="aur-read"><div class="k">${k}</div><div class="val" id="r-${id}">–</div></div>`).join('')}</div>`;}
+  if(S.scene==='sky')h+=`<p class="zw-hint aur-msg" id="r-msg"></p>`;
+  if(S.scene==='magnet'&&!S.fieldOn)h+=`<p class="zw-hint aur-msg">Shield off: the solar wind reaches the air directly.</p>`;
+  hudBody.innerHTML=h;
+}
+function updateReadouts(){
+  const e=eff(),kp=kpOf(e),v=visibility(e,kp),sa=stopAlt(e.E),L=LOCS[S.loc];
+  const set=(id,t)=>{const el=document.getElementById('r-'+id);if(el&&el.textContent!==t)el.textContent=t;};
+  const mini=`Kp ${kp.toFixed(1)}`;if(kpMini.textContent!==mini)kpMini.textContent=mini;
+  const w=kpWord(kp);if(kpTag.textContent!==w){kpTag.textContent=w;kpTag.classList.toggle('hot',kp>=5);}
+  set('word',w);const m=document.getElementById('r-meter');if(m)m.style.width=(8+kp/9*92)+'%';
+  set('kp',`${kp.toFixed(1)}`);set('tr',`${(1.496e8/e.v/86400).toFixed(1)} days`);set('p',`${pdynOf(e).toFixed(1)} nPa`);set('v',`${Math.round(e.v)} km/s`);
+  set('r0',S.fieldOn?`${r0Of(e).toFixed(1)} R⊕`:'No shield');set('bz',`${e.bz>=0?'+':''}${e.bz.toFixed(1)} nT`);
+  set('stop',S.fieldOn?`${sa.toFixed(0)} km`:'—');set('col',S.fieldOn?(sa>235?'Red':sa>112?'Green':'Green + purple'):'—');set('e',`${e.E.toFixed(1)} keV`);
+  set('oval',S.fieldOn?`${ovalOf(kp).toFixed(0)}° mag lat`:'none');set('mlat',`${Math.abs(L.mlat)}° ${L.mlat<0?'S':'N'}`);
+  set('vis',{overhead:'Overhead',horizon:'On horizon',faint:'Faint red',none:'Not visible'}[v.state]);
+  set('msg',`${L.name}: ${v.msg}`);
+}
+
+/* ---------- controls panel ---------- */
+const panelScroll=$('#panelScroll');
+const FMT={speed:v=>`${v} km/s`,density:v=>`${v} /cm³`,bz:v=>`${v>0?'+':''}${v} nT`,energy:v=>`${v} keV`,storm:v=>`${v}%`};
+function field(id,label,min,max,step,val,lo,hi,hint){
+  return `<div class="zw-field"><div class="zw-field__head"><label for="${id}">${label}</label><output id="${id}-v" for="${id}">${FMT[id](val)}</output></div>
+  <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><div class="zw-scale"><span>${lo}</span><span>${hi}</span></div>${hint?`<p class="zw-hint">${hint}</p>`:''}</div>`;}
+const fl={
+  speed:h=>field('speed','Solar wind speed',300,1000,10,S.speed,'Slow','Fast',h),
+  density:(h,l)=>field('density',l||'Particle density',1,40,1,S.density,'Thin','Dense',h),
+  bz:h=>field('bz','IMF direction (Bz)',-20,10,1,S.bz,'South −20','North +10',h),
+  energy:(h,l)=>field('energy',l||'Electron energy',1,20,1,S.energy,'1 keV','20 keV',h),
+  storm:(h,l)=>field('storm',l||'Storm power',0,100,1,S.storm,'Calm','Huge',h)};
+const sec=(t,b)=>`<section class="zw-sec"><h2>${t}</h2>${b}</section>`;
+const evs=list=>`<div class="aur-events${list.length===2?' two':''}">${list.map(([id,t,pr])=>`<button class="zw-btn${pr?' zw-btn--primary':''}" id="ev-${id}" type="button">${t}</button>`).join('')}</div>`;
+const fieldSwitch=()=>`<label class="zw-sw"><strong>Earth's magnetic field</strong><small>${S.scene==='magnet'?'Turn it off to see what Mars faces.':S.scene==='atmos'?'Off: nothing guides electrons down here.':'Off: no auroral oval forms.'}</small><input type="checkbox" id="field" ${S.fieldOn?'checked':''}></label>`;
+const presetsHTML=()=>`<div class="zw-seg zw-presets" role="group" aria-label="Storm level">${PRESETS.map(p=>`<button type="button" id="pre-${p.id}" aria-pressed="${S.preset===p.id}"><span>${p.name}</span><small>${p.kp}</small></button>`).join('')}</div>`;
+const locSelect=()=>`<label class="zw-field"><span class="zw-field__head">Viewing location</span><select class="zw-select" id="loc">${Object.entries(LOCS).map(([k,l])=>`<option value="${k}" ${k===S.loc?'selected':''}>${l.name}</option>`).join('')}</select></label>`;
+const modeLevel=()=>sec('Mode and level',
+  `<div class="zw-seg" role="group" aria-label="Mode"><button type="button" data-mode="guided" aria-pressed="${S.mode==='guided'}">Guided tour</button><button type="button" data-mode="sandbox" aria-pressed="${S.mode==='sandbox'}">Sandbox</button></div>
+   <div class="zw-seg" role="group" aria-label="Level">${[['kids','Kids'],['school','School'],['explorer','Explorer']].map(([t,n])=>`<button type="button" data-tier="${t}" aria-pressed="${S.tier===t}">${n}</button>`).join('')}</div>`);
+function sceneControls(){
+  const kids=S.tier==='kids';
+  switch(S.scene){
+    case 'space': return sec('Solar activity',evs([['calm','Calm'],['flare','Solar flare'],['cme','Launch CME',1]])+
+      (kids?fl.storm('More wind and more bits flying out.','Sun\'s wind power'):fl.speed('Watch the particles speed up and the travel time drop.')+fl.density('More particles stream out of the Sun.')));
+    case 'magnet': return sec('Solar wind at Earth',evs([['calm','Calm'],['cme','Send a CME',1]])+
+      (kids?fl.storm('Watch the shield squeeze and the poles light up.'):fl.speed('Faster wind squeezes the shield closer to Earth.')+fl.density('Denser wind squeezes it too.')+fl.bz('<b>South (negative)</b> opens the shield. Watch for the X marks and green streams.')))+sec('Shield',fieldSwitch());
+    case 'atmos': return sec('Incoming electrons',
+      (kids?fl.energy('Faster bits dive deeper. Watch the colours change.','Particle speed')+fl.storm('More bits means more flashes.','How many bits'):
+        fl.energy('Higher energy stops lower. Watch the dashed marker and the colours.')+fl.density('More electrons per second, more flashes.','Particle flux')))+sec('Shield',fieldSwitch());
+    case 'sky': return sec('Where are you?',locSelect())+sec('Storm level',presetsHTML()+`<p class="zw-hint">${kids?'Bigger storms push the lights farther from the poles.':'Each level sets the solar wind speed, density and Bz.'}</p>`)+
+      sec('Colour mix',fl.energy(kids?'Slow bits add red on top. Fast bits add a purple edge.':'Low energy adds red on top; high energy adds a purple lower edge.',kids?'Particle speed':'Electron energy')+fieldSwitch());
+  }
+}
+function renderPanel(){
+  let h='';
+  if(S.mode==='guided'){
+    const st=STEPS[S.step];
+    h+=`<div class="zw-tour"><div class="aur-tourhead"><span class="zw-eyebrow">Guided tour · ${S.step+1} of ${STEPS.length}</span><span class="aur-dots">${STEPS.map((_,i)=>`<i class="${i===S.step?'on':i<S.step?'done':''}"></i>`).join('')}</span></div>
+      <h3>${st.title}</h3><p>${S.tier==='kids'?st.kids:st.school}</p>
+      ${S.tier==='explorer'?`<details class="zw-more"><summary>Go deeper</summary><div><p class="zw-hint">${st.deep}</p></div></details>`:''}
+      <div style="display:flex;gap:6px"><button class="zw-btn" style="flex:1" id="prevStep" type="button" ${S.step===0?'disabled':''}>Back</button><button class="zw-btn zw-btn--primary" style="flex:1" id="nextStep" type="button">${S.step===STEPS.length-1?'Try Sandbox':'Next'}</button></div>
+      <button class="linkish" id="toSandbox" type="button">Leave the tour</button></div>`;
+    h+=modeLevel();
+    if(S.scene==='sky')h+=sec('Where are you?',locSelect());
+  } else {
+    const s=SCENES[S.scene];
+    h+=modeLevel();
+    h+=sec(s.title,`<p class="zw-hint" style="font-size:13px;color:var(--ink-soft)">${sceneText(S.scene)}</p>${S.tier==='explorer'?`<details class="zw-more"><summary>Under the hood</summary><div><p class="zw-hint">${s.deep}</p></div></details>`:''}`);
+    h+=sceneControls();
+  }
+  panelScroll.innerHTML=h; bindPanel(); renderDrawer(); updateReadouts();
+}
+function sceneText(key){const s=SCENES[key];return S.tier==='kids'?s.kids:s.school;}
+function markPresets(){document.querySelectorAll('.zw-presets button').forEach(b=>b.setAttribute('aria-pressed',b.id==='pre-'+S.preset?'true':'false'));}
+function bindPanel(){
+  for(const k of ['speed','density','bz','energy','storm']){const el=document.getElementById(k);if(!el)continue;
+    el.addEventListener('input',()=>{S[k]=+el.value;document.getElementById(k+'-v').textContent=FMT[k](S[k]);if(k!=='energy'){S.preset=null;markPresets();}updateReadouts();});}
+  const f=document.getElementById('field');if(f)f.addEventListener('change',()=>{S.fieldOn=f.checked;SCN[S.scene].init();renderDrawer();updateReadouts();ui.toast(S.fieldOn?'Earth\'s magnetic field is back on.':'Earth\'s magnetic field is switched off.');});
+  const l=document.getElementById('loc');if(l)l.addEventListener('change',()=>{S.loc=l.value;updateReadouts();});
+  const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener('click',fn);};
+  for(const p of PRESETS)on('pre-'+p.id,()=>{if(S.tier==='kids')S.storm=p.storm;else Object.assign(S,p.set);G.stormT=0;G.cme=null;S.preset=p.id;markPresets();updateReadouts();});
+  on('ev-calm',()=>{G.cme=null;G.stormT=0;G.flareT=0;updateReadouts();ui.toast('Space weather is back to calm.');});
+  on('ev-flare',()=>{G.flareT=1.6;ui.toast('Flare light reaches Earth in 8 min 20 s. Flares alone rarely cause big auroras; CMEs do.');});
+  on('ev-cme',()=>{G.cme={p:0};updateReadouts();ui.toast(S.scene==='space'?'CME launched at 1,500 km/s. Watch it cross to Earth.':'CME launched. It reaches Earth in about 28 hours (8 seconds here).');});
+  on('prevStep',()=>gotoStep(S.step-1));
+  on('nextStep',()=>{S.step===STEPS.length-1?setMode('sandbox'):gotoStep(S.step+1);});
+  on('toSandbox',()=>setMode('sandbox'));
+  panelScroll.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+  panelScroll.querySelectorAll('[data-tier]').forEach(b=>b.addEventListener('click',()=>setTier(b.dataset.tier)));
+}
+
+/* ---------- mode / scene / tier ---------- */
+function setScene(s){S.scene=s;SCN[s].init();ui.setView(s);renderPanel();}
+function gotoStep(i){
+  S.step=clamp(i,0,STEPS.length-1);const st=STEPS[S.step];
+  Object.assign(S,st.set);S.fieldOn=true;G.tracerT=0;
+  if(st.cme){G.stormT=0;G.cme={p:0};}else if(!st.storm){G.cme=null;G.stormT=0;}
+  setScene(st.scene);
+}
+function setMode(m){
+  if(m===S.mode)return;
+  if(m==='guided'){G.saved={};for(const k in DEF)G.saved[k]=S[k];S.mode='guided';gotoStep(0);}
+  else{S.mode='sandbox';if(G.saved)Object.assign(S,G.saved);G.saved=null;G.cme=null;G.stormT=0;renderPanel();}
+}
+function setTier(t){S.tier=t;renderPanel();}
+function resetAll(){Object.assign(S,DEF);G.saved=null;G.cme=null;G.stormT=0;G.flareT=0;S.zoom=1;S.panX=0;S.panY=0;
+  if(S.mode==='guided'){S.mode='sandbox';}SCN[S.scene].init();renderPanel();}
+
+/* ---------- zoom + pan ---------- */
+function zoomBy(f,cx=CX(),cy=CY()){const z=clamp(S.zoom*f,.5,4),r=z/S.zoom,ox=cx-CX(),oy=cy-CY();S.panX=(S.panX-ox)*r+ox;S.panY=(S.panY-oy)*r+oy;S.zoom=z;}
+let drag=null;
+cv.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY,px:S.panX,py:S.panY};cv.setPointerCapture(ev.pointerId);cv.classList.add('drag');});
+cv.addEventListener('pointermove',ev=>{if(!drag)return;S.panX=drag.px+ev.clientX-drag.x;S.panY=drag.py+ev.clientY-drag.y;});
+const endDrag=()=>{drag=null;cv.classList.remove('drag');};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('wheel',ev=>{ev.preventDefault();const r=cv.getBoundingClientRect();zoomBy(ev.deltaY<0?1.12:1/1.12,ev.clientX-r.left,ev.clientY-r.top);},{passive:false});
+
+/* ---------- UI kit ---------- */
+const ui=ZwUI.init({
+  onLayout:f=>{FREE=f;frameRect();},
+  onZoom:d=>zoomBy(d>0?1.25:1/1.25),
+  onFit:()=>{S.zoom=1;S.panX=0;S.panY=0;},
+  onReset:()=>{resetAll();ui.toast('Reset to the starting state.');},
+  onView:name=>{if(S.mode==='guided'){gotoStep(STEPS.findIndex(s=>s.scene===name));}else setScene(name);}
+});
+new ResizeObserver(resize).observe(stage);
+
+/* ---------- loop ---------- */
+let last=performance.now(),rdT=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;G.t+=dt;G.tracerT+=dt;
+  if(S.mode==='guided'&&STEPS[S.step].storm){G.stormT=Math.max(G.stormT,20);}
+  if(G.stormT>0)G.stormT-=dt;
+  if(G.cme){G.cme.p+=dt/8;if(G.cme.p>=1){G.cme=null;G.stormT=G.stormDur;G.hitT=1;ui.toast('The CME has reached Earth. A geomagnetic storm begins.');}}
+  if(G.flareT>0)G.flareT-=dt;if(G.hitT>0)G.hitT=Math.max(0,G.hitT-dt*.6);
+  const e=eff(),kp=kpOf(e),sc=SCN[S.scene];
+  sc.update(dt,e,kp);sc.draw(e,kp);flushLabels();
+  rdT+=dt;if(rdT>.25){rdT=0;updateReadouts();}
+  requestAnimationFrame(frame);
+}
+resize();setScene('space');requestAnimationFrame(t=>{last=t;frame(t);});
+})();
+</script>
+
+</body></html>

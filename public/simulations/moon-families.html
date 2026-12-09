@@ -1,0 +1,2405 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Moon Families</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   ZWOSMOS SIMULATION UI · v3.1 — ONE FILE (inlined)
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+
+  const CSS = `
+:root {
+  --space-950: #08071a; --space-900: #0e0d23; --space-850: #181028;
+  --ink: #eef0f8; --ink-soft: #cdd2e0; --muted: #999abc; --on-accent: #12102a;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --accent-cyan: #42e2ff; --accent-lavender: #a2afff; --accent-pink: #f466b6;
+  --highlight-teal: #1d445b; --highlight-plum: #4b2144;
+  --warn: #ffb35c;
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+  --frost: linear-gradient(160deg, rgba(60, 56, 120, 0.20) 0%, rgba(14, 13, 35, 0.26) 60%, rgba(30, 14, 44, 0.30) 100%);
+  --frost-blur: blur(9px) saturate(160%);
+  --frost-edge: rgba(255, 255, 255, 0.18);
+  --frost-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.30);
+  --frost-fill: rgba(20, 16, 44, 0.32);
+  --frost-solid: rgba(14, 13, 35, 0.82);
+  --zw-scrim: linear-gradient(180deg, rgba(8,7,26,.78) 0%, rgba(8,7,26,.45) 60%, rgba(8,7,26,0) 100%);
+  --zw-stage-bg: transparent;
+  --panel-w: 344px;
+  --tool-w: 46px;
+  --tool-h: 46px;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.zw-app { position: relative; height: 100%; overflow: hidden; background: var(--zw-stage-bg); --head-h: 96px; --pane: calc(var(--panel-w) + 24px); --gap: 12px; }
+.zw-app:fullscreen { width: 100%; height: 100%; }
+.zw-app.panel-off { --pane: 0px; }
+.zw-stage { position: absolute; inset: 0; overflow: hidden; background: var(--zw-stage-bg); touch-action: none; }
+.zw-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.zw-app.zw-fill { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; z-index: 2147483000 !important; margin: 0 !important; border-radius: 0 !important; }
+html.zw-fill-lock, html.zw-fill-lock body { overflow: hidden !important; }
+:where(body) { color: var(--ink); }
+:where(body) ::selection { background: rgba(66, 226, 255, .35); color: var(--ink); }
+:where(body) :where(button, input, select, textarea, optgroup, option) { font-family: inherit; }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)) {
+  color: var(--ink); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-sm);
+  padding: 6px 12px; font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):hover { background: var(--zw-grad-highlight); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+:where(body) :where(input:not([type]), input[type=text], input[type=number], input[type=search], input[type=email], input[type=url], input[type=tel], input[type=password], input[type=date], input[type=time], textarea, select:not(.zw-select)) {
+  color: var(--ink); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 6px 8px; font-size: 13px; }
+:where(body) :where(input, textarea, select):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+:where(body) :where(option, optgroup) { color: var(--ink); background: var(--space-900); }
+:where(body) ::placeholder { color: var(--muted); opacity: 1; }
+:where(body) :where(input[type=checkbox], input[type=radio], progress, meter) { accent-color: var(--accent-cyan); }
+:where(body) :where(a, a:visited) { color: var(--accent-cyan); text-underline-offset: 2px; }
+:where(body) :where(a:hover) { color: var(--ink); }
+:where(body) :where(mark) { color: var(--ink); background: rgba(66, 226, 255, .22); border-radius: 3px; padding: 0 .15em; }
+:where(body) :where(code, kbd, samp, pre) { font-family: var(--font-mono); color: var(--ink); }
+:where(body) :where(code, kbd, samp) { background: rgba(255, 255, 255, .07); border-radius: 4px; padding: .05em .35em; font-size: .92em; }
+:where(body) :where(kbd) { border: 1px solid var(--hairline); border-bottom-width: 2px; }
+:where(body) :where(pre) { background: rgba(255, 255, 255, .05); border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 10px 12px; overflow: auto; font-size: 12px; }
+:where(body) :where(th, td) { color: inherit; border-color: var(--hairline); }
+:where(body) :where(th) { color: var(--ink-soft); text-align: left; font-weight: 600; }
+:where(body) :where(hr) { border: 0; border-top: 1px solid var(--hairline); }
+:where(body) :where(fieldset) { border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+:where(body) :where(legend, summary, label, caption, figcaption, dt, dd, li) { color: inherit; }
+:where(body) :where(dialog, [popover]) { color: var(--ink); background: var(--space-900); border: 1px solid var(--frost-edge); border-radius: var(--radius-md); box-shadow: var(--frost-shadow); }
+:where(body) :where(dialog)::backdrop { background: rgba(8, 7, 26, .6); }
+:where(svg text:not([fill]):not([fill] *), svg tspan:not([fill]):not([fill] *)) { fill: currentColor; }
+:where(svg) { color: inherit; }
+.zw-header { position: absolute; z-index: 9; top: 0; left: 0; right: 0; box-sizing: border-box; padding: 12px 340px 22px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; background: var(--zw-scrim); transition: opacity .25s var(--zw-ease); }
+.zw-brand { order: -1; font: 700 10.5px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.zw-brand b { color: var(--accent-lavender); font-weight: 700; }
+.zw-title { margin: 0; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; text-wrap: balance; }
+.zw-intro { margin: 2px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.zw-glass { background: var(--frost); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); text-shadow: 0 1px 2px rgba(8,7,26,.55); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .zw-glass { background: var(--frost-solid); } }
+.zw-toolbar { position: absolute; z-index: 12; display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 5px; border-radius: 14px; box-sizing: border-box; }
+.zw-app[data-tools-pos="top-right"]    .zw-toolbar { top: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="top-left"]     .zw-toolbar { top: var(--gap); left: var(--gap); }
+.zw-app[data-tools-pos="bottom-right"] .zw-toolbar { bottom: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="bottom-left"]  .zw-toolbar { bottom: var(--gap); left: var(--gap); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar { flex-direction: column; }
+.zw-icon-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[aria-pressed="true"] { color: var(--accent-cyan); border-color: rgba(66,226,255,.45); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-toolbar .sep { flex: none; width: 1px; align-self: stretch; margin: 4px 2px; background: var(--frost-edge); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar .sep { width: auto; height: 1px; margin: 2px 4px; }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-right"] .zw-panel { top: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] { --pane: calc(var(--panel-w) + 24px + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"].panel-off { --pane: calc(var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] .zw-panel { right: calc(var(--gap) + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-right"] .zw-panel { bottom: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-left"] .zw-header { padding-top: calc(var(--gap) + var(--tool-h) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-header { padding-left: calc(var(--gap) + var(--tool-w) + 16px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-hud { left: calc(var(--gap) + var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-left"] .zw-viewbar { bottom: calc(var(--gap) + var(--tool-h) + 10px); }
+.zw-app:not([data-tools-pos="top-right"]) .zw-header { padding-right: calc(var(--pane) + 16px); }
+.zw-panel { position: absolute; z-index: 10; top: var(--gap); right: var(--gap); bottom: var(--gap); width: var(--panel-w); box-sizing: border-box; display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden; transition: transform .35s var(--zw-ease), opacity .25s var(--zw-ease), height .3s var(--zw-ease); }
+.zw-app.panel-off .zw-panel { transform: translateX(calc(100% + 80px)); opacity: 0; pointer-events: none; }
+.zw-panel__handle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex: none; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; color: var(--ink); font: 700 11px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.zw-panel__handle em { font-style: normal; color: var(--accent-cyan); letter-spacing: .08em; }
+.zw-panel__handle:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; }
+.zw-panel__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.zw-sec { display: flex; flex-direction: column; gap: 10px; }
+.zw-sec + .zw-sec { padding-top: 14px; border-top: 1px solid var(--hairline); }
+.zw-sec h2 { margin: 0; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.zw-hud { position: absolute; z-index: 11; top: calc(var(--head-h) + 2px); left: 16px; width: min(300px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; transition: opacity .25s var(--zw-ease); }
+.zw-drawer { pointer-events: auto; width: 100%; box-sizing: border-box; border-radius: var(--radius-md); overflow: hidden; }
+.zw-drawer__head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px 9px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.zw-drawer__head .zw-eyebrow { flex: 1; }
+.zw-drawer__head:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; border-radius: var(--radius-md); }
+.zw-drawer__chev { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--zw-ease); }
+.zw-drawer__body { padding: 0 12px 10px; }
+.zw-drawer__mini { display: none; white-space: nowrap; font: 700 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.zw-drawer.collapsed { width: auto; }
+.zw-drawer.collapsed .zw-drawer__head { width: auto; }
+.zw-drawer.collapsed .zw-drawer__chev { transform: rotate(-90deg); }
+.zw-drawer.collapsed .zw-drawer__body { display: none; }
+.zw-drawer.collapsed .zw-drawer__mini { display: inline; }
+.zw-viewbar { position: absolute; z-index: 11; bottom: 16px; left: calc((100% - var(--pane, 0px)) / 2); transform: translateX(-50%); max-width: calc(100% - var(--pane, 0px) - 24px); transition: left .35s var(--zw-ease), opacity .25s var(--zw-ease), bottom .3s var(--zw-ease); }
+.zw-viewbar .zw-seg { border-radius: 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.zw-viewbar button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 38px; padding: 6px 14px; }
+.zw-viewbar button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.zw-viewbar button b { font-weight: inherit; }
+.zw-viewbar button[disabled] { opacity: .4; pointer-events: none; }
+.zw-toast { position: absolute; z-index: 20; left: calc((100% - var(--pane, 0px)) / 2); top: calc(var(--head-h) + 4px); transform: translate(-50%, -8px); opacity: 0; pointer-events: none; max-width: min(460px, calc(100% - 140px)); padding: 9px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.4; text-align: center; transition: opacity .25s var(--zw-ease), transform .25s var(--zw-ease); }
+.zw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.zw-app.clean .zw-header, .zw-app.clean .zw-hud, .zw-app.clean .zw-panel, .zw-app.clean .zw-viewbar, .zw-app.clean [data-zw-overlay] { opacity: 0 !important; pointer-events: none !important; }
+.zw-app.clean .zw-panel { transform: translateX(calc(100% + 80px)); }
+.zw-eyebrow { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.zw-seg { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-md); }
+.zw-seg button { flex: 1; min-height: 34px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-seg button:hover { background: var(--zw-grad-highlight); color: var(--ink); }
+.zw-seg button[aria-pressed="true"] { background: var(--zw-grad-accent); color: var(--on-accent); text-shadow: none; }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.zw-viewbar .zw-seg button { flex: none; }
+.zw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--frost-fill); color: var(--ink); font: 700 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { background: var(--zw-grad-highlight); border-color: rgba(255,255,255,.22); }
+.zw-btn:focus-visible { outline: none; box-shadow: var(--shadow-glow); }
+.zw-btn--primary { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-btn--primary:hover { background: var(--zw-grad-accent); filter: brightness(1.08); box-shadow: 0 0 18px rgba(244,102,182,.35); }
+.zw-btn[disabled] { opacity: .45; pointer-events: none; }
+.zw-field { display: flex; flex-direction: column; gap: 4px; }
+.zw-field__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.zw-field__head output { font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zw-scale { display: flex; justify-content: space-between; font: 500 10.5px var(--font-sans); color: var(--muted); }
+.zw-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.zw-hint b { color: var(--ink-soft); }
+.zw-app input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.zw-app input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); box-shadow: 0 0 0 1px var(--hairline); }
+.zw-app input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); }
+.zw-app input[type=range]:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 6px; }
+.zw-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.zw-sw:last-child { border-bottom: 0; }
+.zw-sw strong { font-size: 13.5px; font-weight: 600; }
+.zw-sw small { grid-column: 1; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.zw-sw input { grid-row: 1 / span 2; grid-column: 2; appearance: none; -webkit-appearance: none; margin: 0; width: 42px; height: 24px; border-radius: var(--radius-pill); background: var(--space-950); border: 1px solid var(--hairline); position: relative; cursor: pointer; transition: background .2s var(--zw-ease); }
+.zw-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.zw-sw input:checked { background: var(--zw-grad-accent); border-color: transparent; }
+.zw-sw input:checked::after { transform: translateX(18px); background: var(--on-accent); }
+.zw-sw input:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-select { width: 100%; min-height: 38px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--frost-fill); color: var(--ink); border: 1px solid var(--hairline); font: 600 13px var(--font-sans); }
+.zw-select option { background: var(--space-900); }
+.zw-select:focus-visible { outline: 2px solid var(--accent-cyan); }
+.zw-tag { display: inline-block; white-space: nowrap; font: 700 11px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--ink-soft); }
+.zw-tag.hot { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-tour { border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; background: linear-gradient(135deg, rgba(29,68,91,.28), rgba(75,33,68,.28)); display: flex; flex-direction: column; gap: 8px; }
+.zw-tour h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.zw-tour p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+details.zw-more { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: rgba(255,255,255,.025); }
+details.zw-more summary { cursor: pointer; padding: 10px 12px; font: 700 13px/1.3 var(--font-sans); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.zw-more summary::-webkit-details-marker { display: none; }
+details.zw-more summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--accent-cyan); }
+details.zw-more[open] summary::after { content: "−"; }
+details.zw-more > div { padding: 0 12px 12px; }
+@media (max-width: 760px) {
+  .zw-app, .zw-app.panel-off { --pane: 0px !important; --gap: 10px; }
+  .zw-header, .zw-app[data-tools-dir][data-tools-pos] .zw-header { padding: 10px 14px 12px; }
+  .zw-title { font-size: 26px; }
+  .zw-intro { font-size: 12.5px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .zw-brand { display: none; }
+  .zw-app[data-tools-dir][data-tools-pos] .zw-toolbar { top: calc(var(--head-h) + 2px); right: 10px; bottom: auto; left: auto; gap: 4px; padding: 4px; }
+  .zw-toolbar .zw-icon-btn { width: 30px; height: 30px; border-radius: 9px; }
+  .zw-toolbar .zw-icon-btn svg { width: 16px; height: 16px; }
+  .zw-toolbar [data-zw="panel"] { display: none; }
+  .zw-toolbar .sep { display: none; }
+  .zw-hud, .zw-app[data-tools-dir][data-tools-pos] .zw-hud { left: 10px; top: calc(var(--head-h) + 2px); width: calc(100% - 20px); }
+  .zw-app[data-tools-dir="horizontal"] .zw-hud .zw-drawer.collapsed { max-width: calc(100% - 232px); }
+  .zw-app[data-tools-dir="vertical"][data-tools-pos] .zw-hud { width: calc(100% - 70px); }
+  .zw-drawer__head { padding: 8px 10px; gap: 6px; }
+  .zw-drawer.collapsed .zw-drawer__head .zw-eyebrow { display: none; }
+  .zw-app[data-tools-dir="horizontal"] .zw-drawer:not(.collapsed) { margin-top: 44px; }
+  .zw-panel, .zw-app[data-tools-dir][data-tools-pos] .zw-panel { top: auto; right: 8px; left: 8px; bottom: 8px; width: auto; height: 50%; }
+  .zw-panel.collapsed, .zw-app[data-tools-dir][data-tools-pos] .zw-panel.collapsed { height: 42px; }
+  .zw-app.panel-off .zw-panel { transform: none; opacity: 1; pointer-events: auto; }
+  .zw-panel__handle { padding: 12px 14px; }
+  .zw-panel__handle::before { content: ""; width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); order: 2; }
+  .zw-panel__handle span { order: 1; } .zw-panel__handle em { order: 3; }
+  .zw-viewbar, .zw-app[data-tools-dir][data-tools-pos] .zw-viewbar { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(var(--sheet-h, 42px) + 14px); }
+  .zw-viewbar .zw-seg { justify-content: center; }
+  .zw-viewbar .zw-seg button { flex: 1; justify-content: center; padding: 6px 10px; font-size: 12px; min-height: 34px; gap: 5px; }
+  .zw-viewbar button b { display: none; }
+  .zw-toast { left: 50%; top: calc(var(--head-h) + 48px); max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zw-seg button, .zw-btn, .zw-icon-btn, .zw-panel, .zw-toast, .zw-viewbar, .zw-drawer__chev { transition: none; }
+}
+`;
+
+  (function injectStyles() {
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('zw-ui-fonts')) {
+      const pre = document.createElement('link'); pre.rel = 'preconnect'; pre.href = 'https://fonts.googleapis.com';
+      const f = document.createElement('link'); f.id = 'zw-ui-fonts'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600;700&display=swap';
+      head.appendChild(pre); head.appendChild(f);
+    }
+    if (!document.getElementById('zw-ui-style')) {
+      const s = document.createElement('style'); s.id = 'zw-ui-style'; s.textContent = CSS;
+      head.insertBefore(s, head.firstChild);
+    }
+  })();
+
+  const TOKEN_NAMES = ['ink', 'ink-soft', 'muted', 'on-accent', 'accent-cyan', 'accent-lavender', 'accent-pink',
+    'highlight-teal', 'highlight-plum', 'warn', 'space-950', 'space-900', 'space-850', 'hairline'];
+  const colors = {};
+  TOKEN_NAMES.forEach(n => {
+    const key = n.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+    Object.defineProperty(colors, key, {
+      enumerable: true,
+      get: () => (getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || null)
+    });
+  });
+
+  (function patchCanvasText() {
+    const P = global.CanvasRenderingContext2D && global.CanvasRenderingContext2D.prototype;
+    if (!P || P.__zwText) return;
+    const desc = Object.getOwnPropertyDescriptor(P, 'fillStyle');
+    const fillText = P.fillText;
+    if (!desc || !desc.set || !fillText) return;
+    const touched = new WeakSet();
+    Object.defineProperty(P, 'fillStyle', {
+      configurable: true, enumerable: desc.enumerable,
+      get() { return desc.get.call(this); },
+      set(v) { touched.add(this); desc.set.call(this, v); }
+    });
+    P.fillText = function () {
+      if (touched.has(this)) return fillText.apply(this, arguments);
+      const prev = desc.get.call(this);
+      desc.set.call(this, colors.ink || '#eef0f8');
+      try { return fillText.apply(this, arguments); } finally { desc.set.call(this, prev); }
+    };
+    P.__zwText = true;
+  })();
+
+  function audit(opts = {}) {
+    const minRatio = opts.minRatio || 3;
+    const parse = c => { const m = (c || '').match(/[\d.]+/g); return m ? m.map(Number) : null; };
+    const lum = rgb => { const [r, g, b] = rgb.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+    const ratio = (a, b) => { const [h, l] = a > b ? [a, b] : [b, a]; return (h + .05) / (l + .05); };
+    const sceneL = lum([8, 7, 26]);
+    function bgBehind(el) {
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+          return /rgb\(66, 226, 255|rgb\(162, 175, 255|rgb\(244, 102, 182/.test(cs.backgroundImage) ? null : sceneL;
+        }
+        const c = parse(cs.backgroundColor);
+        if (c && (c.length < 4 || c[3] > 0.6)) return lum(c);
+      }
+      return sceneL;
+    }
+    const hits = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: t => t.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    });
+    const seen = new Set();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const el = t.parentElement;
+      if (!el || seen.has(el) || el.closest('script,style,noscript,template')) continue;
+      seen.add(el);
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || !el.getClientRects().length) continue;
+      const isSvg = el instanceof SVGElement;
+      const fg = parse(isSvg ? cs.fill : (cs.webkitTextFillColor && !/0\)$|transparent/.test(cs.webkitTextFillColor) ? cs.webkitTextFillColor : cs.color));
+      if (!fg || (fg.length > 3 && fg[3] === 0)) continue;
+      const bl = bgBehind(el);
+      if (bl === null) continue;
+      const r = ratio(lum(fg), bl);
+      if (r < minRatio) {
+        const path = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList.length ? '.' + [...el.classList].join('.') : '');
+        hits.push({ element: path, text: t.nodeValue.trim().slice(0, 40), colour: isSvg ? cs.fill : cs.color, contrast: +r.toFixed(2), node: el });
+      }
+    }
+    if (!opts.quiet) {
+      if (hits.length) { console.warn(`ZwUI.audit: ${hits.length} hard-to-read text element(s)`); console.table(hits.map(({ node, ...h }) => h)); }
+      else console.info('ZwUI.audit: all visible text reads fine on the dark UI.');
+    }
+    return hits;
+  }
+
+  const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+  const FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+  const ICONS = {
+    fullscreen: '<path d="' + FS_IN + '"/>',
+    'zoom-in': '<path d="M12 5v14M5 12h14"/>',
+    'zoom-out': '<path d="M5 12h14"/>',
+    fit: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    clean: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'
+  };
+  const LABELS = { fullscreen: 'Full screen', 'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', fit: 'Fit to screen', reset: 'Reset', clean: 'Hide interface', panel: 'Hide controls' };
+  const DIRS = ['horizontal', 'vertical'];
+  const POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
+
+  function iconBtn(name) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zw-icon-btn'; b.dataset.zw = name;
+    b.setAttribute('aria-label', LABELS[name]); b.title = LABELS[name];
+    if (name === 'clean') b.setAttribute('aria-pressed', 'false');
+    if (name === 'panel') b.setAttribute('aria-pressed', 'true');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+    return b;
+  }
+
+  function init(opts = {}) {
+    const app = document.querySelector('.zw-app');
+    if (!app) { console.warn('ZwUI: no .zw-app element found'); return null; }
+    const header = app.querySelector('.zw-header');
+    const panel = app.querySelector('.zw-panel');
+    const handle = app.querySelector('.zw-panel__handle');
+    const btn = name => app.querySelector(`[data-zw="${name}"]`);
+    const isMobile = () => innerWidth <= 760;
+    const call = (fn, ...a) => typeof fn === 'function' && fn(...a);
+    const tb = opts.toolbar === false ? null : (opts.toolbar || {});
+
+    let toolbar = app.querySelector('.zw-toolbar');
+    if (!toolbar && tb) {
+      toolbar = document.createElement('div');
+      toolbar.className = 'zw-toolbar zw-glass';
+      toolbar.setAttribute('role', 'toolbar'); toolbar.setAttribute('aria-label', 'View tools');
+      const names = ['fullscreen'];
+      if (opts.onZoom) names.push('zoom-out', 'zoom-in');
+      if (opts.onFit) names.push('fit');
+      if (opts.onReset) names.push('reset');
+      names.forEach(n => toolbar.appendChild(iconBtn(n)));
+      const sep = document.createElement('span'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true');
+      toolbar.appendChild(sep);
+      toolbar.appendChild(iconBtn('clean'));
+      if (panel) toolbar.appendChild(iconBtn('panel'));
+      app.appendChild(toolbar);
+    }
+
+    function orderZoom() {
+      const zi = btn('zoom-in'), zo = btn('zoom-out');
+      if (!zi || !zo || zi.parentNode !== zo.parentNode) return;
+      if (app.dataset.toolsDir === 'vertical') zi.parentNode.insertBefore(zi, zo);
+      else zo.parentNode.insertBefore(zo, zi);
+    }
+    function setToolbar(o = {}) {
+      if (o.direction !== undefined) app.dataset.toolsDir = DIRS.includes(o.direction) ? o.direction : 'horizontal';
+      if (o.position !== undefined) app.dataset.toolsPos = POSITIONS.includes(o.position) ? o.position : 'top-right';
+      if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+      orderZoom(); relayout();
+    }
+    if (!DIRS.includes(app.dataset.toolsDir)) app.dataset.toolsDir = 'horizontal';
+    if (!POSITIONS.includes(app.dataset.toolsPos)) app.dataset.toolsPos = 'top-right';
+    if (tb && tb.direction) app.dataset.toolsDir = DIRS.includes(tb.direction) ? tb.direction : 'horizontal';
+    if (tb && tb.position) app.dataset.toolsPos = POSITIONS.includes(tb.position) ? tb.position : 'top-right';
+    if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+    orderZoom();
+
+    let panelOpen = !isMobile();
+    let clean = false;
+    let wasMobile = isMobile();
+
+    function freeSpace() {
+      if (clean || !panel) return { right: 0, bottom: 0 };
+      if (isMobile()) return { right: 0, bottom: panel.offsetHeight + 62 };
+      if (!panelOpen) {
+        const vRight = app.dataset.toolsDir === 'vertical' && app.dataset.toolsPos.endsWith('right');
+        return { right: vRight && toolbar ? toolbar.offsetWidth + 12 : 0, bottom: 0 };
+      }
+      const a = app.getBoundingClientRect(), p = panel.getBoundingClientRect();
+      return { right: Math.max(0, Math.round(a.right - p.left + 12)), bottom: 0 };
+    }
+    function layout() {
+      if (header) app.style.setProperty('--head-h', header.offsetHeight + 'px');
+      if (panel) app.style.setProperty('--sheet-h', panel.offsetHeight + 'px');
+      call(opts.onLayout, freeSpace());
+    }
+    function relayout() { layout(); setTimeout(layout, 380); }
+
+    function applyPanel() {
+      if (!panel) { relayout(); return; }
+      const m = isMobile();
+      app.classList.toggle('panel-off', !panelOpen && !m);
+      panel.classList.toggle('collapsed', !panelOpen && m);
+      if (handle) {
+        handle.setAttribute('aria-expanded', panelOpen);
+        const em = handle.querySelector('em'); if (em) em.textContent = panelOpen ? 'Hide' : 'Show';
+      }
+      const pb = btn('panel');
+      if (pb) { pb.setAttribute('aria-pressed', panelOpen); const l = panelOpen ? 'Hide controls' : 'Show controls'; pb.setAttribute('aria-label', l); pb.title = l; }
+      relayout();
+    }
+    function togglePanel(force) { panelOpen = typeof force === 'boolean' ? force : !panelOpen; if (clean) setClean(false); applyPanel(); }
+
+    function setClean(on) {
+      clean = !!on; app.classList.toggle('clean', clean);
+      const b = btn('clean');
+      if (b) {
+        b.setAttribute('aria-pressed', clean); const l = clean ? 'Show interface' : 'Hide interface';
+        b.setAttribute('aria-label', l); b.title = clean ? l + ' (Esc)' : l;
+        const slash = b.querySelector('.slash'); if (slash) slash.style.display = clean ? '' : 'none';
+      }
+      if (clean) toast('Interface hidden. Press the eye button or Esc to bring it back.');
+      call(opts.onClean, clean);
+      relayout();
+    }
+
+    function setDrawer(d, open) {
+      d.classList.toggle('collapsed', !open);
+      const h = d.querySelector('.zw-drawer__head'); if (h) h.setAttribute('aria-expanded', open);
+    }
+    const drawers = [...app.querySelectorAll('.zw-drawer')];
+    drawers.forEach(d => {
+      const h = d.querySelector('.zw-drawer__head');
+      if (h) h.addEventListener('click', () => setDrawer(d, d.classList.contains('collapsed')));
+    });
+
+    const fsBtn = btn('fullscreen');
+    let filled = false;
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const nativeOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(app.requestFullscreen || app.webkitRequestFullscreen);
+    const isFull = () => !!nativeEl() || filled;
+    function syncFs() {
+      const on = isFull();
+      if (fsBtn) {
+        const path = fsBtn.querySelector('path'); if (path) path.setAttribute('d', on ? FS_OUT : FS_IN);
+        const l = on ? 'Exit full screen' : 'Full screen'; fsBtn.setAttribute('aria-label', l); fsBtn.title = l;
+        fsBtn.setAttribute('aria-pressed', on);
+      }
+      call(opts.onFullscreen, on);
+      relayout();
+    }
+    function setFill(on) {
+      filled = on; app.classList.toggle('zw-fill', on);
+      document.documentElement.classList.toggle('zw-fill-lock', on);
+      syncFs();
+    }
+    function setFullscreen(on) {
+      if (on === isFull()) return;
+      if (!on) {
+        if (filled) setFill(false);
+        else if (nativeEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+      }
+      if (!nativeOK()) { setFill(true); return; }
+      try {
+        const p = (app.requestFullscreen || app.webkitRequestFullscreen).call(app);
+        if (p && p.catch) p.catch(() => setFill(true));
+      } catch (e) { setFill(true); }
+    }
+    if (fsBtn) { fsBtn.hidden = false; fsBtn.addEventListener('click', () => setFullscreen(!isFull())); }
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+
+    const on = (name, fn) => { const b = btn(name); if (b) b.addEventListener('click', fn); };
+    on('zoom-in', () => call(opts.onZoom, 1));
+    on('zoom-out', () => call(opts.onZoom, -1));
+    on('fit', () => call(opts.onFit));
+    on('reset', () => call(opts.onReset));
+    on('clean', () => setClean(!clean));
+    on('panel', () => togglePanel());
+    if (handle) handle.addEventListener('click', () => togglePanel());
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (clean) setClean(false);
+      else if (filled) setFill(false);
+    });
+
+    const viewBtns = [...app.querySelectorAll('.zw-viewbar [data-view]')];
+    function setView(name) { viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name)); }
+    viewBtns.forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); call(opts.onView, b.dataset.view); }));
+
+    let toastEl = app.querySelector('.zw-toast'); let toastT;
+    if (!toastEl) {
+      toastEl = document.createElement('div'); toastEl.className = 'zw-toast zw-glass';
+      toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); app.appendChild(toastEl);
+    }
+    function toast(msg, ms = 4200) {
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    function applyViewOffset(cam, w, h) {
+      const f = freeSpace();
+      if (f.right) cam.setViewOffset(w + f.right, h, f.right, 0, w, h);
+      else if (f.bottom) cam.setViewOffset(w, h + f.bottom * 0.6, 0, f.bottom * 0.6, w, h);
+      else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+    }
+
+    function applyBreakpoint() {
+      const m = isMobile(); panelOpen = !m; drawers.forEach(d => setDrawer(d, !m)); applyPanel();
+    }
+    addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; applyBreakpoint(); } else layout(); });
+    if (window.ResizeObserver) {
+      if (header) new ResizeObserver(layout).observe(header);
+      if (panel) new ResizeObserver(layout).observe(panel);
+    }
+    applyBreakpoint();
+    if (opts.audit) setTimeout(() => audit(), 600);
+
+    return {
+      toast, setView, togglePanel, setClean, setDrawer, setFullscreen, setToolbar,
+      freeSpace, applyViewOffset, layout,
+      get fullscreen() { return isFull(); }, get panelOpen() { return panelOpen; }, get clean() { return clean; }
+    };
+  }
+
+  global.ZwUI = { init, audit, colors, version: '3.1' };
+})(window);
+
+</script>
+<style>
+/* Layout concept: one full-bleed space scene. Each planet sits at the centre of its own
+   moon family; families share a comparison grid or play one at a time as a slide.
+   A compact capsule dock along the bottom switches views. Theme tokens come from the
+   Zwosmos UI kit v3.1; planets are rendered exactly as in Tilted Worlds. */
+:root {
+  --mf-bg: #05040f;
+  --mf-pro: #42e2ff;     /* orbits forwards */
+  --mf-retro: #f466b6;   /* orbits backwards */
+  --mf-major: #f2ead8;   /* major moons */
+  --mf-ref: #999abc;
+  color-scheme: dark;
+}
+html { box-sizing: border-box; background: var(--mf-bg); }
+body { background: var(--mf-bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.zw-app, .zw-toast, .zw-sw, .zw-drawer, .pop { color: var(--ink); }
+.zw-app { --zw-stage-bg: var(--mf-bg); }
+.zw-header { padding-right: 300px; }
+.zw-intro { max-width: 58ch; }
+
+/* family labels */
+#labels { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.pl { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(5,4,15,.95), 0 0 10px rgba(5,4,15,.7); transition: opacity .35s var(--zw-ease); will-change: transform; }
+.pl b { font: 800 14px/1.1 var(--font-sans); letter-spacing: .01em; padding-bottom: .05em; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 1px 2px rgba(5,4,15,.95)) drop-shadow(0 0 6px rgba(5,4,15,.6)); }
+.pl .t { font: 700 12.5px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.pl .d { font: 500 11px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pl .d i { font-style: normal; color: var(--mf-retro); }
+.pl.side { align-items: flex-start; }
+.pl.side .row { display: flex; gap: 8px; align-items: baseline; }
+.pl .t.z { color: var(--accent-lavender); letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
+.pl.hide { opacity: 0; }
+
+/* moon names (slide view) */
+.ml { position: absolute; left: 0; top: 0; font: 600 11px/1 var(--font-mono); color: var(--ink-soft); white-space: nowrap; letter-spacing: .02em;
+  text-shadow: 0 1px 3px rgba(5,4,15,.95), 0 0 8px rgba(5,4,15,.8); transition: opacity .3s var(--zw-ease); will-change: transform; }
+.ml.big { font-size: 12.5px; color: var(--ink); font-weight: 700; }
+.ml.hide { opacity: 0; }
+
+/* the "no moons" badge */
+.nomoon { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; pointer-events: none;
+  transition: opacity .4s var(--zw-ease); will-change: transform; }
+.nomoon.hide { opacity: 0; }
+.nm-big { display: inline-flex; align-items: center; gap: 8px; font: 900 15px/1 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap;
+  padding: 7px 12px 7px 10px; border-radius: 999px; border: 1px solid rgba(162,175,255,.45); background: rgba(14,13,35,.55);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset, 0 0 22px rgba(162,175,255,.25); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.nm-big span { background: linear-gradient(90deg, #a2afff 0%, #ffffff 18%, #f466b6 36%, #a2afff 54%, #42e2ff 72%, #a2afff 100%); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: nmSweep 4.5s linear infinite; }
+.nm-big::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #a2afff; box-sizing: border-box; flex: none;
+  animation: nmPing 2.2s var(--zw-ease) infinite; }
+.nm-sub { font: 600 11.5px/1.35 var(--font-sans); color: var(--muted); max-width: 22ch; white-space: normal; text-shadow: 0 1px 3px rgba(5,4,15,.95); }
+.nomoon.sm { align-items: center; }
+.nomoon.sm .nm-sub { display: none; }
+.nomoon.sm .nm-big { font-size: 9.5px; letter-spacing: .12em; padding: 4px 7px 4px 6px; gap: 5px; }
+.nomoon.sm .nm-big::before { width: 7px; height: 7px; }
+.nomoon.lg .nm-big { font-size: clamp(18px, 2.2vw, 26px); padding: 10px 18px 10px 14px; gap: 12px; }
+.nomoon.lg .nm-big::before { width: 13px; height: 13px; }
+.nomoon.lg .nm-sub { font-size: 13px; max-width: 26ch; }
+@keyframes nmSweep { from { background-position: 0% 0; } to { background-position: 300% 0; } }
+@keyframes nmPing { 0% { box-shadow: 0 0 0 0 rgba(162,175,255,.7); } 70% { box-shadow: 0 0 0 9px rgba(162,175,255,0); } 100% { box-shadow: 0 0 0 0 rgba(162,175,255,0); } }
+
+/* moon card */
+.mcard { position: absolute; z-index: 14; left: 0; top: 0; width: 230px; box-sizing: border-box; padding: 10px 12px 11px; border-radius: 12px; pointer-events: none;
+  display: flex; flex-direction: column; gap: 6px; transition: opacity .2s var(--zw-ease); }
+.mcard[hidden] { display: none; }
+.mcard h4 { margin: 0; font: 800 15px/1.15 var(--font-sans); color: var(--ink); }
+.mcard .g { font: 700 10px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.mcard dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; }
+.mcard dt { color: var(--muted); }
+.mcard dd { margin: 0; font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+.mcard dd.pro { color: var(--mf-pro); } .mcard dd.ret { color: var(--mf-retro); }
+.mcard p { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+
+/* bottom dock */
+.dock { position: absolute; z-index: 13; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 16px; max-width: calc(100% - 20px); box-sizing: border-box;
+  overflow-x: auto; scrollbar-width: none; transition: opacity .25s var(--zw-ease); }
+.dock::-webkit-scrollbar { display: none; }
+.dock .grp { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--frost-fill); border: 1px solid var(--hairline); flex: none; }
+.dk { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent;
+  background: transparent; color: var(--ink-soft); font: 600 12.5px/1 var(--font-sans); cursor: pointer; white-space: nowrap; flex: none;
+  transition: background .2s var(--zw-ease), color .2s var(--zw-ease), border-color .2s var(--zw-ease), opacity .2s; }
+.dk svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.dk b { font-weight: inherit; }
+.dk em { font: 700 11.5px/1 var(--font-mono); font-style: normal; color: var(--accent-cyan); }
+.dk:hover { background: var(--zw-grad-highlight); color: var(--ink); }
+.dk[aria-pressed="true"] { background: var(--zw-grad-accent); color: var(--on-accent); text-shadow: none; }
+.dk[aria-pressed="true"] em { color: var(--on-accent); }
+.dk.solo { border-color: var(--hairline); background: var(--frost-fill); }
+.dk.solo[aria-pressed="true"] { border-color: transparent; background: var(--zw-grad-accent); }
+.dk[aria-expanded="true"] { border-color: rgba(66,226,255,.55); color: var(--ink); }
+.dk[aria-disabled="true"] { opacity: .38; }
+.dk:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.vsep { width: 1px; align-self: stretch; margin: 6px 1px; background: var(--frost-edge); flex: none; }
+
+/* popover menus above the dock */
+.pop { position: absolute; z-index: 30; width: 260px; max-width: calc(100% - 20px); box-sizing: border-box; padding: 8px; border-radius: 14px;
+  display: flex; flex-direction: column; gap: 4px; max-height: calc(100% - 140px); overflow-y: auto; }
+.pop .ph { padding: 4px 6px 6px; }
+.pop .ph + .ph, .pop .opt + .ph { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+.opt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; text-align: left; box-sizing: border-box;
+  padding: 8px 10px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--ink); cursor: pointer; font: 600 13px/1.2 var(--font-sans); }
+.opt small { font: 500 11.5px/1.35 var(--font-sans); color: var(--muted); }
+.opt:hover { background: rgba(255,255,255,.05); }
+.opt[aria-checked="true"] { border-color: rgba(66,226,255,.55); background: rgba(66,226,255,.08); }
+.opt:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.pop .zw-field { padding: 8px 6px 2px; border-top: 1px solid var(--hairline); margin-top: 4px; }
+.pop .zw-hint { padding: 2px 6px 4px; }
+
+/* time / note chip */
+.chip { position: absolute; z-index: 12; left: 50%; transform: translateX(-50%); bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  padding: 7px 12px; border-radius: 999px; font: 500 12px/1.3 var(--font-sans); color: var(--ink-soft); white-space: nowrap;
+  max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; transition: opacity .25s var(--zw-ease); }
+.chip b { font: 700 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.chip i { font-style: normal; color: var(--accent-cyan); }
+
+/* legend drawer */
+.lg { list-style: none; margin: 2px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.lg li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: center; font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); }
+.lg svg { width: 30px; height: 14px; overflow: visible; }
+.lg-note { margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.lg-note b { color: var(--ink-soft); }
+
+/* slide view */
+#slide { position: absolute; z-index: 8; left: clamp(18px, 4.5vw, 64px); top: calc(var(--head-h) + 8px); bottom: 128px; width: min(42%, 540px);
+  display: flex; flex-direction: column; justify-content: center; gap: 14px; pointer-events: none; text-shadow: 0 2px 12px rgba(5,4,15,.9); }
+#slide[hidden] { display: none; }
+#slide .eb { font: 700 11px/1.2 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.s-name { position: relative; margin: 0; font: 800 clamp(52px, 7.6vw, 116px)/.95 var(--font-sans); letter-spacing: -.035em; width: fit-content; padding-bottom: .06em;
+  text-shadow: none; filter: drop-shadow(0 3px 14px rgba(5,4,15,.75)); white-space: nowrap; perspective: 700px; }
+.s-name .ch { display: inline-block; transform-origin: 50% 80%; will-change: transform, opacity, filter; }
+.s-name .gl { display: inline-block; background: var(--zw-grad-accent); background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent; padding-bottom: .06em; }
+.s-count { display: flex; align-items: flex-end; gap: 14px; }
+.s-count strong { font: 700 clamp(60px, 9.5vw, 136px)/.85 var(--font-mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.s-count strong.zero { color: var(--accent-lavender); }
+.s-count span { padding-bottom: .5em; font: 700 12px/1.35 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.s-count span em { display: block; font-style: normal; letter-spacing: .02em; text-transform: none; font-weight: 600; font-size: 12.5px; color: var(--ink-soft); }
+.s-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+.st { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.st small { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.st b { font: 700 clamp(16px, 1.7vw, 23px)/1.1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); overflow-wrap: anywhere; }
+.st b.ret { color: var(--mf-retro); }
+.st span { font: 500 11.5px/1.3 var(--font-mono); color: var(--muted); }
+.s-story { margin: 0; max-width: 50ch; font-size: 15.5px; line-height: 1.55; color: var(--ink-soft); }
+.s-nav { position: absolute; z-index: 12; left: 50%; transform: translateX(-50%); bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 14px; white-space: nowrap; max-width: calc(100% - 20px); box-sizing: border-box; }
+.s-nav[hidden] { display: none; }
+.zw-app.is-slide .chip { bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
+.s-nav .zw-btn { min-height: 36px; padding: 6px 10px; }
+.s-nav .zw-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dots { display: flex; gap: 8px; align-items: center; flex: 1; justify-content: center; }
+.pbtn { position: relative; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center;
+  cursor: pointer; flex: none; transition: transform .3s var(--zw-ease); }
+.pbtn .orb { position: relative; width: 18px; height: 18px; border-radius: 50%; background: var(--g); transform: rotate(var(--t));
+  box-shadow: inset -3px -2px 5px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); transition: box-shadow .3s var(--zw-ease); }
+.pbtn .rg { position: absolute; left: 50%; top: 50%; width: 32px; height: 9px; margin: -4.5px 0 0 -16px; border-radius: 50%; border: 1.5px solid rgba(232,214,170,.85);
+  transform: rotate(var(--t)); pointer-events: none; box-sizing: border-box; }
+.pbtn .rg.u { border-color: rgba(170,200,215,.55); border-width: 1px; }
+.pbtn .n { position: absolute; right: -3px; top: -2px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px;
+  font: 700 9px/14px var(--font-mono); color: var(--on-accent); background: var(--accent-cyan); text-align: center; pointer-events: none; }
+.pbtn .n.z { background: rgba(162,175,255,.25); color: var(--ink-soft); }
+.pbtn:hover { transform: scale(1.12); }
+.pbtn[aria-current="true"] { transform: scale(1.22); }
+.pbtn[aria-current="true"] .orb { box-shadow: inset -3px -2px 5px rgba(0,0,0,.55), 0 0 0 2px var(--space-950), 0 0 0 3.5px var(--accent-cyan), 0 0 14px rgba(66,226,255,.55); }
+.pbtn:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.s-cur { min-width: 7.5ch; font: 800 14px/1 var(--font-sans); background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-fill-color: transparent; text-shadow: none; }
+@media (min-width: 761px) { .s-nav { width: min(720px, calc(100% - 40px)); gap: 14px; padding: 6px 16px 6px 6px; } }
+.s-hint { font: 600 12px var(--font-mono); color: var(--muted); }
+.swap { animation: rise .55s var(--zw-ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+#fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-soft); font-size: 15px; }
+#fallback[hidden], .pop[hidden], .chip[hidden], #hud[hidden] { display: none !important; }
+
+@media (max-width: 760px) {
+  .zw-header { padding-right: 14px; }
+  .dk { padding: 0 10px; gap: 6px; height: 34px; }
+  .dk b { display: none; }
+  .dock { gap: 4px; padding: 4px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .chip { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); font-size: 11.5px; }
+  .pl b { font-size: 12px; } .pl .t { font-size: 11px; } .pl .d { font-size: 10px; }
+  .nm-big { font-size: 11px; letter-spacing: .14em; padding: 5px 9px 5px 8px; gap: 6px; }
+  .nomoon.sm { align-items: center; }
+.nomoon.sm .nm-sub { display: none; }
+.nomoon.sm .nm-big { font-size: 9.5px; letter-spacing: .12em; padding: 4px 7px 4px 6px; gap: 5px; }
+.nomoon.sm .nm-big::before { width: 7px; height: 7px; }
+.nomoon.lg .nm-big { font-size: 15px; }
+  .s-nav { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); padding: 4px 10px 4px 4px; gap: 8px; }
+  .s-hint, .s-cur { display: none; }
+  .dots { gap: 2px; } .pbtn { width: 28px; height: 28px; } .pbtn .orb { width: 15px; height: 15px; }
+  .pbtn .rg { width: 26px; height: 7px; margin: -3.5px 0 0 -13px; }
+  .pbtn .n { display: none; }
+  .zw-app.is-slide .chip { display: none; }
+  #slide { left: 10px; right: 10px; width: auto; top: auto; bottom: calc(106px + env(safe-area-inset-bottom, 0px)); justify-content: flex-end; gap: 8px;
+    padding: 12px 14px; border-radius: 16px; background: var(--frost); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow);
+    backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); }
+  .s-name { font-size: 36px; }
+  .s-count strong { font-size: 48px; }
+  .s-count span { font-size: 10.5px; }
+  .s-stats { gap: 10px; padding-top: 10px; }
+  .st small { font-size: 9.5px; letter-spacing: .08em; }
+  .st b { font-size: 14px; } .st span { font-size: 10px; }
+  .s-story { font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .s-nav .zw-btn { min-height: 32px; padding: 4px 8px; }
+  .mcard { width: 200px; }
+}
+@media (prefers-reduced-motion: reduce) { .pl, .ml { transition: none; } .nm-big span, .nm-big::before { animation: none; } }
+</style>
+
+<div class="zw-app">
+  <main class="zw-stage" id="stage" aria-label="Planets with their families of moons"><canvas id="scene"></canvas></main>
+  <div id="labels" data-zw-overlay aria-hidden="true"></div>
+  <div id="fallback" hidden>This simulation needs WebGL. Try a recent version of Chrome, Edge, Firefox or Safari.</div>
+
+  <header class="zw-header">
+    <h1 class="zw-title">Moon Families</h1>
+    <p class="zw-intro">Every moon of every planet, plus Pluto, on its real orbit: how far out it circles, how tilted its path is, and which way it goes round. Compare all the families at once, or meet them one at a time.</p>
+  </header>
+
+  <div class="zw-hud" id="hud">
+    <div class="zw-drawer zw-glass" id="legend">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow">How to read a family</span>
+        <span class="zw-drawer__mini" style="color:var(--accent-cyan)">Guide</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body">
+        <ul class="lg">
+          <li><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M3 10 Q 13 2 25 6" fill="none" stroke="#42e2ff" stroke-width="2" opacity=".55"/><circle cx="25" cy="6" r="3" fill="#42e2ff"/></svg><span>Orbits forwards, the same way its planet moves</span></li>
+          <li><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M27 10 Q 17 2 5 6" fill="none" stroke="#f466b6" stroke-width="2" opacity=".55"/><circle cx="5" cy="6" r="3" fill="#f466b6"/></svg><span>Orbits backwards, usually a captured rock</span></li>
+          <li><svg viewBox="0 0 30 14" aria-hidden="true"><circle cx="15" cy="7" r="5.5" fill="#d8cfbd"/><circle cx="13" cy="5.5" r="1.4" fill="#9a917f"/></svg><span>Major moon, drawn as a world</span></li>
+          <li><svg viewBox="0 0 30 14" aria-hidden="true"><ellipse cx="15" cy="7" rx="13" ry="4.5" fill="none" stroke="#a2afff" stroke-width="1.3" opacity=".75"/></svg><span>Full orbit of a major moon</span></li>
+        </ul>
+        <p class="lg-note">Distances are <b>compressed</b>: true close to each planet, squeezed further out, so a moon 2,000 planet-widths away still fits. Moons are drawn larger than life. The newest small moons of Jupiter and Saturn whose orbits are not yet published are placed within their known groups.</p>
+        <label class="zw-sw"><strong>Moon names</strong><small>Label the larger moons when one family is open</small><input type="checkbox" id="names" checked></label>
+      </div>
+    </div>
+  </div>
+
+  <section id="slide" data-zw-overlay hidden aria-live="polite">
+    <div class="eb" id="sEyebrow">Family 3 of 9</div>
+    <h2 class="s-name" id="sName">Earth</h2>
+    <div class="s-count"><strong id="sCount">1</strong><span id="sCountLab">Moons<em id="sCountNote">Known as of mid-2026</em></span></div>
+    <div class="s-stats">
+      <div class="st"><small>Largest</small><b id="sBig">Moon</b><span id="sBigD">3,475 km</span></div>
+      <div class="st"><small>Farthest</small><b id="sFar">Moon</b><span id="sFarD">384,400 km</span></div>
+      <div class="st"><small>Backwards</small><b id="sRet">0</b><span id="sRetD">of 1</span></div>
+    </div>
+    <p class="s-story" id="sStory"></p>
+  </section>
+
+  <div class="s-nav zw-glass" id="sNav" data-zw-overlay hidden>
+      <button class="zw-btn" id="sPrev" aria-label="Previous family"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="dots" id="sDots" role="tablist" aria-label="Families"></div>
+      <button class="zw-btn" id="sNext" aria-label="Next family"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <span class="s-cur" id="sCur">Earth</span>
+      <span class="s-hint">Tap a moon</span>
+  </div>
+
+  <div class="mcard zw-glass" id="mcard" data-zw-overlay hidden></div>
+  <div class="chip zw-glass" id="chip" data-zw-overlay hidden></div>
+
+  <nav class="dock zw-glass" id="dock" aria-label="Display options" data-zw-overlay>
+    <div class="grp" role="group" aria-label="Layout">
+      <button class="dk" id="bGrid" aria-pressed="true" title="Grid: every family side by side"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><b>Grid</b></button>
+      <button class="dk" id="bSlide" aria-pressed="false" title="Slide: one family at a time"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="12" height="14" rx="2"/><path d="M2 8v8M22 8v8"/></svg><b>Slide</b></button>
+    </div>
+    <button class="dk solo" id="bSize" aria-pressed="false" title="True size: planets and their families at real relative sizes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="13" r="5.5"/><circle cx="17.2" cy="14.5" r="3"/><circle cx="21.6" cy="15.6" r="1.3"/></svg><b>True size</b></button>
+    <button class="dk solo" id="bDist" aria-pressed="false" title="True distance: real orbit sizes, each family fitted to its frame"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><path d="M10 12h11M18 9l3 3-3 3"/></svg><b>True distance</b></button>
+    <span class="vsep" aria-hidden="true"></span>
+    <button class="dk solo" id="bMoons" aria-haspopup="true" aria-expanded="false" title="Which moons and paths to show"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-20 12 12)"/><circle cx="20.3" cy="9" r="1.4"/></svg><b>Moons</b><em id="eMoons">All</em></button>
+    <button class="dk solo" id="bTime" aria-haspopup="true" aria-expanded="false" title="Orbit speed"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><b>Time</b><em id="eTime">Visible</em></button>
+    <button class="dk solo" id="bSort" aria-haspopup="true" aria-expanded="false" title="Order of the families"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 12h6M4 18h3M17 5v14M14 16l3 3 3-3"/></svg><b>Sort</b><em id="eSort">Sun</em></button>
+    <button class="dk solo" id="bQual" aria-haspopup="true" aria-expanded="false" title="Rendering quality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/></svg><b>Quality</b><em id="eQual">High</em></button>
+  </nav>
+
+  <div class="pop zw-glass" id="pop" role="menu" hidden></div>
+</div>
+
+<script>
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const app = $('.zw-app'), canvas = $('#scene');
+const D2R = Math.PI / 180;
+const isPhone = () => innerWidth <= 760;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!window.THREE || !(function () { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; } })()) {
+  $('#fallback').hidden = false;
+  if (window.ZwUI) ZwUI.init({ toolbar: false });
+  return;
+}
+
+/* ───────────── Moon orbits ─────────────
+   Per family: [name, a (planet radii), e, i°, node°, peri°, M0°, period (days), flags]
+   flags: 1 = measured from the planet's equator, else from its orbit plane; 2 = representative orbit
+   Orbital elements: NASA JPL mean elements; counts as of mid-2026. */
+const MOONS = {"earth":[["Moon",60.2697,0.0554,5.16,116.6,54.3,234.3,27.322,0]],"mars":[["Phobos",2.7606,0.015,1.1,26.1,192.9,131.6,0.3187,1],["Deimos",6.9072,0.0002,1.8,20.9,182.7,13.5,1.2625,1]],"jupiter":[["Io",5.9,0.004,0.0,0.0,49.1,330.9,1.76273,1],["Europa",9.3871,0.009,0.5,184.0,45.0,345.4,3.52546,1],["Ganymede",14.9723,0.001,0.2,58.5,198.3,324.8,7.15559,1],["Callisto",26.3344,0.007,0.3,309.1,43.8,87.4,16.69044,1],["Amalthea",2.5373,0.003,0.4,282.9,180.1,310.6,0.49992,1],["Thebe",3.1038,0.018,1.1,340.4,26.6,182.1,0.6761,1],["Adrastea",1.8044,0.0,0.0,0.0,0.0,214.5,0.29826,1],["Metis",1.7904,0.0,0.0,0.0,0.0,166.0,0.29478,1],["Himalia",160.0039,0.16,28.4,64.2,321.1,78.3,249.909,0],["Elara",163.8043,0.212,27.8,112.8,129.9,346.9,258.8861,0],["Pasiphae",328.1934,0.412,148.3,315.7,172.8,279.3,734.4215,0],["Sinope",331.2161,0.262,157.3,308.0,354.3,157.4,744.5951,0],["Lysithea",163.6421,0.117,27.7,9.2,48.3,328.5,258.5035,0],["Carme",323.6614,0.261,164.6,115.5,6.5,259.5,719.2806,0],["Ananke",294.1518,0.238,147.6,13.7,78.8,271.7,623.1097,0],["Leda",155.8944,0.162,28.2,216.9,271.3,232.6,240.3264,0],["Callirrhoe",332.7561,0.29,144.9,278.2,13.5,117.9,749.791,0],["Themisto",103.4661,0.257,44.3,202.7,236.3,289.1,129.9681,0],["Megaclite",330.6678,0.421,149.9,292.2,309.9,116.1,742.7715,0],["Taygete",323.1606,0.257,164.7,300.8,207.7,116.5,717.5917,0],["Chaldene",320.6834,0.261,164.7,134.5,231.6,275.3,709.3625,0],["Harpalyke",292.1656,0.239,147.8,35.6,104.3,255.4,616.7833,0],["Kalyke",325.8826,0.261,164.7,37.7,240.5,224.9,726.7007,0],["Iocaste",294.6106,0.223,148.7,268.9,91.4,182.0,624.5479,0],["Erinome",322.0948,0.272,164.3,311.2,359.9,273.1,714.0542,0],["Isonoe",321.3828,0.249,164.9,134.1,131.0,116.3,711.6604,0],["Praxidike",292.7754,0.245,148.2,281.3,182.5,128.0,618.7229,0],["Autonoe",332.6974,0.326,150.7,264.8,61.2,134.0,749.6097,0],["Thyone",293.3573,0.235,147.6,240.8,105.1,242.5,620.5875,0],["Hermippe",295.1883,0.22,150.2,330.3,277.2,158.6,626.3799,0],["Aitne",322.5452,0.273,164.5,358.4,72.2,120.6,715.5396,0],["Eurydome",320.2386,0.287,148.9,297.7,223.4,281.8,707.8569,0],["Euanthe",291.262,0.243,148.1,265.2,312.4,353.5,613.9278,0],["Euporie",269.4273,0.148,145.5,63.4,109.5,56.4,546.1778,0],["Orthosie",292.3096,0.294,144.2,212.4,244.7,161.1,617.2347,0],["Sponde",329.2494,0.323,149.4,109.3,56.6,177.4,737.9542,0],["Kale",322.3829,0.262,164.6,56.7,69.2,175.9,715.016,0],["Pasithee",319.4875,0.274,164.5,318.0,207.9,237.8,705.409,0],["Hegemone",326.5065,0.357,152.5,311.5,192.2,241.1,728.7743,0],["Mneme",291.1626,0.24,147.8,0.9,50.1,236.1,613.6104,0],["Aoede",332.5281,0.437,155.7,156.5,43.1,207.6,749.0708,0],["Thelxinoe",293.3517,0.229,150.7,174.9,307.0,275.1,620.5458,0],["Arche",323.018,0.263,164.5,333.3,172.5,34.0,717.1056,0],["Kallichore",321.9535,0.253,164.7,23.9,352.6,66.8,713.5931,0],["Helike",292.4999,0.155,154.4,94.6,305.1,45.8,617.8625,0],["Carpo",238.3414,0.415,53.3,52.1,90.5,336.6,454.4,0],["Eukelade",322.5871,0.274,164.7,200.4,290.1,234.2,715.6868,0],["Cyllene",330.8062,0.421,146.8,253.6,174.6,153.3,743.2062,0],["Kore",338.5456,0.338,141.7,324.2,135.3,40.6,769.4229,0],["Herse",323.7663,0.258,164.4,299.5,344.1,123.1,719.6264,0],["S/2010 J 1",324.3104,0.256,164.5,284.7,175.6,183.4,721.4257,0],["S/2010 J 2",290.7584,0.244,148.0,357.3,28.8,292.5,612.3507,0],["Dia",171.4583,0.232,29.1,293.9,164.1,320.9,277.2472,0],["S/2016 J 1",290.8955,0.245,145.1,247.7,298.5,215.3,612.7812,0],["S/2003 J 18",284.4066,0.102,145.7,166.8,86.2,252.5,592.3333,0],["S/2011 J 2",320.3631,0.358,151.7,24.9,262.9,297.6,708.2931,0],["Eirene",322.4319,0.263,164.7,180.0,86.4,336.7,715.191,0],["Philophrosyne",316.1221,0.221,146.1,234.3,0.9,88.9,694.2042,0],["S/2017 J 1",332.0595,0.321,145.6,251.8,74.7,250.1,747.4382,0],["Eupheme",290.4297,0.234,147.9,227.5,73.6,339.8,611.316,0],["S/2003 J 19",323.8558,0.264,164.6,21.9,186.8,196.9,719.9222,0],["Valetudo",261.4293,0.217,34.5,291.2,316.3,90.5,522.0743,0],["S/2017 J 2",321.0093,0.27,164.5,359.4,153.0,278.2,710.4208,0],["S/2017 J 3",292.8509,0.238,147.9,27.9,105.7,235.4,618.9653,0],["Pandia",160.5718,0.178,28.9,249.8,188.7,158.5,251.2319,0],["S/2017 J 5",324.5398,0.261,164.7,42.3,292.5,69.3,722.1972,0],["S/2017 J 6",325.228,0.333,149.6,312.8,15.5,146.0,724.4688,0],["S/2017 J 7",293.1853,0.235,147.4,264.9,288.7,353.0,620.0167,0],["S/2017 J 8",319.191,0.259,164.8,97.3,330.5,349.4,704.4181,0],["S/2017 J 9",304.4285,0.197,155.4,245.3,276.4,243.3,656.0479,0],["Ersa",159.45,0.117,29.0,113.7,300.7,270.8,248.6153,0],["S/2011 J 1",323.404,0.269,164.7,253.5,50.4,225.4,718.4153,0],["S/2003 J 2",293.6398,0.225,150.1,348.4,170.6,42.3,621.4715,0],["S/2003 J 4",320.6275,0.327,148.3,175.4,208.8,216.5,709.1229,0],["S/2003 J 9",324.4433,0.268,164.7,46.3,288.4,359.8,721.8792,0],["S/2003 J 10",327.0911,0.257,164.6,155.7,187.6,272.8,730.7375,0],["S/2003 J 12",293.1699,0.235,150.0,54.1,66.1,160.7,619.9611,0],["S/2003 J 16",292.0257,0.238,147.8,5.3,55.6,298.2,616.3444,0],["S/2003 J 23",333.2401,0.306,144.4,30.9,256.6,140.6,751.3993,0],["S/2003 J 24",320.0694,0.263,164.6,208.7,84.1,121.6,707.3347,0],["S/2011 J 3",163.8897,0.192,27.6,123.3,134.7,359.4,259.0875,0],["S/2018 J 2",159.734,0.152,28.3,91.8,288.6,115.5,249.275,0],["S/2018 J 3",327.3121,0.268,164.9,135.7,177.5,279.0,731.4875,0],["S/2021 J 1",293.1055,0.228,150.5,241.1,20.6,129.1,619.7687,0],["S/2021 J 2",292.7125,0.242,148.1,269.5,25.9,110.8,618.5028,0],["S/2021 J 3",290.6143,0.239,147.9,141.7,218.6,167.9,611.8736,0],["S/2021 J 4",321.9899,0.265,164.6,129.9,140.5,218.9,713.7056,0],["S/2021 J 5",327.5136,0.272,164.9,154.4,273.4,236.5,732.1528,0],["S/2021 J 6",319.9015,0.271,164.9,87.2,146.2,208.5,706.7653,0],["S/2016 J 3",317.788,0.251,164.6,36.8,94.7,59.1,699.7583,0],["S/2016 J 4",323.3075,0.294,147.1,203.2,249.4,217.5,718.0382,0],["S/2018 J 4",228.3962,0.177,50.2,52.1,285.0,138.3,426.2646,0],["S/2022 J 1",318.1433,0.257,164.5,310.9,232.4,42.2,700.9333,0],["S/2022 J 2",322.741,0.263,164.7,47.7,357.0,98.9,716.2104,0],["S/2022 J 3",293.9504,0.248,148.1,233.1,351.6,271.7,622.4361,0],["S/2017 J 10",294.7994,0.209,145.1,329.6,195.3,157.7,625.1493,0],["S/2017 J 11",321.5926,0.268,164.8,134.9,25.5,236.9,712.3826,0],["S/2011 J 4",155.3265,0.128,28.5,342.4,46.2,314.6,239.0521,0],["S/2018 J 5",325.4896,0.261,164.9,189.4,292.4,82.9,725.3785,0],["S/2024 J 1",328.178,0.273,164.7,272.4,108.8,147.7,734.3764,0],[null,324.2152,0.269,164.61,117.4,186.6,200.0,721.00182,2],[null,314.743,0.3696,144.73,99.7,278.0,182.8,689.6368,2],[null,296.3128,0.2465,148.22,220.5,182.0,184.4,629.95839,2],[null,323.9447,0.3653,148.17,338.9,251.7,315.6,720.09975,2],[null,157.1313,0.1615,29.33,302.4,49.4,43.8,243.26546,2],[null,287.6586,0.2196,146.37,241.0,282.2,322.9,602.56292,2],[null,326.9302,0.2664,163.79,317.8,348.3,79.1,730.07737,2],[null,158.877,0.1536,29.47,299.7,58.1,155.3,247.33047,2],[null,291.0144,0.2178,147.59,260.0,7.0,199.5,613.13779,2],[null,286.973,0.2233,149.12,184.4,23.1,354.6,600.40988,2],[null,337.7472,0.2968,144.98,14.3,280.4,97.4,766.60896,2],[null,323.6419,0.2765,165.14,93.1,53.8,330.9,719.09006,2],[null,295.5628,0.2136,146.29,247.8,153.1,26.1,627.5682,2],[null,161.8502,0.1882,26.75,308.2,24.0,310.6,254.30576,2],[null,291.0149,0.2321,150.63,96.4,46.5,189.7,613.13921,2]],"saturn":[["Mimas",3.0862,0.02,1.6,156.1,25.1,32.7,0.94242,1],["Enceladus",3.9557,0.005,0.0,152.8,297.7,44.6,1.37022,1],["Tethys",4.8948,0.001,1.1,80.4,225.9,341.2,1.8878,1],["Dione",6.267,0.002,0.0,207.8,142.8,351.5,2.73692,1],["Rhea",8.7476,0.001,0.3,16.8,309.0,104.3,4.5175,1],["Titan",20.2744,0.029,0.3,51.9,42.4,111.1,15.94545,1],["Hyperion",24.5819,0.105,0.6,293.8,65.1,209.4,21.27666,1],["Iapetus",59.0977,0.028,7.6,230.0,134.1,197.2,79.331,1],["Phoebe",214.5318,0.164,175.2,22.6,21.5,74.1,550.30391,0],["Helene",6.2653,0.007,0.2,244.9,153.9,113.1,2.73692,1],["Telesto",4.8948,0.001,1.2,210.8,163.1,107.9,1.8878,1],["Calypso",4.8948,0.001,1.5,286.0,251.6,87.9,1.8878,1],["Methone",3.2306,0.002,0.0,206.8,189.1,315.0,1.00955,1],["Polydeuces",6.2653,0.019,0.2,262.6,103.7,352.9,2.73692,1],["Janus",2.5138,0.007,0.2,42.5,150.5,272.6,0.69735,1],["Epimetheus",2.5121,0.02,0.3,54.7,176.0,14.1,0.69701,1],["Atlas",2.2848,0.001,0.0,240.6,275.2,206.3,0.6046,1],["Prometheus",2.313,0.002,0.0,315.2,112.9,250.3,0.61588,1],["Pandora",2.3512,0.004,0.0,214.0,208.8,164.2,0.63137,1],["Pan",2.2168,0.0,0.0,302.4,340.1,170.7,0.57505,1],["Pallene",3.5226,0.004,0.2,239.1,21.8,252.5,1.15606,1],["Daphnis",2.2649,0.0,0.0,233.0,357.5,295.9,0.59408,1],["Anthe",3.287,0.002,0.0,102.5,138.9,240.7,1.0389,1],["Aegaeon",2.7793,0.0,0.0,8.1,166.2,60.5,0.80812,1],["Ymir",380.892,0.338,172.3,42.2,21.2,276.6,1298.6819,0],["Paaliaq",248.8501,0.378,48.5,46.6,89.1,140.7,685.7153,0],["Tarvos",302.2599,0.522,37.8,313.7,29.0,161.7,917.984,0],["Ijiraq",188.2375,0.293,49.2,197.8,318.0,294.9,451.1201,0],["Suttungr",321.7611,0.116,175.7,311.0,100.2,149.5,1008.2451,0],["Kiviuq",187.6186,0.275,48.0,129.2,318.3,344.8,448.9076,0],["Mundilfari",308.4257,0.211,167.1,54.3,63.4,83.5,946.2903,0],["Albiorix",270.9431,0.482,36.8,84.0,174.6,212.1,779.0701,0],["Skathi",258.4357,0.281,151.6,94.6,1.5,150.8,725.7313,0],["Erriapus",290.4842,0.475,37.1,132.9,203.9,343.1,864.9236,0],["Siarnaq",296.6931,0.308,47.8,248.6,185.6,222.3,892.6799,0],["Thrymr",337.3349,0.467,175.0,243.4,19.4,323.8,1082.2292,0],["Narvi",319.9874,0.441,142.2,280.8,314.8,287.2,999.9417,0],["Aegir",342.8752,0.255,166.1,141.3,143.6,37.3,1109.1278,0],["Bebhionn",282.5264,0.459,38.6,228.3,22.4,24.2,829.6437,0],["Bergelmir",319.707,0.145,158.8,75.2,58.4,122.4,998.6187,0],["Bestla",337.456,0.486,138.3,18.9,0.1,54.5,1082.9444,0],["Farbauti",336.6745,0.249,156.2,36.5,130.9,9.2,1079.1243,0],["Fenrir",370.525,0.137,164.5,314.8,221.1,53.5,1245.9215,0],["Fornjot",413.7652,0.213,170.0,90.8,125.1,131.1,1470.3618,0],["Hati",326.7903,0.372,165.4,44.2,305.6,357.5,1032.0236,0],["Hyrrokkin",304.3224,0.336,149.9,167.8,174.2,30.9,927.4569,0],["Kari",365.5688,0.469,153.0,36.8,123.3,95.3,1220.9757,0],["Loge",380.288,0.191,168.1,298.4,58.1,8.3,1295.5243,0],["Skoll",292.4172,0.463,159.4,342.4,190.2,52.8,873.5736,0],["Surtur",377.4474,0.448,168.4,195.5,9.7,190.1,1281.1396,0],["Jarnsaxa",319.7966,0.218,163.0,352.3,310.8,250.6,999.1271,0],["Greip",304.9711,0.317,174.2,94.0,132.0,60.1,930.4389,0],["Tarqeq",294.5344,0.144,48.7,277.9,191.7,280.5,882.8514,0],["Gridr",319.4166,0.187,163.9,118.7,80.3,292.1,997.3319,0],["Angrboda",341.6656,0.216,177.7,354.6,306.9,290.2,1103.1986,0],["Skrymir",355.8671,0.437,175.6,294.6,266.4,81.6,1172.7215,0],["Gerd",347.5725,0.517,174.4,186.3,128.0,10.4,1131.9062,0],["S/2004 S 26",433.0242,0.147,172.9,10.1,100.6,93.3,1574.2535,0],["Eggther",329.2726,0.157,165.0,249.3,344.3,161.0,1043.8035,0],["S/2004 S 29",283.1337,0.485,38.6,337.3,355.7,343.8,832.2736,0],["Beli",343.5272,0.087,158.9,131.3,79.4,81.7,1112.2687,0],["Gunnlod",350.7964,0.251,160.4,70.8,73.6,224.7,1147.7354,0],["Thiazzi",391.2109,0.511,158.8,324.1,302.6,172.6,1351.8319,0],["S/2004 S 34",400.6405,0.279,168.3,235.1,287.9,30.5,1400.9299,0],["Alvaldi",364.9333,0.238,177.4,237.8,327.5,281.6,1217.8042,0],["Geirrod",369.3403,0.539,154.4,270.1,172.1,64.3,1240.0465,0],["S/2004 S 31",290.3216,0.159,48.0,284.1,119.7,288.3,863.9229,0],["S/2004 S 24",387.2403,0.071,37.4,349.8,142.5,144.5,1331.3222,0],["S/2004 S 28",362.8111,0.159,167.9,340.8,260.9,61.2,1207.1833,0],["S/2004 S 21",384.2985,0.394,153.2,45.7,54.4,325.7,1316.1167,0],["S/2004 S 36",388.1131,0.625,153.3,290.3,52.6,297.5,1335.8042,0],["S/2004 S 37",264.7558,0.448,158.2,352.9,236.6,126.1,752.5465,0],["S/2004 S 39",384.8211,0.1,165.9,197.5,47.2,5.1,1318.7417,0],["S/2004 S 7",353.8793,0.511,164.8,349.5,233.9,189.6,1162.9264,0],["S/2004 S 12",328.5491,0.337,164.7,336.1,156.2,313.8,1040.3896,0],["S/2004 S 13",306.194,0.265,169.0,297.4,76.0,90.7,936.0889,0],["S/2004 S 17",326.8567,0.162,167.9,105.5,86.6,211.1,1032.3694,0],["S/2006 S 1",311.049,0.105,156.1,93.4,150.8,47.2,958.3236,0],["S/2006 S 3",354.3024,0.432,156.1,327.6,127.4,164.9,1165.0194,0],["S/2007 S 2",264.4704,0.232,174.0,210.0,325.5,151.4,751.3306,0],["S/2007 S 3",325.453,0.15,173.8,330.4,180.6,191.5,1025.6986,0],["S/2019 S 1",186.5899,0.383,49.5,188.5,6.7,158.4,445.1701,0],["S/2020 S 1",188.1363,0.337,48.2,65.9,1.4,287.7,450.7722,0],[null,224.5357,0.1646,151.41,72.6,112.3,109.8,587.79704,2],[null,292.189,0.275,143.56,124.9,6.5,90.2,872.55934,2],[null,369.4021,0.3204,155.3,170.9,336.5,38.3,1240.36121,2],[null,236.3001,0.2586,49.01,141.5,182.4,247.6,634.59244,2],[null,274.2436,0.5316,38.24,229.0,145.7,125.1,793.42143,2],[null,229.2669,0.1283,170.74,92.0,58.8,30.4,606.47278,2],[null,290.8514,0.3078,45.69,87.2,105.5,165.4,866.57457,2],[null,302.6738,0.2053,176.93,350.1,196.9,88.0,919.944,2],[null,272.5931,0.4792,34.01,137.4,170.9,181.0,786.26971,2],[null,316.3586,0.102,157.4,32.3,143.8,15.0,983.03409,2],[null,269.7854,0.1931,166.4,190.5,270.2,236.7,774.15283,2],[null,380.1655,0.2363,146.52,354.5,53.8,260.7,1294.96567,2],[null,255.4273,0.3924,157.84,225.8,264.2,292.4,713.18159,2],[null,320.7772,0.3017,173.38,289.7,297.5,210.3,1003.7012,2],[null,267.5004,0.3141,45.38,11.2,47.9,129.9,764.3387,2],[null,393.2683,0.3234,167.58,225.4,245.0,176.1,1362.48786,2],[null,384.4124,0.3993,164.08,192.7,237.3,23.8,1316.72539,2],[null,286.5491,0.1261,145.31,262.6,73.9,266.3,847.41812,2],[null,281.7722,0.4821,36.87,246.1,276.1,222.1,826.31634,2],[null,260.4574,0.1516,145.08,267.6,109.6,204.4,734.35185,2],[null,213.2019,0.2075,168.82,249.2,243.3,104.7,543.85843,2],[null,318.2778,0.2632,142.37,321.7,71.7,352.1,991.99308,2],[null,258.0559,0.4905,38.92,348.5,161.8,96.7,724.2189,2],[null,418.7665,0.1843,166.28,51.0,188.7,343.0,1497.12172,2],[null,389.6436,0.3035,174.83,253.2,83.3,323.2,1343.69408,2],[null,204.8796,0.1014,163.77,162.3,108.7,50.7,512.32685,2],[null,272.5342,0.4361,150.05,270.3,302.1,43.2,786.0148,2],[null,292.6772,0.5392,35.74,134.0,141.4,359.6,874.74714,2],[null,302.7541,0.2498,145.5,17.4,36.6,300.5,920.31011,2],[null,416.4442,0.1997,157.44,183.9,68.3,134.4,1484.68513,2],[null,301.2013,0.5293,37.79,328.8,338.7,197.7,913.2389,2],[null,256.2767,0.3563,149.02,271.0,232.0,103.0,716.74198,2],[null,414.397,0.1509,163.22,123.7,107.2,266.1,1473.75082,2],[null,270.1352,0.5122,35.81,200.6,142.0,60.2,775.65907,2],[null,247.3985,0.4624,163.92,79.2,326.3,358.7,679.82143,2],[null,231.5382,0.177,152.54,123.1,32.8,86.1,615.50723,2],[null,331.4304,0.4549,170.99,148.6,149.0,188.7,1054.11427,2],[null,277.6738,0.1248,157.77,348.4,45.3,181.2,808.35375,2],[null,377.742,0.1756,145.42,89.4,143.9,160.5,1282.60221,2],[null,299.4301,0.536,34.13,11.6,255.4,322.5,905.19522,2],[null,335.5092,0.1001,160.96,333.7,297.2,308.0,1073.63306,2],[null,269.5526,0.452,34.93,188.1,245.5,338.9,773.15119,2],[null,345.5587,0.3677,149.15,198.5,14.2,281.6,1122.23017,2],[null,412.8042,0.3582,158.51,46.1,90.6,229.1,1465.2619,2],[null,265.6334,0.1246,150.49,209.8,139.7,80.5,756.35065,2],[null,250.4506,0.2055,149.21,345.2,232.0,318.2,692.44005,2],[null,253.6463,0.1988,176.9,253.7,110.7,7.8,705.73534,2],[null,355.7856,0.268,157.2,240.2,333.1,81.6,1172.41583,2],[null,277.6386,0.2682,169.11,71.3,286.9,266.1,808.20005,2],[null,279.5342,0.4395,146.23,295.2,83.1,79.7,816.49133,2],[null,292.9315,0.4332,149.92,67.4,80.4,150.1,875.88737,2],[null,390.5697,0.1512,147.87,76.7,350.7,51.1,1348.48739,2],[null,213.0798,0.2573,175.15,318.1,263.8,359.1,543.39117,2],[null,273.5735,0.4604,39.62,268.7,11.5,239.2,790.51518,2],[null,285.9622,0.2327,154.74,1.0,100.7,126.5,844.81599,2],[null,263.3425,0.5461,35.24,128.4,295.8,295.9,746.5872,2],[null,210.5529,0.2894,160.44,331.0,69.5,131.1,533.75385,2],[null,186.2865,0.235,48.87,276.0,14.6,12.5,444.19254,2],[null,412.8405,0.2028,170.92,323.5,122.1,98.0,1465.45561,2],[null,287.8963,0.4688,38.3,113.9,99.2,1.4,853.40134,2],[null,385.7459,0.3219,158.87,8.7,84.2,171.1,1323.58305,2],[null,304.668,0.4825,35.51,154.8,177.7,334.1,929.05075,2],[null,385.5438,0.3954,173.04,278.2,218.6,118.0,1322.54303,2],[null,283.1688,0.4129,152.21,71.0,271.0,89.0,832.4675,2],[null,206.977,0.321,159.12,352.9,318.1,355.6,520.21443,2],[null,218.6427,0.1386,163.96,255.5,160.9,84.3,564.8089,2],[null,343.2055,0.3696,170.94,304.9,239.2,43.6,1110.78612,2],[null,219.0776,0.2787,46.24,265.7,71.7,89.1,566.49487,2],[null,234.7267,0.4537,166.19,117.5,142.6,357.3,628.26517,2],[null,283.4411,0.383,153.07,356.7,36.8,170.9,833.66851,2],[null,287.1204,0.376,44.24,105.7,42.9,68.2,849.95365,2],[null,286.2146,0.5423,36.23,311.8,161.7,93.6,845.93465,2],[null,390.1128,0.137,151.92,223.2,78.4,132.7,1346.12213,2],[null,246.4935,0.202,166.78,234.6,73.2,4.1,676.09442,2],[null,356.6814,0.1741,158.74,73.2,286.3,197.3,1176.84671,2],[null,222.6626,0.2581,165.4,230.1,32.8,58.9,580.45696,2],[null,310.0833,0.1992,146.15,343.1,112.5,203.9,953.93045,2],[null,295.8491,0.4457,177.91,131.0,71.0,262.1,889.0058,2],[null,200.4757,0.4607,161.87,295.3,146.2,317.8,495.89749,2],[null,236.8691,0.1059,165.44,230.6,327.5,32.1,636.8859,2],[null,304.2675,0.2766,142.92,102.0,187.6,333.2,927.21929,2],[null,313.0539,0.4219,177.07,71.0,45.6,339.5,967.67143,2],[null,281.2141,0.4459,39.56,139.6,325.5,223.3,823.86246,2],[null,202.4635,0.34,45.33,145.6,304.7,298.5,503.29117,2],[null,249.7829,0.2599,164.5,138.1,44.3,88.9,689.673,2],[null,382.884,0.1144,151.25,272.7,13.7,301.8,1308.88063,2],[null,338.3765,0.32,167.56,110.2,151.2,209.7,1087.42547,2],[null,352.157,0.2787,162.27,8.4,222.8,176.2,1154.52577,2],[null,376.4836,0.412,162.83,64.6,170.4,38.5,1276.19846,2],[null,299.137,0.1367,162.38,183.7,14.7,229.1,903.86643,2],[null,369.495,0.4111,164.32,19.5,181.4,136.0,1240.82905,2],[null,263.9636,0.5343,39.98,263.6,293.4,69.7,749.23002,2],[null,281.6687,0.5452,39.5,59.4,283.8,335.0,825.86119,2],[null,280.6226,0.4025,154.45,322.8,99.0,293.6,821.26468,2],[null,315.7737,0.468,155.83,94.6,182.2,114.9,980.30934,2],[null,241.4109,0.1645,176.22,244.7,322.3,60.7,655.29121,2],[null,266.0733,0.2858,152.73,129.5,314.3,199.9,758.23041,2],[null,380.6799,0.1366,159.86,226.7,141.9,287.2,1297.59457,2],[null,429.1992,0.3309,160.09,275.3,159.2,63.6,1553.41486,2],[null,256.0998,0.3869,145.07,230.1,354.3,210.9,716.0,2],[null,295.5771,0.1006,140.68,53.8,221.8,155.6,887.77984,2],[null,382.6223,0.1462,144.55,235.1,8.0,0.9,1307.53885,2],[null,223.8182,0.2429,156.28,210.1,212.1,73.5,584.98178,2],[null,319.8068,0.1472,158.73,87.7,53.8,34.5,999.15,2],[null,379.0,0.3738,148.04,95.1,4.1,232.2,1289.01484,2],[null,301.2045,0.326,148.88,337.4,264.1,89.5,913.25359,2],[null,187.9939,0.2688,46.44,85.6,21.0,280.4,450.31322,2],[null,327.0877,0.4764,153.98,71.8,218.9,182.5,1033.46427,2],[null,370.3529,0.1611,146.19,108.1,17.5,320.2,1245.15304,2],[null,355.7209,0.1022,156.89,268.3,167.5,267.0,1172.09613,2],[null,251.5975,0.1421,156.5,14.0,120.8,269.9,697.20199,2],[null,375.1244,0.3491,145.32,199.4,157.0,283.8,1269.29393,2],[null,288.5058,0.3247,159.3,78.1,316.8,5.5,856.11266,2],[null,253.9578,0.3976,176.45,268.6,117.7,316.9,707.03603,2],[null,254.6683,0.463,167.66,249.4,239.5,352.4,710.00508,2],[null,394.172,0.379,174.01,157.4,260.9,205.3,1367.18661,2],[null,248.3495,0.349,152.18,327.9,52.1,9.7,683.74473,2],[null,414.9015,0.2379,153.97,10.3,15.0,249.3,1476.44291,2],[null,352.9745,0.3579,141.32,212.6,130.8,294.3,1158.5485,2],[null,293.4327,0.1385,49.21,329.2,340.0,38.6,878.13624,2],[null,225.1207,0.1138,173.74,292.3,228.3,297.0,590.09561,2],[null,291.8014,0.135,141.96,272.7,73.8,114.9,870.82356,2],[null,203.9699,0.2027,157.91,257.7,132.5,115.5,508.91857,2],[null,282.2594,0.5337,37.71,11.2,148.7,157.1,828.46061,2],[null,300.6742,0.3466,150.76,78.0,310.4,32.7,910.8429,2],[null,203.7198,0.1204,45.21,274.4,352.0,1.6,507.98278,2],[null,313.2803,0.4187,155.17,178.0,125.0,299.5,968.72116,2],[null,418.3676,0.2135,156.01,251.8,179.4,39.6,1494.98286,2],[null,260.9667,0.3758,153.94,283.3,226.1,128.0,736.50701,2],[null,290.7744,0.4562,152.41,319.8,9.1,74.2,866.23043,2],[null,408.4592,0.3005,160.62,318.2,84.1,165.9,1442.18902,2],[null,361.5564,0.3635,152.93,125.5,117.6,55.9,1201.05592,2],[null,264.9126,0.3278,45.02,158.0,278.4,208.5,753.27408,2],[null,306.4354,0.4541,156.66,69.0,108.5,253.1,937.14686,2],[null,201.7564,0.1637,45.49,117.6,188.0,57.9,500.65699,2],[null,243.078,0.4901,170.4,36.7,346.5,36.6,662.09111,2],[null,427.6508,0.418,170.53,156.6,70.6,229.7,1545.01641,2],[null,247.0667,0.2553,150.95,143.6,284.8,249.6,678.45407,2],[null,343.3232,0.2621,142.84,217.3,145.7,266.7,1111.3575,2],[null,236.0326,0.2807,48.49,151.6,82.3,260.0,633.51534,2],[null,278.8439,0.316,49.11,244.7,231.0,163.4,813.46864,2],[null,345.0567,0.1391,161.75,281.7,256.7,226.7,1119.78552,2],[null,297.5064,0.2821,167.4,147.4,243.1,334.9,896.48638,2],[null,351.1458,0.4113,160.88,176.3,350.9,13.7,1149.55668,2],[null,272.9074,0.3736,158.81,186.9,36.4,206.8,787.62978,2],[null,356.0043,0.2793,152.79,298.4,187.8,147.7,1173.4969,2],[null,267.6423,0.5153,36.35,274.6,44.1,354.4,764.94703,2],[null,212.2628,0.2097,161.19,4.8,150.7,151.4,540.26903,2],[null,301.4722,0.1928,144.49,266.9,338.4,189.7,914.47113,2],[null,385.2927,0.2568,155.94,46.5,279.6,291.4,1321.25119,2],[null,318.9492,0.2967,144.52,347.0,127.1,230.0,995.13346,2],[null,284.0868,0.2511,45.77,197.4,45.1,300.1,836.51888,2],[null,396.7176,0.207,160.53,91.3,153.4,66.9,1380.452,2],[null,366.7792,0.2125,156.86,108.7,172.6,154.3,1227.17439,2],[null,347.3382,0.2269,158.57,307.6,20.5,298.0,1130.90991,2],[null,280.0871,0.1593,48.99,227.9,5.4,4.1,818.91489,2],[null,289.8366,0.4675,34.61,51.4,84.1,279.5,862.04297,2],[null,234.5757,0.4616,172.17,60.4,320.8,219.0,627.65878,2],[null,348.7111,0.4129,155.76,302.0,71.1,249.4,1137.6216,2],[null,359.6802,0.2535,157.65,199.8,95.2,84.3,1191.71932,2],[null,313.6503,0.1234,163.08,52.0,176.9,179.3,970.43765,2],[null,377.7444,0.1023,156.82,168.5,202.5,239.5,1282.61464,2],[null,229.1794,0.2373,49.76,27.1,229.3,229.0,606.12545,2],[null,340.7356,0.373,176.08,119.0,353.4,183.8,1098.81725,2],[null,407.6104,0.1136,170.11,225.1,121.9,310.2,1437.69599,2],[null,309.3428,0.3102,171.58,75.9,156.7,152.1,950.51523,2],[null,372.3456,0.2025,156.55,145.3,181.3,97.8,1255.21599,2],[null,394.4873,0.3291,155.84,119.1,114.2,107.7,1368.82734,2],[null,343.688,0.3745,140.8,260.2,318.8,196.3,1113.12949,2],[null,268.8938,0.1025,155.32,331.7,219.1,236.9,770.31837,2],[null,384.7548,0.3141,152.33,225.7,250.7,214.7,1318.48485,2],[null,280.6218,0.3335,149.16,274.6,36.5,65.3,821.26096,2],[null,379.0318,0.4656,168.36,132.8,296.1,283.2,1289.17725,2],[null,287.4166,0.2057,148.44,114.7,155.0,231.0,851.26926,2],[null,259.9033,0.5024,34.24,42.8,291.7,207.1,732.00981,2],[null,238.0789,0.124,46.32,213.1,337.6,353.1,641.77152,2],[null,294.9134,0.1408,168.05,76.4,54.6,5.6,884.79132,2],[null,357.9454,0.1487,177.06,31.7,313.0,46.4,1183.10797,2],[null,366.2128,0.1969,170.54,67.5,18.0,278.6,1224.33276,2],[null,376.6419,0.3554,141.69,226.3,255.3,165.8,1277.00368,2],[null,269.8306,0.5461,38.3,4.1,5.3,234.3,774.34766,2],[null,192.4339,0.2071,48.38,59.8,309.9,175.1,466.36012,2],[null,284.4946,0.33,162.28,243.7,52.2,287.0,838.32052,2],[null,348.9155,0.3519,161.7,138.9,283.0,340.2,1138.62217,2],[null,333.5327,0.2023,141.21,350.6,253.2,297.9,1064.15963,2],[null,339.8408,0.491,173.28,216.4,111.1,154.3,1094.49134,2],[null,229.3933,0.3118,47.61,322.6,290.7,102.0,606.97428,2],[null,260.2148,0.269,166.43,293.8,319.5,15.2,733.32597,2],[null,283.5359,0.3628,47.43,98.6,306.4,290.5,834.08688,2],[null,385.3412,0.2214,141.7,199.3,287.1,72.2,1321.50047,2],[null,388.0252,0.1819,152.14,244.0,167.5,74.4,1335.33151,2],[null,373.5958,0.4167,162.87,31.6,290.4,278.0,1261.54306,2],[null,333.747,0.4588,174.78,187.9,171.6,212.2,1065.18554,2],[null,243.7844,0.1723,169.63,130.6,203.2,144.9,664.97902,2],[null,271.1403,0.1156,159.94,134.7,38.2,227.8,779.99202,2],[null,272.2074,0.309,146.9,187.0,7.4,12.1,784.60125,2],[null,300.2961,0.4935,37.4,94.2,280.5,153.3,909.12534,2],[null,295.3764,0.5301,39.78,91.4,13.6,72.4,886.87602,2],[null,218.5437,0.1204,165.61,313.4,165.0,341.0,564.42529,2],[null,190.5056,0.2875,46.38,43.2,345.3,92.6,459.36817,2],[null,344.5559,0.4347,153.39,141.5,161.4,57.5,1117.34873,2],[null,306.5499,0.4644,34.23,92.1,126.7,325.0,937.67177,2],[null,286.705,0.1332,48.72,255.5,232.8,354.8,848.10954,2],[null,232.7465,0.402,176.3,243.7,107.6,212.9,620.33157,2],[null,264.631,0.2134,145.14,44.7,173.3,60.7,752.07328,2],[null,232.3636,0.3711,150.35,258.2,70.2,13.0,618.80147,2],[null,268.1632,0.5427,39.2,319.9,50.3,161.0,767.18094,2],[null,414.862,0.4369,167.59,162.8,122.3,296.3,1476.23187,2],[null,345.0349,0.1571,156.21,20.4,256.9,199.2,1119.67946,2],[null,401.3759,0.2066,161.53,56.0,97.6,302.2,1404.8376,2]],"uranus":[["Ariel",7.4737,0.0012,0.31,120.4,60.4,176.8,2.52038,1],["Umbriel",10.419,0.0039,0.36,114.5,325.1,41.1,4.14418,1],["Titania",17.055,0.0011,0.1,352.3,20.5,322.2,8.70623,1],["Oberon",22.8303,0.0014,0.1,240.6,76.0,171.9,13.46324,1],["Miranda",5.0624,0.0027,4.22,103.0,92.8,72.6,1.41348,1],["Cordelia",1.9473,0.0003,0.09,131.1,356.8,359.3,0.33503,1],["Ophelia",2.1045,0.0101,0.1,333.0,35.1,104.2,0.3764,1],["Bianca",2.3148,0.0009,0.19,322.6,20.7,261.5,0.43496,1],["Cressida",2.4166,0.0006,0.01,105.7,352.3,5.8,0.46357,1],["Desdemona",2.4515,0.0002,0.11,290.5,122.7,50.5,0.47365,1],["Juliet",2.5178,0.0007,0.07,0.7,299.6,189.6,0.49306,1],["Portia",2.5861,0.0006,0.06,66.9,156.7,328.3,0.5132,1],["Rosalind",2.7359,0.0001,0.28,78.6,205.7,49.7,0.55846,1],["Cupid",2.9106,0.0013,0.1,64.8,277.4,256.2,0.618,1],["Belinda",2.9444,0.0002,0.03,70.8,28.5,31.5,0.62353,1],["Perdita",2.9898,0.0012,0.51,219.1,178.4,98.6,0.63802,1],["Puck",3.3649,0,0.32,74.2,220.5,254.8,0.76183,1],["Mab",3.8225,0.0025,0.13,292.2,209.9,72.8,1.023,1],["S/2025 U 1",2.2008,0,0.1,23.7,263.8,146.9,0.402,1],["Francisco",167.2992,0.146,147.6,259.8,19.9,291.8,266.6,0],["Caliban",282.914,0.159,140.9,120.7,303.1,311.2,579.7,0],["Stephano",313.1578,0.2292,144.4,177.5,5.6,327.7,677,0],["Trinculo",332.7321,0.2206,166.25,171.6,313.9,95.9,750.39,0],["Sycorax",476.5053,0.522,159.4,67.0,299.4,132.2,1288.3,0],["Margaret",553.4763,0.76,52.69,58.9,133.6,214.2,1948,0],["Prospero",636.0186,0.4448,150.28,1.7,187.1,160.5,1948,0],["Setebos",681.4821,0.5914,158.99,185.6,43.5,257.3,2239,0],["Ferdinand",817.755,0.399,169.8,294.0,311.6,115.6,2805,0],["S/2023 U 1",312.0623,0.25,145,256.0,137.3,270.5,680,0]],"neptune":[["Triton",14.3256,0.0,156.88,22.0,314.2,343.5,5.8768,1],["Proteus",4.7507,0.0005,0.55,178.1,184.8,191.0,1.12231,1],["Larissa",2.97,0.0014,0.2,193.4,7.4,348.3,0.55465,1],["Despina",2.1211,0.0002,0.27,80.5,65.7,37.0,0.33465,1],["Galatea",2.5017,0.0003,0.03,90.2,294.2,10.8,0.42874,1],["Thalassa",2.022,0.0001,0.04,34.7,251.6,70.2,0.31149,1],["Naiad",1.9473,0.0,4.74,6.4,215.8,207.5,0.2944,1],["Hippocamp",4.2515,0.041,0.21,188.2,253.0,37.0,0.995,1],["Nereid",222.6539,0.7507,7.09,313.0,258.2,16.3,360.13,0],["Halimede",670.7923,0.5512,112.72,44.3,177.7,180.3,1879.71,0],["Psamathe",1885.6001,0.5609,111.49,100.7,43.9,146.0,9136.17,0],["Sao",897.5933,0.2912,53.49,49.3,213.1,310.0,2912.72,0],["Laomedeia",951.8252,0.3969,38.05,53.0,206.2,268.8,3171.94,0],["Neso",1990.1874,0.5714,137.54,59.2,297.4,337.5,10913.56,0],["S/2002 N 5",944.92,0.43,46,139.9,151.4,302.3,3100,0],["S/2021 N 1",2043.2886,0.5,133,189.2,142.4,338.9,10400,0]],"pluto":[["Charon",16.4907,0.0002,0.01,279.7,121.9,86.5,6.38723,1],["Styx",35.9057,0.0,0.8,120.6,156.8,353.2,20.16155,1],["Nix",40.9882,0.002,0.13,289.6,328.6,293.4,24.85463,1],["Kerberos",48.6389,0.003,0.39,305.1,19.3,186.3,32.16756,1],["Hydra",54.4933,0.006,0.24,344.8,336.4,89.7,38.20177,1]]};
+
+/* ───────────── Planets (identical to Tilted Worlds) ───────────── */
+const DATA = [
+  { key: 'mercury', name: 'Mercury', D: 4879,   tilt: 0.034,  P: 1407.6, flat: 0,      atm: [0.7, 0.7, 0.75, 0.0],
+    note: 'Too close to the Sun to hold one',
+    story: 'No moons. This close to the Sun, the Sun’s pull wins almost everywhere around Mercury, so any moon would be dragged away or slowly spiral down into the planet.' },
+  { key: 'venus',   name: 'Venus',   D: 12104,  tilt: 177.4,  P: 5832.5, flat: 0,      atm: [1.0, 0.86, 0.58, 1.0],
+    note: 'Its slow, backwards spin would pull one down',
+    story: 'No moons. Venus turns so slowly, and backwards, that tides would drag any moon inward until it crashed. Some scientists think it once had a moon that met exactly that end.' },
+  { key: 'earth',   name: 'Earth',   D: 12756,  tilt: 23.44,  P: 23.934, flat: 0.0034, atm: [0.38, 0.62, 1.0, 1.0],
+    story: 'One moon, a quarter of Earth’s width, huge for a planet this size. It probably formed from the debris of a giant impact, and its pull keeps Earth’s tilt steady. It drifts about 3.8 cm farther away every year.' },
+  { key: 'mars',    name: 'Mars',    D: 6792,   tilt: 25.19,  P: 24.623, flat: 0.0059, atm: [1.0, 0.58, 0.38, 0.45],
+    story: 'Two small, lumpy moons. Phobos circles faster than Mars spins, so it rises in the west, and it is slowly spiralling in. In about 50 million years it will crash or break into a ring.' },
+  { key: 'jupiter', name: 'Jupiter', D: 142984, tilt: 3.13,   P: 9.925,  flat: 0.0649, atm: [1.0, 0.9, 0.78, 0.45],
+    story: 'The four big Galilean moons, found in 1610, sit close in. Far beyond them swarm dozens of small captured rocks, and most of those orbit backwards in tight family groups, the pieces of a few broken bodies.' },
+  { key: 'saturn',  name: 'Saturn',  D: 120536, tilt: 26.73,  P: 10.561, flat: 0.098,  atm: [1.0, 0.9, 0.68, 0.45], rings: 'saturn',
+    story: 'The most moons of any planet. Titan is bigger than Mercury and wrapped in thick haze. Almost all the recent finds are tiny, distant and orbit backwards: debris from old collisions in the outer swarm.' },
+  { key: 'uranus',  name: 'Uranus',  D: 51118,  tilt: 97.77,  P: 17.24,  flat: 0.0229, atm: [0.6, 0.92, 1.0, 0.85], rings: 'uranus',
+    story: 'The inner moons circle Uranus’s tipped-over equator, so they orbit on their side too. The distant small moons ignore the tilt and stay close to the plane of the solar system, and most go backwards.' },
+  { key: 'neptune', name: 'Neptune', D: 49528,  tilt: 28.32,  P: 16.11,  flat: 0.0171, atm: [0.38, 0.58, 1.0, 0.95],
+    story: 'Triton orbits backwards, a sign it was captured, probably from the Kuiper Belt. Neptune’s outermost moons, Neso and Psamathe, roam farther from their planet than any other known moons.' },
+  { key: 'pluto',   name: 'Pluto',   D: 2377,   tilt: 122.53, P: 153.29, flat: 0,      atm: [0.55, 0.72, 1.0, 0.35],
+    story: 'Charon is half as wide as Pluto, so the two swing around a point in space between them, locked face to face. Four tiny moons circle the pair.' },
+];
+
+/* major moons: drawn as worlds. st = surface style; c1/c2 = dark/light tones for the generic styles */
+const MAJ = {
+  'Moon':     { D: 3475, st: 1, fact: 'The only other world where people have walked. It always shows Earth the same face.' },
+  'Phobos':   { D: 22.5, st: 0, lumpy: 0.22, c1: [.20,.18,.16], c2: [.42,.38,.34], fact: 'Orbits faster than Mars spins and is spiralling inward by about 2 m every century.' },
+  'Deimos':   { D: 12.4, st: 0, lumpy: 0.16, c1: [.33,.29,.25], c2: [.56,.50,.44], fact: 'Smaller and smoother than Phobos, and slowly drifting outward.' },
+  'Amalthea': { D: 167,  st: 0, lumpy: 0.24, c1: [.42,.16,.09], c2: [.76,.38,.22], fact: 'One of the reddest objects in the solar system, coated in sulphur blasted off Io.' },
+  'Io':       { D: 3643, st: 2, fact: 'The most volcanic world known. Jupiter’s tides knead and heat its insides.' },
+  'Europa':   { D: 3122, st: 3, fact: 'A cracked ice shell over a global salty ocean, one of the best places to look for life.' },
+  'Ganymede': { D: 5268, st: 4, fact: 'The largest moon in the solar system, wider than Mercury, with its own magnetic field.' },
+  'Callisto': { D: 4821, st: 5, fact: 'One of the most cratered surfaces known, almost unchanged for 4 billion years.' },
+  'Mimas':    { D: 396,  st: 9, fact: 'One crater, Herschel, spans a third of its width.' },
+  'Enceladus':{ D: 504,  st: 7, fact: 'Geysers at its south pole spray water from a hidden ocean out into space.' },
+  'Tethys':   { D: 1062, st: 0, c1: [.66,.66,.69], c2: [.93,.93,.94], fact: 'A canyon, Ithaca Chasma, runs three quarters of the way around it.' },
+  'Dione':    { D: 1123, st: 0, c1: [.58,.58,.61], c2: [.88,.88,.90], fact: 'Bright cliffs of ice streak across its trailing side.' },
+  'Rhea':     { D: 1527, st: 0, c1: [.56,.55,.55], c2: [.86,.85,.84], fact: 'Saturn’s second-largest moon, a heavily cratered ball of ice.' },
+  'Titan':    { D: 5150, st: 6, fact: 'Bigger than Mercury, with a thick nitrogen sky and lakes of liquid methane.' },
+  'Hyperion': { D: 270,  st: 0, lumpy: 0.3, c1: [.40,.35,.29], c2: [.70,.63,.53], fact: 'A sponge-like moon that tumbles chaotically as it orbits.' },
+  'Iapetus':  { D: 1469, st: 8, fact: 'Two-toned: one side as dark as coal, the other as bright as snow.' },
+  'Phoebe':   { D: 213,  st: 0, lumpy: 0.14, c1: [.10,.09,.08], c2: [.24,.22,.20], fact: 'Orbits backwards; probably captured from the outer solar system.' },
+  'Miranda':  { D: 472,  st: 12, fact: 'A patchwork surface with Verona Rupes, a cliff about 20 km high.' },
+  'Ariel':    { D: 1158, st: 0, c1: [.52,.52,.55], c2: [.82,.82,.85], fact: 'The brightest of Uranus’s large moons, cut by long fault valleys.' },
+  'Umbriel':  { D: 1169, st: 0, c1: [.20,.20,.22], c2: [.38,.38,.40], fact: 'The darkest of Uranus’s large moons.' },
+  'Titania':  { D: 1577, st: 0, c1: [.42,.40,.41], c2: [.70,.68,.68], fact: 'Uranus’s largest moon, split by huge canyons.' },
+  'Oberon':   { D: 1523, st: 0, c1: [.37,.33,.31], c2: [.62,.58,.55], fact: 'The outermost large moon of Uranus, old and heavily cratered.' },
+  'Proteus':  { D: 420,  st: 0, lumpy: 0.12, c1: [.20,.19,.19], c2: [.36,.35,.34], fact: 'About as large as a body can be without gravity pulling it round.' },
+  'Triton':   { D: 2707, st: 10, fact: 'Orbits backwards, so it was captured. Nitrogen geysers erupt from its frozen surface.' },
+  'Nereid':   { D: 357,  st: 0, c1: [.32,.32,.34], c2: [.56,.56,.58], fact: 'Has one of the most stretched-out orbits of any moon.' },
+  'Charon':   { D: 1212, st: 11, fact: 'Half as wide as Pluto. The two orbit a point between them, locked face to face.' },
+  'Styx':     { D: 16,   st: 0, lumpy: 0.25, c1: [.62,.62,.64], c2: [.92,.92,.93], fact: 'The smallest of Pluto’s moons.' },
+  'Nix':      { D: 50,   st: 0, lumpy: 0.28, c1: [.66,.66,.68], c2: [.95,.95,.95], fact: 'Tumbles unpredictably as it circles Pluto and Charon.' },
+  'Kerberos': { D: 19,   st: 0, lumpy: 0.25, c1: [.40,.40,.42], c2: [.70,.70,.72], fact: 'Shaped like two lumps stuck together.' },
+  'Hydra':    { D: 51,   st: 0, lumpy: 0.28, c1: [.66,.66,.68], c2: [.95,.95,.96], fact: 'The outermost of Pluto’s moons, covered in nearly pure water ice.' },
+};
+
+const KM = { earth: 6378, mars: 3396, jupiter: 71492, saturn: 60268, uranus: 25559, neptune: 24764, pluto: 1188 };
+const FMAX = 7.2, C0 = 2.4, CK = (FMAX - C0) / Math.log(3200 / C0);
+const fC = r => r <= C0 ? r : C0 + CK * Math.log(r / C0);          // compressed radius (planet radii → display units)
+const PMIN = 0.14;                                                  // smallest planet disc in true-distance mode
+
+function groupOf(b, m) {
+  if (m.major) return m.retro ? 'Major moon, orbits backwards' : 'Major moon';
+  if (!(m.flags & 1) || m.x > 60) {
+    if (b.key === 'jupiter') return m.retro ? (m.i > 160 ? 'Carme group' : m.x < 300 && m.e < 0.26 ? 'Ananke group' : 'Pasiphae group') : m.i < 35 ? 'Himalia group' : 'Lone prograde moon';
+    if (b.key === 'saturn') return m.retro ? 'Norse group' : m.i < 41 ? 'Gallic group' : 'Inuit group';
+    return 'Distant irregular moon';
+  }
+  return 'Inner moon';
+}
+
+DATA.forEach((b, i) => {
+  b.idx = i; b.retro = b.tilt > 90; b.spin = 0;
+  b.pos = { x: 0, y: 0 }; b.r = 1; b.tx = 0; b.ty = 0; b.tr = 1; b.lab = 'below'; b.labOff = 6;
+  b.rev = -i * 0.14; b.revRate = 1;
+  const t = b.tilt * D2R, ct = Math.cos(t), st = Math.sin(t);
+  b.moons = (MOONS[b.key] || []).map(r => {
+    const [name, x, e, inc, node, w, M0, P, flags] = r;
+    const m = { name, x, e, i: inc, P, flags, gen: !!(flags & 2), retro: inc > 90, M: M0 * D2R, maj: MAJ[name] || null };
+    m.major = !!m.maj;
+    const O = node * D2R, ww = w * D2R, I = inc * D2R;
+    const cO = Math.cos(O), sO = Math.sin(O), cw = Math.cos(ww), sw = Math.sin(ww), ci = Math.cos(I), si = Math.sin(I);
+    // perifocal axes in a z-up frame, then mapped to y-up (X, Z, -Y)
+    let P1 = [cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si];
+    let Q1 = [-cO * sw - sO * cw * ci, -sO * sw + cO * cw * ci, cw * si];
+    P1 = [P1[0], P1[2], -P1[1]]; Q1 = [Q1[0], Q1[2], -Q1[1]];
+    if (flags & 1) {   // equator frame: lean with the planet
+      const rz = v => [v[0] * ct + v[1] * st, -v[0] * st + v[1] * ct, v[2]];
+      P1 = rz(P1); Q1 = rz(Q1);
+    }
+    m.Pv = P1; m.Qv = Q1; m.sq = Math.sqrt(1 - e * e);
+    m.E = 0; m.delay = 0.25 + 1.5 * fC(x * (1 + e)) / FMAX;
+    m.group = groupOf(b, m);
+    m.km = x * KM[b.key];
+    m.p = new THREE.Vector3(); m.sx = -1e4; m.sy = -1e4; m.w = 0;
+    return m;
+  });
+  b.count = b.moons.length;
+  b.nRetro = b.moons.filter(m => m.retro).length;
+  b.maxApo = b.moons.reduce((a, m) => Math.max(a, m.x * (1 + m.e)), 0);
+  b.sT = b.maxApo ? FMAX / b.maxApo : 1;
+  b.majors = b.moons.filter(m => m.major);
+  const big = b.majors.slice().sort((p, q) => q.maj.D - p.maj.D)[0];
+  b.biggest = big || null;
+  b.farthest = b.moons.slice().sort((p, q) => q.x - p.x)[0] || null;
+  b.reach = b.farthest ? b.farthest.km : 0;
+});
+
+const fmtKm = km => km >= 1e6 ? (km / 1e6).toFixed(km >= 1e7 ? 1 : 2) + ' million km' : Math.round(km).toLocaleString('en-US') + ' km';
+function fmtPer(d) {
+  if (d < 1) { const h = d * 24; return Math.floor(h) + ' h ' + Math.round((h % 1) * 60) + ' m'; }
+  if (d < 400) return (d < 10 ? d.toFixed(2) : d.toFixed(1)) + ' days';
+  return (d / 365.25).toFixed(1) + ' years';
+}
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+/* ───────────── State ───────────── */
+const QUAL = {
+  low:   { label: 'Low',    seg: 40,  oct: 3, pr: 1,   stars: 1400, clouds: false, neb: 3, cine: 0, ring: 128, mseg: 18, trail: 5,  orb: 40,  pt: 2.4, note: 'Fastest. Simple surfaces, short trails.' },
+  med:   { label: 'Medium', seg: 64,  oct: 4, pr: 1.5, stars: 2600, clouds: true,  neb: 4, cine: 0, ring: 192, mseg: 26, trail: 8,  orb: 64,  pt: 2.6, note: 'Balanced for phones and laptops.' },
+  high:  { label: 'High',   seg: 96,  oct: 5, pr: 2,   stars: 4200, clouds: true,  neb: 5, cine: 1, ring: 320, mseg: 40, trail: 12, orb: 96,  pt: 2.8, note: 'Full surface detail, long trails, a layered nebula.' },
+  ultra: { label: 'Ultra',  seg: 160, oct: 7, pr: 2.5, stars: 7000, clouds: true,  neb: 6, cine: 2, ring: 512, mseg: 64, trail: 18, orb: 128, pt: 3.0, note: 'Finest detail everywhere. Needs a strong graphics chip.' },
+};
+const SORTS = {
+  sun:   { label: 'From the Sun', short: 'Sun',   note: 'Mercury to Pluto' },
+  count: { label: 'Moon count',   short: 'Count', note: 'Most moons first' },
+  reach: { label: 'Reach',        short: 'Reach', note: 'Farthest-flung moon first' },
+  size:  { label: 'Planet size',  short: 'Size',  note: 'Largest planet first' },
+};
+const TIMES = {
+  off:     { label: 'Paused', short: 'Off', note: 'Freeze every moon in place.' },
+  visible: { label: 'Visible', short: 'Visible', note: 'Slow orbits are sped up so every moon visibly moves. Inner moons still lap outer ones.' },
+  true:    { label: 'True ratio', short: 'True', note: 'Real orbital periods on one shared clock. Distant moons barely creep.' },
+};
+const SHOWS = {
+  all:   { label: 'Every moon', short: 'All', note: 'All 461, including the tiniest' },
+  major: { label: 'Major moons only', short: 'Major', note: 'The 30 moons drawn as worlds' },
+};
+const PATHS = {
+  trails: { label: 'Trails', note: 'Each moon draws a fading trail; major moons show their full orbit' },
+  orbits: { label: 'Full orbits', note: 'Every orbit traced in full' },
+  off:    { label: 'Dots only', note: 'Just the moons' },
+};
+const PITCH0 = 0.40, SYS_YAW = 0.52;
+const S = { view: 'grid', trueDist: false, dBlend: 0, time: 'visible', speedLog: 0, sort: 'sun', show: 'all', paths: 'trails', quality: isPhone() ? 'med' : 'high',
+  names: true, trueSize: false, slideKey: 'jupiter', simDays: 0, yaw: 0, pitch: PITCH0, zoom: 1, focus: null, hover: -1, intro: -1, sel: null };
+
+/* ───────────── three.js setup ───────────── */
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.autoClear = false;
+renderer.setClearColor(0x05040f, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 4000);
+const starCam = new THREE.PerspectiveCamera(50, 1, 1, 6000);
+const starScene = new THREE.Scene();
+const TANH = Math.tan(15 * D2R);
+const bgScene = new THREE.Scene();
+const bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const SUN = new THREE.Vector3(-0.78, 0.34, 0.55).normalize();
+const T = { value: 0 };
+
+const NOISE = `
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0);
+  const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy));
+  vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);
+  vec3 l=1.0-g;
+  vec3 i1=min(g.xyz,l.zxy);
+  vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;
+  vec3 x2=x0-i2+C.yyy;
+  vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857;
+  vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z);
+  vec4 x_=floor(j*ns.z);
+  vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy;
+  vec4 y=y_*ns.x+ns.yyyy;
+  vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);
+  vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0;
+  vec4 s1=floor(b1)*2.0+1.0;
+  vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;
+  vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);
+  vec3 p1=vec3(a0.zw,h.y);
+  vec3 p2=vec3(a1.xy,h.z);
+  vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);
+  m=m*m;
+  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<OCT;i++){ s+=a*snoise(p); p=p*2.03+vec3(1.7,9.2,3.1); a*=0.5; } return s; }
+`;
+
+const PLANET_COMMON = `
+const float PI=3.14159265;
+vec3 hash3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453123); }
+vec2 wor(vec3 p){ vec3 i=floor(p); vec3 f=fract(p); float d1=9.0; float id=0.0;
+  for(int z=-1;z<=1;z++) for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
+    vec3 o=vec3(float(x),float(y),float(z)); vec3 h=hash3(i+o); vec3 r=o+h-f; float d=dot(r,r);
+    if(d<d1){ d1=d; id=h.x; } }
+  return vec2(sqrt(d1), id); }
+float craters(vec3 p, float s){
+  vec2 w=wor(p*s);
+  float rad=mix(0.16,0.46,fract(w.y*7.31));
+  float d=w.x/rad;
+  float has=step(0.32,w.y);
+  float bowl=mix(0.70,1.0,smoothstep(0.0,0.95,d));
+  float rim=smoothstep(0.78,1.0,d)*(1.0-smoothstep(1.0,1.4,d));
+  float v=(d<1.0?bowl:1.0)+rim*0.2;
+  return mix(1.0,v,has); }
+float h11(float x){ return fract(sin(x*127.1)*43758.5453); }
+float ringDens(float r){
+  float d=0.0;
+  d+=smoothstep(1.23,1.25,r)*(1.0-smoothstep(1.51,1.525,r))*0.22;
+  d+=smoothstep(1.525,1.56,r)*(1.0-smoothstep(1.935,1.95,r))*0.92;
+  d+=smoothstep(2.025,2.035,r)*(1.0-smoothstep(2.26,2.27,r))*0.62;
+  d*=1.0-0.85*(1.0-smoothstep(0.0,0.007,abs(r-2.214)));
+  d*=mix(0.70,1.0,h11(floor(r*420.0)))*mix(0.82,1.0,h11(floor(r*97.0)+3.0));
+  d+=exp(-pow((r-2.326)/0.004,2.0))*0.55;
+  return clamp(d,0.0,1.0); }
+float lonOf(vec3 p){ return atan(p.z,p.x); }
+float latOf(vec3 p){ return asin(clamp(p.y,-1.0,1.0)); }
+float wrapA(float a){ return mod(a+PI,2.0*PI)-PI; }
+`;
+
+const PLANET_VS = `
+varying vec3 vP; varying vec3 vNw; varying vec3 vWp;
+void main(){
+  vP=position;
+  vec4 wp=modelMatrix*vec4(position,1.0);
+  vWp=wp.xyz;
+  vNw=normalize(mat3(modelMatrix)*normal);
+  gl_Position=projectionMatrix*viewMatrix*wp;
+}`;
+
+const ALBEDO = `
+vec3 albedo(vec3 p, inout float spec, inout float night, inout float gas){
+  vec3 c=vec3(0.5);
+#if TYPE==0
+  float n=fbm(p*2.6);
+  c=mix(vec3(0.36,0.34,0.32),vec3(0.63,0.60,0.56),clamp(0.5+0.6*n,0.0,1.0));
+  c=mix(c,vec3(0.30,0.29,0.30),smoothstep(0.2,0.6,fbm(p*1.3+4.0))*0.5);
+  c*=craters(p,4.0);
+  c*=craters(p+7.3,9.0);
+#if OCT>4
+  c*=craters(p+2.1,19.0);
+#endif
+  c+=vec3(0.16)*smoothstep(0.84,0.98,snoise(p*7.0)*0.5+0.5);
+#elif TYPE==1
+  float t=uTime*0.006;
+  vec2 q=vec2(fbm(p*1.6+vec3(t,0.0,0.0)),fbm(p*1.6+vec3(5.2,1.3,t)));
+  float sw=fbm(vec3(p.x*2.0+q.x*1.4,p.y*5.0+q.y*0.9,p.z*2.0));
+  float band=0.5+0.5*sin(p.y*7.0+sw*3.2);
+  c=mix(vec3(0.80,0.64,0.40),vec3(0.98,0.90,0.70),band);
+  c=mix(c,vec3(1.0,0.96,0.86),smoothstep(0.75,0.98,abs(p.y))*0.6);
+  c*=0.92+0.08*fbm(p*8.0);
+  gas=0.6;
+#elif TYPE==2
+  float h=fbm(p*1.7+vec3(3.1,1.7,-2.3))+0.3*fbm(p*5.3+1.0);
+  float land=smoothstep(0.06,0.10,h);
+  float la=abs(p.y);
+  vec3 ocean=mix(vec3(0.015,0.05,0.16),vec3(0.03,0.14,0.32),smoothstep(-0.35,0.05,h));
+  ocean=mix(ocean,vec3(0.05,0.30,0.42),smoothstep(-0.02,0.07,h)*0.55);
+  float arid=smoothstep(0.0,0.35,fbm(p*2.6+9.0))*(1.0-smoothstep(0.35,0.6,la));
+  vec3 green=mix(vec3(0.08,0.22,0.06),vec3(0.20,0.33,0.10),0.5+0.5*fbm(p*7.0));
+  vec3 c1=mix(green,vec3(0.62,0.48,0.28),arid);
+  c1=mix(c1,vec3(0.38,0.34,0.28),smoothstep(0.3,0.55,h)*0.6);
+  c1=mix(c1,vec3(0.30,0.32,0.26),smoothstep(0.55,0.75,la));
+  c=mix(ocean,c1,land);
+  float ice=smoothstep(0.915,0.95,la+0.035*fbm(p*6.0));
+  c=mix(c,vec3(0.90,0.94,0.98),ice);
+  spec=(1.0-land)*(1.0-ice);
+  float city=smoothstep(0.15,0.55,fbm(p*6.0+20.0))*smoothstep(0.55,0.95,snoise(p*55.0)*0.5+0.5);
+  night=land*(1.0-ice)*city*(1.0-smoothstep(0.65,0.8,la))*1.4;
+#elif TYPE==3
+  float n=fbm(p*2.2);
+  c=mix(vec3(0.58,0.27,0.13),vec3(0.80,0.50,0.30),clamp(0.5+0.5*n,0.0,1.0));
+  float dk=smoothstep(0.05,0.45,fbm(p*1.4+11.0))*(1.0-smoothstep(0.55,0.8,abs(p.y)));
+  c=mix(c,vec3(0.32,0.17,0.11),dk*0.75);
+  float lon=lonOf(p); float la=latOf(p);
+  float vm=exp(-pow((la+0.15+0.04*sin(lon*7.0))*45.0,2.0))*smoothstep(-1.4,-1.0,lon)*smoothstep(0.2,-0.2,lon);
+  c*=1.0-0.5*vm;
+  c*=mix(1.0,craters(p+3.0,5.0),0.28);
+  float capN=smoothstep(0.86,0.91,p.y+0.03*fbm(p*7.0));
+  float capS=smoothstep(0.90,0.94,-p.y+0.03*fbm(p*7.0+2.0));
+  c=mix(c,vec3(0.95,0.94,0.92),max(capN,capS));
+#elif TYPE==4
+  float t=uTime*0.01;
+  float la=latOf(p); float lon=lonOf(p);
+  float tur=fbm(p*vec3(2.5,11.0,2.5)+vec3(t,0.0,-t));
+  float y=la+0.028*tur+0.012*fbm(p*14.0+vec3(t*2.0));
+  float b1=sin(y*16.0+0.6);
+  float b2=sin(y*31.0);
+  c=mix(vec3(0.94,0.89,0.80),vec3(0.79,0.60,0.43),smoothstep(-0.2,0.7,b1));
+  c=mix(c,vec3(0.55,0.37,0.26),smoothstep(0.6,1.0,b1)*0.55+smoothstep(0.75,1.0,b2)*0.2);
+  c=mix(c,vec3(0.98,0.96,0.92),smoothstep(0.6,1.0,-b2)*0.25*(1.0-smoothstep(0.6,0.9,abs(la))));
+  c=mix(c,vec3(0.62,0.58,0.55),smoothstep(0.75,1.2,abs(la)));
+  float dl=wrapA(lon-1.2);
+  vec2 e=vec2(dl*cos(la)/0.17,(la+0.39)/0.075);
+  float r=length(e);
+  float ang=atan(e.y,e.x);
+  float spot=1.0-smoothstep(0.55,1.0,r+0.08*fbm(vec3(e*2.0,t)));
+  vec3 grs=mix(vec3(0.72,0.30,0.18),vec3(0.88,0.54,0.38),clamp(smoothstep(0.0,0.9,r)+0.12*sin(ang*3.0+r*10.0),0.0,1.0));
+  float collar=(1.0-smoothstep(1.0,1.35,r))*smoothstep(0.7,1.0,r);
+  c=mix(c,vec3(0.96,0.92,0.86),collar*0.5);
+  c=mix(c,grs,spot);
+  gas=1.0;
+#elif TYPE==5
+  float t=uTime*0.008;
+  float la=latOf(p); float lon=lonOf(p);
+  float tur=fbm(p*vec3(2.0,9.0,2.0)+vec3(t,0.0,0.0));
+  float y=la+0.02*tur;
+  float b=sin(y*20.0); float b2=sin(y*7.0+0.4);
+  c=mix(vec3(0.92,0.84,0.64),vec3(0.80,0.68,0.47),0.5+0.5*b2);
+  c=mix(c,vec3(0.70,0.58,0.40),smoothstep(0.7,1.0,b)*0.35);
+  c=mix(c,vec3(0.97,0.92,0.78),smoothstep(0.7,1.0,-b)*0.25);
+  c=mix(c,vec3(0.60,0.66,0.68),smoothstep(0.85,1.25,la));
+  c=mix(c,vec3(0.68,0.62,0.52),smoothstep(0.85,1.25,-la));
+  float co=acos(clamp(p.y,-1.0,1.0));
+  float hx=cos(PI/6.0)/cos(mod(lon+0.3,PI/3.0)-PI/6.0);
+  float hexIn=1.0-smoothstep(0.235*hx,0.245*hx,co);
+  float hexEdge=1.0-smoothstep(0.0,0.012,abs(co-0.24*hx));
+  c=mix(c,vec3(0.50,0.57,0.62),hexIn*0.35);
+  c=mix(c,vec3(0.82,0.80,0.74),hexEdge*0.35);
+  gas=1.0;
+#elif TYPE==6
+  float la=latOf(p);
+  float b=sin(la*14.0+0.4*fbm(p*vec3(2.0,8.0,2.0)));
+  c=mix(vec3(0.60,0.83,0.87),vec3(0.68,0.89,0.91),0.5+0.5*b);
+  c=mix(c,vec3(0.82,0.94,0.95),smoothstep(0.5,1.3,la)*0.7);
+  c+=vec3(0.22)*smoothstep(0.86,0.97,fbm(p*vec3(3.0,12.0,3.0)+3.0)*0.5+0.5);
+  gas=0.8;
+#elif TYPE==7
+  float t=uTime*0.012;
+  float la=latOf(p); float lon=lonOf(p);
+  float tur=fbm(p*vec3(2.5,10.0,2.5)+vec3(t,0.0,0.0));
+  float b=sin((la+0.03*tur)*12.0);
+  c=mix(vec3(0.16,0.30,0.78),vec3(0.24,0.42,0.90),0.5+0.5*b);
+  c=mix(c,vec3(0.12,0.22,0.62),smoothstep(0.9,1.3,abs(la)));
+  float dl=wrapA(lon-0.4);
+  vec2 e=vec2(dl*cos(la)/0.16,(la+0.36)/0.08);
+  c=mix(c,vec3(0.05,0.10,0.35),1.0-smoothstep(0.6,1.0,length(e)));
+  vec2 e2=vec2((dl+0.05)*cos(la)/0.14,(la+0.46)/0.025);
+  c+=vec3(0.65)*(1.0-smoothstep(0.4,1.0,length(e2)));
+  float streak=smoothstep(0.66,0.9,fbm(vec3(p.x*1.6,p.y*11.0,p.z*1.6)+vec3(t*2.0,0.0,0.0))*0.5+0.5);
+  c=mix(c,vec3(0.90,0.94,1.0),streak*smoothstep(0.2,0.5,abs(la))*0.55);
+  gas=0.8;
+#elif TYPE==8
+  float la=latOf(p); float lon=lonOf(p);
+  float n=fbm(p*3.0);
+  c=mix(vec3(0.66,0.56,0.45),vec3(0.86,0.77,0.65),clamp(0.5+0.5*n,0.0,1.0));
+  float dlc=wrapA(lon+1.6);
+  float cth=(1.0-smoothstep(0.8,1.2,abs(dlc)))*(1.0-smoothstep(0.12,0.42,abs(la+0.12+0.08*sin(lon*3.0))));
+  cth*=smoothstep(-0.25,0.25,fbm(p*4.0)+0.2);
+  c=mix(c,vec3(0.30,0.15,0.09),clamp(cth,0.0,1.0)*0.85);
+  vec2 hh=vec2(wrapA(lon)*cos(la),la-0.15)/0.58;
+  float f=pow(dot(hh,hh)-1.0,3.0)-hh.x*hh.x*hh.y*hh.y*hh.y;
+  float inH=1.0-smoothstep(-0.03,0.03,f+0.05*fbm(p*9.0));
+  vec3 hc=mix(vec3(0.92,0.88,0.82),vec3(0.98,0.97,0.95),step(hh.x,0.0));
+  c=mix(c*mix(1.0,craters(p+1.0,6.0),0.25),hc,inH);
+  c=mix(c,vec3(0.62,0.62,0.66),smoothstep(0.8,1.3,la)*0.5);
+#endif
+  return c;
+}`;
+
+const PLANET_FS = `
+uniform vec3 uSun; uniform float uTime; uniform float uHover;
+uniform vec3 uCenter; uniform float uR; uniform vec3 uRingN; uniform vec4 uAtm;
+varying vec3 vP; varying vec3 vNw; varying vec3 vWp;
+${NOISE}
+${PLANET_COMMON}
+${ALBEDO}
+void main(){
+  vec3 p=normalize(vP);
+  float spec=0.0; float night=0.0; float gas=0.0;
+  vec3 col=albedo(p,spec,night,gas);
+  vec3 n=normalize(vNw);
+  vec3 V=normalize(cameraPosition-vWp);
+  float d=dot(n,uSun);
+  float lit=max(d,0.0);
+  lit=mix(lit,smoothstep(-0.12,0.35,d)*0.85,0.25*gas);
+  float limb=pow(max(dot(n,V),0.0),0.45);
+  col*=mix(1.0,0.55+0.45*limb,gas);
+  float shade=1.0;
+#if TYPE==5
+  float den=dot(uSun,uRingN);
+  if(abs(den)>0.001){
+    float tt=dot(uCenter-vWp,uRingN)/den;
+    if(tt>0.0){ vec3 hp=vWp+uSun*tt; float rr=length(hp-uCenter)/uR; shade=1.0-0.8*ringDens(rr); }
+  }
+#endif
+  vec3 c=col*(lit*1.12*shade+0.035)+col*vec3(0.02,0.025,0.05);
+  vec3 H=normalize(uSun+V);
+  float nh=max(dot(n,H),0.0);
+  c+=spec*pow(nh,80.0)*0.75*vec3(1.0,0.95,0.85)*step(0.0,d);
+  c+=spec*pow(nh,12.0)*0.06*vec3(0.6,0.75,1.0)*step(0.0,d);
+  c+=night*vec3(1.0,0.72,0.38)*0.85*smoothstep(0.02,-0.18,d);
+  float fr=pow(1.0-max(dot(n,V),0.0),3.0);
+  c+=uAtm.rgb*uAtm.a*fr*smoothstep(-0.2,0.5,d)*0.55;
+  c+=uHover*pow(1.0-max(dot(n,V),0.0),2.5)*vec3(0.26,0.88,1.0)*0.6;
+  gl_FragColor=vec4(c,1.0);
+}`;
+
+const CLOUD_FS = `
+uniform vec3 uSun; uniform float uTime;
+varying vec3 vP; varying vec3 vNw; varying vec3 vWp;
+${NOISE}
+void main(){
+  vec3 p=normalize(vP);
+  float t=uTime*0.004;
+  vec3 q=p*2.2+0.8*vec3(fbm(p*1.5+t),fbm(p*1.5+3.3),fbm(p*1.5+7.7-t));
+  float cl=fbm(q);
+  float a=smoothstep(0.05,0.55,cl)*0.85;
+  a*=1.0-smoothstep(0.88,0.98,abs(p.y))*0.6;
+  vec3 n=normalize(vNw);
+  float d=dot(n,uSun);
+  vec3 col=vec3(1.0)*(max(d,0.0)*1.05+0.03);
+  gl_FragColor=vec4(col,a*(0.35+0.65*smoothstep(-0.2,0.2,d)));
+}`;
+
+const ATM_VS = `
+varying vec3 vNw; varying vec3 vWp;
+void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vWp=wp.xyz; vNw=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`;
+const ATM_FS = `
+uniform vec3 uSun; uniform vec3 uCol; uniform float uStr; uniform float uK;
+varying vec3 vNw; varying vec3 vWp;
+void main(){
+  vec3 n=normalize(vNw); vec3 V=normalize(cameraPosition-vWp);
+  float edge=sqrt(max(1.0-1.0/(uK*uK),0.0001));
+  float x=clamp(-dot(n,V)/edge,0.0,1.0);
+  float g=pow(x,2.2)*(1.0-smoothstep(0.92,1.0,x)*0.6);
+  float s=smoothstep(-0.35,0.45,dot(n,uSun));
+  gl_FragColor=vec4(uCol*g*s*uStr,1.0);
+}`;
+
+const RING_VS = `
+varying vec2 vL; varying vec3 vWp;
+void main(){ vL=position.xy; vec4 wp=modelMatrix*vec4(position,1.0); vWp=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`;
+const RING_FS = `
+uniform vec3 uSun; uniform vec3 uCenter; uniform vec3 uN; uniform float uR;
+varying vec2 vL; varying vec3 vWp;
+${PLANET_COMMON}
+float gline(float r,float c,float w){ return exp(-pow((r-c)/w,2.0)); }
+void main(){
+  float r=length(vL);
+  float d; vec3 col;
+#if RTYPE==0
+  d=ringDens(r);
+  col=mix(vec3(0.55,0.50,0.44),vec3(0.93,0.86,0.72),smoothstep(1.45,1.7,r));
+  col=mix(col,vec3(0.85,0.80,0.72),smoothstep(2.0,2.1,r)*0.4);
+#else
+  d=gline(r,1.637,0.003)*0.45+gline(r,1.652,0.003)*0.45+gline(r,1.666,0.003)*0.45+gline(r,1.750,0.004)*0.5+gline(r,1.786,0.004)*0.5
+   +gline(r,1.847,0.003)*0.4+gline(r,1.863,0.003)*0.45+gline(r,1.909,0.004)*0.55+gline(r,2.000,0.012)*0.8;
+  col=vec3(0.62,0.70,0.76);
+#endif
+  float l=0.35+0.65*pow(abs(dot(uN,uSun)),0.5);
+  vec3 o=vWp-uCenter; float b=dot(o,uSun); float c2=dot(o,o)-uR*uR*0.97;
+  float sh=(b<0.0 && b*b-c2>0.0)?0.12:1.0;
+  gl_FragColor=vec4(col*l*sh,clamp(d,0.0,1.0)*0.95);
+}`;
+
+/* background: soft nebula + crisp stars */
+const nebMat = new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false,
+  uniforms: { uRes: { value: new THREE.Vector2(1, 1) }, uTime: T, uOff: { value: new THREE.Vector2() } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+  fragmentShader: '', defines: { OCT: 4, CINE: 0 }
+});
+function nebFS() { return `
+uniform vec2 uRes; uniform float uTime; uniform vec2 uOff; varying vec2 vUv;
+${NOISE}
+float fbmL(vec3 p){ float a=0.55, s=0.0; for(int i=0;i<3;i++){ s+=a*snoise(p); p=p*1.9+vec3(3.1,1.7,5.3); a*=0.5; } return s; }
+void main(){
+  vec2 uv=(vUv-0.5)*vec2(uRes.x/uRes.y,1.0)+uOff;
+  float t=uTime*0.006;
+  vec2 p=uv*0.62+vec2(0.0,0.1);
+  /* gently warped, low-frequency fields: soft billowing clouds, no marbling */
+  vec2 q=vec2(fbmL(vec3(p,t)),fbmL(vec3(p+vec2(5.2,1.3),t)));
+#if CINE>0
+  vec2 r=vec2(fbmL(vec3(p+0.9*q+vec2(1.7,9.2),t*1.2)),fbmL(vec3(p+0.9*q+vec2(8.3,2.8),t*1.2)));
+#else
+  vec2 r=q;
+#endif
+  float f=fbmL(vec3(p*1.1+0.75*r,t*0.8+1.0))+0.32*fbm(vec3(p*2.4+r,t+2.0));
+  float mask=smoothstep(-0.45,0.25,fbmL(vec3(uv*0.38+vec2(7.0,3.0),t*0.3)));
+  float dens=smoothstep(-0.38,0.28,f)*mask;
+  float hue=smoothstep(-0.3,0.3,q.x-0.7*r.y);
+  vec3 body=mix(vec3(0.30,0.09,0.27),vec3(0.05,0.24,0.33),hue);
+  vec3 glow=mix(vec3(0.80,0.30,0.60),vec3(0.30,0.76,0.88),hue);
+  vec3 col=body*dens*1.05;
+#if CINE>0
+  col+=glow*pow(dens,2.4)*0.48;
+  col*=1.0-0.28*smoothstep(0.1,0.55,fbmL(vec3(p*1.8+r*0.5,t+3.0)))*smoothstep(0.2,0.7,dens);
+#else
+  col+=glow*pow(dens,2.4)*0.30;
+#endif
+  vec3 c=vec3(0.018,0.014,0.050)+col;
+  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.0;
+  gl_FragColor=vec4(c,1.0);
+}`; }
+const nebQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), nebMat);
+nebQuad.frustumCulled = false;
+bgScene.add(nebQuad);
+
+let stars = null;
+function buildStars(n) {
+  if (stars) { starScene.remove(stars); stars.geometry.dispose(); stars.material.dispose(); }
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), ph = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u), R = 1500;
+    pos[i * 3] = R * s * Math.cos(a); pos[i * 3 + 1] = R * u; pos[i * 3 + 2] = R * s * Math.sin(a);
+    const k = Math.random();
+    const c = k < 0.12 ? [1.0, 0.85, 0.7] : k < 0.3 ? [0.75, 0.85, 1.0] : [1, 1, 1];
+    const br = 0.45 + Math.random() * 0.55;
+    col[i * 3] = c[0] * br; col[i * 3 + 1] = c[1] * br; col[i * 3 + 2] = c[2] * br;
+    size[i] = Math.random() < 0.025 ? 3.2 + Math.random() * 1.5 : 1.1 + Math.pow(Math.random(), 3) * 2.0;
+    ph[i] = Math.random() * 6.28;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPh', new THREE.BufferAttribute(ph, 1));
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: T, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `uniform float uTime; uniform float uPR; attribute vec3 aCol; attribute float aSize; attribute float aPh; varying vec3 vC;
+      void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv;
+        float tw=0.72+0.28*sin(uTime*(0.9+fract(aPh)*1.6)+aPh*20.0); vC=aCol*tw; gl_PointSize=aSize*uPR; }`,
+    fragmentShader: `varying vec3 vC; void main(){ vec2 d=gl_PointCoord-0.5; float r=length(d);
+      float core=1.0-smoothstep(0.0,0.22,r); float halo=1.0-smoothstep(0.1,0.5,r); gl_FragColor=vec4(vC*(core+halo*0.3),1.0); }`
+  });
+  stars = new THREE.Points(g, m); stars.frustumCulled = false; stars.renderOrder = -1;
+  starScene.add(stars);
+}
+
+/* ───────────── Moon surfaces ───────────── */
+const MOON_FS = `
+uniform vec3 uSun; uniform vec3 uC1; uniform vec3 uC2; uniform float uSeed; uniform float uHover;
+varying vec3 vP; varying vec3 vNw; varying vec3 vWp;
+${NOISE}
+${PLANET_COMMON}
+vec3 malb(vec3 p, inout float haze){
+  vec3 c=vec3(0.6);
+  float la=latOf(p); float lon=lonOf(p);
+#if ST==0
+  float n=fbm(p*2.4+uSeed);
+  c=mix(uC1,uC2,clamp(0.5+0.65*n,0.0,1.0));
+  c*=craters(p+uSeed,3.5); c*=craters(p+uSeed*1.7+3.0,8.0);
+#elif ST==1
+  float mar=smoothstep(0.02,0.25,fbm(p*1.25+vec3(2.0,0.5,1.0))+0.22*p.z);
+  c=mix(vec3(0.66,0.65,0.62),vec3(0.27,0.27,0.29),mar*0.85);
+  c*=craters(p+1.0,4.0); c*=craters(p+5.0,9.0);
+  c+=vec3(0.22)*smoothstep(0.86,0.97,snoise(p*6.0)*0.5+0.5)*(1.0-mar);
+#elif ST==2
+  float n=fbm(p*2.2);
+  c=mix(vec3(0.93,0.84,0.42),vec3(0.98,0.95,0.78),smoothstep(-0.2,0.5,n));
+  c=mix(c,vec3(0.82,0.52,0.20),smoothstep(0.15,0.55,fbm(p*3.1+7.0))*0.7);
+  c=mix(c,vec3(0.55,0.20,0.10),smoothstep(0.35,0.75,fbm(p*1.5+3.0))*smoothstep(0.6,1.0,abs(p.y))*0.6);
+  float v=smoothstep(0.80,0.92,snoise(p*8.5)*0.5+0.5);
+  c=mix(c,vec3(0.10,0.06,0.04),v); c=mix(c,vec3(0.85,0.30,0.08),smoothstep(0.62,0.80,snoise(p*8.5)*0.5+0.5)*(1.0-v)*0.6);
+#elif ST==3
+  c=mix(vec3(0.80,0.76,0.68),vec3(0.94,0.92,0.88),smoothstep(-0.3,0.4,fbm(p*2.0)));
+  float l1=1.0-smoothstep(0.0,0.035,abs(snoise(p*2.3+1.0)));
+  float l2=1.0-smoothstep(0.0,0.025,abs(snoise(p*4.1+5.0)));
+  c=mix(c,vec3(0.55,0.33,0.20),l1*0.75); c=mix(c,vec3(0.62,0.42,0.28),l2*0.5);
+  c=mix(c,vec3(0.62,0.48,0.36),smoothstep(0.2,0.6,fbm(p*1.4+9.0))*0.35);
+#elif ST==4
+  float dark=smoothstep(-0.05,0.2,fbm(p*1.3+4.0));
+  float gr=0.5+0.5*sin(dot(p,vec3(19.0,7.0,13.0))+fbm(p*3.0)*6.0);
+  vec3 light=mix(vec3(0.60,0.56,0.50),vec3(0.74,0.70,0.64),gr);
+  c=mix(light,vec3(0.34,0.30,0.26),dark);
+  c*=craters(p+2.0,6.0);
+  c=mix(c,vec3(0.88,0.88,0.90),smoothstep(0.78,0.95,abs(p.y))*0.6);
+#elif ST==5
+  c=mix(vec3(0.22,0.19,0.16),vec3(0.36,0.32,0.27),0.5+0.5*fbm(p*3.0));
+  c*=craters(p+3.0,5.0);
+  c+=vec3(0.55)*smoothstep(0.80,0.95,snoise(p*16.0)*0.5+0.5);
+  c+=vec3(0.30)*smoothstep(0.9,0.98,snoise(p*35.0)*0.5+0.5);
+#elif ST==6
+  float b=sin(la*4.0+0.6*fbm(p*2.0));
+  c=mix(vec3(0.80,0.54,0.22),vec3(0.90,0.68,0.34),0.5+0.5*b);
+  c=mix(c,vec3(0.62,0.44,0.24),smoothstep(0.6,1.2,la)*0.6);
+  haze=1.0;
+#elif ST==7
+  c=vec3(0.95,0.96,0.97)*mix(0.9,1.0,fbm(p*3.0)*0.5+0.5);
+  c*=mix(1.0,craters(p+4.0,6.0),0.5*smoothstep(0.0,0.5,p.y));
+  float stripe=(1.0-smoothstep(0.0,0.03,abs(sin(lon*2.0+la*6.0)*0.18-(la+1.35)*0.25)))*smoothstep(-0.55,-0.85,p.y);
+  c=mix(c,vec3(0.55,0.75,0.92),stripe*0.8);
+#elif ST==8
+  float d=smoothstep(-0.25,0.15,p.x+0.18*fbm(p*2.5));
+  c=mix(vec3(0.86,0.85,0.82),vec3(0.12,0.08,0.06),d);
+  c*=mix(1.0,craters(p+6.0,5.0),0.6);
+#elif ST==9
+  c=mix(vec3(0.70,0.70,0.72),vec3(0.86,0.86,0.87),0.5+0.5*fbm(p*3.0));
+  c*=craters(p+1.0,6.0); c*=craters(p+4.0,12.0);
+  float dh=length(p-normalize(vec3(1.0,0.0,0.15)));
+  c*=mix(0.62,1.0,smoothstep(0.30,0.62,dh));
+  c+=vec3(0.18)*(1.0-smoothstep(0.0,0.06,abs(dh-0.62)));
+  c+=vec3(0.12)*(1.0-smoothstep(0.0,0.08,dh));
+#elif ST==10
+  float cell=wor(p*7.0).x;
+  c=mix(vec3(0.70,0.60,0.56),vec3(0.86,0.78,0.72),smoothstep(0.2,0.6,cell));
+  c=mix(c,vec3(0.94,0.86,0.82),smoothstep(0.0,0.4,-p.y+0.15*fbm(p*4.0)));
+  c=mix(c,vec3(0.45,0.38,0.40),smoothstep(0.82,0.95,snoise(p*12.0)*0.5+0.5)*step(p.y,-0.1)*0.7);
+#elif ST==11
+  c=mix(vec3(0.48,0.48,0.50),vec3(0.70,0.70,0.71),0.5+0.5*fbm(p*2.6));
+  c*=craters(p+2.0,5.0);
+  c=mix(c,vec3(0.42,0.20,0.14),smoothstep(0.62,0.85,p.y+0.08*fbm(p*5.0))*0.85);
+#elif ST==12
+  float pa=wor(p*2.2).y;
+  c=mix(vec3(0.52,0.52,0.55),vec3(0.80,0.80,0.82),pa);
+  float g=0.5+0.5*sin(dot(p,vec3(30.0,12.0,4.0))*(0.5+pa));
+  c*=mix(1.0,mix(0.82,1.08,g),step(0.55,pa));
+  c*=craters(p+3.0,7.0);
+#endif
+  return c;
+}
+void main(){
+  vec3 p=normalize(vP);
+  float haze=0.0;
+  vec3 col=malb(p,haze);
+  vec3 n=normalize(vNw);
+  vec3 V=normalize(cameraPosition-vWp);
+  float d=dot(n,uSun);
+  float lit=mix(max(d,0.0),smoothstep(-0.15,0.5,d)*0.9,haze*0.5);
+  vec3 c=col*(lit*1.15+0.04);
+  float fr=pow(1.0-max(dot(n,V),0.0),3.0);
+  c+=haze*vec3(1.0,0.62,0.25)*fr*smoothstep(-0.25,0.5,d)*0.9;
+  c+=uHover*pow(1.0-max(dot(n,V),0.0),2.0)*vec3(0.26,0.88,1.0)*0.8;
+  gl_FragColor=vec4(c,1.0);
+}`;
+
+/* points: every moon as a glowing dot */
+const PT_VS = `
+attribute vec3 aCol; attribute float aS; attribute float aA; attribute float aD;
+uniform float uRev; uniform float uPR; uniform float uK;
+varying vec3 vC; varying float vA;
+void main(){
+  vA=aA*smoothstep(aD,aD+0.6,uRev);
+  vC=aCol;
+  vec4 mv=modelViewMatrix*vec4(position,1.0);
+  gl_Position=projectionMatrix*mv;
+  gl_PointSize=aS*uPR*uK*(0.4+0.6*smoothstep(aD,aD+0.4,uRev));
+}`;
+const PT_FS = `
+varying vec3 vC; varying float vA;
+void main(){ vec2 d=gl_PointCoord-0.5; float r=length(d);
+  float core=1.0-smoothstep(0.0,0.22,r); float halo=1.0-smoothstep(0.08,0.5,r);
+  float a=(core+halo*0.45)*vA; if(a<0.004) discard;
+  gl_FragColor=vec4(mix(vC,vec3(1.0),core*0.35)*a,1.0); }`;
+/* lines: orbits and trails, drawn in with the reveal */
+const LN_VS = `
+attribute vec3 aCol; attribute float aA; attribute float aD; attribute float aU;
+uniform float uRev; uniform float uOp;
+varying vec4 vC;
+void main(){
+  float w=smoothstep(aD,aD+0.6,uRev);
+  float draw=1.0-step((uRev-aD)*0.75,aU);
+  vC=vec4(aCol,aA*w*draw*uOp);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+}`;
+const LN_FS = `varying vec4 vC; void main(){ if(vC.a<0.003) discard; gl_FragColor=vec4(vC.rgb*vC.a,1.0); }`;
+
+/* ───────────── Planet construction (as in Tilted Worlds, without the tilt guides) ───────────── */
+function disposeTree(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) { (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => m.dispose()); } }); }
+const C_PRO = new THREE.Color('#42e2ff'), C_RET = new THREE.Color('#f466b6'), C_MAJ = new THREE.Color('#fff4dc'), C_LAV = new THREE.Color('#a2afff');
+
+function buildPlanet(b, parent) {
+  const q = QUAL[S.quality];
+  const pg = new THREE.Group(), tiltG = new THREE.Group(), spinG = new THREE.Group();
+  pg.add(tiltG); tiltG.add(spinG);
+  const t = b.tilt * D2R;
+  tiltG.rotation.z = -t;
+  const flatY = 1 - b.flat;
+  const uni = {
+    uSun: { value: SUN }, uTime: T, uHover: { value: 0 },
+    uCenter: { value: new THREE.Vector3() }, uR: { value: 1 },
+    uRingN: { value: new THREE.Vector3(Math.sin(t), Math.cos(t), 0) },
+    uAtm: { value: new THREE.Vector4(b.atm[0], b.atm[1], b.atm[2], b.atm[3]) }
+  };
+  const sphere = new THREE.SphereGeometry(1, q.seg, Math.round(q.seg * 0.75));
+  const mat = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: PLANET_VS, fragmentShader: PLANET_FS, defines: { TYPE: b.idx, OCT: q.oct } });
+  const mesh = new THREE.Mesh(sphere, mat);
+  mesh.scale.y = flatY; mesh.userData.idx = b.idx;
+  spinG.add(mesh);
+  let clouds = null;
+  if (b.key === 'earth' && q.clouds) {
+    const cm = new THREE.ShaderMaterial({ uniforms: { uSun: { value: SUN }, uTime: T }, vertexShader: PLANET_VS, fragmentShader: CLOUD_FS,
+      defines: { OCT: Math.max(3, q.oct - 1) }, transparent: true, depthWrite: false });
+    clouds = new THREE.Mesh(sphere, cm); clouds.scale.set(1.012, 1.012 * flatY, 1.012);
+    spinG.add(clouds);
+  }
+  if (b.atm[3] > 0) {
+    const k = b.key === 'venus' ? 1.06 : b.key === 'pluto' ? 1.02 : 1.035;
+    const am = new THREE.ShaderMaterial({ uniforms: { uSun: { value: SUN }, uCol: { value: new THREE.Vector3(b.atm[0], b.atm[1], b.atm[2]) }, uStr: { value: b.atm[3] }, uK: { value: k } },
+      vertexShader: ATM_VS, fragmentShader: ATM_FS, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const atm = new THREE.Mesh(sphere, am); atm.scale.set(k, k * flatY, k);
+    tiltG.add(atm);
+  }
+  let ringUni = null;
+  if (b.rings) {
+    const sat = b.rings === 'saturn';
+    ringUni = { uSun: { value: SUN }, uCenter: { value: new THREE.Vector3() }, uN: { value: uni.uRingN.value }, uR: { value: 1 } };
+    const rg = new THREE.RingGeometry(sat ? 1.22 : 1.6, sat ? 2.36 : 2.06, q.ring, 1);
+    const rm = new THREE.ShaderMaterial({ uniforms: ringUni, vertexShader: RING_VS, fragmentShader: RING_FS, defines: { RTYPE: sat ? 0 : 1 },
+      transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(rg, rm); ring.rotation.x = -Math.PI / 2;
+    tiltG.add(ring);
+  }
+  parent.add(pg);
+  return { pg, tiltG, spinG, mesh, uni, clouds, ringUni };
+}
+
+function lumpyGeo(seg, amt, seed) {
+  const g = new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75));
+  if (amt) {
+    const p = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const n = Math.sin(v.x * 2.1 + seed) * Math.cos(v.y * 1.7 + seed * 2) + 0.6 * Math.sin(v.z * 3.3 + v.x * 1.3 + seed * 3) + 0.35 * Math.sin(v.y * 5.1 + v.z * 4.2 + seed);
+      v.multiplyScalar(1 + amt * n * 0.6); v.x *= 1 + amt * 0.9;
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+  }
+  return g;
+}
+let hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
+
+function buildFamily(b) {
+  const q = QUAL[S.quality];
+  if (b.o) { scene.remove(b.o.g); disposeTree(b.o.g); }
+  const g = new THREE.Group();
+  g.rotation.y = SYS_YAW;
+  const P = buildPlanet(b, g);
+  const o = Object.assign({ g }, P);
+  /* major moons as worlds */
+  o.spheres = [];
+  b.majors.forEach(m => {
+    const M = m.maj, seed = hash(m.name) * 50;
+    const geo = lumpyGeo(M.lumpy ? Math.max(14, q.mseg * 0.6 | 0) : q.mseg, M.lumpy || 0, seed);
+    const c1 = M.c1 || [.4, .4, .4], c2 = M.c2 || [.8, .8, .8];
+    const mat = new THREE.ShaderMaterial({ vertexShader: PLANET_VS, fragmentShader: MOON_FS, defines: { ST: M.st, OCT: Math.max(3, q.oct - 1) },
+      uniforms: { uSun: { value: SUN }, uC1: { value: new THREE.Vector3(...c1) }, uC2: { value: new THREE.Vector3(...c2) }, uSeed: { value: seed }, uHover: { value: 0 } } });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.userData.m = m;
+    m.mesh = mesh; m.rad = Math.min(0.55, Math.max(0.05, Math.sqrt(M.D / b.D)));
+    g.add(mesh); o.spheres.push(mesh);
+  });
+  /* points */
+  const n = b.count;
+  if (n) {
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), sz = new Float32Array(n), al = new Float32Array(n), dl = new Float32Array(n);
+    b.moons.forEach((m, i) => {
+      const c = m.major ? C_MAJ : m.retro ? C_RET : C_PRO;
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      sz[i] = q.pt * (m.major ? 1.45 : m.gen ? 0.85 : 1); dl[i] = m.delay; al[i] = 1;
+    });
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    pg.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+    pg.setAttribute('aS', new THREE.BufferAttribute(sz, 1));
+    pg.setAttribute('aA', new THREE.BufferAttribute(al, 1));
+    pg.setAttribute('aD', new THREE.BufferAttribute(dl, 1));
+    const pm = new THREE.ShaderMaterial({ vertexShader: PT_VS, fragmentShader: PT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uRev: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uK: { value: 1 } } });
+    o.points = new THREE.Points(pg, pm); o.points.frustumCulled = false; o.points.renderOrder = 3;
+    g.add(o.points);
+    /* trails */
+    const K = q.trail; o.K = K;
+    const tv = n * K * 2;
+    const tp = new Float32Array(tv * 3), tc = new Float32Array(tv * 3), ta = new Float32Array(tv), td = new Float32Array(tv), tu = new Float32Array(tv);
+    b.moons.forEach((m, i) => {
+      const c = m.major ? C_MAJ : m.retro ? C_RET : C_PRO;
+      for (let j = 0; j < K; j++) for (let s = 0; s < 2; s++) {
+        const v = (i * K + j) * 2 + s, f = 1 - (j + s) / K;
+        tc[v * 3] = c.r; tc[v * 3 + 1] = c.g; tc[v * 3 + 2] = c.b;
+        ta[v] = (m.major ? 0.85 : m.gen ? 0.45 : 0.6) * f * f; td[v] = m.delay;
+      }
+    });
+    const tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.BufferAttribute(tp, 3));
+    tg.setAttribute('aCol', new THREE.BufferAttribute(tc, 3));
+    tg.setAttribute('aA', new THREE.BufferAttribute(ta, 1));
+    tg.setAttribute('aD', new THREE.BufferAttribute(td, 1));
+    tg.setAttribute('aU', new THREE.BufferAttribute(tu, 1));
+    o.taBase = ta.slice();
+    const tm = new THREE.ShaderMaterial({ vertexShader: LN_VS, fragmentShader: LN_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uRev: { value: 0 }, uOp: { value: 1 } } });
+    o.trails = new THREE.LineSegments(tg, tm); o.trails.frustumCulled = false; o.trails.renderOrder = 2;
+    g.add(o.trails);
+    /* full orbits */
+    const N = q.orb; o.N = N;
+    const ov = n * N * 2;
+    const op = new Float32Array(ov * 3), oc = new Float32Array(ov * 3), oa = new Float32Array(ov), od = new Float32Array(ov), ou = new Float32Array(ov);
+    b.moons.forEach((m, i) => {
+      const c = m.major ? C_LAV : m.retro ? C_RET : C_PRO;
+      for (let j = 0; j < N; j++) for (let s = 0; s < 2; s++) {
+        const v = (i * N + j) * 2 + s;
+        oc[v * 3] = c.r; oc[v * 3 + 1] = c.g; oc[v * 3 + 2] = c.b;
+        od[v] = m.delay; ou[v] = (j + s) / N;
+      }
+    });
+    const og = new THREE.BufferGeometry();
+    og.setAttribute('position', new THREE.BufferAttribute(op, 3));
+    og.setAttribute('aCol', new THREE.BufferAttribute(oc, 3));
+    og.setAttribute('aA', new THREE.BufferAttribute(oa, 1));
+    og.setAttribute('aD', new THREE.BufferAttribute(od, 1));
+    og.setAttribute('aU', new THREE.BufferAttribute(ou, 1));
+    const omat = new THREE.ShaderMaterial({ vertexShader: LN_VS, fragmentShader: LN_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uRev: { value: 0 }, uOp: { value: 1 } } });
+    o.orbits = new THREE.LineSegments(og, omat); o.orbits.frustumCulled = false; o.orbits.renderOrder = 1;
+    g.add(o.orbits);
+    o.orbitBlend = -1; o.orbitMode = '';
+  } else {
+    /* no moons: an empty orbit keeps pinging outward, searching */
+    o.pings = [0, 1].map(k => {
+      const mm = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 128), new THREE.MeshBasicMaterial({ color: C_LAV, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+      mm.rotation.x = -Math.PI / 2; mm.userData.ph = k * 0.5; g.add(mm); return mm;
+    });
+  }
+  scene.add(g);
+  b.o = o;
+}
+function buildAll() {
+  DATA.forEach(buildFamily);
+  const q = QUAL[S.quality];
+  nebMat.defines.OCT = q.neb; nebMat.defines.CINE = q.cine; nebMat.fragmentShader = nebFS(); nebMat.needsUpdate = true;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, q.pr));
+  buildStars(q.stars);
+  DATA.forEach(b => { if (b.o.points) b.o.points.material.uniforms.uPR.value = renderer.getPixelRatio(); });
+  resize();
+}
+
+/* ───────────── Orbit maths ───────────── */
+function fmap(r, b, blend) { return blend <= 0 ? fC(r) : blend >= 1 ? r * b.sT : fC(r) + (r * b.sT - fC(r)) * blend; }
+function posAtE(m, E, b, blend, out, off) {
+  const cx = Math.cos(E) - m.e, sy = m.sq * Math.sin(E);
+  const x = m.x * (cx * m.Pv[0] + sy * m.Qv[0]), y = m.x * (cx * m.Pv[1] + sy * m.Qv[1]), z = m.x * (cx * m.Pv[2] + sy * m.Qv[2]);
+  const r = Math.sqrt(x * x + y * y + z * z) || 1e-6, k = fmap(r, b, blend) / r;
+  out[off] = x * k; out[off + 1] = y * k; out[off + 2] = z * k;
+}
+function solveE(M, e) {
+  let E = e < 0.8 ? M : Math.PI;
+  for (let k = 0; k < 6; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  return E;
+}
+const tmpA = new Float32Array(3);
+function rebuildOrbits(b) {
+  const o = b.o; if (!o.orbits) return;
+  const pa = o.orbits.geometry.attributes.position.array, aa = o.orbits.geometry.attributes.aA.array, N = o.N;
+  const all = S.paths === 'orbits';
+  b.moons.forEach((m, i) => {
+    const show = S.paths !== 'off' && (all || m.major) && (S.show === 'all' || m.major);
+    const A = show ? (m.major ? 0.5 : m.gen ? 0.12 : 0.18) : 0;
+    let px = 0, py = 0, pz = 0;
+    for (let j = 0; j <= N; j++) {
+      posAtE(m, j / N * Math.PI * 2, b, S.dBlend, tmpA, 0);
+      if (j > 0) {
+        const v = (i * N + j - 1) * 2;
+        pa[v * 3] = px; pa[v * 3 + 1] = py; pa[v * 3 + 2] = pz;
+        pa[v * 3 + 3] = tmpA[0]; pa[v * 3 + 4] = tmpA[1]; pa[v * 3 + 5] = tmpA[2];
+        aa[v] = A; aa[v + 1] = A;
+      }
+      px = tmpA[0]; py = tmpA[1]; pz = tmpA[2];
+    }
+  });
+  o.orbits.geometry.attributes.position.needsUpdate = true; o.orbits.geometry.attributes.aA.needsUpdate = true;
+  o.orbitBlend = S.dBlend; o.orbitMode = S.paths + S.show;
+}
+
+/* ───────────── Layout ───────────── */
+function sortedList() {
+  const a = DATA.slice();
+  if (S.sort === 'count') a.sort((x, y) => y.count - x.count || x.idx - y.idx);
+  else if (S.sort === 'reach') a.sort((x, y) => y.reach - x.reach || x.idx - y.idx);
+  else if (S.sort === 'size') a.sort((x, y) => y.D - x.D);
+  return a;
+}
+function rectOf(el) { const r = el.getBoundingClientRect(), a = app.getBoundingClientRect(); return { l: r.left - a.left, t: r.top - a.top, r: r.right - a.left, b: r.bottom - a.top, w: r.width, h: r.height }; }
+function availRect() {
+  const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1;
+  const clean = app.classList.contains('clean');
+  let top = 12, bottom = H - 12, left = 14, right = W - 14;
+  if (!clean) {
+    const hd = rectOf($('.zw-header'));
+    top = hd.b - 12;
+    const tb = $('.zw-toolbar');
+    if (tb && isPhone()) top = Math.max(top, rectOf(tb).b + 8);
+    const lg = $('#legend');
+    if (isPhone() && lg && !$('#hud').hidden && !lg.classList.contains('collapsed')) top = Math.max(top, rectOf(lg).b + 6);
+    bottom = rectOf($('#dock')).t - 10;
+    const chip = $('#chip');
+    if (!chip.hidden && chip.offsetHeight) bottom = Math.min(bottom, rectOf(chip).t - 6);
+    const sn = $('#sNav'); if (!sn.hidden && sn.offsetHeight) bottom = Math.min(bottom, rectOf(sn).t - 6);
+    if (S.view !== 'slide' && !isPhone() && W > 1000 && !$('#hud').hidden && lg && !lg.classList.contains('collapsed')) left = rectOf(lg).r + 10;
+  }
+  const w = Math.max(40, right - left), h = Math.max(40, bottom - top);
+  return { left, top, right, bottom, w, h, cx: (left + right) / 2, cy: (top + bottom) / 2, W, H };
+}
+const CW = 15.2, CH = 11.4;
+function gridLayout(list, av) {
+  const n = list.length;
+  const opts = isPhone() || av.w / av.h < 0.8 ? [3] : av.w / av.h > 2.2 ? [3, 5, 9] : [3, 5];
+  let best = null;
+  opts.forEach(cols => {
+    const rows = Math.ceil(n / cols);
+    let lab = 2.5;
+    for (let it = 0; it < 3; it++) {
+      const ch = CH + lab;
+      const ppu = Math.min(av.w / (cols * CW), av.h / (rows * ch));
+      lab = 46 / ppu;
+      if (it === 2) { if (!best || ppu > best.ppu) best = { cols, rows, cw: CW, ch, ppu, lab }; }
+    }
+  });
+  const { cols, rows, cw, ch, lab } = best;
+  list.forEach((b, i) => {
+    const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
+    b.tx = (col - (inRow - 1) / 2) * cw;
+    b.ty = -(row - (rows - 1) / 2) * ch + lab / 2;
+    b.tr = 1; b.lab = 'below'; b.labOff = CH / 2 - 0.2;
+  });
+  return { minX: -cols * cw / 2, maxX: cols * cw / 2, minY: -rows * ch / 2, maxY: rows * ch / 2 };
+}
+const KM_J = 142984, HW = 7.4, HH = CH / 2 - 0.2;
+function sizeLayout(av) {
+  const list = DATA.slice().sort((x, y) => y.D - x.D);
+  const big = list.slice(0, 4), small = list.slice(4);
+  const sc = b => b.D / KM_J, LAB = av.w / av.h >= 1.0 ? 1.7 : 2.6;
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  const grow = (x0, x1, y0, y1) => { minX = Math.min(minX, x0); maxX = Math.max(maxX, x1); minY = Math.min(minY, y0); maxY = Math.max(maxY, y1); };
+  if (av.w / av.h >= 1.0) {
+    let x = 0, prev = 0;
+    big.forEach((b, i) => {
+      const r = sc(b), hw = HW * r;
+      x = i === 0 ? 0 : x + prev + 0.5 + hw; prev = hw;
+      b.tx = x; b.ty = 0; b.tr = r; b.lab = 'below'; b.labOff = HH;
+      grow(x - hw, x + hw, -HH * r - LAB, HH * r);
+    });
+    const sx = x + prev + 1.0;
+    small.forEach((b, i) => {
+      const r = sc(b);
+      b.tx = sx; b.ty = (2 - i) * 1.75; b.tr = r; b.lab = 'side'; b.labOff = HW * 0.75;
+      grow(sx - HW * r, sx + HW * r + 4.6, b.ty - 0.9, b.ty + 0.9);
+    });
+  } else {
+    const [J, Sa, U, N] = big;
+    J.tx = 0; J.ty = 0; J.tr = 1;
+    Sa.tr = sc(Sa); Sa.tx = 0; Sa.ty = -(HH + LAB + 0.3 + HH * Sa.tr);
+    U.tr = sc(U); N.tr = sc(N);
+    const rowY = Sa.ty - (HH * Sa.tr + LAB + 0.3 + HH * U.tr);
+    U.tx = -(HW * U.tr + 0.3); U.ty = rowY; N.tx = HW * N.tr + 0.3; N.ty = rowY;
+    big.forEach(b => { b.lab = 'below'; b.labOff = HH; grow(b.tx - HW * b.tr, b.tx + HW * b.tr, b.ty - HH * b.tr - LAB, b.ty + HH * b.tr); });
+    const y1 = rowY - (HH * U.tr + LAB + 1.4), y2 = y1 - (LAB + 1.8);
+    const pos = [[-3.4, y1], [0, y1], [3.4, y1], [-1.7, y2], [1.7, y2]];
+    small.forEach((b, i) => { b.tr = sc(b); b.tx = pos[i][0]; b.ty = pos[i][1]; b.lab = 'below'; b.labOff = Math.max(HH, 0.9 / b.tr);
+      grow(b.tx - 1.6, b.tx + 1.6, b.ty - 0.9 - LAB, b.ty + 0.9); });
+  }
+  return { minX, maxX, minY, maxY };
+}
+let LAY = { box: null, av: null };
+function computeLayout() {
+  const av = availRect();
+  let box = null;
+  if (S.view === 'slide') {
+    const list = sortedList(); let cur = list.findIndex(b => b.key === S.slideKey); if (cur < 0) cur = 0;
+    list.forEach((b, i) => { b.tx = (i - cur) * 30; b.ty = 0; b.tr = 1; b.lab = 'none'; });
+  } else if (S.trueSize) box = sizeLayout(av);
+  else box = gridLayout(sortedList(), av);
+  LAY = { box, av };
+}
+
+/* camera frame targets */
+const camCur = { tx: 0, ty: 0, D: 30, cx: 0, cy: 0, init: false };
+function introZoom() {
+  if (S.view !== 'slide' || S.intro < 0) return 1;
+  const p = Math.min(1, (performance.now() - S.intro) / 2600), e = 1 - Math.pow(1 - p, 3);
+  return 3.4 + (1 - 3.4) * e;
+}
+function frameTarget() {
+  const av = LAY.av; const H = av.H, W = av.W;
+  if (S.view === 'slide') {
+    let px, cx, cy;
+    if (isPhone() || W < 700) {
+      const sl = $('#slide'); const top = av.top; const bot = sl.hidden ? av.bottom : rectOf(sl).t - 8;
+      const h = Math.max(80, bot - top);
+      px = Math.min(h * 0.5, W * 0.48); cx = W / 2; cy = top + h / 2;
+    } else {
+      const sl = rectOf($('#slide')); const left = Math.min(sl.r + 10, W * 0.5), w = W - left - 16;
+      px = Math.min(av.h * 0.5, w * 0.48); cx = left + w / 2; cy = av.cy;
+    }
+    const b = DATA.find(x => x.key === S.slideKey);
+    const ppu = px / (FMAX + 0.4);
+    return { tx: b ? b.tx : 0, ty: 0, D: H / (2 * TANH * ppu) / (S.zoom * introZoom()), cx, cy };
+  }
+  if (S.focus) {
+    const b = S.focus; const ppu = Math.min(av.w, av.h) * 0.46 / ((FMAX + 0.4) * b.tr);
+    return { tx: b.tx, ty: b.ty, D: H / (2 * TANH * ppu) / S.zoom, cx: av.cx, cy: av.cy };
+  }
+  const bx = LAY.box; if (!bx) return { tx: camCur.tx, ty: camCur.ty, D: camCur.D, cx: av.cx, cy: av.cy };
+  const bw = bx.maxX - bx.minX, bh = bx.maxY - bx.minY;
+  const ppu = Math.min(av.w / bw, av.h / bh);
+  return { tx: (bx.minX + bx.maxX) / 2, ty: (bx.minY + bx.maxY) / 2, D: H / (2 * TANH * ppu) / S.zoom, cx: av.cx, cy: av.cy };
+}
+
+/* ───────────── Labels ───────────── */
+const labelsEl = $('#labels');
+DATA.forEach(b => {
+  const el = document.createElement('div');
+  el.className = 'pl';
+  el.innerHTML = b.count ? `<b>${b.name}</b><span class="t">${plural(b.count, 'moon')}</span><span class="d">${b.nRetro ? '<i>' + b.nRetro + '</i> go backwards' : 'all go forwards'}</span>`
+                         : `<b>${b.name}</b>`;
+  labelsEl.appendChild(el); b.el = el; el.dataset.mode = 'below'; b.elBelow = el.innerHTML;
+  b.elSide = `<b>${b.name}</b><span class="row"><span class="t${b.count ? '' : ' z'}">${b.count ? plural(b.count, 'moon') : 'No moons'}</span>${b.nRetro ? `<span class="d"><i>${b.nRetro}</i> backwards</span>` : ''}</span>`;
+  if (!b.count) {
+    const nm = document.createElement('div'); nm.className = 'nomoon';
+    nm.innerHTML = `<div class="nm-big"><span>No moons</span></div><div class="nm-sub">${b.note}</div>`;
+    labelsEl.appendChild(nm); b.nm = nm;
+  }
+  b.majors.forEach(m => {
+    const l = document.createElement('div'); l.className = 'ml hide' + (m.maj.D >= 1000 ? ' big' : ''); l.textContent = m.name;
+    labelsEl.appendChild(l); m.el = l;
+    m.labelled = m.maj.D >= 1000 || b.majors.length <= 5;
+  });
+});
+
+/* ───────────── Time ───────────── */
+const speedMul = () => Math.pow(2, S.speedLog);
+const rateTrue = () => speedMul();       // simulated days per real second
+function orbitRate(m) {
+  if (S.time === 'off') return 0;
+  if (S.time === 'true') return 2 * Math.PI * rateTrue() / m.P;
+  return 2 * Math.PI / (4.2 * Math.pow(m.P, 0.32) / speedMul());
+}
+function planetOmega(b) { if (S.time === 'off') return 0; return 2 * Math.PI / (3.0 * Math.pow(b.P / 9.925, 0.33)); }
+function fmtSim(d) {
+  if (d >= 365.25) return (d / 365.25).toFixed(2) + ' yr';
+  const D = Math.floor(d), h = Math.floor(d % 1 * 24);
+  return D + ' d ' + String(h).padStart(2, '0') + ' h';
+}
+function fmtRate() { const r = rateTrue(); return r >= 1 ? r.toFixed(r < 10 ? 1 : 0).replace(/\.0$/, '') + (r === 1 ? ' day' : ' days') : (r * 24).toFixed(1).replace(/\.0$/, '') + ' h'; }
+function updateChip() {
+  const chip = $('#chip');
+  chip.hidden = false;
+  const dist = S.trueDist ? ' · <i>true distance</i>, each family fitted to its frame' : '';
+  if (S.time === 'true') chip.innerHTML = `Simulated time <b id="simT">${fmtSim(S.simDays)}</b> · <i>1 s = ${fmtRate()}</i>${dist}`;
+  else if (S.time === 'off') chip.innerHTML = `<i>Paused</i>${dist}`;
+  else chip.innerHTML = `<i>Visible speeds</i> · inner moons still lap outer ones${dist}`;
+}
+
+/* ───────────── Slide panel ───────────── */
+let countAnim = null;
+const shade = 'radial-gradient(circle at 35% 30%, rgba(255,255,255,.28), rgba(255,255,255,0) 45%, rgba(0,0,0,.5) 100%)';
+const ICON_BG = {
+  mercury: 'radial-gradient(circle at 35% 30%, #dcd6ce, #8a847e 55%, #3c3a38)',
+  venus:   'radial-gradient(circle at 35% 30%, #fff1cc, #dcb878 55%, #6e5230)',
+  earth:   'radial-gradient(circle at 62% 42%, #4f8a3a 0 16%, transparent 18%), radial-gradient(circle at 34% 64%, #8a7a4a 0 12%, transparent 14%), radial-gradient(circle at 35% 30%, #a6d4ff, #2c6fc0 45%, #0c2a5c)',
+  mars:    'radial-gradient(circle at 35% 30%, #f6b48a, #c0582c 55%, #4a1c0e)',
+  jupiter: shade + ', repeating-linear-gradient(0deg, #efe5d4 0 2.5px, #c4925f 2.5px 4px, #e6d2b4 4px 6px)',
+  saturn:  shade + ', repeating-linear-gradient(0deg, #f2e2b8 0 3px, #d0b07a 3px 4.5px)',
+  uranus:  'radial-gradient(circle at 35% 30%, #dcfcfe, #86cdd6 55%, #2c6670)',
+  neptune: 'radial-gradient(circle at 35% 30%, #a6c0ff, #3a5fd8 55%, #101f60)',
+  pluto:   'radial-gradient(circle at 56% 58%, #fbf6ee 0 20%, transparent 23%), radial-gradient(circle at 35% 30%, #f4e8d4, #b89f80 55%, #5c4b3a)',
+};
+function renderSlide(animate) {
+  const list = sortedList(); let i = list.findIndex(b => b.key === S.slideKey); if (i < 0) i = 0;
+  const b = list[i];
+  $('#sEyebrow').textContent = `Family ${i + 1} of ${list.length} · ${SORTS[S.sort].note}`;
+  setName(b.name, animate);
+  const cnt = $('#sCount'); cnt.classList.toggle('zero', !b.count);
+  $('#sCountLab').firstChild.textContent = b.count === 1 ? 'Moon' : 'Moons';
+  $('#sCountNote').textContent = b.count ? 'Known as of mid-2026' : b.note;
+  $('#sBig').textContent = b.biggest ? b.biggest.name : '—';
+  $('#sBigD').textContent = b.biggest ? b.biggest.maj.D.toLocaleString('en-US') + ' km wide' : 'nothing to measure';
+  $('#sFar').textContent = b.farthest ? b.farthest.name : '—';
+  $('#sFarD').textContent = b.farthest ? fmtKm(b.farthest.km) + ' out' : 'no orbits';
+  const r = $('#sRet'); r.textContent = b.count ? b.nRetro : '—'; r.className = b.nRetro ? 'ret' : '';
+  $('#sRetD').textContent = b.count ? 'of ' + b.count + ' orbit backwards' : 'no orbits';
+  $('#sStory').textContent = b.story;
+  const dots = $('#sDots'); dots.innerHTML = '';
+  list.forEach((x, j) => { const d = document.createElement('button'); d.type = 'button'; d.className = 'pbtn'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', x.name + ', ' + plural(x.count, 'moon'));
+    d.setAttribute('aria-current', j === i ? 'true' : 'false'); d.title = x.name + ' · ' + plural(x.count, 'moon'); d.onclick = () => goSlide(x.key);
+    d.style.setProperty('--g', ICON_BG[x.key]); d.style.setProperty('--t', x.tilt + 'deg');
+    d.innerHTML = '<span class="orb"></span>' + (x.rings ? '<span class="rg' + (x.rings === 'uranus' ? ' u' : '') + '"></span>' : '') + `<span class="n${x.count ? '' : ' z'}">${x.count}</span>`;
+    dots.appendChild(d); });
+  $('#sCur').textContent = b.name;
+  const to = b.count, from = animate ? 0 : to;
+  countAnim = { from, to, t0: performance.now() + 250, val: from };
+  if (!animate) { countAnim.t0 = -1e9; cnt.textContent = to; } else cnt.textContent = from;
+  if (animate) ['.s-count', '.s-stats', '#sStory'].forEach((s, k) => { const e = $(s); e.classList.remove('swap'); void e.offsetWidth; e.style.animationDelay = (k * 70) + 'ms'; e.classList.add('swap'); });
+}
+let nameTok = 0;
+function setName(text, animate) {
+  const el = $('#sName');
+  const tok = ++nameTok;
+  const build = () => {
+    if (tok !== nameTok) return;
+    el.innerHTML = ''; el.setAttribute('aria-label', text);
+    const chars = [...text].map(c => { const s = document.createElement('span'); s.className = 'ch'; s.setAttribute('aria-hidden', 'true');
+      const g = document.createElement('span'); g.className = 'gl'; g.textContent = c; s.appendChild(g); el.appendChild(s); return s; });
+    fitNameGradient();
+    if (!animate || !chars[0].animate) return;
+    chars.forEach((s, i) => s.animate([
+      { opacity: 0, transform: 'translateY(0.7em) rotateX(-90deg) scale(.85)', filter: 'blur(14px)' },
+      { opacity: 1, transform: 'translateY(-0.08em) rotateX(12deg) scale(1.04)', filter: 'blur(0px)', offset: 0.6 },
+      { opacity: 1, transform: 'translateY(0) rotateX(0deg) scale(1)', filter: 'blur(0px)' }
+    ], { duration: 1100, delay: 120 + i * 85, easing: 'cubic-bezier(.22,.8,.25,1)', fill: 'backwards' }));
+  };
+  const old = [...el.querySelectorAll('.ch')];
+  if (animate && old.length && old[0].animate) {
+    old.forEach((s, i) => s.animate([
+      { opacity: 1, transform: 'none', filter: 'blur(0px)' },
+      { opacity: 0, transform: 'translateY(-0.5em) rotateX(70deg)', filter: 'blur(10px)' }
+    ], { duration: 380, delay: i * 30, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
+    setTimeout(build, 380 + old.length * 30);
+  } else build();
+}
+function fitNameGradient() {
+  const el = $('#sName'); const w = el.scrollWidth || 1;
+  el.querySelectorAll('.ch').forEach(s => { const g = s.firstChild; g.style.backgroundSize = w + 'px 100%'; g.style.backgroundPosition = (-s.offsetLeft) + 'px 0'; });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNameGradient);
+addEventListener('resize', () => requestAnimationFrame(fitNameGradient));
+function startIntro(b) { b.rev = 0; S.intro = performance.now(); }
+function goSlide(key) {
+  if (key === S.slideKey) return; S.slideKey = key; S.yaw = 0; S.pitch = PITCH0; S.zoom = 1; selectMoon(null);
+  renderSlide(true); computeLayout(); startIntro(DATA.find(x => x.key === key));
+}
+function stepSlide(d) { const list = sortedList(); let i = list.findIndex(b => b.key === S.slideKey); i = (i + d + list.length) % list.length; goSlide(list[i].key); }
+
+/* ───────────── Mode changes ───────────── */
+function setView(v, key) {
+  const was = S.view;
+  S.view = v; if (key) S.slideKey = key;
+  S.zoom = 1; S.focus = null; S.yaw = 0; S.pitch = PITCH0; selectMoon(null);
+  $('#bGrid').setAttribute('aria-pressed', v === 'grid'); $('#bSlide').setAttribute('aria-pressed', v === 'slide');
+  $('#slide').hidden = v !== 'slide'; $('#sNav').hidden = v !== 'slide';
+  $('#hud').hidden = v === 'slide';
+  app.classList.toggle('is-slide', v === 'slide');
+  const sz = $('#bSize'); sz.setAttribute('aria-disabled', v === 'slide'); sz.setAttribute('aria-pressed', v !== 'slide' && S.trueSize);
+  sz.title = v === 'slide' ? 'True size compares families side by side. Switch to Grid.' : 'True size: planets and their families at real relative sizes';
+  updateSortBtn();
+  if (v === 'slide') { renderSlide(true); if (was !== 'slide') startIntro(DATA.find(x => x.key === S.slideKey)); }
+  computeLayout();
+  requestAnimationFrame(computeLayout);
+}
+let distToast = false;
+let sizeToast = false;
+function setTrueSize(on) {
+  S.trueSize = on; S.focus = null; S.zoom = 1;
+  $('#bSize').setAttribute('aria-pressed', on);
+  updateSortBtn(); computeLayout();
+  if (on && !sizeToast) { sizeToast = true; ui.toast('True size: Jupiter is 60 times wider than Pluto, and each family grows or shrinks with its planet. Tap a small family to zoom in on it; press Fit to see them all again.', 7500); }
+}
+function updateSortBtn() {
+  const b = $('#bSort'); const dis = S.view !== 'slide' && S.trueSize;
+  b.setAttribute('aria-disabled', dis); $('#eSort').textContent = SORTS[S.sort].short;
+  b.title = dis ? 'True size is always laid out from largest to smallest' : 'Order of the families';
+}
+function setTrueDist(on) {
+  S.trueDist = on;
+  $('#bDist').setAttribute('aria-pressed', on);
+  updateChip(); computeLayout();
+  if (on && !distToast) { distToast = true; ui.toast('True distance: orbits at their real sizes, each family fitted to its own frame. Big inner moons now hug their planets. Zoom in to see them.', 7000); }
+}
+
+/* ───────────── Moon card ───────────── */
+const card = $('#mcard');
+function selectMoon(sel) {
+  if (S.sel && S.sel.m.mesh) S.sel.m.mesh.material.uniforms.uHover.value = 0;
+  S.sel = sel;
+  if (!sel) { card.hidden = true; return; }
+  const { m } = sel;
+  if (m.mesh) m.mesh.material.uniforms.uHover.value = 1;
+  const name = m.name || 'Unnamed moon';
+  card.innerHTML = `<span class="g">${m.group}${m.gen ? ' · orbit placed in its group' : ''}</span><h4>${name}</h4>
+    <dl>${m.maj ? `<dt>Width</dt><dd>${m.maj.D.toLocaleString('en-US')} km</dd>` : ''}
+    <dt>Distance</dt><dd>${fmtKm(m.km)}</dd><dt>One orbit</dt><dd>${fmtPer(m.P)}</dd>
+    <dt>Direction</dt><dd class="${m.retro ? 'ret' : 'pro'}">${m.retro ? 'Backwards' : 'Forwards'}</dd>
+    <dt>Tilt of orbit</dt><dd>${m.i.toFixed(1)}°</dd></dl>${m.maj ? `<p>${m.maj.fact}</p>` : ''}`;
+  card.hidden = false;
+}
+function placeCard() {
+  if (!S.sel || card.hidden) return;
+  const m = S.sel.m, W = canvas.clientWidth, H = canvas.clientHeight;
+  const cw = card.offsetWidth, ch = card.offsetHeight;
+  let x = m.sx + 18, y = m.sy - ch / 2;
+  if (x + cw > W - 10) x = m.sx - cw - 18;
+  x = Math.max(10, Math.min(W - cw - 10, x)); y = Math.max(10, Math.min(H - ch - 10, y));
+  card.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+}
+
+/* ───────────── Popovers ───────────── */
+const pop = $('#pop'); let popFor = null;
+function closePop() { pop.hidden = true; if (popFor) popFor.setAttribute('aria-expanded', 'false'); popFor = null; }
+function openPop(btn, html, bind) {
+  if (popFor === btn) { closePop(); return; }
+  closePop(); popFor = btn; btn.setAttribute('aria-expanded', 'true');
+  pop.innerHTML = html; pop.hidden = false; bind(pop);
+  const a = rectOf(btn), appR = app.getBoundingClientRect();
+  const w = pop.offsetWidth; const left = Math.max(10, Math.min(appR.width - w - 10, a.l + a.w / 2 - w / 2));
+  pop.style.left = left + 'px'; pop.style.bottom = (appR.height - a.t + 10) + 'px'; pop.style.top = 'auto';
+  const first = pop.querySelector('[aria-checked="true"]') || pop.querySelector('button'); if (first) first.focus({ preventScroll: true });
+}
+function optList(map, cur, title, grp) {
+  return `<div class="ph zw-eyebrow">${title}</div>` + Object.keys(map).map(k =>
+    `<button class="opt" role="menuitemradio" data-g="${grp || ''}" data-k="${k}" aria-checked="${k === cur}">${map[k].label}<small>${map[k].note}</small></button>`).join('');
+}
+$('#bMoons').addEventListener('click', e => openPop(e.currentTarget, optList(SHOWS, S.show, 'Show', 'show') + optList(PATHS, S.paths, 'Paths', 'paths'), p => {
+  p.querySelectorAll('.opt').forEach(o => o.onclick = () => {
+    const g = o.dataset.g; S[g] = o.dataset.k;
+    p.querySelectorAll(`.opt[data-g="${g}"]`).forEach(x => x.setAttribute('aria-checked', x === o));
+    $('#eMoons').textContent = SHOWS[S.show].short;
+    if (S.sel && S.show === 'major' && !S.sel.m.major) selectMoon(null);
+  });
+}));
+$('#bTime').addEventListener('click', e => openPop(e.currentTarget,
+  optList(TIMES, S.time, 'Orbit speed') +
+  `<div class="zw-field"><div class="zw-field__head"><label for="spd">Speed</label><output id="spdo"></output></div>
+   <input type="range" id="spd" min="-3" max="4" step="0.25" value="${S.speedLog}"><div class="zw-scale"><span>Slower</span><span>Faster</span></div></div>
+   <p class="zw-hint" id="spdh"></p>`,
+  p => {
+    const out = p.querySelector('#spdo'), hint = p.querySelector('#spdh');
+    const io = DATA[4].moons.find(m => m.name === 'Io'), moon = DATA[2].moons[0];
+    const show = () => { out.textContent = S.time === 'true' ? '1 s = ' + fmtRate() : '×' + speedMul().toFixed(2).replace(/\.?0+$/, '');
+      const sec = m => 2 * Math.PI / orbitRate(m);
+      hint.innerHTML = S.time === 'off' ? 'Every moon is paused.' : 'Io laps Jupiter every <b>' + sec(io).toFixed(1) + ' s</b>; our Moon circles Earth every <b>' + sec(moon).toFixed(1) + ' s</b>.'; };
+    p.querySelectorAll('.opt').forEach(o => o.onclick = () => { S.time = o.dataset.k; p.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-checked', x === o)); $('#eTime').textContent = TIMES[S.time].short; updateChip(); show(); computeLayout(); });
+    const r = p.querySelector('#spd'); r.oninput = () => { S.speedLog = +r.value; show(); updateChip(); };
+    show();
+  }));
+$('#bSort').addEventListener('click', e => {
+  if (e.currentTarget.getAttribute('aria-disabled') === 'true') { ui.toast('True size is always laid out from largest to smallest. Turn it off to sort.'); return; }
+  openPop(e.currentTarget, optList(SORTS, S.sort, 'Sort families by'), p => {
+    p.querySelectorAll('.opt').forEach(o => o.onclick = () => { S.sort = o.dataset.k; updateSortBtn(); closePop(); computeLayout(); if (S.view === 'slide') renderSlide(false); });
+  });
+});
+$('#bQual').addEventListener('click', e => openPop(e.currentTarget, optList(QUAL, S.quality, 'Rendering quality'), p => {
+  p.querySelectorAll('.opt').forEach(o => o.onclick = () => { S.quality = o.dataset.k; $('#eQual').textContent = QUAL[S.quality].label; closePop(); selectMoon(null); buildAll(); });
+}));
+document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && e.target !== popFor && !(popFor && popFor.contains(e.target))) closePop(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!pop.hidden) { const b = popFor; closePop(); if (b) b.focus(); } else if (S.sel) selectMoon(null); }
+  if (S.view === 'slide' && pop.hidden && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) {
+    if (e.key === 'ArrowRight') stepSlide(1); else if (e.key === 'ArrowLeft') stepSlide(-1);
+  }
+});
+$('#bGrid').onclick = () => { if (S.view !== 'grid') setView('grid'); };
+$('#bSlide').onclick = () => { if (S.view !== 'slide') setView('slide'); };
+$('#bDist').onclick = () => setTrueDist(!S.trueDist);
+$('#bSize').onclick = () => {
+  if (S.view === 'slide') { ui.toast('True size needs the families side by side. Switch to Grid first.'); return; }
+  setTrueSize(!S.trueSize);
+};
+$('#sPrev').onclick = () => stepSlide(-1);
+$('#sNext').onclick = () => stepSlide(1);
+$('#names').onchange = e => { S.names = e.target.checked; };
+$('#legend .zw-drawer__head').addEventListener('click', () => setTimeout(computeLayout, 30));
+
+/* ───────────── Kit ───────────── */
+const ui = ZwUI.init({
+  toolbar: { direction: 'horizontal', position: 'top-right' },
+  onLayout: () => computeLayout(),
+  onZoom: d => { S.zoom = Math.max(0.35, Math.min(60, S.zoom * (d > 0 ? 1.35 : 1 / 1.35))); },
+  onFit: () => { S.zoom = 1; S.focus = null; S.yaw = 0; S.pitch = PITCH0; },
+  onReset: () => {
+    S.zoom = 1; S.focus = null; S.yaw = 0; S.pitch = PITCH0; S.sort = 'sun'; S.time = 'visible'; S.speedLog = 0; S.simDays = 0; S.show = 'all'; S.paths = 'trails'; S.slideKey = 'jupiter';
+    $('#eTime').textContent = TIMES.visible.short; $('#eMoons').textContent = SHOWS.all.short; $('#eSort').textContent = SORTS.sun.short;
+    closePop(); setTrueDist(false); S.trueSize = false; $('#bSize').setAttribute('aria-pressed', 'false'); setView('grid'); DATA.forEach((b, i) => { b.rev = -i * 0.14; }); ui.toast('Back to the starting view.');
+  },
+  onClean: () => setTimeout(computeLayout, 30),
+});
+
+/* ───────────── Interaction ───────────── */
+function pickFamily(cx, cy) {
+  const r = canvas.getBoundingClientRect(); const x = cx - r.left, y = cy - r.top;
+  let best = null, bd = 1e9;
+  DATA.forEach(b => { if (b.sx === undefined) return; const d = Math.hypot(b.sx - x, b.sy - y); const lim = Math.max(26, b.pxU * 4.2); if (d < lim && d < bd) { bd = d; best = b; } });
+  return best;
+}
+function pickMoon(cx, cy) {
+  const b = DATA.find(x => x.key === S.slideKey); if (!b || !b.count) return null;
+  const r = canvas.getBoundingClientRect(); const x = cx - r.left, y = cy - r.top;
+  let best = null, bd = 1e9;
+  b.moons.forEach(m => {
+    if (m.w < 0.5 || (S.show === 'major' && !m.major)) return;
+    const d = Math.hypot(m.sx - x, m.sy - y) - (m.major ? Math.max(6, m.pxR) : 0);
+    if (d < 14 && d < bd) { bd = d; best = m; }
+  });
+  return best ? { b, m: best } : null;
+}
+const ptrs = new Map(); let drag = null, pinch0 = 0;
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: false };
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); if (drag) drag.moved = true; }
+});
+let hoverMoon = null;
+canvas.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) {
+    if (e.pointerType === 'mouse') {
+      if (S.view === 'slide') { const h = pickMoon(e.clientX, e.clientY); hoverMoon = h; canvas.style.cursor = h ? 'pointer' : ''; if (h && (!S.sel || S.sel.m !== h.m)) selectMoon(h); else if (!h && S.sel && S.sel.hover) selectMoon(null); if (h) S.sel.hover = true; }
+      else setHover(pickFamily(e.clientX, e.clientY));
+    }
+    return;
+  }
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch0 > 0) { S.zoom = Math.max(0.35, Math.min(60, S.zoom * d / pinch0)); pinch0 = d; }
+    return;
+  }
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true;
+  if (drag.moved) { S.yaw = Math.max(-1.3, Math.min(1.3, S.yaw - dx * 0.005)); S.pitch = Math.max(-0.6, Math.min(1.35, S.pitch + dy * 0.004)); }
+});
+function endPtr(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size === 1) { pinch0 = 0; return; }
+  if (ptrs.size) return;
+  const d = drag; drag = null; if (!d) return;
+  const dt = performance.now() - d.t0, dx = e.clientX - d.x0;
+  if (!d.moved) {
+    if (S.view === 'slide') { const h = pickMoon(e.clientX, e.clientY); selectMoon(h && (!S.sel || S.sel.m !== h.m || S.sel.hover) ? h : null); return; }
+    const b = pickFamily(e.clientX, e.clientY);
+    if (!b) return;
+    if (S.trueSize && S.focus !== b && b.tr < 0.5) { S.focus = b; S.zoom = 1; ui.toast(b.name + ' at true size. Tap it again to open the family, or press Fit to see every family.', 4200); }
+    else setView('slide', b.key);
+  } else if (S.view === 'slide' && Math.abs(dx) > 70 && dt < 450 && e.pointerType !== 'mouse') {
+    S.yaw = 0; stepSlide(dx < 0 ? 1 : -1);
+  }
+}
+canvas.addEventListener('pointerup', endPtr);
+canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { setHover(null); if (S.sel && S.sel.hover) selectMoon(null); } });
+canvas.addEventListener('wheel', e => { e.preventDefault(); S.zoom = Math.max(0.35, Math.min(60, S.zoom * Math.exp(-e.deltaY * 0.0012))); }, { passive: false });
+function setHover(b) {
+  const idx = b ? b.idx : -1; if (idx === S.hover) return;
+  S.hover = idx; canvas.style.cursor = b ? 'pointer' : '';
+  DATA.forEach(x => { x.o.uni.uHover.value = x.idx === idx ? 1 : 0; });
+}
+
+/* ───────────── Resize ───────────── */
+function resize() {
+  const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+  renderer.setSize(w, h, false);
+  starCam.aspect = w / h; starCam.updateProjectionMatrix();
+  nebMat.uniforms.uRes.value.set(w, h);
+  if (stars) stars.material.uniforms.uPR.value = renderer.getPixelRatio();
+  computeLayout();
+}
+new ResizeObserver(resize).observe(canvas);
+
+/* ───────────── Loop ───────────── */
+const tmp = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), wp = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+let last = performance.now();
+function loop(now) {
+  const rdt = Math.min(0.25, Math.max(0, (now - last) / 1000)), dt = Math.min(0.05, rdt); last = now;
+  T.value += dt;
+  const k = 1 - Math.exp(-dt * (reduceMotion ? 14 : 5.5));
+  if (S.time === 'true') { S.simDays += dt * rateTrue(); const st = document.getElementById('simT'); if (st) st.textContent = fmtSim(S.simDays); }
+  const tgtB = S.trueDist ? 1 : 0;
+  S.dBlend += (tgtB - S.dBlend) * (1 - Math.exp(-dt * (reduceMotion ? 20 : 3.2)));
+  if (Math.abs(tgtB - S.dBlend) < 1e-4) S.dBlend = tgtB;
+
+  // camera
+  const ft = frameTarget();
+  if (!camCur.init) { Object.assign(camCur, ft); camCur.init = true; }
+  else { camCur.tx += (ft.tx - camCur.tx) * k; camCur.ty += (ft.ty - camCur.ty) * k; camCur.D *= Math.pow(ft.D / camCur.D, k); camCur.cx += (ft.cx - camCur.cx) * k; camCur.cy += (ft.cy - camCur.cy) * k; }
+  const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1;
+  const cp = Math.cos(S.pitch);
+  const ppu = H / (2 * camCur.D * TANH), CD = 600;
+  camera.position.set(camCur.tx + CD * Math.sin(S.yaw) * cp, camCur.ty + CD * Math.sin(S.pitch), CD * Math.cos(S.yaw) * cp);
+  camera.lookAt(camCur.tx, camCur.ty, 0);
+  camera.left = -W / (2 * ppu); camera.right = W / (2 * ppu); camera.top = H / (2 * ppu); camera.bottom = -H / (2 * ppu);
+  camera.setViewOffset(W, H, W / 2 - camCur.cx, H / 2 - camCur.cy, W, H);
+  starCam.quaternion.copy(camera.quaternion);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  nebMat.uniforms.uOff.value.set(S.yaw * 0.25 + camCur.tx * 0.002, S.pitch * 0.2 + camCur.ty * 0.002);
+
+  const slide = S.view === 'slide';
+  const q = QUAL[S.quality];
+  DATA.forEach(b => {
+    const o = b.o;
+    b.rev += rdt * (reduceMotion ? 3 : 1);
+    b.spin += planetOmega(b) * dt;
+    b.pos.x += (b.tx - b.pos.x) * k; b.pos.y += (b.ty - b.pos.y) * k; b.r *= Math.pow(b.tr / b.r, k);
+    o.g.position.set(b.pos.x, b.pos.y, 0); o.g.scale.setScalar(b.r);
+    const pxU = b.r * ppu; b.pxU = pxU;
+    const visible = !slide || b.key === S.slideKey || Math.abs(b.pos.x - camCur.tx) < 12;
+    o.g.visible = visible;
+    tmp.set(b.pos.x, b.pos.y, 0).project(camera);
+    b.sx = (tmp.x + 1) / 2 * W; b.sy = (1 - tmp.y) / 2 * H;
+    const cur = slide && b.key === S.slideKey;
+
+    // planet scale in true-distance mode
+    const pS = 1 + (Math.max(b.count ? b.sT : 1, PMIN) - 1) * S.dBlend;
+    o.pg.scale.setScalar(pS);
+    o.spinG.rotation.y = b.spin;
+    if (o.clouds) o.clouds.rotation.y = T.value * 0.012;
+
+    if (visible && b.count) {
+      const pa = o.points.geometry.attributes.position.array, aa = o.points.geometry.attributes.aA.array;
+      const showAll = S.show === 'all';
+      // Pluto and Charon circle a shared point between them
+      b.moons.forEach((m, i) => {
+        m.M += orbitRate(m) * dt;
+        m.E = solveE(((m.M % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), m.e);
+        posAtE(m, m.E, b, S.dBlend, pa, i * 3);
+        m.p.set(pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]);
+        m.w = Math.min(1, Math.max(0, (b.rev - m.delay) / 0.6));
+        let a = showAll || m.major ? 1 : 0;
+        if (m.mesh) {
+          const rr = m.rad * pS, px = rr * pxU; m.pxR = px;
+          const s = rr * (m.w < 1 ? 1 - Math.pow(1 - m.w, 3) * 1.0 : 1);
+          m.mesh.visible = m.w > 0.01 && px > 0.6;
+          m.mesh.scale.setScalar(Math.max(1e-4, s));
+          m.mesh.position.copy(m.p);
+          a = px > 3.2 ? 0 : px > 1.6 ? (3.2 - px) / 1.6 : 1;
+        }
+        aa[i] = a;
+      });
+      if (b.key === 'pluto') { const c = b.moons[0].p; o.pg.position.set(-c.x * 0.1085, -c.y * 0.1085, -c.z * 0.1085); }
+      o.points.geometry.attributes.position.needsUpdate = true; o.points.geometry.attributes.aA.needsUpdate = true;
+      o.points.material.uniforms.uRev.value = b.rev;
+      o.points.material.uniforms.uK.value = Math.max(0.75, Math.min(1.5, pxU / 22));
+      // trails
+      const showTr = S.paths !== 'off';
+      o.trails.visible = showTr;
+      if (showTr) {
+        const tp = o.trails.geometry.attributes.position.array, ta = o.trails.geometry.attributes.aA.array, K = o.K;
+        b.moons.forEach((m, i) => {
+          const on = showAll || m.major;
+          const span = m.major ? 0.9 : 0.75, dE = span / K * (m.retro ? 1 : 1);
+          let E0 = m.E;
+          for (let j = 0; j < K; j++) {
+            const v = (i * K + j) * 2;
+            if (j === 0) { tp[v * 3] = m.p.x; tp[v * 3 + 1] = m.p.y; tp[v * 3 + 2] = m.p.z; }
+            else { tp[v * 3] = tp[(v - 1) * 3]; tp[v * 3 + 1] = tp[(v - 1) * 3 + 1]; tp[v * 3 + 2] = tp[(v - 1) * 3 + 2]; }
+            posAtE(m, E0 - dE * (j + 1), b, S.dBlend, tp, (v + 1) * 3);
+            ta[v] = on ? o.taBase[v] : 0; ta[v + 1] = on ? o.taBase[v + 1] : 0;
+          }
+        });
+        o.trails.geometry.attributes.position.needsUpdate = true; o.trails.geometry.attributes.aA.needsUpdate = true;
+        o.trails.material.uniforms.uRev.value = b.rev;
+      }
+      if (o.orbitBlend !== S.dBlend || o.orbitMode !== S.paths + S.show) rebuildOrbits(b);
+      o.orbits.visible = S.paths !== 'off';
+      o.orbits.material.uniforms.uRev.value = b.rev;
+      o.orbits.material.uniforms.uOp.value = slide ? 1 : 0.8;
+      // world-space ring/planet uniforms and tidally locked moons
+      o.g.updateMatrixWorld();
+      o.pg.getWorldPosition(wp);
+      o.uni.uCenter.value.copy(wp); o.uni.uR.value = b.r * pS;
+      o.tiltG.getWorldQuaternion(tmpQ); o.uni.uRingN.value.copy(up).applyQuaternion(tmpQ);
+      if (o.ringUni) { o.ringUni.uCenter.value.copy(wp); o.ringUni.uR.value = b.r * pS * (1 - b.flat); }
+      b.majors.forEach(m => { if (m.mesh.visible) m.mesh.lookAt(wp); });
+      // moon screen positions (current family only)
+      if (cur) b.moons.forEach(m => { tmp.copy(m.p).applyMatrix4(o.g.matrixWorld).project(camera); m.sx = (tmp.x + 1) / 2 * W; m.sy = (1 - tmp.y) / 2 * H; });
+    } else if (visible) {
+      o.g.updateMatrixWorld();
+      o.pg.getWorldPosition(wp);
+      o.uni.uCenter.value.copy(wp); o.uni.uR.value = b.r * pS;
+      o.tiltG.getWorldQuaternion(tmpQ); o.uni.uRingN.value.copy(up).applyQuaternion(tmpQ);
+      o.pings.forEach(mm => {
+        const ph = ((T.value * 0.32 + mm.userData.ph) % 1);
+        const s = 1.5 + ph * 2.7; mm.scale.setScalar(s);
+        mm.material.opacity = (reduceMotion ? 0.25 : Math.sin(ph * Math.PI) * 0.55) * Math.min(1, Math.max(0, b.rev));
+      });
+    }
+
+    // labels
+    const el = b.el;
+    if (slide || b.lab === 'none') el.classList.add('hide');
+    else if (b.lab === 'side') {
+      el.classList.remove('hide');
+      if (el.dataset.mode !== 'side') { el.dataset.mode = 'side'; el.classList.add('side'); el.innerHTML = b.elSide; }
+      tmp.set(b.pos.x + b.labOff * b.r, b.pos.y, 0).project(camera);
+      el.style.transform = `translate(${((tmp.x + 1) / 2 * W).toFixed(1)}px, ${((1 - tmp.y) / 2 * H).toFixed(1)}px) translate(6px, -50%)`;
+    } else {
+      el.classList.remove('hide');
+      const md = S.trueSize && !b.count ? 'belowz' : 'below';
+      if (el.dataset.mode !== md) { el.dataset.mode = md; el.classList.remove('side'); el.innerHTML = md === 'belowz' ? `<b>${b.name}</b><span class="t z">No moons</span>` : b.elBelow; }
+      tmp.set(b.pos.x, b.pos.y - b.labOff * b.r, 0).project(camera);
+      el.style.transform = `translate(${((tmp.x + 1) / 2 * W).toFixed(1)}px, ${((1 - tmp.y) / 2 * H + 4).toFixed(1)}px) translate(-50%, 0)`;
+    }
+    if (b.nm) {
+      const show = visible && (!slide || cur) && !app.classList.contains('clean') && (slide || !S.trueSize);
+      b.nm.classList.toggle('hide', !show);
+      b.nm.classList.toggle('lg', slide);
+      const small = !slide && isPhone();
+      b.nm.classList.toggle('sm', small);
+      if (show && small) b.nm.style.transform = `translate(${b.sx.toFixed(1)}px, ${(b.sy + pxU * 1.4 + 6).toFixed(1)}px) translate(-50%, 0)`;
+      else if (show) {
+        const off = pxU * (slide ? 1.9 : 1.7) + 10;
+        b.nm.style.transform = `translate(${(b.sx + off).toFixed(1)}px, ${b.sy.toFixed(1)}px) translate(0, -50%)`;
+      }
+    }
+    const placed = [];
+    b.majors.slice().sort((p, q) => q.maj.D - p.maj.D).forEach(m => {
+      let show = cur && S.names && m.w > 0.8 && m.mesh.visible && (m.labelled || m.pxR > 9);
+      const lx = m.sx + Math.max(4, m.pxR) + 6;
+      if (show && placed.some(p => Math.abs(p[1] - m.sy) < 13 && lx < p[0] + p[2] && lx + m.name.length * 7.5 > p[0])) show = false;
+      if (show) placed.push([lx, m.sy, m.name.length * 7.5]);
+      if (!show) { m.el.classList.add('hide'); return; }
+      m.el.classList.remove('hide');
+      m.el.style.transform = `translate(${lx.toFixed(1)}px, ${m.sy.toFixed(1)}px) translate(0, -50%)`;
+    });
+  });
+  placeCard();
+
+  // slide counter
+  if (slide && countAnim && countAnim.t0 > 0) {
+    const p = Math.max(0, Math.min(1, (now - countAnim.t0) / 1600)), e = 1 - Math.pow(1 - p, 3);
+    countAnim.val = Math.round(countAnim.from + (countAnim.to - countAnim.from) * e);
+    const c = $('#sCount'); if (c.textContent !== String(countAnim.val)) c.textContent = countAnim.val;
+    if (p >= 1) countAnim.t0 = -1;
+  }
+
+  renderer.clear();
+  renderer.render(bgScene, bgCam);
+  renderer.render(starScene, starCam);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+/* ───────────── Start ───────────── */
+$('#eQual').textContent = QUAL[S.quality].label;
+buildAll();
+updateChip();
+setView('grid');
+computeLayout();
+DATA.forEach(b => { b.pos.x = b.tx; b.pos.y = b.ty; b.r = b.tr; });
+setTimeout(computeLayout, 400);
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

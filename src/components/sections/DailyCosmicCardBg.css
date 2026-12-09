@@ -1,0 +1,104 @@
+/* Zwosmos Card Nebula Backgrounds (from Zwosmos Card Backgrounds.html) */
+[data-zw-theme="dark"] {
+  --zw-card-bg: #1b1a1e;
+  --zw-art-op: 1;
+  --zw-star: #f3ecff;
+  --zw-base-op: 1;
+  --zw-dust-op: 0.75;
+  --zw-neb-op: 1;
+  --zw-neb-blend: normal;
+}
+
+[data-zw-theme="light"] {
+  --zw-card-bg: #ffffff;
+  --zw-art-op: 0.8;
+  --zw-star: #7a5cc4;
+  --zw-base-op: 0;
+  --zw-dust-op: 0;
+  --zw-neb-op: 0.5;
+  --zw-neb-blend: multiply;
+}
+
+[data-zw-theme="sepia"] {
+  --zw-card-bg: #fef6ea;
+  --zw-art-op: 0.85;
+  --zw-star: #8a6448;
+  --zw-base-op: 0;
+  --zw-dust-op: 0;
+  --zw-neb-op: 0.42;
+  --zw-neb-blend: multiply;
+}
+
+.zw-card-art {
+  position: absolute;
+  inset: 0;
+  border-radius: 14.5px;
+  overflow: hidden;
+  opacity: var(--zw-art-op);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.zw-card-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.zw-card-art .zw-neb {
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  opacity: var(--zw-neb-op);
+  mix-blend-mode: var(--zw-neb-blend);
+  will-change: transform;
+  animation: zw-drift 48s ease-in-out infinite alternate;
+}
+
+.zw-card-art .zw-neb.n2 {
+  animation-duration: 60s;
+  animation-direction: alternate-reverse;
+}
+
+.zw-card-art .zw-neb.n3 {
+  animation-duration: 54s;
+}
+
+@keyframes zw-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+    filter: hue-rotate(0deg) saturate(1);
+  }
+  50% {
+    filter: hue-rotate(-10deg) saturate(1.15);
+  }
+  100% {
+    transform: translate(-2.5%, -2%) scale(1.06);
+    filter: hue-rotate(8deg) saturate(1);
+  }
+}
+
+.zw-card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--zw-card-bg) 92%, transparent) 0%,
+    color-mix(in srgb, var(--zw-card-bg) 66%, transparent) 30%,
+    color-mix(in srgb, var(--zw-card-bg) 22%, transparent) 62%,
+    transparent 84%
+  );
+}
+
+[data-zw-theme="dark"] .zw-card-body-layer {
+  text-shadow: 0 1px 10px rgba(5, 3, 10, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zw-card-art .zw-neb {
+    animation: none !important;
+  }
+}

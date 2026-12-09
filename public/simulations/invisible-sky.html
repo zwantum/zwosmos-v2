@@ -1,0 +1,2258 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Invisible Sky</title>
+<!-- ═══ ZWOSMOS THEME v1 — CSS ═══ -->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap");
+
+/* Zwosmos Simulation Theme v1 — tokens + kit. Load before your own styles. */
+:root {
+  --space-950: #08071a;
+  --space-900: #0e0d23;
+  --space-850: #181028;
+  --glass: rgba(14, 13, 35, 0.62);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --ink: #eef0f8;
+  --ink-soft: #cdd2e0;
+  --muted: #999abc;
+  --on-accent: #12102a;
+  --accent-cyan: #42e2ff;
+  --accent-lavender: #a2afff;
+  --accent-pink: #f466b6;
+  --highlight-teal: #1d445b;
+  --highlight-plum: #4b2144;
+  --font-sans: "Noto Sans", system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --control-size: 38px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-glass: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+}
+:root {
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+}
+.zw-root, body.zw-root { margin: 0; background: var(--space-950); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.zw-title { margin: 0; font-family: var(--font-sans); font-size: clamp(36px, 6vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; }
+.zw-intro { margin: var(--space-2) 0 0; max-width: 60ch; font-size: 17px; line-height: 1.55; color: var(--muted); }
+.zw-seg { display: inline-flex; gap: var(--space-1); padding: var(--space-1); background: var(--space-850); border: 1px solid var(--hairline); border-radius: var(--radius-lg); }
+.zw-seg button { appearance: none; border: 0; margin: 0; padding: 9px 16px; border-radius: var(--radius-md); background: transparent; color: var(--ink-soft); font: 600 14px/1.3 var(--font-sans); cursor: pointer; transition: color .2s var(--zw-ease), background-color .2s var(--zw-ease); }
+.zw-seg button:hover { color: var(--ink); background: rgba(255, 255, 255, .05); }
+.zw-seg button[aria-pressed="true"], .zw-seg button[aria-selected="true"] { background: var(--zw-grad-accent); color: var(--on-accent); }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-btn { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); padding: 9px 16px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--glass); color: var(--ink); font: 600 14px/1.3 var(--font-sans); cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: border-color .2s var(--zw-ease), color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); }
+.zw-btn--primary { background: var(--zw-grad-accent); color: var(--on-accent); border-color: transparent; }
+.zw-btn--primary:hover { color: var(--on-accent); border-color: transparent; box-shadow: var(--shadow-glow); }
+.zw-btn:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-btn svg { width: 16px; height: 16px; }
+.zw-controls { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 20; display: flex; flex-direction: column; gap: var(--space-2); }
+.zw-controls__group { display: flex; flex-direction: column; gap: var(--space-2); }
+.zw-controls__group + .zw-controls__group { margin-top: var(--space-1); }
+.zw-icon-btn { appearance: none; width: var(--control-size); height: var(--control-size); padding: 0; display: grid; place-items: center; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--glass); color: var(--ink); box-shadow: var(--shadow-glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.zw-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); border: 1px solid transparent; color: var(--ink-soft); font: 600 14px/1.3 var(--font-sans); transition: background-color .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-row:hover { background: var(--zw-grad-highlight); border-color: var(--hairline); color: var(--ink); }
+.zw-panel { background: var(--space-900); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--shadow-glass); }
+@media (prefers-reduced-motion: reduce) { .zw-seg button, .zw-btn, .zw-icon-btn, .zw-row { transition: none; } }
+</style>
+<style>
+/* The Invisible Sky — Zwosmos Theme v1 layout.
+   Desktop: transparent header over a full-bleed WebGL sky; three columns (controls | open sky | guide);
+   the wavelength dock runs across the bottom of the open sky. Phones: header, sky, dock, tabbed bottom sheet. */
+:root {
+  color-scheme: dark;
+  --band-radio: #ff9d6b;
+  --band-micro: #f7d774;
+  --band-ir: #ff5c8a;
+  --band-vis: #fff3c4;
+  --band-uv: #b57cff;
+  --band-xray: #58c7ff;
+  --band-gamma: #7dffd3;
+  --band: #fff3c4;
+  --spectrum: linear-gradient(90deg,
+    var(--band-radio) 0 14.285%, var(--band-micro) 14.285% 28.571%, var(--band-ir) 28.571% 42.857%,
+    #ff2a2a 42.857%, #ff9a00 46%, #f4f400 48.5%, #2ee05a 50.5%, #20c8ff 53%, #3150ff 55.5%, #8a2be2 57.142%,
+    var(--band-uv) 57.142% 71.428%, var(--band-xray) 71.428% 85.714%, var(--band-gamma) 85.714% 100%);
+  --col-left: 336px; --col-right: 344px; --gutter: 24px;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--space-950); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+
+.stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--space-950); }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#canvas.dragging { cursor: grabbing; }
+.zw-panel { background: var(--glass); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
+.zw-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Labels drawn over the 3D scene */
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12px/1.2 var(--font-sans); color: var(--ink-soft); text-shadow: 0 1px 8px rgba(0,0,0,.95); will-change: transform; }
+.lbl--con { font: 600 11px/1 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: rgba(162,175,255,.62); }
+.lbl--grid { font: 500 10.5px/1 var(--font-mono); color: rgba(205,210,224,.5); }
+.lbl--part { font: 600 12px/1.3 var(--font-sans); color: var(--ink); padding: 4px 9px; border-radius: var(--radius-pill); background: rgba(8,7,26,.66); border: 1px solid var(--hairline); text-shadow: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.lbl--part small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); white-space: normal; max-width: 200px; }
+.obj { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: auto; appearance: none; border: 0; background: none; padding: 0; color: var(--ink); cursor: pointer; display: flex; align-items: center; gap: 7px; font: 600 12px/1.15 var(--font-sans); text-shadow: 0 1px 8px rgba(0,0,0,.95); }
+.obj__ring { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(238,240,248,.75); box-shadow: 0 0 10px rgba(66,226,255,.35); transition: border-color .2s var(--zw-ease), transform .2s var(--zw-ease); }
+.obj__txt { display: flex; flex-direction: column; text-align: left; }
+.obj__txt small { font-weight: 500; font-size: 10.5px; color: var(--muted); }
+.obj:hover .obj__ring, .obj:focus-visible .obj__ring { border-color: var(--accent-cyan); transform: scale(1.15); }
+.obj:focus-visible { outline: none; }
+.obj:focus-visible .obj__txt { color: var(--accent-cyan); }
+.obj.is-hot .obj__ring { border-color: var(--band); box-shadow: 0 0 14px var(--band); }
+.obj.is-sel .obj__ring { border: 2px solid var(--accent-cyan); box-shadow: var(--shadow-glow); }
+.obj.is-faint { opacity: .55; }
+
+/* Comparison lens */
+.lens { position: absolute; left: 0; top: 0; z-index: 5; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); box-shadow: 0 0 0 1px rgba(8,7,26,.6), 0 0 28px var(--lens, #ff5c8a), inset 0 0 22px rgba(8,7,26,.5); pointer-events: none; will-change: transform; }
+.lens__tag { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); padding: 4px 10px; border-radius: var(--radius-pill); background: rgba(8,7,26,.72); border: 1px solid var(--lens, #ff5c8a); color: var(--ink); font: 700 12px/1.2 var(--font-sans); white-space: nowrap; }
+.lens__tag small { color: var(--muted); font-weight: 600; }
+
+/* Toast for sky events */
+.toast { position: absolute; left: 50%; top: 0; z-index: 12; transform: translate(-50%, -10px); opacity: 0; pointer-events: none; max-width: min(420px, calc(100% - 32px)); padding: 10px 14px; border-radius: var(--radius-md); background: rgba(8,7,26,.8); border: 1px solid rgba(125,255,211,.55); box-shadow: 0 0 24px rgba(125,255,211,.25); color: var(--ink); font: 500 13px/1.45 var(--font-sans); transition: opacity .35s var(--zw-ease), transform .35s var(--zw-ease); }
+.toast b { color: var(--band-gamma); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* Overlay grid */
+.ui { position: absolute; inset: 0; z-index: 10; box-sizing: border-box; display: grid;
+  grid-template-columns: var(--col-left) minmax(0, 1fr) var(--col-right); grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-4); row-gap: var(--space-4); padding: 0 var(--gutter) var(--gutter); pointer-events: none; }
+.ui > * { pointer-events: auto; min-width: 0; }
+.top { grid-column: 1 / -1; grid-row: 1; padding: var(--space-6) 0 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-6); text-shadow: 0 2px 18px rgba(8,7,26,.85); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.top__text { min-width: 0; }
+.top .zw-title { text-shadow: none; }
+.top .zw-intro { max-width: 68ch; }
+.top .zw-seg { flex: none; }
+.viewport { grid-column: 2; grid-row: 2; position: relative; pointer-events: none; }
+.viewport .zw-controls { top: 0; right: 0; pointer-events: auto; }
+.sheet { grid-column: 1; grid-row: 2 / 4; align-self: start; max-height: 100%; box-sizing: border-box; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.data { grid-column: 3; grid-row: 2 / 4; align-self: start; max-height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.dock { grid-column: 2; grid-row: 3; justify-self: center; width: min(100%, 760px); box-sizing: border-box; padding: 12px 16px 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.eyebrow { margin: 0; font: 700 11px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.group { display: flex; flex-direction: column; gap: 10px; }
+.group[hidden] { display: none; }
+
+/* View picker */
+.views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.view { appearance: none; border: 1px solid transparent; background: rgba(255,255,255,.035); border-radius: var(--radius-md); padding: 9px 2px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--ink-soft); font: 600 12px/1.15 var(--font-sans); cursor: pointer; min-width: 0; transition: background-color .2s var(--zw-ease), color .2s var(--zw-ease); }
+.view svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.view:hover { color: var(--ink); background: rgba(255,255,255,.07); }
+.view[aria-selected="true"] { background: var(--zw-grad-highlight); border-color: var(--hairline); color: var(--ink); }
+.view[aria-selected="true"] svg { stroke: var(--accent-cyan); }
+.view:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+
+/* Small segmented control inside panels */
+.seg-sm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: var(--radius-md); background: var(--space-850); border: 1px solid var(--hairline); }
+.seg-sm button { appearance: none; border: 0; padding: 7px 4px; border-radius: 9px; background: transparent; color: var(--ink-soft); font: 600 12.5px/1.2 var(--font-sans); cursor: pointer; min-width: 0; }
+.seg-sm button:hover { color: var(--ink); background: rgba(255,255,255,.05); }
+.seg-sm button[aria-pressed="true"] { background: var(--zw-grad-highlight); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline); }
+.seg-sm button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
+/* Band chips (lens and composite pickers) */
+.chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.chip { appearance: none; border: 1px solid var(--hairline); background: rgba(255,255,255,.03); border-radius: 9px; padding: 6px 0 5px; color: var(--muted); font: 600 10.5px/1.1 var(--font-sans); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+.chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: .45; }
+.chip:hover { color: var(--ink); }
+.chip[aria-pressed="true"] { color: var(--ink); border-color: var(--c); background: rgba(255,255,255,.07); }
+.chip[aria-pressed="true"] i { opacity: 1; box-shadow: 0 0 8px var(--c); }
+.chip:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+
+/* Find list */
+.finds { display: flex; flex-wrap: wrap; gap: 6px; }
+.find { appearance: none; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); border-radius: var(--radius-pill); padding: 5px 10px; color: var(--ink-soft); font: 600 12px/1.2 var(--font-sans); cursor: pointer; }
+.find:hover { color: var(--ink); border-color: rgba(255,255,255,.3); }
+.find[aria-pressed="true"] { color: var(--on-accent); background: var(--zw-grad-accent); border-color: transparent; }
+.find:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.switch { display: flex; align-items: center; gap: 9px; cursor: pointer; font: 500 13px/1.25 var(--font-sans); color: var(--ink-soft); }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch__ui { flex: none; position: relative; width: 32px; height: 18px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid var(--hairline); transition: background .2s var(--zw-ease); }
+.switch__ui::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-soft); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.switch input:checked + .switch__ui { background: var(--zw-grad-accent); border-color: transparent; }
+.switch input:checked + .switch__ui::after { transform: translateX(14px); background: var(--on-accent); }
+.switch input:focus-visible + .switch__ui { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.switch.is-off { opacity: .4; pointer-events: none; }
+
+/* Dock: the wavelength slider */
+.dock__row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: var(--radius-pill); font: 700 13px/1.2 var(--font-sans); border: 1px solid var(--band); color: var(--band); background: rgba(255,255,255,.04); white-space: nowrap; transition: color .3s, border-color .3s; }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.lam-out { font: 700 22px/1 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; white-space: nowrap; }
+.lam-out small { font-size: 13px; -webkit-text-fill-color: var(--muted); letter-spacing: 0; }
+.tele { margin: 0 0 0 auto; display: flex; gap: 16px; font-size: 12px; min-width: 0; }
+.tele div { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.tele dt { color: var(--muted); font: 600 10px/1 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; }
+.tele dd { margin: 0; font: 600 13px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; }
+input[type=range]:focus { outline: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: var(--spectrum); box-shadow: 0 0 18px rgba(162,175,255,.18); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 999px; background: var(--spectrum); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border-radius: 50%; border: 0; background: radial-gradient(circle, #ffffff 0 30%, transparent 34%), var(--band); box-shadow: 0 0 0 3px rgba(8,7,26,.75), 0 0 16px var(--band); }
+input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 0; background: radial-gradient(circle, #ffffff 0 30%, transparent 34%), var(--band); box-shadow: 0 0 0 3px rgba(8,7,26,.75), 0 0 16px var(--band); }
+input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--accent-cyan), 0 0 18px rgba(66,226,255,.7); }
+input[type=range].small { height: 22px; }
+input[type=range].small::-webkit-slider-runnable-track { height: 5px; background: rgba(255,255,255,.14); box-shadow: none; }
+input[type=range].small::-moz-range-track { height: 5px; background: rgba(255,255,255,.14); }
+input[type=range].small::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; background: var(--ink); box-shadow: 0 0 0 3px rgba(8,7,26,.7); }
+input[type=range].small::-moz-range-thumb { width: 16px; height: 16px; background: var(--ink); }
+.bandbar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: -4px; }
+.bandbar button { appearance: none; border: 0; background: transparent; padding: 5px 1px; border-radius: var(--radius-pill); color: var(--muted); font: 600 11px/1.15 var(--font-sans); cursor: pointer; text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s var(--zw-ease), background-color .2s var(--zw-ease); }
+.bandbar button:hover { color: var(--ink); background: rgba(255,255,255,.06); }
+.bandbar button[aria-pressed="true"] { color: var(--ink); background: rgba(255,255,255,.06); box-shadow: inset 0 -2px 0 var(--band); font-weight: 700; }
+.bandbar button:focus-visible { outline: 2px solid var(--accent-cyan); }
+.axis-note { display: flex; justify-content: space-between; gap: 12px; font: 500 10.5px/1.2 var(--font-sans); color: var(--muted); }
+
+/* Sharpness calculator */
+.calc { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: rgba(255,255,255,.025); }
+.calc__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.calc__head output { font: 700 14px/1 var(--font-mono); color: var(--ink); }
+.calc__out { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 12.5px; }
+.calc__out dt { color: var(--muted); }
+.calc__out dd { margin: 0; text-align: right; font: 600 12.5px/1.35 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.calc__out dd.text { font-family: var(--font-sans); }
+.calc .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.calc .zw-btn { padding: 6px 10px; font-size: 12.5px; }
+.sharp { height: 8px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; }
+.sharp i { display: block; height: 100%; width: 40%; border-radius: 999px; background: var(--zw-grad-accent); transition: width .25s var(--zw-ease); }
+
+.curious { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: rgba(255,255,255,.025); }
+.curious summary { cursor: pointer; padding: 10px 12px; font: 700 13px/1.3 var(--font-sans); color: var(--ink); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.curious summary::-webkit-details-marker { display: none; }
+.curious summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--accent-cyan); }
+.curious[open] summary::after { content: "−"; }
+.curious summary:focus-visible { outline: 2px solid var(--accent-cyan); border-radius: var(--radius-md); }
+.curious .body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 12px; }
+.eq { display: flex; flex-direction: column; gap: 4px; }
+.eq b { font: 700 16px/1.3 var(--font-mono); color: var(--ink); }
+.eq b i { font-style: italic; color: var(--accent-cyan); }
+.eq span { font: 500 12px/1.5 var(--font-mono); color: var(--ink-soft); overflow-wrap: anywhere; }
+.eq p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* Tour */
+.tour { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+.tour[hidden] { display: none; }
+.tour__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.dots i.on { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
+.dots i.done { background: var(--accent-lavender); }
+.tour__title { margin: 0; font: 800 20px/1.2 var(--font-sans); letter-spacing: -.2px; color: var(--ink); text-wrap: balance; }
+.tour__text { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.tour__nav { display: flex; gap: 8px; }
+.tour__nav .zw-btn { padding: 8px 12px; }
+.tour__nav #tourNext { margin-left: auto; }
+
+/* Guide panel */
+.g-head { display: flex; align-items: center; gap: 12px; }
+.g-orb { flex: none; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 8%, var(--band) 40%, rgba(0,0,0,.25) 100%); box-shadow: 0 0 22px var(--band); }
+.g-head > div { min-width: 0; flex: 1; }
+.g-head h2 { margin: 0; font: 800 20px/1.15 var(--font-sans); color: var(--ink); text-wrap: balance; }
+.g-head p { margin: 3px 0 0; font: 500 12px/1.35 var(--font-mono); color: var(--muted); }
+.g-close { flex: none; appearance: none; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); color: var(--ink-soft); cursor: pointer; display: grid; place-items: center; }
+.g-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.g-close:hover, .g-close:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; }
+.lead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.block { display: flex; flex-direction: column; gap: 8px; }
+.block h3 { margin: 0; font: 700 11px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.block p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font-size: 12.5px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; color: var(--ink); text-align: right; font-weight: 600; }
+.now { padding: 10px 12px; border-radius: var(--radius-md); background: var(--zw-grad-highlight); border: 1px solid var(--hairline); }
+.now h3 { color: var(--band); }
+.now p { color: var(--ink); font-size: 13.5px; }
+.bands-list .zw-row { cursor: pointer; align-items: flex-start; padding: 7px 10px; gap: 10px; justify-content: flex-start; font-weight: 500; font-size: 12.5px; line-height: 1.45; }
+.bands-list .zw-row b { flex: none; width: 58px; color: var(--c); font: 700 11.5px/1.45 var(--font-sans); }
+.bands-list .zw-row span { min-width: 0; }
+.bands-list .zw-row[aria-current="true"] { background: rgba(255,255,255,.05); border-color: var(--hairline); color: var(--ink); }
+.bands-list .zw-row:focus-visible { outline: 2px solid var(--accent-cyan); }
+.meter { flex: none; display: flex; gap: 2px; align-items: flex-end; height: 12px; margin-top: 2px; margin-left: auto; }
+.meter i { width: 3px; border-radius: 1px; background: var(--c); }
+.obs .zw-row { align-items: flex-start; padding: 8px 10px; flex-direction: column; gap: 2px; }
+.obs .zw-row strong { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink); }
+.obs .zw-row span { font: 500 12px/1.45 var(--font-sans); color: var(--muted); }
+.tag-in { font: 700 9.5px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; padding: 3px 6px; border-radius: 999px; color: var(--on-accent); background: linear-gradient(90deg, #ff9933, #ffffff 50%, #34c759); }
+.tag-site { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 4px 10px; border-radius: var(--radius-pill); font: 700 11.5px/1.2 var(--font-sans); color: var(--ink); border: 1px solid var(--band); background: rgba(255,255,255,.04); }
+.looks { display: flex; flex-wrap: wrap; gap: 6px; }
+.alt { width: 100%; height: auto; display: block; }
+.alt text { font-family: var(--font-sans); }
+
+.loading { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: var(--space-950); color: var(--muted); font: 600 14px/1.4 var(--font-sans); transition: opacity .5s var(--zw-ease); }
+.loading.gone { opacity: 0; pointer-events: none; }
+.sheet-tabs { display: none; }
+
+@media (max-width: 1240px) and (min-width: 901px) {
+  :root { --col-left: 300px; --col-right: 300px; --gutter: 16px; }
+  .top .zw-intro { font-size: 15px; }
+  .tele { display: none; }
+}
+
+/* Phones and tablets */
+@media (max-width: 900px) {
+  .ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; row-gap: 8px; padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .top { grid-column: 1; padding: 14px 8px 0; align-items: flex-start; gap: 10px; }
+  .top .zw-title { font-size: 30px; }
+  .top .zw-intro { font-size: 13.5px; line-height: 1.45; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .top .zw-seg button { padding: 7px 13px; font-size: 13px; }
+  .viewport { grid-column: 1; grid-row: 2; }
+  .viewport .zw-controls { top: 4px; right: 4px; }
+  .dock { grid-column: 1; grid-row: 3; width: 100%; padding: 10px 12px 8px; border-radius: 18px; }
+  .tele { display: none; }
+  .lam-out { margin-left: auto; font-size: 19px; }
+  .sheet { grid-column: 1; grid-row: 4; align-self: end; max-height: 46vh; padding: 8px; gap: 12px; border-radius: 18px; }
+  .sheet-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; position: sticky; top: -8px; z-index: 2; margin: -8px -8px 0; padding: 8px; background: rgba(14,13,35,.92); border-radius: 18px 18px 0 0; }
+  .sheet-tabs button { appearance: none; border: 0; padding: 9px; border-radius: 11px; background: rgba(255,255,255,.04); color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .sheet-tabs button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--zw-ease); }
+  .sheet.expanded .sheet-tabs button[aria-selected="true"] { background: var(--zw-grad-highlight); color: var(--ink); }
+  .sheet.expanded .sheet-tabs button[aria-selected="true"] svg { transform: rotate(180deg); }
+  .sheet:not(.expanded) > :not(.sheet-tabs):not(.tour) { display: none; }
+  .sheet.expanded { padding: 8px 14px 14px; }
+  .sheet.expanded .sheet-tabs { margin: -8px -14px 0; padding: 8px 14px; }
+  .sheet:not(.expanded) .tour { padding: 4px 6px 4px; border: 0; }
+  .sheet.expanded[data-tab="controls"] .data { display: none; }
+  .sheet.expanded[data-tab="guide"] > :not(.sheet-tabs):not(.data) { display: none; }
+  .data { position: static; width: auto; max-height: none; overflow: visible; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .tour__title { font-size: 16px; }
+  .tour__text { font-size: 13px; }
+  .view { flex-direction: row; justify-content: center; padding: 8px 4px; gap: 6px; }
+  .view svg { width: 16px; height: 16px; }
+  .obj__txt small { display: none; }
+}
+@media (max-width: 420px) {
+  .toggles { grid-template-columns: 1fr; }
+  .bandbar button { font-size: 10px; }
+  .chip { font-size: 9.5px; }
+  .badge { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view, .switch__ui, .switch__ui::after, .toast, .obj__ring, .sharp i { transition: none; }
+}
+</style>
+
+<div class="stage" id="stage">
+  <canvas id="canvas" aria-label="The night sky in 3D. Drag to look around, scroll or pinch to zoom."></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="lens" id="lens" hidden aria-hidden="true"><span class="lens__tag" id="lensTag">Infrared</span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="ui" id="ui">
+    <header class="top" id="hero">
+      <div class="top__text">
+        <h1 class="zw-title">The Invisible Sky</h1>
+        <p class="zw-intro">One night sky, seven kinds of light. Slide from radio to gamma rays to reveal glowing dust, the wreckage of exploded stars and the Milky Way's hidden heart, then meet the telescopes built to catch each one.</p>
+      </div>
+      <div class="zw-seg" id="mode" role="group" aria-label="Mode">
+        <button type="button" data-value="explore">Explore</button>
+        <button type="button" data-value="tour">Guided tour</button>
+      </div>
+    </header>
+
+    <section class="zw-panel sheet" id="sheet" data-tab="controls" aria-label="Controls">
+      <div class="sheet-tabs" id="sheetTabs" role="tablist" aria-label="Panels">
+        <button type="button" role="tab" data-tab="controls" aria-selected="true">Controls <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button type="button" role="tab" data-tab="guide" aria-selected="false">Guide <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+      </div>
+
+      <div class="tour" id="tour" hidden>
+        <div class="tour__head">
+          <p class="eyebrow" id="tourCount">Step 1</p>
+          <div class="dots" id="tourDots" aria-hidden="true"></div>
+        </div>
+        <h2 class="tour__title" id="tourTitle"></h2>
+        <p class="tour__text" id="tourText"></p>
+        <div class="tour__nav">
+          <button type="button" class="zw-btn" id="tourBack">Back</button>
+          <button type="button" class="zw-btn zw-btn--primary" id="tourNext">Next</button>
+        </div>
+      </div>
+
+      <div class="views" id="views" role="tablist" aria-label="View">
+        <button type="button" class="view" role="tab" data-view="dome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M2 18h20M8 9l.01 0M14 6l.01 0M17 11l.01 0M11 13l.01 0"/></svg><span>Sky dome</span></button>
+        <button type="button" class="view" role="tab" data-view="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c5.5 0 10 3.1 10 7s-4.5 7-10 7S2 15.9 2 12s4.5-7 10-7zM2 12h20M12 5v14"/></svg><span>All-sky map</span></button>
+        <button type="button" class="view" role="tab" data-view="tele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a8 8 0 0 0 12 3M16 17L9 10M4 14c2-1 4-3 5-4M12 21l2-4M18 21l-2-4M15 3l2 2M19 6l2 2"/></svg><span>Telescopes</span></button>
+      </div>
+
+      <div class="group" id="skyOpts">
+        <p class="eyebrow">How to look</p>
+        <div class="seg-sm" id="lookSeg" role="group" aria-label="How to look">
+          <button type="button" data-v="single" aria-pressed="true">One band</button>
+          <button type="button" data-v="lens" aria-pressed="false">Lens</button>
+          <button type="button" data-v="combo" aria-pressed="false">Combine</button>
+        </div>
+        <p class="hint" id="lookHint">The whole sky shows the band picked on the slider.</p>
+        <div class="chips" id="chips" hidden></div>
+        <div class="toggles">
+          <label class="switch"><input type="checkbox" role="switch" id="tLabels" checked><span class="switch__ui"></span><span>Object labels</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tCon" checked><span class="switch__ui"></span><span>Constellations</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tGrid"><span class="switch__ui"></span><span>Galactic grid</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tStars" checked><span class="switch__ui"></span><span>Stars</span></label>
+        </div>
+        <p class="eyebrow">Fly to</p>
+        <div class="finds" id="finds"></div>
+      </div>
+
+      <div class="group" id="teleOpts" hidden>
+        <div class="calc">
+          <div class="calc__head"><label for="dia">Telescope size</label><output id="diaOut" for="dia">6.5 m</output></div>
+          <input type="range" class="small" id="dia" min="0" max="1000" step="1" value="500" aria-label="Telescope diameter, from 10 centimetres to 10,000 kilometres">
+          <div class="sharp" aria-hidden="true"><i id="sharpBar"></i></div>
+          <dl class="calc__out">
+            <dt>Sharpest detail</dt><dd id="cTheta">—</dd>
+            <dt>Smallest Moon crater it could see</dt><dd id="cMoon">—</dd>
+            <dt>Compared with your eye</dt><dd class="text" id="cEye">—</dd>
+          </dl>
+          <p class="hint" id="cNote">Longer waves blur more. To see as sharply in radio as in visible light, a dish would need to be about a million times wider.</p>
+          <div class="actions">
+            <button type="button" class="zw-btn" id="cReal">Use this telescope's size</button>
+            <button type="button" class="zw-btn" id="cEHT">Earth-sized array</button>
+          </div>
+        </div>
+        <div class="toggles">
+          <label class="switch"><input type="checkbox" role="switch" id="tRays" checked><span class="switch__ui"></span><span>Light paths</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="tParts" checked><span class="switch__ui"></span><span>Part labels</span></label>
+        </div>
+      </div>
+
+      <details class="curious" id="curious">
+        <summary>For the curious: the equations</summary>
+        <div class="body">
+          <div class="eq">
+            <b><i>c</i> = <i>f</i> × <i>λ</i></b>
+            <span id="eqWave">—</span>
+            <p>Every band travels at the speed of light. A shorter wave wiggles more times each second.</p>
+          </div>
+          <div class="eq">
+            <b><i>E</i> = <i>h</i> × <i>f</i></b>
+            <span id="eqEnergy">—</span>
+            <p>Each photon carries energy set by its frequency. Gamma photons carry billions of times more than radio photons.</p>
+          </div>
+          <div class="eq">
+            <b><i>θ</i> ≈ 1.22 × <i>λ</i> ÷ <i>D</i></b>
+            <span id="eqRes">—</span>
+            <p>The sharpest detail a telescope of width <i>D</i> can see. This is why radio astronomers link dishes many kilometres apart.</p>
+          </div>
+        </div>
+      </details>
+      <p class="note" id="note">Colours outside visible light are false colours, as astronomers use: each band gets its own palette. Objects are drawn larger than their real size so they are easy to find; the Guide gives their true sizes. Drag to look around, scroll or pinch to zoom. Keys: ← → change band, 1–7 jump to a band.</p>
+    </section>
+
+    <aside class="zw-panel data" id="data" aria-label="Guide"></aside>
+    <div class="viewport" id="viewport"></div>
+
+    <div class="zw-panel dock" id="dock">
+      <div class="dock__row">
+        <span class="badge" id="badge">Visible light</span>
+        <output class="lam-out" id="lamOut" for="lam">550 <small>nm</small></output>
+        <dl class="tele">
+          <div><dt>Frequency</dt><dd id="oFreq">—</dd></div>
+          <div><dt>Photon energy</dt><dd id="oEnergy">—</dd></div>
+        </dl>
+      </div>
+      <input type="range" id="lam" min="0" max="1000" step="1" value="500" aria-label="Wavelength, from long radio waves on the left to gamma rays on the right">
+      <div class="bandbar" id="bandbar"></div>
+      <div class="axis-note"><span>Longer waves · lower energy</span><span>Shorter waves · higher energy</span></div>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">Building seven skies…</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- ═══ ZWOSMOS THEME v1 — JS ═══ -->
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var ICONS = {
+    enterFull: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+    exitFull: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
+    zoomIn: "M12 5v14M5 12h14",
+    zoomOut: "M5 12h14",
+    fit: "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+    reset: "M3 12a9 9 0 1 0 2.64-6.36L3 8.3M3 3v5.3h5.3"
+  };
+  function icon(d) { var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); var p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svg.appendChild(p); return svg; }
+  function button(label, d, onClick) { var b = document.createElement("button"); b.type = "button"; b.className = "zw-icon-btn"; b.setAttribute("aria-label", label); b.title = label; b.appendChild(icon(d)); if (onClick) b.addEventListener("click", onClick); return b; }
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported(el) { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(el.requestFullscreen || el.webkitRequestFullscreen); }
+  function controls(stage, options) {
+    options = options || {};
+    var target = options.fullscreenTarget || stage;
+    if (getComputedStyle(stage).position === "static") stage.style.position = "relative";
+    var wrap = document.createElement("div"); wrap.className = "zw-controls";
+    var top = document.createElement("div"); top.className = "zw-controls__group";
+    var fsBtn = button("Full screen", ICONS.enterFull, function () {
+      try {
+        if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else { var r = (target.requestFullscreen || target.webkitRequestFullscreen).call(target); if (r && r.catch) r.catch(function () {}); }
+      } catch (e) {}
+    });
+    if (!fsSupported(target)) fsBtn.hidden = true;
+    function syncFs() { var on = fsElement() === target; fsBtn.querySelector("path").setAttribute("d", on ? ICONS.exitFull : ICONS.enterFull); fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); fsBtn.title = on ? "Exit full screen" : "Full screen"; }
+    document.addEventListener("fullscreenchange", syncFs); document.addEventListener("webkitfullscreenchange", syncFs);
+    top.appendChild(fsBtn);
+    var z = options.zoom;
+    if (z) { top.appendChild(button("Zoom in", ICONS.zoomIn, z.onIn)); top.appendChild(button("Zoom out", ICONS.zoomOut, z.onOut)); if (z.onFit) top.appendChild(button("Fit to screen", ICONS.fit, z.onFit)); }
+    wrap.appendChild(top);
+    var resetBtn = null;
+    if (options.onReset) { var bottom = document.createElement("div"); bottom.className = "zw-controls__group"; resetBtn = button("Reset", ICONS.reset, options.onReset); bottom.appendChild(resetBtn); wrap.appendChild(bottom); }
+    stage.appendChild(wrap);
+    if (options.keys !== false) {
+      document.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        var k = e.key;
+        if ((k === "f" || k === "F") && !fsBtn.hidden) fsBtn.click();
+        else if ((k === "r" || k === "R") && resetBtn) resetBtn.click();
+        else if (z && (k === "+" || k === "=")) z.onIn && z.onIn();
+        else if (z && (k === "-" || k === "_")) z.onOut && z.onOut();
+        else if (z && k === "0" && z.onFit) z.onFit();
+      });
+    }
+    return { element: wrap, fullscreenButton: fsBtn, resetButton: resetBtn };
+  }
+  function segmented(el, options) {
+    options = options || {};
+    var buttons = Array.prototype.slice.call(el.querySelectorAll("button"));
+    function select(v) { buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.value === v)); }); if (options.onChange) options.onChange(v); }
+    buttons.forEach(function (b) { b.addEventListener("click", function () { select(b.dataset.value); }); });
+    if (options.value) select(options.value);
+    return { select: select };
+  }
+  window.Zwosmos = { controls: controls, segmented: segmented, ICONS: ICONS, icon: icon };
+})();
+</script>
+<script>
+(function () {
+'use strict';
+document.body.classList.add('zw-root');
+const $ = (s) => document.querySelector(s);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isSmall = Math.min(screen.width, screen.height) < 700;
+const C_LIGHT = 299792458, HC_EVNM = 1239.841984, RAD2AS = 206264.806;
+
+/* ═══════════════ Bands ═══════════════ */
+const VIS_LONG = Math.log10(7e-7), VIS_SHORT = Math.log10(4e-7);
+const BANDS = [
+  { id: 'radio', name: 'Radio waves', short: 'Radio', lgLong: 4, lgShort: 0, color: '#ff9d6b', lgRep: 0.3,
+    range: 'Longer than 1 m (slider stops at 10 km)',
+    reveals: 'The Milky Way glows from fast electrons spiralling through magnetic fields, and the stars vanish. Giant arcs left by ancient explosions, such as the North Polar Spur, loop across the sky. The brightest spots are the galaxy’s centre, Cassiopeia A and Cygnus A.',
+    obs: [['GMRT', '30 dishes, each 45 m wide, near Pune in Maharashtra', true], ['FAST', 'A 500 m dish set into a valley in Guizhou, China'], ['Ooty Radio Telescope', 'A 530 m long cylinder on a hillside in Udhagamandalam, Tamil Nadu', true]] },
+  { id: 'micro', name: 'Microwaves', short: 'Micro', lgLong: 0, lgShort: -3, color: '#f7d774', lgRep: -2.9,
+    range: '1 mm to 1 m',
+    reveals: 'The whole sky glows with the cosmic microwave background, the cooled afterglow of the Big Bang, mottled with spots that differ by only 1 part in 100,000. Dust in the Milky Way shows as a bright band across it.',
+    obs: [['ALMA', '66 antennas on a 5,000 m plateau in Chile’s Atacama Desert'], ['Planck', 'ESA space telescope that mapped the cosmic background glow, 2009–2013'], ['Event Horizon Telescope', 'Dishes around the world linked into one Earth-sized telescope']] },
+  { id: 'ir', name: 'Infrared', short: 'IR', lgLong: -3, lgShort: VIS_LONG, color: '#ff5c8a', lgRep: -5.7,
+    range: '700 nm to 1 mm',
+    reveals: 'Dust turns from dark to glowing. The galaxy’s bulge, hidden in visible light, appears as a bright bar of old stars. Cool red stars brighten, and dark clouds reveal the newborn stars inside them.',
+    obs: [['James Webb Space Telescope', '6.5 m gold mirror orbiting the Sun–Earth L2 point since 2022'], ['Mount Abu Infrared Observatory', 'PRL telescopes at Gurushikhar, Rajasthan, built for infrared', true], ['Spitzer', 'NASA infrared space telescope, 2003–2020']] },
+  { id: 'vis', name: 'Visible light', short: 'Visible', lgLong: VIS_LONG, lgShort: VIS_SHORT, color: '#fff3c4', lgRep: -6.26,
+    range: '400 nm (violet) to 700 nm (red)',
+    reveals: 'What our eyes see: stars and the band of the Milky Way, cut by dark lanes of dust that hide its centre.',
+    obs: [['Devasthal Optical Telescope', '3.6 m, India’s largest optical telescope, near Nainital, Uttarakhand', true], ['Hubble Space Telescope', '2.4 m mirror in low Earth orbit since 1990'], ['Vainu Bappu Observatory', '2.3 m telescope at Kavalur, Tamil Nadu', true]] },
+  { id: 'uv', name: 'Ultraviolet', short: 'UV', lgLong: VIS_SHORT, lgShort: -8, color: '#b57cff', lgRep: -6.82,
+    range: '10 nm to 400 nm',
+    reveals: 'Only the hottest, youngest stars shine. Dust blocks ultraviolet strongly, so the plane of the Milky Way goes dark.',
+    obs: [['AstroSat (UVIT)', 'India’s first space observatory, launched in 2015', true], ['Aditya-L1 (SUIT)', 'Images the Sun in ultraviolet from the Sun–Earth L1 point', true], ['GALEX', 'NASA mission that mapped the ultraviolet sky, 2003–2013']] },
+  { id: 'xray', name: 'X-rays', short: 'X-ray', lgLong: -8, lgShort: -11, color: '#58c7ff', lgRep: -9.3,
+    range: '10 pm to 10 nm',
+    reveals: 'Gas at millions of degrees: the shells of exploded stars, black holes feeding on partner stars and bubbles of hot gas around us. Ordinary stars almost vanish.',
+    obs: [['Chandra X-ray Observatory', 'NASA space telescope launched in 1999'], ['AstroSat (SXT, LAXPC)', 'India’s multi-wavelength space observatory', true], ['XPoSat', 'India’s X-ray polarimetry satellite, launched on 1 January 2024', true]] },
+  { id: 'gamma', name: 'Gamma rays', short: 'Gamma', lgLong: -11, lgShort: -13, color: '#7dffd3', lgRep: -12.5,
+    range: 'Shorter than 10 pm (slider stops at 0.1 pm)',
+    reveals: 'The most violent places: pulsars, the galaxy’s centre and the two giant Fermi bubbles above and below it. Cosmic rays striking gas make the whole galactic plane glow. Watch for sudden gamma-ray bursts.',
+    obs: [['MACE', '21 m gamma-ray telescope at Hanle, Ladakh', true], ['Fermi Gamma-ray Space Telescope', 'NASA, scanning the whole sky since 2008'], ['AstroSat (CZTI)', 'Also detects gamma-ray bursts', true]] }
+];
+const NB = BANDS.length;
+function lgFromS(s) {
+  s = Math.min(0.99999, Math.max(0, s));
+  const i = Math.floor(s * NB), u = s * NB - i, b = BANDS[i];
+  return b.lgLong + (b.lgShort - b.lgLong) * u;
+}
+function sFromLg(lg) {
+  for (let i = 0; i < NB; i++) { const b = BANDS[i]; if (lg <= b.lgLong && lg >= b.lgShort) return (i + (lg - b.lgLong) / (b.lgShort - b.lgLong)) / NB; }
+  return lg > 0 ? 0 : 1;
+}
+const bandIndex = (s) => Math.min(NB - 1, Math.floor(Math.min(0.99999, s) * NB));
+const sOfBand = (i) => sFromLg(BANDS[i].lgRep);
+
+/* ═══════════════ Number formatting ═══════════════ */
+function sig(x) { const a = Math.abs(x); return a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : x.toFixed(2); }
+function fmtLen(m) {
+  if (m >= 1000) return [sig(m / 1000), 'km'];
+  if (m >= 1) return [sig(m), 'm'];
+  if (m >= 1e-2) return [sig(m * 100), 'cm'];
+  if (m >= 1e-3) return [sig(m * 1000), 'mm'];
+  if (m >= 1e-6) return [sig(m * 1e6), 'µm'];
+  if (m >= 1e-9) return [sig(m * 1e9), 'nm'];
+  return [sig(m * 1e12), 'pm'];
+}
+const fmtLenS = (m) => { const L = fmtLen(m); return L[0] + ' ' + L[1]; };
+function fmtUnit(x, units) { for (let i = units.length - 1; i >= 0; i--) { if (x >= units[i][0]) return sig(x / units[i][0]) + ' ' + units[i][1]; } return sig(x / units[0][0]) + ' ' + units[0][1]; }
+const F_UNITS = [[1, 'Hz'], [1e3, 'kHz'], [1e6, 'MHz'], [1e9, 'GHz'], [1e12, 'THz'], [1e15, 'PHz'], [1e18, 'EHz'], [1e21, 'ZHz']];
+const E_UNITS = [[1e-9, 'neV'], [1e-6, 'µeV'], [1e-3, 'meV'], [1, 'eV'], [1e3, 'keV'], [1e6, 'MeV']];
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function sci(x) { const e = Math.floor(Math.log10(x)); const m = x / Math.pow(10, e); return m.toFixed(2) + ' × 10' + String(e).split('').map((c) => SUP[c]).join(''); }
+function fmtAngle(as) {
+  if (as >= 3600) return sig(as / 3600) + '°';
+  if (as >= 60) return sig(as / 60) + '′';
+  if (as >= 0.01) return sig(as) + '″';
+  if (as >= 1e-5) return sig(as * 1000) + ' mas';
+  return sig(as * 1e6) + ' µas';
+}
+function fmtKm(km) {
+  if (km >= 1e6) return sig(km / 1e6) + ' million km';
+  if (km >= 1) return Math.round(km).toLocaleString('en-IN') + ' km';
+  if (km >= 1e-3) return sig(km * 1000) + ' m';
+  if (km >= 1e-5) return sig(km * 1e5) + ' cm';
+  return sig(km * 1e6) + ' mm';
+}
+
+/* ═══════════════ Small helpers ═══════════════ */
+const perm = new Uint8Array(512);
+(function () { let s = 1337; const p = Array.from({ length: 256 }, (_, i) => i); for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); const t = p[i]; p[i] = p[j]; p[j] = t; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; })();
+function vnoise(x, y, z) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+  const fx = x - X, fy = y - Y, fz = z - Z;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  const xi = X & 255, yi = Y & 255, zi = Z & 255;
+  const a = perm[xi] + yi, b = perm[xi + 1] + yi;
+  const aa = perm[a] + zi, ab = perm[a + 1] + zi, ba = perm[b] + zi, bb = perm[b + 1] + zi;
+  const x1 = perm[aa] + (perm[ba] - perm[aa]) * u, x2 = perm[ab] + (perm[bb] - perm[ab]) * u;
+  const x3 = perm[aa + 1] + (perm[ba + 1] - perm[aa + 1]) * u, x4 = perm[ab + 1] + (perm[bb + 1] - perm[ab + 1]) * u;
+  const y1 = x1 + (x2 - x1) * v, y2 = x3 + (x4 - x3) * v;
+  return (y1 + (y2 - y1) * w) / 255;
+}
+function fbm(x, y, z, oct) { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < oct; i++) { s += a * vnoise(x * f, y * f, z * f); n += a; f *= 2.03; a *= 0.5; } return s / n; }
+function srand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function gauss(rnd) { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function blobCanvas() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (let i = 0; i <= 16; i++) { const t = i / 16; gr.addColorStop(t, 'rgba(255,255,255,' + (Math.exp(-t * t * 4.5) * (1 - t)).toFixed(4) + ')'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return cv;
+}
+
+/* ═══════════════ Sky coordinates ═══════════════
+   Scene axes: -Z points to the Galactic Centre, +Y to the north galactic pole, -X to galactic longitude 90°. */
+const EQ2GAL = [[-0.0548755604, -0.8734370902, -0.4838350155], [0.4941094279, -0.4448296300, 0.7469822445], [-0.8676661490, -0.1980763734, 0.4559837762]];
+function galToScene(gx, gy, gz, out) { return (out || new THREE.Vector3()).set(-gy, gz, -gx); }
+function lbToScene(l, b, out) { const cb = Math.cos(b); return galToScene(cb * Math.cos(l), cb * Math.sin(l), Math.sin(b), out); }
+function radecToScene(raH, decD, out) {
+  const ra = raH * Math.PI / 12, de = decD * Math.PI / 180, cd = Math.cos(de);
+  const e = [cd * Math.cos(ra), cd * Math.sin(ra), Math.sin(de)];
+  const g = EQ2GAL.map((r) => r[0] * e[0] + r[1] * e[1] + r[2] * e[2]);
+  return galToScene(g[0], g[1], g[2], out);
+}
+function sceneToLB(v) { const gx = -v.z, gy = -v.x, gz = v.y; return [Math.atan2(gy, gx), Math.asin(clamp(gz / v.length(), -1, 1))]; }
+// Hammer projection (astronomers' all-sky map), longitude increasing to the left
+const SQ2 = Math.SQRT2;
+function hammer(l, b) { const d = Math.sqrt(1 + Math.cos(b) * Math.cos(l / 2)); return [-2 * SQ2 * Math.cos(b) * Math.sin(l / 2) / d, SQ2 * Math.sin(b) / d]; }
+
+/* ═══════════════ Sky objects ═══════════════
+   int: brightness in [radio, micro, IR, visible, UV, X-ray, gamma]. Sizes in degrees are enlarged so they are easy to find.
+   Shapes: 0 glow · 1 nebula · 2 dust cloud · 3 star cluster · 4 shell · 5 filaments · 6 pulsar torus · 7 galaxy disc
+           8 galaxy ring · 9 radio lobes · 10 dark cloud · 11 point · 12 radio threads */
+const SH = { glow: 0, nebula: 1, cloud: 2, cluster: 3, shell: 4, fil: 5, torus: 6, disc: 7, ring: 8, lobes: 9, dark: 10, point: 11, threads: 12 };
+const OBJECTS = [
+  { id: 'gc', name: 'Galactic Centre', sub: 'Sagittarius A*', ra: 17.761, dec: -29.008,
+    type: 'Heart of the Milky Way, with a supermassive black hole', dist: '26,000 light-years', size: 'Black hole of 4 million Suns, inside a crowded core a few light-years wide',
+    best: [0, 2, 5, 6],
+    bands: [
+      'Sagittarius A*, the radio source around the black hole, outshines its surroundings. Long glowing threads such as the Radio Arc trace magnetic fields. Karl Jansky first picked up radio static from this direction in 1932–33, the start of radio astronomy.',
+      'Warm dust and gas clouds near the centre glow. In 2022 the Event Horizon Telescope used 1.3 mm microwaves to image the shadow of this black hole.',
+      'Dust turns see-through. Millions of crowded stars appear, and astronomers tracked stars orbiting the black hole for decades, work that won the 2020 Nobel Prize in Physics.',
+      'Almost nothing. Dust between us and the centre dims its light about a trillion times, so the brightest part of our galaxy is invisible to our eyes.',
+      'Completely hidden. Dust blocks ultraviolet even more strongly than visible light.',
+      'Hot gas, and flares from matter falling toward the black hole. Chandra sees it flare roughly once a day.',
+      'A bright glow at the centre. Above and below it rise the Fermi bubbles, two giant lobes about 25,000 light-years tall, found by Fermi in 2010.'
+    ],
+    seen: 'Jansky’s antenna, Very Large Array, Event Horizon Telescope, Keck and VLT (infrared), Chandra, Fermi',
+    parts: [
+      { sh: SH.glow, size: 1.4, int: [1.1, 0.6, 0, 0, 0, 0, 0] },
+      { sh: SH.threads, size: 3.2, int: [0.85, 0.25, 0, 0, 0, 0, 0] },
+      { sh: SH.glow, size: 3.6, int: [0, 0.35, 0.75, 0, 0, 0, 0] },
+      { sh: SH.cluster, size: 2.4, param: 46, seed: 3, int: [0, 0, 1.15, 0, 0, 0, 0] },
+      { sh: SH.nebula, size: 2.6, seed: 5, int: [0, 0, 0, 0, 0, 0.6, 0] },
+      { sh: SH.point, size: 1.0, int: [0, 0, 0, 0, 0, 1.1, 0.35], blink: 2 },
+      { sh: SH.glow, size: 3.2, int: [0, 0, 0, 0, 0, 0, 1.0] }
+    ] },
+  { id: 'm42', name: 'Orion Nebula', sub: 'Messier 42', ra: 5.588, dec: -5.391,
+    type: 'A star nursery: a glowing cloud where new stars are forming', dist: '1,350 light-years', size: 'About 24 light-years across',
+    best: [2, 3, 4],
+    bands: [
+      'Hot gas lit by young stars gives off a soft radio glow. Molecules in the cloud behind it send radio signals at exact frequencies, like fingerprints.',
+      'Cold dust and molecules such as carbon monoxide fill the giant cloud behind the nebula.',
+      'The whole Orion Molecular Cloud glows, and hundreds of young stars still wrapped in dust shine through.',
+      'A glowing cloud you can see with binoculars below Orion’s belt. The pink comes from hydrogen, the blue-green from oxygen.',
+      'The four hot Trapezium stars blaze. Their ultraviolet light is what makes the gas around them glow.',
+      'Young stars flare far more than the Sun does today, so the cluster is full of X-ray sparks.',
+      'Only a faint glow from cosmic rays striking the cloud.'
+    ],
+    seen: 'Hubble, Webb, Spitzer, Chandra (Orion Ultradeep Project)',
+    parts: [
+      { sh: SH.cloud, size: 8, asp: 0.5, ang: 75, off: [0.6, -1.8], seed: 2, int: [0.12, 0.8, 0.9, 0, 0, 0, 0.12] },
+      { sh: SH.nebula, size: 3.8, seed: 7, int: [0.35, 0.2, 0.45, 1.5, 0.55, 0, 0], vis: [1.0, 0.36, 0.52], vis2: [0.4, 0.85, 0.9] },
+      { sh: SH.cluster, size: 3.2, param: 30, seed: 7, int: [0, 0, 0.8, 0, 0, 0.55, 0] },
+      { sh: SH.cluster, size: 0.9, param: 5, seed: 13, int: [0, 0, 0, 0, 0, 0.9, 0], vis: [0.8, 0.9, 1.0] }
+    ] },
+  { id: 'crab', name: 'Crab Nebula', sub: 'Messier 1 · supernova of 1054', ra: 5.5755, dec: 22.0145,
+    type: 'Remains of a star that exploded, with a pulsar at its heart', dist: '6,500 light-years', size: 'About 11 light-years across',
+    best: [0, 3, 5, 6],
+    bands: [
+      'A smooth glow from fast electrons spiralling in magnetic fields. At its centre the pulsar ticks 30 times a second, found in radio in 1968.',
+      'The same electron glow continues, fading slowly toward shorter waves.',
+      'Dust made in the explosion, plus the electron glow, outline the nebula.',
+      'Tangled orange filaments of gas thrown out by the explosion that Chinese astronomers recorded in 1054. They are still flying outward at about 1,500 km/s.',
+      'The filaments fade and the electron glow at the centre brightens.',
+      'A bright ring and jets around the pulsar, a dead star about the size of a city that spins 30 times every second.',
+      'One of the brightest steady gamma-ray sources, used to check telescopes, until it surprised astronomers with flares in 2010.'
+    ],
+    seen: 'Hubble, Chandra, Fermi, AGILE, MACE and other Cherenkov telescopes',
+    parts: [
+      { sh: SH.glow, size: 2.2, asp: 0.75, ang: 30, int: [1.0, 0.7, 0.3, 0, 0, 0, 0] },
+      { sh: SH.fil, size: 1.8, asp: 0.72, ang: 30, seed: 4, int: [0.3, 0.2, 0.6, 1.0, 0.5, 0, 0], vis: [1.0, 0.48, 0.28], vis2: [0.55, 0.7, 1.0] },
+      { sh: SH.torus, size: 1.4, ang: 30, int: [0, 0, 0, 0, 0.35, 1.25, 0] },
+      { sh: SH.point, size: 1.3, int: [0, 0, 0, 0, 0, 0, 1.15], blink: 1, rate: 1.4 },
+      { sh: SH.point, size: 0.45, int: [0.7, 0, 0, 0.45, 0, 0.8, 0], blink: 1, rate: 1.4 }
+    ] },
+  { id: 'casa', name: 'Cassiopeia A', sub: 'Supernova remnant', ra: 23.391, dec: 58.815,
+    type: 'The expanding shell of an exploded star', dist: '11,000 light-years', size: 'About 10 light-years across',
+    best: [0, 5],
+    bands: [
+      'The brightest radio source in the sky beyond our Solar System, found in 1948.',
+      'The shell still glows from fast electrons, and cold dust made in the explosion shows up too.',
+      'Warm dust heated by the blast wave traces the expanding shell.',
+      'Barely anything. Dust in our galaxy hides it, and only faint wisps show in long exposures.',
+      'Hidden by dust in our galaxy.',
+      'A shell of gas heated to tens of millions of degrees, full of silicon, sulphur and iron made inside the dying star. At the centre is a tiny neutron star that Chandra spotted in its very first image in 1999.',
+      'A faint glow where the shock wave speeds particles up to huge energies.'
+    ],
+    seen: 'Chandra, Spitzer, Webb, radio telescopes since 1948',
+    parts: [
+      { sh: SH.shell, size: 1.7, seed: 6, param: 0.56, int: [1.25, 0.6, 0.6, 0.06, 0, 0, 0] },
+      { sh: SH.shell, size: 1.55, seed: 9, param: 0.55, int: [0, 0, 0, 0, 0, 1.25, 0.25] },
+      { sh: SH.point, size: 0.35, int: [0, 0, 0, 0, 0, 0.9, 0] }
+    ] },
+  { id: 'm31', name: 'Andromeda Galaxy', sub: 'Messier 31', ra: 0.7123, dec: 41.269,
+    type: 'The nearest big spiral galaxy to the Milky Way', dist: '2.5 million light-years', size: 'About 220,000 light-years across',
+    best: [2, 3, 4],
+    bands: [
+      'A thin ring of gas glows where stars are forming.',
+      'Cold dust in the ring. Behind it, the whole sky glows with the cosmic microwave background.',
+      'Rings of warm dust light up where new stars are forming.',
+      'The farthest thing most people can see with the naked eye: the light of about a trillion stars, which left them 2.5 million years ago.',
+      'Young hot stars light up a ring far from the centre, while the old stars in the middle fade.',
+      'Dozens of points: neutron stars and black holes pulling gas off partner stars, plus a glow at the core.',
+      'A faint glow, first detected by Fermi in 2010.'
+    ],
+    seen: 'Hubble, Spitzer, Herschel, GALEX, AstroSat UVIT, Chandra',
+    parts: [
+      { sh: SH.disc, size: 5.4, asp: 0.32, ang: 38, seed: 1, int: [0, 0, 0.3, 1.0, 0.2, 0, 0], vis: [1.0, 0.86, 0.66], vis2: [0.62, 0.72, 1.0] },
+      { sh: SH.ring, size: 5.4, asp: 0.32, ang: 38, seed: 3, param: 0.6, int: [0.45, 0.4, 1.0, 0, 0, 0, 0.12] },
+      { sh: SH.ring, size: 5.4, asp: 0.32, ang: 38, seed: 8, param: 0.66, int: [0, 0, 0, 0, 1.1, 0, 0] },
+      { sh: SH.cluster, size: 2.6, asp: 0.4, ang: 38, param: 14, seed: 17, int: [0, 0, 0, 0, 0, 0.85, 0] },
+      { sh: SH.glow, size: 0.9, int: [0, 0, 0, 0, 0, 0.8, 0.15] }
+    ] },
+  { id: 'cyga', name: 'Cygnus A', sub: 'Radio galaxy', ra: 19.991, dec: 40.734,
+    type: 'A distant galaxy whose black hole fires giant jets', dist: '750 million light-years', size: 'Radio lobes about 500,000 light-years end to end',
+    best: [0],
+    bands: [
+      'Two giant lobes fed by jets from a supermassive black hole, one of the brightest radio sources in the whole sky.',
+      'Bright hot spots where the jets slam into the gas around the galaxy.',
+      'Warm dust round the central black hole, hidden behind a dusty ring.',
+      'Just a faint fuzzy galaxy. You would never guess its power.',
+      'Very faint.',
+      'A cocoon of hot gas pushed outward by the lobes.',
+      'Barely detected.'
+    ],
+    seen: 'Very Large Array, Chandra, Hubble',
+    parts: [
+      { sh: SH.lobes, size: 2.8, asp: 0.45, ang: -70, seed: 2, int: [1.35, 0.45, 0, 0, 0, 0.32, 0.05] },
+      { sh: SH.glow, size: 0.5, int: [0.1, 0, 0.45, 0.35, 0.05, 0.4, 0], vis: [1.0, 0.9, 0.75] }
+    ] },
+  { id: 'cygx1', name: 'Cygnus X-1', sub: 'Black hole and blue giant', ra: 19.972, dec: 35.202,
+    type: 'A black hole pulling gas from a giant star', dist: '7,200 light-years', size: 'Black hole of about 21 Suns; the pair orbit every 5.6 days',
+    best: [5],
+    bands: [
+      'A faint radio jet blasting away from the black hole.',
+      'Faint.',
+      'The giant companion star.',
+      'Just a blue supergiant star. Nothing hints at the unseen partner it orbits every 5.6 days.',
+      'The hot blue star shines strongly.',
+      'One of the brightest X-ray sources in the sky. Gas from the star swirls into the black hole and heats to millions of degrees. A rocket flight found it in 1964.',
+      'Occasional gamma-ray flares from the jet.'
+    ],
+    seen: 'Uhuru, Chandra, AstroSat, NuSTAR',
+    parts: [
+      { sh: SH.point, size: 1.15, int: [0.18, 0, 0, 0, 0, 1.35, 0.3], blink: 3 },
+      { sh: SH.point, size: 0.3, int: [0, 0, 0.4, 0.5, 0.7, 0, 0], vis: [0.75, 0.85, 1.0] }
+    ] },
+  { id: 'vela', name: 'Vela Pulsar', sub: 'and Vela supernova remnant', ra: 8.5836, dec: -45.176,
+    type: 'A spinning neutron star inside the wreck of a supernova', dist: '960 light-years', size: 'Remnant about 100 light-years across; the star is about 20 km wide',
+    best: [0, 5, 6],
+    bands: [
+      'It pulses 11 times every second as its beam sweeps past Earth.',
+      'Faint.',
+      'Faint.',
+      'Very faint pulses and the delicate wisps of a star that exploded about 11,000 years ago.',
+      'Faint.',
+      'A small nebula with a jet around the pulsar, inside a huge X-ray cloud left by the explosion.',
+      'The brightest steady gamma-ray source in the sky.'
+    ],
+    seen: 'Parkes radio telescope, Chandra, Fermi',
+    parts: [
+      { sh: SH.fil, size: 8, asp: 1, seed: 11, int: [0.25, 0, 0.2, 0.3, 0.2, 0, 0], vis: [0.5, 0.85, 0.9], vis2: [1.0, 0.4, 0.55] },
+      { sh: SH.torus, size: 0.9, int: [0, 0, 0, 0, 0, 0.8, 0] },
+      { sh: SH.point, size: 1.7, int: [0.75, 0, 0, 0.08, 0, 0.45, 1.45], blink: 1, rate: 0.7 }
+    ] },
+  { id: 'rhooph', name: 'Rho Ophiuchi cloud', sub: 'Dark cloud and star nursery', ra: 16.45, dec: -24.2,
+    type: 'The closest place where stars are being born', dist: '460 light-years', size: 'About 15 light-years across',
+    best: [1, 2],
+    bands: [
+      'Molecules in the cold cloud give off radio signals.',
+      'Cold dust only about 20 degrees above absolute zero glows. ALMA studies discs around its baby stars, where planets form.',
+      'The dark cloud lights up, and about 300 newborn stars hidden inside appear.',
+      'A dark cloud that blots out the stars behind it, edged with colourful nebulae near bright stars.',
+      'Dark. Ultraviolet cannot get through the dust.',
+      'Young stars inside flare in X-rays, which partly get through the cloud.',
+      'A faint glow from cosmic rays hitting the gas.'
+    ],
+    seen: 'Webb (its first-anniversary image), Spitzer, ALMA, Chandra',
+    parts: [
+      { sh: SH.dark, size: 7, asp: 0.7, ang: 20, seed: 4, int: [0, 0, 0, 0.92, 1.0, 0, 0] },
+      { sh: SH.cloud, size: 7, asp: 0.7, ang: 20, seed: 4, int: [0.2, 0.9, 1.1, 0, 0, 0, 0.15] },
+      { sh: SH.cluster, size: 3.2, param: 26, seed: 11, int: [0, 0, 1.0, 0, 0, 0.5, 0] },
+      { sh: SH.nebula, size: 2.6, off: [0.4, 1.5], seed: 12, int: [0, 0, 0.2, 0.55, 0.35, 0, 0], vis: [0.45, 0.6, 1.0], vis2: [1.0, 0.75, 0.42] }
+    ] },
+  { id: 'pleiades', name: 'Pleiades', sub: 'Seven Sisters · Messier 45', ra: 3.791, dec: 24.105,
+    type: 'A cluster of young, hot blue stars', dist: '444 light-years', size: 'About 15 light-years across',
+    best: [3, 4],
+    bands: [
+      'Nothing to see.',
+      'Nothing to see.',
+      'Dust the cluster is drifting through glows faintly.',
+      'Seven Sisters: a cluster of young blue stars in a blue haze of dust that reflects their light.',
+      'Its hot blue stars are among the brightest in the ultraviolet sky.',
+      'Some of its cooler stars flare in X-rays.',
+      'Nothing to see.'
+    ],
+    seen: 'Hubble (measured its distance), Spitzer, GALEX, ROSAT',
+    parts: [
+      { sh: SH.nebula, size: 2.8, seed: 21, int: [0, 0, 0.45, 0.6, 0.7, 0, 0], vis: [0.5, 0.65, 1.0], vis2: [0.6, 0.75, 1.0] },
+      { sh: SH.cluster, size: 1.7, param: 9, seed: 21, int: [0, 0, 0, 0, 0, 0.45, 0], vis: [0.75, 0.85, 1.0] }
+    ] }
+];
+const OBJ = {}; OBJECTS.forEach((o) => { OBJ[o.id] = o; o.peak = o.parts.reduce((m, p) => p.sh === SH.dark ? m : m.map((v, k) => Math.max(v, p.int[k])), [0, 0, 0, 0, 0, 0, 0]); });
+
+/* ═══════════════ Named stars (RA h, Dec °, magnitude, temperature 0 = red 3,000 K … 1 = blue 30,000 K) ═══════════════ */
+const STARS = {
+  Betelgeuse: [5.919, 7.407, 0.5, 0.04], Rigel: [5.242, -8.202, 0.13, 0.9], Bellatrix: [5.419, 6.35, 1.64, 0.88], Saiph: [5.796, -9.67, 2.06, 0.9],
+  Alnitak: [5.679, -1.943, 1.77, 1], Alnilam: [5.604, -1.202, 1.69, 0.96], Mintaka: [5.533, -0.299, 2.23, 0.95], Meissa: [5.585, 9.934, 3.39, 0.95],
+  Aldebaran: [4.599, 16.509, 0.86, 0.1], Elnath: [5.438, 28.608, 1.65, 0.8], ZetaTau: [5.627, 21.143, 3.0, 0.85], GammaTau: [4.33, 15.628, 3.65, 0.3], EpsTau: [4.477, 19.18, 3.53, 0.3], DeltaTau: [4.382, 17.543, 3.76, 0.35],
+  Caph: [0.153, 59.15, 2.27, 0.55], Schedar: [0.675, 56.537, 2.24, 0.15], GammaCas: [0.945, 60.717, 2.47, 1], Ruchbah: [1.43, 60.235, 2.68, 0.75], Segin: [1.907, 63.67, 3.38, 0.9],
+  Alpheratz: [0.14, 29.09, 2.06, 0.85], DeltaAnd: [0.655, 30.861, 3.27, 0.2], Mirach: [1.162, 35.621, 2.05, 0.05], Almach: [2.065, 42.33, 2.1, 0.15], MuAnd: [0.946, 38.5, 3.87, 0.7],
+  Markab: [23.079, 15.205, 2.48, 0.85], Scheat: [23.063, 28.083, 2.42, 0.05], Algenib: [0.22, 15.184, 2.83, 0.9],
+  Deneb: [20.69, 45.28, 1.25, 0.72], Sadr: [20.37, 40.257, 2.23, 0.5], Albireo: [19.512, 27.96, 3.05, 0.2], Gienah: [20.77, 33.97, 2.48, 0.2], DeltaCyg: [19.75, 45.131, 2.87, 0.85], EtaCyg: [19.938, 35.083, 3.89, 0.15],
+  Vega: [18.616, 38.784, 0.03, 0.8], Altair: [19.846, 8.868, 0.77, 0.7],
+  Antares: [16.49, -26.432, 1.06, 0.04], Dschubba: [16.006, -22.622, 2.29, 0.95], Acrab: [16.091, -19.806, 2.62, 0.95], PiSco: [15.981, -26.114, 2.89, 0.95], SigmaSco: [16.353, -25.593, 2.88, 0.9],
+  TauSco: [16.598, -28.216, 2.82, 1], EpsSco: [16.836, -34.293, 2.29, 0.2], Mu1Sco: [16.864, -38.047, 3.0, 0.95], Zeta2Sco: [16.91, -42.362, 3.6, 0.2], EtaSco: [17.203, -43.239, 3.33, 0.6],
+  Sargas: [17.622, -42.998, 1.86, 0.6], Iota1Sco: [17.793, -40.127, 3.0, 0.6], KappaSco: [17.708, -39.03, 2.41, 0.95], Shaula: [17.56, -37.104, 1.62, 0.95],
+  KausAus: [18.403, -34.384, 1.85, 0.85], KausMed: [18.35, -29.828, 2.7, 0.2], KausBor: [18.466, -25.422, 2.81, 0.2], Nunki: [18.921, -26.297, 2.05, 0.95], Ascella: [19.043, -29.88, 2.6, 0.8],
+  PhiSgr: [18.761, -26.991, 3.17, 0.85], TauSgr: [19.115, -27.671, 3.32, 0.2], Alnasl: [18.097, -30.424, 2.98, 0.25], EtaSgr: [18.294, -36.762, 3.1, 0.05],
+  GammaVel: [8.159, -47.337, 1.83, 1], DeltaVel: [8.745, -54.709, 1.96, 0.75], Suhail: [9.133, -43.433, 2.21, 0.1], KappaVel: [9.368, -55.011, 2.47, 0.95], MuVel: [10.779, -49.42, 2.69, 0.3], PhiVel: [9.948, -54.567, 3.54, 0.95],
+  Acrux: [12.443, -63.099, 0.77, 1], Mimosa: [12.795, -59.689, 1.25, 1], Gacrux: [12.519, -57.113, 1.64, 0.05], DeltaCru: [12.252, -58.749, 2.79, 0.95],
+  Dubhe: [11.062, 61.751, 1.79, 0.15], Merak: [11.031, 56.382, 2.37, 0.75], Phecda: [11.897, 53.695, 2.44, 0.75], Megrez: [12.257, 57.033, 3.31, 0.75], Alioth: [12.9, 55.96, 1.77, 0.75], Mizar: [13.399, 54.925, 2.23, 0.75], Alkaid: [13.792, 49.313, 1.86, 0.95],
+  Alcyone: [3.791, 24.105, 2.87, 0.9], Atlas: [3.819, 24.053, 3.62, 0.9], Electra: [3.747, 24.113, 3.7, 0.9], Maia: [3.763, 24.368, 3.87, 0.9], Merope: [3.772, 23.948, 4.18, 0.92], Taygeta: [3.753, 24.467, 4.3, 0.9], Celaeno: [3.739, 24.289, 5.0, 0.9],
+  Theta1OriC: [5.588, -5.39, 3.9, 1], IotaOri: [5.59, -5.91, 2.77, 1], HDE226868: [19.972, 35.202, 4.6, 0.95],
+  Sirius: [6.752, -16.716, -1.46, 0.75], Canopus: [6.399, -52.696, -0.74, 0.62], Arcturus: [14.261, 19.182, -0.05, 0.15], Capella: [5.278, 45.998, 0.08, 0.3], Procyon: [7.655, 5.225, 0.34, 0.55],
+  Spica: [13.42, -11.161, 0.97, 1], Pollux: [7.755, 28.026, 1.14, 0.15], Castor: [7.577, 31.888, 1.58, 0.75], Fomalhaut: [22.961, -29.622, 1.16, 0.75], Regulus: [10.14, 11.967, 1.35, 0.85],
+  AlphaCen: [14.66, -60.834, -0.27, 0.4], Hadar: [14.064, -60.373, 0.61, 1], Achernar: [1.629, -57.237, 0.46, 0.95], Polaris: [2.53, 89.264, 1.98, 0.45]
+};
+const CONSTELLATIONS = [
+  { name: 'Orion', lines: [['Betelgeuse', 'Bellatrix'], ['Betelgeuse', 'Alnitak'], ['Bellatrix', 'Mintaka'], ['Alnitak', 'Alnilam', 'Mintaka'], ['Alnitak', 'Saiph'], ['Mintaka', 'Rigel'], ['Betelgeuse', 'Meissa', 'Bellatrix']] },
+  { name: 'Taurus', lines: [['Elnath', 'EpsTau', 'DeltaTau', 'GammaTau', 'Aldebaran', 'ZetaTau']] },
+  { name: 'Cassiopeia', lines: [['Caph', 'Schedar', 'GammaCas', 'Ruchbah', 'Segin']] },
+  { name: 'Andromeda', lines: [['Alpheratz', 'DeltaAnd', 'Mirach', 'Almach'], ['Mirach', 'MuAnd']] },
+  { name: 'Pegasus', lines: [['Alpheratz', 'Scheat', 'Markab', 'Algenib', 'Alpheratz']] },
+  { name: 'Cygnus', lines: [['Deneb', 'Sadr', 'EtaCyg', 'Albireo'], ['DeltaCyg', 'Sadr', 'Gienah']] },
+  { name: 'Scorpius', lines: [['Acrab', 'Dschubba', 'PiSco'], ['Dschubba', 'SigmaSco', 'Antares', 'TauSco', 'EpsSco', 'Mu1Sco', 'Zeta2Sco', 'EtaSco', 'Sargas', 'Iota1Sco', 'KappaSco', 'Shaula']] },
+  { name: 'Sagittarius', lines: [['Alnasl', 'KausMed', 'KausBor', 'PhiSgr', 'KausMed'], ['Alnasl', 'KausAus', 'Ascella', 'PhiSgr', 'Nunki', 'TauSgr', 'Ascella'], ['KausAus', 'KausMed'], ['KausAus', 'EtaSgr']] },
+  { name: 'Vela', lines: [['GammaVel', 'DeltaVel', 'KappaVel', 'PhiVel', 'MuVel', 'Suhail', 'GammaVel']] },
+  { name: 'Crux', lines: [['Acrux', 'Gacrux'], ['Mimosa', 'DeltaCru']] },
+  { name: 'Big Dipper', lines: [['Dubhe', 'Merak', 'Phecda', 'Megrez', 'Dubhe'], ['Megrez', 'Alioth', 'Mizar', 'Alkaid']] }
+];
+
+/* ═══════════════ Telescopes, one per band ═══════════════ */
+const TELESCOPES = [
+  { name: 'GMRT', full: 'Giant Metrewave Radio Telescope', india: true, site: 'Ground · Khodad, near Pune', D: 25000, Dlabel: '25 km array',
+    how: 'A radio telescope is a giant curved dish. It bounces radio waves to a receiver at the focus, which turns them into electrical signals, like a very sensitive radio.',
+    why: 'Radio waves are long, so each 45 m dish can be made of wire mesh: the holes are smaller than the waves, which bounce off as if the mesh were solid metal. Long waves give blurry images, so GMRT links its 30 dishes, spread over 25 km, into one giant telescope.',
+    where: 'Radio waves pass through air and clouds, so radio telescopes work from the ground, by day and by night.' },
+  { name: 'ALMA', full: 'Atacama Large Millimeter/submillimeter Array', site: 'Ground · 5,000 m, Atacama Desert, Chile', D: 16000, Dlabel: '16 km array',
+    how: 'Each 12 m antenna has a solid dish shaped to within 25 µm, a third of a hair’s width. A small second mirror sends the waves to receivers cooled to −269 °C.',
+    why: 'Shorter waves need smoother dishes. 66 antennas work together across up to 16 km to make sharp images of cold dust and gas.',
+    where: 'Water vapour absorbs microwaves, so ALMA sits on one of the highest, driest plateaus on Earth. Planck mapped the whole microwave sky from space.' },
+  { name: 'James Webb', full: 'James Webb Space Telescope', site: 'Space · Sun–Earth L2, 1.5 million km away', D: 6.5, Dlabel: '6.5 m mirror',
+    how: 'A 6.5 m mirror made of 18 gold-coated segments. Gold reflects infrared extremely well. Light bounces to a small second mirror and into the cameras behind the main mirror.',
+    why: 'Warm things glow in infrared, including the telescope itself. A five-layer sunshield the size of a tennis court keeps the mirror below −220 °C, so its own heat does not drown out faint galaxies.',
+    where: 'Water vapour blocks most infrared, so infrared telescopes go up high mountains like Mount Abu, flew in aircraft like SOFIA, or go to space.' },
+  { name: 'Devasthal 3.6 m', full: 'Devasthal Optical Telescope (ARIES)', india: true, site: 'Ground · 2,450 m, near Nainital', D: 3.6, Dlabel: '3.6 m mirror',
+    how: 'A 3.6 m curved glass mirror coated with aluminium gathers light and reflects it to a second mirror, which sends it back through a hole in the main mirror to the cameras.',
+    why: 'Visible waves are tiny, so the mirror is polished to within a few hundredths of a micrometre. The dome shelters it by day and opens at night.',
+    where: 'Visible light reaches the ground through clear air. Telescopes sit on dark mountaintops, above the haze and some of the shimmering air.' },
+  { name: 'AstroSat UVIT', full: 'Ultra Violet Imaging Telescope on AstroSat', india: true, site: 'Space · 650 km above Earth', D: 0.38, Dlabel: '38 cm mirrors',
+    how: 'UVIT has two 38 cm telescopes. Their detectors count single ultraviolet photons, one at a time.',
+    why: 'Ultraviolet needs special mirror coatings, and detectors that ignore the far brighter visible light. AstroSat carries five instruments to watch the same object in UV, X-rays and visible light at once.',
+    where: 'The ozone layer absorbs ultraviolet 20 to 50 km up, so UV telescopes must work from space.' },
+  { name: 'Chandra', full: 'Chandra X-ray Observatory', site: 'Space · orbit reaching 139,000 km', D: 1.2, Dlabel: '1.2 m mirrors',
+    how: 'X-rays would plough straight into a normal mirror. Chandra uses four pairs of barrel-shaped mirrors nested inside each other. X-rays skim off them at under 1°, like a stone skipping on water, and focus on a detector 10 m behind.',
+    why: 'The mirrors are polished smooth to a few atoms. Only a thin ring of each mirror catches light, so the shells are nested to collect more. India’s AstroSat SXT uses the same skimming trick.',
+    where: 'The upper atmosphere stops X-rays, so X-ray telescopes only work above it.' },
+  { name: 'MACE', full: 'Major Atmospheric Cherenkov Experiment', india: true, site: 'Ground · 4,270 m, Hanle, Ladakh', D: 21, Dlabel: '21 m dish',
+    how: 'Gamma rays cannot be reflected or focused. When one hits the air about 20 km up, it sets off a shower of particles that give off a faint blue flash called Cherenkov light. MACE’s 21 m dish of mirror tiles catches the flash with a camera of over a thousand ultra-fast light sensors.',
+    why: 'The flash lasts a few billionths of a second. From its shape, astronomers work out where the gamma ray came from. In space, Fermi catches gamma rays directly: each one turns into an electron and a positron, and their tracks point back to the source.',
+    where: 'Gamma rays never reach the ground. Catch them in space, or watch for their flashes from a high, dark, dry site like Hanle.' }
+];
+// Altitude (km) where each band stops, and where its telescope works
+const ALT = [
+  { stop: 0, tel: 0.56, note: 'Reaches the ground' },
+  { stop: 0, tel: 5, note: 'Mostly reaches high, dry ground', partial: 3 },
+  { stop: 4, tel: 1.5e6, note: 'Blocked by water vapour; a few windows', partial: 0 },
+  { stop: 0, tel: 2.45, note: 'Reaches the ground' },
+  { stop: 30, tel: 650, note: 'Stopped by the ozone layer' },
+  { stop: 80, tel: 139000, note: 'Stopped high in the atmosphere' },
+  { stop: 20, tel: 4.27, note: 'Stopped high up; its blue flash reaches the ground', flash: true }
+];
+
+/* ═══════════════ Renderer ═══════════════ */
+const stage = $('#stage'), canvas = $('#canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const PR = Math.min(window.devicePixelRatio || 1, isSmall ? 2 : 1.75);
+renderer.setPixelRatio(PR);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.setClearColor(0x08071a, 1);
+const blobTex = new THREE.CanvasTexture(blobCanvas());
+
+/* Shared band weights: the main view and the comparison lens. Shaders read these arrays directly. */
+const WM = [0, 0, 0, 1, 0, 0, 0], WL = [0, 0, 1, 0, 0, 0, 0];
+const SU = { uW: { value: WM }, uL: { value: WL }, uLens: { value: new THREE.Vector4(0, 0, 100, 0) }, uTime: { value: 0 } };
+
+const GLSL_NOISE = `
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw); vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3))); p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float fbm(vec3 p, int oct){ float s=0.0,a=0.5,n=0.0; for(int i=0;i<7;i++){ if(i>=oct) break; s+=a*snoise(p); n+=a; p=p*2.02+vec3(1.7,9.2,3.1); a*=0.5; } return 0.5+0.5*s/n; }
+`;
+const GLSL_BANDS = `
+vec3 ramp(vec3 a, vec3 b, vec3 c, float v){ v=max(v,0.0); return a*smoothstep(0.0,0.35,v)+(b-a)*smoothstep(0.2,0.85,v)+(c-b)*smoothstep(0.75,1.7,v); }
+vec3 rRadio(float v){ return ramp(vec3(0.17,0.035,0.02), vec3(0.86,0.33,0.1), vec3(1.0,0.86,0.58), v); }
+vec3 rMicro(float v){ return ramp(vec3(0.18,0.06,0.02), vec3(0.92,0.5,0.2), vec3(1.0,0.95,0.8), v); }
+vec3 rIR(float v){ return ramp(vec3(0.17,0.02,0.06), vec3(0.86,0.17,0.26), vec3(1.0,0.76,0.56), v); }
+vec3 rUV(float v){ return ramp(vec3(0.07,0.02,0.17), vec3(0.47,0.26,0.96), vec3(0.88,0.82,1.0), v); }
+vec3 rX(float v){ return ramp(vec3(0.01,0.05,0.17), vec3(0.12,0.46,0.96), vec3(0.78,0.96,1.0), v); }
+vec3 rG(float v){ return ramp(vec3(0.02,0.1,0.1), vec3(0.1,0.66,0.55), vec3(0.78,1.0,0.92), v); }
+uniform float uW[7]; uniform float uL[7]; uniform vec4 uLens;
+float lensMask(){ if(uLens.w<0.5) return 0.0; float d=length(gl_FragCoord.xy-uLens.xy); return 1.0-smoothstep(uLens.z-1.5,uLens.z,d); }
+`;
+
+/* ═══════════════ Bake the seven skies into two equirectangular textures ═══════════════ */
+const BAKE_W = isSmall ? 2048 : 4096, BAKE_H = BAKE_W / 2;
+function bakeSky() {
+  const rtOpts = { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, generateMipmaps: false, depthBuffer: false };
+  const rtA = new THREE.WebGLRenderTarget(BAKE_W, BAKE_H, rtOpts), rtB = new THREE.WebGLRenderTarget(BAKE_W, BAKE_H, rtOpts);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uPass: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+    fragmentShader: 'precision highp float; uniform float uPass; varying vec2 vUv;' + GLSL_NOISE + `
+      vec3 gv(float l,float b){ return vec3(cos(b)*cos(l),cos(b)*sin(l),sin(b)); }
+      float enc(float x){ return sqrt(clamp(x*0.5,0.0,1.0)); }
+      void main(){
+        float l=(0.5-vUv.x)*6.2831853, b=(vUv.y-0.5)*3.1415927; vec3 g=gv(l,b); float ab=abs(b);
+        float cl=exp(-l*l/1.4);
+        float bulge=exp(-(l*l/0.035+b*b/0.014));
+        float dust=smoothstep(0.42,0.78,fbm(g*5.0+11.0,5))*exp(-ab/0.055)*(0.45+0.55*cl);
+        float rift=exp(-pow((b-0.02)/0.035,2.0))*smoothstep(-0.05,0.35,l)*smoothstep(1.55,1.05,l);
+        dust+=rift*smoothstep(0.3,0.62,fbm(g*9.0+3.0,4))*1.1;
+        dust+=exp(-(l*l/0.05+b*b/0.0035))*1.4;
+        dust*=0.65+0.7*fbm(g*18.0+7.0,4);
+        vec3 nps=gv(-0.541,0.305); float a1=acos(clamp(dot(g,nps),-1.0,1.0));
+        if(uPass<0.5){
+          float sync=exp(-ab/0.13)*(0.3+0.7*cl)+exp(-(l*l/0.06+b*b/0.025))*0.9+0.1*(1.0-ab/1.5708);
+          float loop=exp(-pow((a1-1.01)/0.07,2.0))*smoothstep(-0.1,0.3,b)*0.55;
+          float radio=(sync+loop)*(0.75+0.5*fbm(g*7.0+40.0,4));
+          float irs=exp(-ab/0.04)*(0.25+0.75*cl)*(0.75+0.5*fbm(g*14.0+5.0,4))+bulge*1.8;
+          float cir=smoothstep(0.5,0.85,fbm(g*3.0+30.0,4))*0.18*smoothstep(0.05,0.4,ab);
+          float ir=irs*0.55+dust*0.55+cir+0.02;
+          float xh=0.1+0.22*smoothstep(0.15,1.3,ab);
+          float xloop=exp(-pow((a1-0.9)/0.18,2.0))*smoothstep(0.0,0.35,b)*0.5+smoothstep(1.0,0.6,a1)*smoothstep(0.1,0.5,b)*0.18;
+          float xvela=exp(-pow(acos(clamp(dot(g,gv(-1.677,-0.058)),-1.0,1.0))/0.07,2.0))*0.9;
+          float xcyg=exp(-pow(acos(clamp(dot(g,gv(1.396,0.02)),-1.0,1.0))/0.12,2.0))*0.35;
+          float xridge=exp(-ab/0.012)*exp(-l*l/0.25)*0.5;
+          float xray=(xh+xloop)*(1.0-0.75*exp(-ab/0.06))*(0.7+0.6*fbm(g*6.0+60.0,4))+xvela*(0.6+0.6*fbm(g*14.0,3))+xcyg+xridge;
+          float gpl=exp(-ab/0.022)*(0.2+0.8*exp(-l*l/0.45))*1.1*(0.8+0.4*fbm(g*6.0+70.0,3));
+          float gcen=exp(-(l*l+b*b)/0.004)*1.1;
+          float fbr=length(vec2(l/(0.17+0.2*smoothstep(0.0,0.42,ab)),(ab-0.44)/0.44));
+          float bub=(1.0-smoothstep(0.72,1.0,fbr))*0.14*(0.75+0.5*fbm(g*5.0+80.0,3))*smoothstep(0.02,0.12,ab);
+          float gam=gpl+gcen+bub+0.035;
+          gl_FragColor=vec4(enc(radio),enc(ir),enc(xray),enc(gam));
+        } else {
+          float disk=exp(-ab/(0.05+0.05*(1.0-cl)))*(0.3+0.7*cl);
+          float clouds=0.3+1.25*fbm(g*12.0+2.0,5);
+          float vis=(disk*clouds*0.9+bulge*1.2)*exp(-dust*3.4)+0.035*exp(-ab/0.6);
+          float hii=smoothstep(0.66,0.86,fbm(g*10.0+20.0,4))*exp(-ab/0.035)*(0.4+0.6*cl)*exp(-dust*1.2);
+          float cmb=fbm(g*9.0+50.0,5);
+          float fg=exp(-ab/0.03)*(0.3+0.7*cl)+dust*0.4;
+          gl_FragColor=vec4(enc(vis),enc(hii),cmb,enc(fg));
+        }
+      }`,
+    depthTest: false, depthWrite: false
+  });
+  const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
+  mat.uniforms.uPass.value = 0; renderer.setRenderTarget(rtA); renderer.render(sc, cam);
+  mat.uniforms.uPass.value = 1; renderer.setRenderTarget(rtB); renderer.render(sc, cam);
+  renderer.setRenderTarget(null);
+  mat.dispose();
+  return [rtA.texture, rtB.texture];
+}
+
+/* ═══════════════ Sky scene ═══════════════ */
+const skyScene = new THREE.Scene();
+const skyCam = new THREE.PerspectiveCamera(70, 1, 1, 3000); skyCam.rotation.order = 'YXZ';
+let skyMat;
+function buildSkySphere(texA, texB) {
+  skyMat = new THREE.ShaderMaterial({
+    uniforms: { tA: { value: texA }, tB: { value: texB }, uW: SU.uW, uL: SU.uL, uLens: SU.uLens, uGrid: { value: 0 }, uPix: { value: 0.002 } },
+    vertexShader: 'varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: 'precision highp float; uniform sampler2D tA; uniform sampler2D tB; uniform float uGrid; uniform float uPix; varying vec3 vDir;' + GLSL_BANDS + `
+      float dec(float s){ return s*s*2.0; }
+      vec3 planck(float v){
+        v=clamp((v-0.5)*2.3+0.5,0.0,1.0);
+        vec3 c=mix(vec3(0.02,0.08,0.35),vec3(0.15,0.45,0.86),smoothstep(0.0,0.35,v));
+        c=mix(c,vec3(0.86,0.88,0.92),smoothstep(0.3,0.5,v)); c=mix(c,vec3(0.96,0.64,0.24),smoothstep(0.5,0.68,v)); c=mix(c,vec3(0.62,0.08,0.05),smoothstep(0.68,1.0,v)); return c;
+      }
+      void main(){
+        vec3 d=normalize(vDir); vec3 g=vec3(-d.z,-d.x,d.y);
+        float l=atan(g.y,g.x), b=asin(clamp(g.z,-1.0,1.0));
+        vec2 uv=vec2(0.5-l/6.2831853, 0.5+b/3.1415927);
+        vec4 A=texture2D(tA,uv), B=texture2D(tB,uv);
+        float lm=lensMask(); float lo=uLens.w;
+        vec3 cm=vec3(0.008,0.007,0.024), cl=cm, L;
+        if(uW[0]+uL[0]*lo>0.003){ L=rRadio(dec(A.r)*0.95); cm+=uW[0]*L; cl+=uL[0]*L; }
+        if(uW[1]+uL[1]*lo>0.003){ L=planck(B.b)*0.32+rMicro(dec(B.a)*0.8); cm+=uW[1]*L; cl+=uL[1]*L; }
+        if(uW[2]+uL[2]*lo>0.003){ L=rIR(dec(A.g)); cm+=uW[2]*L; cl+=uL[2]*L; }
+        if(uW[3]+uL[3]*lo>0.003){ vec3 vc=mix(vec3(0.62,0.7,0.95),vec3(1.0,0.86,0.66),exp(-l*l/0.15)); L=vc*dec(B.r)*0.82+vec3(1.0,0.32,0.48)*dec(B.g)*0.4; cm+=uW[3]*L; cl+=uL[3]*L; }
+        if(uW[4]+uL[4]*lo>0.003){ L=rUV(pow(dec(B.r),1.3)*0.45+0.03); cm+=uW[4]*L; cl+=uL[4]*L; }
+        if(uW[5]+uL[5]*lo>0.003){ L=rX(dec(A.b)); cm+=uW[5]*L; cl+=uL[5]*L; }
+        if(uW[6]+uL[6]*lo>0.003){ L=rG(dec(A.a)); cm+=uW[6]*L; cl+=uL[6]*L; }
+        vec3 col=mix(cm,cl,lm);
+        if(uGrid>0.5){
+          float sp=0.5235988;
+          float dl=abs(fract(l/sp+0.5)-0.5)*sp*cos(b), db=abs(fract(b/sp+0.5)-0.5)*sp;
+          float ln=(1.0-smoothstep(0.6*uPix,1.6*uPix,dl))*step(abs(b),1.3)+(1.0-smoothstep(0.6*uPix,1.6*uPix,db));
+          float eq=1.0-smoothstep(0.8*uPix,2.2*uPix,abs(b));
+          col+=vec3(0.45,0.5,0.75)*min(ln,1.0)*0.16+vec3(0.55,0.62,1.0)*eq*0.22;
+        }
+        gl_FragColor=vec4(col,1.0);
+      }`,
+    side: THREE.BackSide, depthTest: false, depthWrite: false
+  });
+  skyMat.extensions = { derivatives: true };
+  const m = new THREE.Mesh(new THREE.SphereGeometry(900, 96, 48), skyMat); m.renderOrder = 0; m.frustumCulled = false; skyScene.add(m);
+}
+
+/* ═══════════════ Stars ═══════════════ */
+let starMat;
+const STAR_POS = {};
+function buildStars() {
+  const pos = [], size = [], temp = [], ext = [], lum = [], phase = [];
+  const rnd = srand(4242), v = new THREE.Vector3();
+  const push = (p, s, t, e, L) => { pos.push(p.x, p.y, p.z); size.push(s); temp.push(t); ext.push(e); lum.push(L); phase.push(rnd()); };
+  for (const k in STARS) {
+    const st = STARS[k]; const p = radecToScene(st[0], st[1]).multiplyScalar(850); STAR_POS[k] = p.clone();
+    push(p, clamp(5.6 - st[2] * 0.9, 1.9, 8.5), st[3], 0, clamp(Math.pow(10, -0.4 * (st[2] - 2.2)) * 0.9, 0.45, 2.4));
+  }
+  const N = isSmall ? 4800 : 8400;
+  for (let i = 0; i < N; i++) {
+    let l, b;
+    if (rnd() < 0.55) { do { l = rnd() * 2 * Math.PI - Math.PI; } while (rnd() > 0.3 + 0.7 * Math.exp(-l * l / 1.4)); b = gauss(rnd) * 0.09 * (1.4 - 0.6 * Math.exp(-l * l / 1.4)); }
+    else { const u = rnd() * 2 - 1; b = Math.asin(u); l = rnd() * 2 * Math.PI - Math.PI; }
+    const ab = Math.abs(b);
+    let e = 0; if (ab < 0.16) e = clamp(Math.exp(-ab / 0.035) * (0.3 + 0.8 * rnd()) + Math.exp(-(l * l / 0.05 + b * b / 0.004)), 0, 1);
+    const hot = rnd() < 0.22 * Math.exp(-ab / 0.08) + 0.04;
+    const t = hot ? 0.72 + 0.28 * rnd() : Math.pow(rnd(), 1.7) * 0.7;
+    const L = 0.12 + 0.95 * Math.pow(rnd(), 5);
+    lbToScene(l, b, v).multiplyScalar(850);
+    push(v, 1.0 + 1.6 * L + rnd() * 0.45, t, e, L);
+  }
+  // The crowded bulge, visible only in infrared
+  const NB2 = isSmall ? 1100 : 2000;
+  for (let i = 0; i < NB2; i++) {
+    const l = gauss(rnd) * 0.2, b = gauss(rnd) * 0.1;
+    lbToScene(l, b, v).multiplyScalar(850);
+    push(v, 1.0 + rnd() * 0.9, 0.08 + rnd() * 0.3, 1, 0.14 + 0.42 * Math.pow(rnd(), 3));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aSize', new THREE.Float32BufferAttribute(size, 1));
+  g.setAttribute('aT', new THREE.Float32BufferAttribute(temp, 1)); g.setAttribute('aExt', new THREE.Float32BufferAttribute(ext, 1));
+  g.setAttribute('aLum', new THREE.Float32BufferAttribute(lum, 1)); g.setAttribute('aPhase', new THREE.Float32BufferAttribute(phase, 1));
+  starMat = new THREE.ShaderMaterial({
+    uniforms: { uW: SU.uW, uL: SU.uL, uLens: SU.uLens, uTime: SU.uTime, uPR: { value: PR }, uZoomK: { value: 1 }, uShow: { value: 1 } },
+    vertexShader: `attribute float aSize; attribute float aT; attribute float aExt; attribute float aLum; attribute float aPhase;
+      uniform float uW[7]; uniform float uL[7]; uniform vec4 uLens; uniform float uTime; uniform float uPR; uniform float uZoomK; uniform float uShow;
+      varying vec3 vCM; varying vec3 vCL;
+      vec3 tcol(float t){ vec3 r=vec3(1.0,0.62,0.42), w=vec3(1.0,0.97,0.92), b=vec3(0.66,0.78,1.0); return t<0.45?mix(r,w,t/0.45):mix(w,b,(t-0.45)/0.55); }
+      void main(){
+        float ir=(0.35+1.1*(1.0-aT))*(1.0-0.12*aExt), vis=1.0-0.9*aExt, uv=pow(aT,2.2)*2.4*(1.0-0.985*aExt);
+        vec3 cI=mix(vec3(1.0,0.8,0.68),vec3(1.0,0.46,0.42),aT), cV=tcol(aT), cU=vec3(0.8,0.7,1.0);
+        float tw=0.82+0.18*sin(uTime*(0.6+aPhase*1.3)+aPhase*40.0);
+        vCM=(cI*ir*uW[2]+cV*vis*uW[3]*tw+cU*uv*uW[4])*aLum;
+        vCL=(cI*ir*uL[2]+cV*vis*uL[3]*tw+cU*uv*uL[4])*aLum;
+        float br=max(max(vCM.r,max(vCM.g,vCM.b)), max(vCL.r,max(vCL.g,vCL.b))*uLens.w);
+        vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv;
+        gl_PointSize=br<0.012?0.0:aSize*uPR*uZoomK*(0.55+0.45*clamp(br,0.0,1.4))*uShow;
+      }`,
+    fragmentShader: 'precision highp float; varying vec3 vCM; varying vec3 vCL;' + GLSL_BANDS + `
+      void main(){ float d=length(gl_PointCoord-0.5); float a=pow(smoothstep(0.5,0.0,d),1.7); vec3 c=mix(vCM,vCL,lensMask())*a; gl_FragColor=vec4(c,a); }`,
+    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const pts = new THREE.Points(g, starMat); pts.renderOrder = 1; pts.frustumCulled = false; skyScene.add(pts);
+}
+
+/* ═══════════════ Objects ═══════════════ */
+const OBJ_VS = 'varying vec2 vUv; void main(){ vUv=uv*2.0-1.0; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }';
+const OBJ_FS_HEAD = 'precision highp float; varying vec2 vUv; uniform float uShape; uniform float uInt[7]; uniform vec3 uVis; uniform vec3 uVis2; uniform float uSeed; uniform float uParam; uniform float uAmp; uniform float uAng; uniform float uAsp;' + GLSL_BANDS + `
+  float h1(float n){ return fract(sin(n)*43758.5453); }
+  float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); float a=h1(dot(i,vec2(1.0,57.0))+uSeed*13.1), b=h1(dot(i+vec2(1.0,0.0),vec2(1.0,57.0))+uSeed*13.1), c=h1(dot(i+vec2(0.0,1.0),vec2(1.0,57.0))+uSeed*13.1), d=h1(dot(i+vec2(1.0,1.0),vec2(1.0,57.0))+uSeed*13.1); return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+  float fb(vec2 p){ float s=0.0,a=0.5,n=0.0; for(int i=0;i<5;i++){ s+=a*vn(p); n+=a; p=p*2.03+vec2(3.1,1.7); a*=0.5; } return s/n; }
+  float shape(vec2 p0, out float mixv){
+    float ca=cos(uAng), sa=sin(uAng); vec2 p=vec2(ca*p0.x+sa*p0.y, -sa*p0.x+ca*p0.y); p.y/=uAsp;
+    float r=length(p), s=0.0; mixv=0.0; float sid=uShape;
+    if(sid<0.5){ s=exp(-r*r*7.0)+exp(-r*r*40.0)*0.6; }
+    else if(sid<1.5){ float n=fb(p*2.2+uSeed); s=exp(-r*r*4.0)*(0.3+1.15*n); mixv=smoothstep(0.35,0.75,fb(p*3.0+uSeed+7.0))*(1.0-smoothstep(0.0,0.5,r)*0.5); }
+    else if(sid<2.5){ float n=fb(p*1.8+uSeed); s=exp(-r*r*2.6)*smoothstep(0.3,0.75,n)*1.3+exp(-r*r*6.0)*0.2; }
+    else if(sid<3.5){ s=exp(-r*r*5.0)*0.05; for(int i=0;i<48;i++){ if(float(i)>=uParam) break; float fi=float(i); float rr=pow(h1(fi*7.3+uSeed),0.75)*0.8, aa=h1(fi*3.1+uSeed*2.0)*6.2832; vec2 c=vec2(cos(aa),sin(aa))*rr; float hb=0.35+0.9*pow(h1(fi*11.7+uSeed),3.0); vec2 dd=p-c; float q=dot(dd,dd); s+=hb*(exp(-q*70.0)+exp(-q*14.0)*0.12); } }
+    else if(sid<4.5){ float an=atan(p.y,p.x); float rr=r+0.07*(fb(vec2(cos(an),sin(an))*2.0+uSeed)-0.5); s=exp(-pow((rr-uParam)/0.09,2.0))*(0.5+0.9*fb(p*4.0+uSeed))+exp(-pow((rr-uParam+0.13)/0.06,2.0))*0.3*fb(p*7.0+uSeed)+exp(-r*r*3.0)*0.08; }
+    else if(sid<5.5){ float n=fb(p*3.0+uSeed); float rd=pow(1.0-abs(2.0*n-1.0),4.0); float n2=fb(p*6.0+uSeed+4.0); float rd2=pow(1.0-abs(2.0*n2-1.0),6.0); float mk=exp(-r*r*3.0)*smoothstep(1.0,0.7,r); s=(rd*1.3+rd2*0.6)*mk+mk*0.12; mixv=1.0-smoothstep(0.0,0.45,r); }
+    else if(sid<6.5){ vec2 q=vec2(p.x,p.y/0.45); s=exp(-pow((length(q)-0.42)/0.08,2.0))*0.9+exp(-pow(p.x/0.035,2.0))*exp(-abs(p.y)*2.5)*0.8+exp(-r*r*120.0)*1.2+exp(-r*r*10.0)*0.35; }
+    else if(sid<7.5){ float an=atan(p.y,p.x); float arms=0.6+0.5*sin(2.0*an+6.0*log(r+0.05)+uSeed); float dl=0.72+0.28*fb(p*6.0+uSeed); s=(exp(-r*r*28.0)*1.4+exp(-r*3.2)*0.9*mix(1.0,arms,smoothstep(0.1,0.3,r))*dl)*smoothstep(1.0,0.82,r); mixv=smoothstep(0.15,0.6,r); }
+    else if(sid<8.5){ s=(exp(-pow((r-uParam)/0.09,2.0))*(0.35+1.05*fb(p*5.0+uSeed))+exp(-pow((r-0.3)/0.06,2.0))*0.3)*smoothstep(1.0,0.85,r); }
+    else if(sid<9.5){ vec2 c1=vec2(0.66,0.0), q1=(p-c1)/vec2(0.27,0.5), q2=(p+c1)/vec2(0.27,0.5); float tex=0.6+0.7*fb(p*4.0+uSeed); s=(exp(-dot(q1,q1)*2.2)+exp(-dot(q2,q2)*2.2))*0.7*tex+exp(-dot(p-vec2(0.86,0.0),p-vec2(0.86,0.0))*90.0)+exp(-dot(p+vec2(0.86,0.0),p+vec2(0.86,0.0))*90.0)+exp(-pow(p.y/0.03,2.0))*step(abs(p.x),0.82)*0.28+exp(-r*r*400.0)*0.8; }
+    else if(sid<10.5){ float n=fb(p*2.0+uSeed); s=min(1.0,exp(-r*r*2.4)*smoothstep(0.32,0.7,n)*1.25+exp(-r*r*5.0)*0.35); }
+    else if(sid<11.5){ s=exp(-r*r*55.0)*1.3+exp(-r*r*8.0)*0.18; }
+    else { for(int i=0;i<6;i++){ float fi=float(i); float x0=(fi-2.5)*0.075+0.03*sin(fi*5.0); s+=exp(-pow((p.x-x0+0.04*sin(p.y*3.0+fi))/0.012,2.0))*exp(-p.y*p.y*2.2)*(0.5+0.5*h1(fi+uSeed)); } s+=exp(-pow((length(p-vec2(0.35,-0.15))-0.35)/0.015,2.0))*smoothstep(0.1,-0.3,p.y)*0.5; }
+    float e=smoothstep(1.0,0.86,max(abs(p0.x),abs(p0.y)));
+    return s*e;
+  }`;
+function objColor(k) {
+  // GLSL snippet: colour of band k for shape value s
+  const ramps = ['rRadio', 'rMicro', 'rIR', '', 'rUV', 'rX', 'rG'];
+  return k === 3 ? 'mix(uVis,uVis2,mv)*s*uInt[3]*1.1' : ramps[k] + '(s*uInt[' + k + ']*1.15)';
+}
+const OBJ_FS = OBJ_FS_HEAD + `
+  void main(){
+    float mv; float s=shape(vUv,mv)*uAmp; if(s<0.001) discard;
+    float lo=uLens.w; vec3 cm=vec3(0.0), cl=vec3(0.0), L;
+    ${[0, 1, 2, 3, 4, 5, 6].map((k) => `if(uInt[${k}]>0.0 && uW[${k}]+uL[${k}]*lo>0.003){ L=${objColor(k)}; cm+=uW[${k}]*L; cl+=uL[${k}]*L; }`).join('\n    ')}
+    gl_FragColor=vec4(mix(cm,cl,lensMask()),1.0);
+  }`;
+const DARK_FS = OBJ_FS_HEAD + `
+  void main(){
+    float mv; float s=shape(vUv,mv); float am=0.0, al=0.0;
+    for(int k=0;k<7;k++){ am+=uW[k]*uInt[k]; al+=uL[k]*uInt[k]; }
+    float a=s*mix(am,al,lensMask()); if(a<0.003) discard;
+    gl_FragColor=vec4(0.004,0.003,0.012,clamp(a,0.0,0.96));
+  }`;
+const objMeshes = [];   // { mesh, part, obj }
+const OBJ_R = 800;
+function makePartMaterial(p, dark) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uW: SU.uW, uL: SU.uL, uLens: SU.uLens, uShape: { value: p.sh }, uInt: { value: p.int.slice() }, uVis: { value: new THREE.Vector3(...(p.vis || [1, 0.95, 0.85])) },
+      uVis2: { value: new THREE.Vector3(...(p.vis2 || p.vis || [1, 0.95, 0.85])) }, uSeed: { value: p.seed || 1 }, uParam: { value: p.param || 0.5 }, uAmp: { value: 1 },
+      uAng: { value: (p.ang || 0) * Math.PI / 180 }, uAsp: { value: p.asp || 1 } },
+    vertexShader: OBJ_VS, fragmentShader: dark ? DARK_FS : OBJ_FS,
+    transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+    blending: dark ? THREE.NormalBlending : THREE.AdditiveBlending
+  });
+}
+function placeQuad(mesh, dir, off) {
+  mesh.position.copy(dir).multiplyScalar(OBJ_R); mesh.lookAt(0, 0, 0);
+  if (off) { const right = new THREE.Vector3(1, 0, 0).applyQuaternion(mesh.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(mesh.quaternion); mesh.position.addScaledVector(right, -off[0] * OBJ_R * Math.PI / 180).addScaledVector(up, off[1] * OBJ_R * Math.PI / 180); }
+}
+function buildObjects() {
+  OBJECTS.forEach((o) => {
+    o.dir = radecToScene(o.ra, o.dec);
+    o.parts.forEach((p) => {
+      const sz = 2 * OBJ_R * Math.tan(p.size * Math.PI / 360);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), makePartMaterial(p, p.sh === SH.dark));
+      placeQuad(mesh, o.dir, p.off); mesh.renderOrder = p.sh === SH.dark ? 2 : 3; mesh.frustumCulled = false;
+      skyScene.add(mesh); objMeshes.push({ mesh, part: p, obj: o, ph: Math.random() * 10 });
+    });
+  });
+}
+// Gamma-ray bursts
+const grbs = [];
+function buildGRB() {
+  for (let i = 0; i < 2; i++) {
+    const p = { sh: SH.point, int: [0, 0, 0, 0, 0, 0.25, 1.6], seed: 1 };
+    const sz = 2 * OBJ_R * Math.tan(2.2 * Math.PI / 360);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), makePartMaterial(p)); mesh.renderOrder = 3; mesh.frustumCulled = false; mesh.visible = false;
+    skyScene.add(mesh); grbs.push({ mesh, t: -1, dur: 2.5 });
+  }
+}
+
+/* ═══════════════ Constellation lines ═══════════════ */
+let conLines; const conLabels = [];
+function buildConstellations() {
+  const pts = [];
+  CONSTELLATIONS.forEach((c) => {
+    const cen = new THREE.Vector3(); let n = 0;
+    c.lines.forEach((ln) => { for (let i = 0; i < ln.length - 1; i++) { const a = STAR_POS[ln[i]], b = STAR_POS[ln[i + 1]]; pts.push(a.x, a.y, a.z, b.x, b.y, b.z); } ln.forEach((s) => { cen.add(STAR_POS[s]); n++; }); });
+    c.center = cen.divideScalar(n).normalize();
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  conLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xa2afff, transparent: true, opacity: 0.2, depthTest: false, depthWrite: false, toneMapped: false }));
+  conLines.renderOrder = 4; conLines.frustumCulled = false; skyScene.add(conLines);
+}
+
+/* ═══════════════ All-sky map (Hammer projection of a cube render) ═══════════════ */
+const CUBE = isSmall ? 512 : 1024;
+const cubeRT = new THREE.WebGLCubeRenderTarget(CUBE, { format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+const cubeCam = new THREE.CubeCamera(1, 3000, cubeRT); skyScene.add(cubeCam);
+const mapScene = new THREE.Scene(), mapCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const mapMat = new THREE.ShaderMaterial({
+  uniforms: { tCube: { value: cubeRT.texture }, uC: { value: new THREE.Vector2() }, uK: { value: 100 }, uGrid: { value: 0 } },
+  vertexShader: 'void main(){ gl_Position=vec4(position.xy,0.0,1.0); }',
+  fragmentShader: `precision highp float; uniform samplerCube tCube; uniform vec2 uC; uniform float uK; uniform float uGrid;
+    void main(){
+      vec2 m=(gl_FragCoord.xy-uC)/uK; float x=-m.x, y=m.y;
+      float e=x*x/8.0+y*y/2.0; float fw=fwidth(e)*1.5;
+      vec3 bg=vec3(0.031,0.027,0.102);
+      if(e>1.0+fw*2.0){ float glow=exp(-(e-1.0)*6.0)*0.25; gl_FragColor=vec4(bg+vec3(0.16,0.2,0.4)*glow,1.0); return; }
+      float ee=min(e,0.9999); float z=sqrt(max(1.0-x*x/16.0-y*y/4.0,0.0));
+      float l=2.0*atan(z*x,2.0*(2.0*z*z-1.0)), b=asin(clamp(z*y,-1.0,1.0));
+      vec3 g=vec3(cos(b)*cos(l),cos(b)*sin(l),sin(b)); vec3 d=vec3(-g.y,g.z,-g.x);
+      vec3 c=textureCube(tCube,d).rgb;
+      if(uGrid>0.5){
+        float sp=0.5235988; float dl=abs(fract(l/sp+0.5)-0.5)*sp, db=abs(fract(b/sp+0.5)-0.5)*sp;
+        float wl=fwidth(l)*1.2, wb=fwidth(b)*1.2;
+        float ln=max(1.0-smoothstep(0.0,wl,dl),1.0-smoothstep(0.0,wb,db));
+        c+=vec3(0.5,0.56,0.85)*ln*0.2;
+      }
+      float edge=1.0-smoothstep(1.0-fw,1.0+fw,e); float rim=smoothstep(1.0-fw*5.0,1.0,e)*edge;
+      gl_FragColor=vec4(mix(bg,c,edge)+vec3(0.5,0.56,0.9)*rim*0.35,1.0);
+    }`,
+  depthTest: false, depthWrite: false
+});
+mapMat.extensions = { derivatives: true };
+mapScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mapMat));
+
+/* ═══════════════ Telescope scene ═══════════════ */
+const teleScene = new THREE.Scene();
+const teleCam = new THREE.PerspectiveCamera(40, 1, 0.1, 4000);
+teleScene.fog = new THREE.Fog(new THREE.Color(0x0b1030).convertSRGBToLinear(), 70, 260);
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const UP = V3(0, 1, 0);
+
+// Environment for metal reflections
+(function buildEnv() {
+  const s = new THREE.Scene();
+  const geo = new THREE.SphereGeometry(10, 48, 24), col = [], p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i) / 10, c = new THREE.Color();
+    if (y > 0) c.setRGB(0.1 + 0.14 * y, 0.12 + 0.16 * y, 0.2 + 0.22 * y); else c.setRGB(0.05 + 0.05 * (1 + y), 0.045 + 0.04 * (1 + y), 0.07 + 0.06 * (1 + y));
+    col.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  s.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  [[6, 5, 3], [-5, 3, -6], [2, 8, -4]].forEach((q, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ color: new THREE.Color(i ? 0x9fb3ff : 0xffffff).multiplyScalar(i ? 1.2 : 2.4), side: THREE.DoubleSide })); m.position.set(...q); m.lookAt(0, 0, 0); s.add(m); });
+  const pm = new THREE.PMREMGenerator(renderer); teleScene.environment = pm.fromScene(s, 0.03).texture; pm.dispose();
+})();
+
+const hemi = new THREE.HemisphereLight(0x8fa2ff, 0x1a1626, 0.55); teleScene.add(hemi);
+const keyLight = new THREE.DirectionalLight(0xdfe6ff, 1.2); keyLight.position.set(-6, 10, 5); teleScene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0x9db6ff, 0.5); rimLight.position.set(5, 3, -8); teleScene.add(rimLight);
+
+// Brand backdrop: twinkling stars and soft plum/teal nebula
+const teleSky = new THREE.Group(); teleScene.add(teleSky);
+let tStarMat; const teleNebula = [];
+(function () {
+  const N = 2400, pos = new Float32Array(N * 3), size = new Float32Array(N), ph = new Float32Array(N), col = new Float32Array(N * 3), rnd = srand(99);
+  const tints = [[1, 1, 1], [0.8, 0.9, 1], [1, 0.92, 0.85], [0.75, 0.95, 1], [1, 0.85, 0.95]];
+  for (let i = 0; i < N; i++) {
+    const u = rnd() * 1.9 - 0.9, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    pos.set([s * Math.cos(th) * 1500, u * 1500, s * Math.sin(th) * 1500], i * 3);
+    size[i] = rnd() < 0.9 ? 0.9 + rnd() * 1.3 : 2.2 + rnd() * 1.6; ph[i] = rnd();
+    const t = tints[Math.floor(rnd() * tints.length)], b = 0.55 + rnd() * 0.45; col.set([t[0] * b, t[1] * b, t[2] * b], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1)); g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  tStarMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: SU.uTime, uPR: { value: PR } },
+    vertexShader: 'attribute float aSize; attribute float aPhase; attribute vec3 aColor; varying vec3 vColor; varying float vTw; uniform float uTime; uniform float uPR; void main(){ vColor=aColor; vTw=0.62+0.38*sin(uTime*(0.5+aPhase*1.1)+aPhase*31.0); vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=aSize*uPR*(0.75+0.25*vTw); }',
+    fragmentShader: 'varying vec3 vColor; varying float vTw; void main(){ vec2 c=gl_PointCoord-0.5; float a=pow(smoothstep(0.5,0.0,length(c)),1.8); gl_FragColor=vec4(vColor*vTw*a,a); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false
+  });
+  const pts = new THREE.Points(g, tStarMat); pts.frustumCulled = false; teleSky.add(pts);
+  const r2 = srand(7);
+  [[-0.55, 0.35, -1], [0.7, 0.2, -0.9], [0.1, 0.6, -1], [-1, 0.3, 0.2], [1, 0.45, 0.3], [0.2, 0.75, 0.8]].forEach((cdir, ci) => {
+    const base = V3(...cdir).normalize();
+    for (let k = 0; k < 5; k++) {
+      const p = base.clone().add(V3(r2() - 0.5, r2() - 0.5, r2() - 0.5).multiplyScalar(0.28)).normalize().multiplyScalar(1300);
+      const m = new THREE.SpriteMaterial({ map: blobTex, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.12 + r2() * 0.1, fog: false });
+      const s = new THREE.Sprite(m); s.position.copy(p); const sc = 240 + r2() * 320; s.scale.set(sc * (1 + r2() * 0.5), sc, 1);
+      s.userData = { phase: ci * 1.3 + k * 0.4 + r2() * 2, speed: 0.04 + r2() * 0.04, base: m.opacity };
+      teleSky.add(s); teleNebula.push(s);
+    }
+  });
+})();
+const TEAL = new THREE.Color(0x1f7096), PLUM = new THREE.Color(0x7c2c6c);
+
+/* Materials */
+const M = {
+  metal: new THREE.MeshStandardMaterial({ color: 0xd3d8e4, metalness: 0.85, roughness: 0.32 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xe8ebf2, metalness: 0.15, roughness: 0.5 }),
+  whiteD: new THREE.MeshStandardMaterial({ color: 0xe8ebf2, metalness: 0.15, roughness: 0.5, side: THREE.DoubleSide }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x272b3a, metalness: 0.5, roughness: 0.55 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x5d6578, metalness: 0.75, roughness: 0.4 }),
+  concrete: new THREE.MeshStandardMaterial({ color: 0x8d909a, metalness: 0, roughness: 0.92 }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xf0b445, metalness: 1, roughness: 0.2, emissive: 0x2a1600 }),
+  foil: new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 0.9, roughness: 0.42 }),
+  mirror: new THREE.MeshStandardMaterial({ color: 0xdfe6ff, metalness: 1, roughness: 0.06 }),
+  shield: new THREE.MeshStandardMaterial({ color: 0xc8b6e6, metalness: 0.85, roughness: 0.3, side: THREE.DoubleSide }),
+  blueGlass: new THREE.MeshStandardMaterial({ color: 0xc9d6ff, metalness: 0.2, roughness: 0.2, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })
+};
+function solarTex() {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
+  g.fillStyle = '#9aa3b8'; g.fillRect(0, 0, 256, 128);
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 3 ? '#16275e' : '#1b3170'; g.fillRect(i * 16 + 1, j * 16 + 1, 14, 14); }
+  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
+}
+Object.values(M).forEach((m) => m.color.convertSRGBToLinear());
+M.solar = new THREE.MeshStandardMaterial({ map: solarTex(), metalness: 0.5, roughness: 0.3 });
+
+function cyl(a, b, r, mat, seg) {
+  const d = V3().subVectors(b, a), L = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, seg || 8, 1), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); return m;
+}
+function box(w, h, d, mat, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x || 0, y || 0, z || 0); return m; }
+function paraLathe(R, f, rIn, mat, dy) { const pts = []; for (let i = 0; i <= 28; i++) { const r = rIn + (R - rIn) * i / 28; pts.push(new THREE.Vector2(r, r * r / (4 * f) + (dy || 0))); } return new THREE.Mesh(new THREE.LatheGeometry(pts, 72), mat); }
+function paraRibs(R, f, rIn, nRad, rings, color, opacity) {
+  const p = [], y = (r) => r * r / (4 * f) + 0.01;
+  for (let k = 0; k < nRad; k++) { const a = k / nRad * Math.PI * 2; for (let i = 0; i < 12; i++) { const r1 = rIn + (R - rIn) * i / 12, r2 = rIn + (R - rIn) * (i + 1) / 12; p.push(r1 * Math.sin(a), y(r1), r1 * Math.cos(a), r2 * Math.sin(a), y(r2), r2 * Math.cos(a)); } }
+  rings.forEach((r) => { for (let k = 0; k < 72; k++) { const a1 = k / 72 * Math.PI * 2, a2 = (k + 1) / 72 * Math.PI * 2; p.push(r * Math.sin(a1), y(r), r * Math.cos(a1), r * Math.sin(a2), y(r), r * Math.cos(a2)); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+}
+const onPara = (r, a, f, dy) => V3(r * Math.cos(a), r * r / (4 * f) + (dy || 0), r * Math.sin(a));
+const towardY = (P, F, y) => P.clone().lerp(F, (y - P.y) / (F.y - P.y));
+
+/* ═══════════════ Ground sites ═══════════════ */
+const groundGeo = new THREE.PlaneGeometry(320, 320, 150, 150); groundGeo.rotateX(-Math.PI / 2);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.96, metalness: 0, envMapIntensity: 0.12 });
+const ground = new THREE.Mesh(groundGeo, groundMat); teleScene.add(ground);
+const SITES = {
+  pune: { col: [0x34432f, 0x4a5638], flat: 118, hill: 9, base: 0, rough: 0.03 },
+  atacama: { col: [0x6e4532, 0x8a5a3e], flat: 88, hill: 24, base: 0, rough: 0.02, peaks: true },
+  nainital: { col: [0x24352a, 0x37503b], flat: 13, hill: -26, base: 0, rough: 0.04, summit: true },
+  hanle: { col: [0x6c5d4c, 0x8a7a63], flat: 46, hill: 36, base: 0, rough: 0.025, peaks: true }
+};
+let curSite = '';
+function setSite(name) {
+  if (name === curSite) return; curSite = name;
+  const st = SITES[name], p = groundGeo.attributes.position, cols = [], c1 = new THREE.Color(st.col[0]).convertSRGBToLinear(), c2 = new THREE.Color(st.col[1]).convertSRGBToLinear(), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z);
+    const n = fbm(x * st.rough + 3, z * st.rough + 7, 1.3, 5);
+    let h;
+    if (st.summit) h = -ss(st.flat, st.flat + 60, r) * 34 * (0.6 + 0.8 * n) + ss(110, 160, r) * 30 * fbm(x * 0.01, z * 0.01, 4, 4);
+    else h = ss(st.flat, st.flat + 70, r) * st.hill * (n * 1.6 - 0.25) + (st.peaks ? ss(90, 150, r) * 48 * Math.pow(fbm(x * 0.012 + 9, z * 0.012, 2, 4), 2.2) : 0);
+    h += (n - 0.5) * 0.5 * ss(4, 18, r);
+    p.setY(i, h);
+    c.copy(c1).lerp(c2, clamp(n * 1.4 - 0.2, 0, 1)); cols.push(c.r, c.g, c.b);
+  }
+  groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  p.needsUpdate = true; groundGeo.computeVertexNormals();
+}
+
+/* ═══════════════ Earth (for the space telescopes) ═══════════════ */
+const earth = (function () {
+  const W = 512, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  for (let j = 0; j < H; j++) {
+    const lat = (0.5 - (j + 0.5) / H) * Math.PI, cl = Math.cos(lat), y = Math.sin(lat);
+    for (let i = 0; i < W; i++) {
+      const lon = (i + 0.5) / W * 2 * Math.PI, x = cl * Math.cos(lon), z = cl * Math.sin(lon);
+      const e = fbm(x * 1.8 + 5, y * 1.8, z * 1.8, 5), cloud = fbm(x * 4 + 20, y * 6, z * 4, 4);
+      let r, gg, b;
+      if (e > 0.53) { const t = clamp((e - 0.53) * 6, 0, 1); r = 70 + 70 * t; gg = 95 + 40 * t; b = 50 + 30 * t; if (Math.abs(lat) > 1.15) { r = gg = b = 235; } }
+      else { const t = clamp((0.53 - e) * 5, 0, 1); r = 18 - 8 * t; gg = 60 - 20 * t; b = 120 - 30 * t; }
+      const cw = ss(0.55, 0.72, cloud) * 0.85; r += (245 - r) * cw; gg += (248 - gg) * cw; b += (255 - b) * cw;
+      const o = (j * W + i) * 4; d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  const grp = new THREE.Group();
+  grp.add(new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0 })));
+  const atm = new THREE.Mesh(new THREE.SphereGeometry(1.035, 64, 48), new THREE.ShaderMaterial({
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
+    fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f=pow(1.0-max(dot(vN,vV),0.0),3.0); gl_FragColor=vec4(vec3(0.35,0.6,1.0)*f*1.4,f); }',
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide, fog: false
+  }));
+  grp.add(atm); grp.visible = false; teleScene.add(grp);
+  return grp;
+})();
+
+/* ═══════════════ Light paths ═══════════════ */
+const WIG = [[1.1, 0.24], [0.62, 0.16], [0.32, 0.1], [0.17, 0.06], [0.11, 0.045], [0, 0], [0, 0]];
+function buildRays(parent, paths, band, opts) {
+  opts = opts || {};
+  const col = new THREE.Color(band === 3 ? 0xfff0c0 : BANDS[band].color);
+  const grp = new THREE.Group(); parent.add(grp);
+  const lineMat = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: opts.lineOpacity || 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
+  const rays = paths.map((pts) => {
+    const segs = []; let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) { const L = pts[i].distanceTo(pts[i + 1]); segs.push(L); total += L; }
+    // Wiggly trail shows the wavelength; X-rays and gamma rays are drawn straight
+    const wl = WIG[band][0], amp = WIG[band][1], line = [];
+    let nrm = V3().subVectors(pts[1], pts[0]).cross(V3().subVectors(pts[pts.length - 1], pts[1]));
+    if (nrm.lengthSq() < 1e-6) nrm.set(0, 0, 1); nrm.normalize();
+    let acc = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], dir = V3().subVectors(b, a).normalize(), perp = V3().crossVectors(dir, nrm).normalize();
+      const n = amp > 0 ? Math.max(2, Math.ceil(segs[i] / wl * 10)) : 1;
+      for (let k = 0; k <= n; k++) { if (i > 0 && k === 0) continue; const t = k / n, s = acc + segs[i] * t; const p = a.clone().lerp(b, t); if (amp > 0) p.addScaledVector(perp, Math.sin(s / wl * Math.PI * 2) * amp * Math.min(1, s / 0.6, (total - s) / 0.6)); line.push(p); }
+      acc += segs[i];
+    }
+    const lg = new THREE.BufferGeometry().setFromPoints(line), ln = new THREE.Line(lg, lineMat); ln.frustumCulled = false; grp.add(ln);
+    const photons = [];
+    for (let k = 0; k < (opts.perRay || 2); k++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
+      sp.scale.setScalar(opts.photonSize || 0.6); grp.add(sp); photons.push({ sp, off: k / (opts.perRay || 2) + Math.random() * 0.1 });
+    }
+    return { pts, segs, total, photons, line: ln };
+  });
+  return { grp, rays, lineMat, speed: opts.speed || 5.5, gate: 1 };
+}
+function updateRays(R, t) {
+  for (const r of R.rays) {
+    for (const ph of r.photons) {
+      const u = ((t * R.speed / r.total) + ph.off) % 1; let s = u * r.total, i = 0;
+      while (i < r.segs.length - 1 && s > r.segs[i]) { s -= r.segs[i]; i++; }
+      ph.sp.position.copy(r.pts[i]).lerp(r.pts[i + 1], Math.min(1, s / r.segs[i]));
+      ph.sp.material.opacity = R.gate * Math.min(1, u / 0.05, (1 - u) / 0.04);
+    }
+  }
+  R.lineMat.opacity = 0.42 * R.gate;
+}
+
+/* ═══════════════ The seven telescopes ═══════════════ */
+const tele = { cur: -1, built: [], time: 0 };
+const partLabels = [];
+function addPart(T, obj, pos, text, sub) { T.parts.push({ obj, pos, text, sub }); }
+
+function buildGMRT() {
+  const T = { group: new THREE.Group(), parts: [], site: 'pune', env: 'ground', cam: { target: [0, 6.5, 0], dist: 30, yaw: 0.55, pitch: 0.3 } };
+  const R = 4.5, f = 3.7;
+  function antenna(full) {
+    const g = new THREE.Group();
+    g.add(box(2.2, 0.6, 2.2, M.concrete, 0, 0.3, 0));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 5, 24), M.concrete)); g.children[1].position.y = 2.8;
+    g.add(box(2.6, 1.2, 2.6, M.white, 0, 5.8, 0)); g.add(box(0.4, 2.2, 1.0, M.white, -1.5, 7.0, 0)); g.add(box(0.4, 2.2, 1.0, M.white, 1.5, 7.0, 0));
+    const optics = new THREE.Group(); optics.position.set(0, 7.6, 0); optics.rotation.x = -0.42; g.add(optics);
+    const dish = paraLathe(R, f, 0.4, new THREE.MeshStandardMaterial({ color: 0xc9cfdc, metalness: 0.9, roughness: 0.38, transparent: true, opacity: full ? 0.55 : 0.75, side: THREE.DoubleSide, depthWrite: false }));
+    optics.add(dish); optics.add(paraRibs(R, f, 0.4, full ? 32 : 16, [1.2, 2.2, 3.2, 4.1, 4.5], 0xe9edf7, full ? 0.75 : 0.5));
+    optics.add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.45, 0.8, 16), M.white)); optics.children[2].position.y = -0.25;
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; optics.add(cyl(V3(0, -0.5, 0), onPara(R * 0.86, a, f, -0.12), 0.07, M.steel)); }
+    for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; optics.add(cyl(onPara(R * 0.92, a, f), V3(0, f - 0.15, 0), 0.07, M.white)); }
+    optics.add(box(0.75, 0.6, 0.75, M.white, 0, f + 0.15, 0));
+    return { g, optics };
+  }
+  const main = antenna(true); T.group.add(main.g); T.optics = main.optics;
+  [[-26, -36], [24, -48], [-50, -74], [44, -86], [2, -104], [-78, -40]].forEach((p, i) => { const a = antenna(false); a.g.position.set(p[0], 0, p[1]); a.g.rotation.y = (i % 2 ? 0.15 : -0.1); T.group.add(a.g); if (i === 0) T.far = a.g; });
+  const paths = [], F = V3(0, f, 0);
+  [[0, 1.6], [0, 3.0], [0, 4.1], [Math.PI, 1.6], [Math.PI, 3.0], [Math.PI, 4.1], [Math.PI / 2, 3.0], [-Math.PI / 2, 3.0]].forEach(([a, r]) => { const P = onPara(r, a, f); paths.push([V3(P.x, 10, P.z), P, F]); });
+  T.rays = buildRays(T.optics, paths, 0, { speed: 5 });
+  addPart(T, T.optics, onPara(3.4, Math.PI, f).add(V3(0, 0.3, 0)), 'Wire-mesh dish, 45 m wide', 'The holes are smaller than the radio waves');
+  addPart(T, T.optics, V3(0, f + 0.8, 0), 'Receiver at the focus');
+  addPart(T, T.far, V3(0, 12, 0), 'One of 30 dishes', 'Spread over 25 km, they work as one telescope');
+  return T;
+}
+
+function buildALMA() {
+  const T = { group: new THREE.Group(), parts: [], site: 'atacama', env: 'ground', cam: { target: [0, 5.5, 0], dist: 24, yaw: 0.62, pitch: 0.26 } };
+  const R = 4, f = 3.2, ys = 2.75;
+  function antenna(full) {
+    const g = new THREE.Group();
+    g.add(box(3, 1.0, 3, M.white, 0, 0.5, 0));
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 3, 24), M.white); ped.position.y = 2.5; g.add(ped);
+    g.add(box(3.4, 0.8, 1.6, M.white, 0, 4.3, 0)); g.add(box(0.5, 2.4, 1.3, M.white, -1.5, 5.6, 0)); g.add(box(0.5, 2.4, 1.3, M.white, 1.5, 5.6, 0));
+    const optics = new THREE.Group(); optics.position.set(0, 6.5, 0); optics.rotation.x = -0.5; g.add(optics);
+    optics.add(paraLathe(R, f, 0.5, new THREE.MeshStandardMaterial({ color: 0xe9ecf3, metalness: 0.6, roughness: 0.28, side: THREE.DoubleSide })));
+    optics.add(paraRibs(R, f, 0.5, 24, [1.4, 2.3, 3.2], 0x8e95a8, 0.5));
+    const cab = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.6, 24), M.white); cab.position.y = -0.7; optics.add(cab);
+    for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; optics.add(cyl(onPara(R * 0.8, a, f), V3(0.25 * Math.cos(a), ys + 0.05, 0.25 * Math.sin(a)), 0.05, M.white)); }
+    const sub = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.18, 24), M.mirror); sub.position.y = ys + 0.08; optics.add(sub);
+    return { g, optics };
+  }
+  const main = antenna(true); T.group.add(main.g); T.optics = main.optics;
+  [[-18, -22], [16, -30], [-36, -48], [34, -58], [0, -70], [-58, -30], [58, -26]].forEach((p, i) => { const a = antenna(false); a.g.position.set(p[0], 0, p[1]); a.g.rotation.y = 0.1 * (i - 3); T.group.add(a.g); if (i === 1) T.far = a.g; });
+  const F = V3(0, f, 0), Rc = V3(0, -0.15, 0), paths = [];
+  [[0, 1.3], [0, 2.4], [0, 3.5], [Math.PI, 1.3], [Math.PI, 2.4], [Math.PI, 3.5], [Math.PI / 2, 2.6], [-Math.PI / 2, 2.6]].forEach(([a, r]) => { const P = onPara(r, a, f); paths.push([V3(P.x, 9, P.z), P, towardY(P, F, ys), Rc]); });
+  T.rays = buildRays(T.optics, paths, 1, { speed: 5 });
+  addPart(T, T.optics, onPara(3.2, Math.PI, f).add(V3(0, 0.3, 0)), 'Solid 12 m dish', 'Shaped to within 25 µm');
+  addPart(T, T.optics, V3(0, ys + 0.5, 0), 'Second mirror');
+  addPart(T, T.optics, V3(0, -1.5, 0), 'Receivers cooled to −269 °C');
+  addPart(T, T.far, V3(0, 11, 0), 'One of 66 antennas');
+  return T;
+}
+
+function buildJWST() {
+  const T = { group: new THREE.Group(), parts: [], env: 'space', earth: { pos: [-260, -40, -520], r: 9 }, cam: { target: [0, 0.4, 0], dist: 25, yaw: 0.5, pitch: 0.42 } };
+  const f = 4.2, ys = 3.6, s = 0.75, F = V3(0, f, 0);
+  const optics = new THREE.Group(); optics.position.set(0, 2.2, 0); optics.rotation.x = -0.25; T.group.add(optics); T.optics = optics;
+  const hexGeo = new THREE.CylinderGeometry(s * 0.95, s * 0.95, 0.12, 6); hexGeo.rotateY(Math.PI / 6);
+  const segs = [];
+  for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) {
+    const d = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)); if (d < 1 || d > 2) continue;
+    const x = s * 1.5 * q, z = s * Math.sqrt(3) * (r + q / 2), P = V3(x, (x * x + z * z) / (4 * f), z);
+    const m = new THREE.Mesh(hexGeo, M.gold); m.position.copy(P);
+    const n = UP.clone().add(V3().subVectors(F, P).normalize()).normalize(); m.quaternion.setFromUnitVectors(UP, n); optics.add(m); segs.push(P);
+  }
+  const bp = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.1, 0.4, 6), M.dark); bp.geometry.rotateY(Math.PI / 6); bp.position.y = -0.32; optics.add(bp);
+  optics.add(box(1.7, 1.2, 1.7, M.foil, 0, -1.1, 0));
+  const sec = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 6), M.gold); sec.position.y = ys + 0.05; optics.add(sec);
+  [Math.PI / 2, Math.PI * 7 / 6, Math.PI * 11 / 6].forEach((a) => optics.add(cyl(V3(3.0 * Math.cos(a), 0.7, 3.0 * Math.sin(a)), V3(0.2 * Math.cos(a), ys, 0.2 * Math.sin(a)), 0.05, M.dark)));
+  T.group.add(cyl(V3(0, 0.6, 0), V3(0, -2.4, 0), 0.25, M.dark));
+  const shape = new THREE.Shape(); [[-10.5, 0], [-6.2, 7], [6.2, 7], [10.5, 0], [6.2, -7], [-6.2, -7]].forEach((p, i) => { const x = p[0] * 0.78, y = p[1] * 0.78; i ? shape.lineTo(x, y) : shape.moveTo(x, y); });
+  const shGeo = new THREE.ShapeGeometry(shape); shGeo.rotateX(-Math.PI / 2);
+  const shield = new THREE.Group(); shield.position.y = -2.5; T.group.add(shield);
+  for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(shGeo, M.shield); m.position.y = -i * 0.24; m.rotation.z = (i - 2) * 0.012; m.scale.setScalar(1 - i * 0.015); shield.add(m); }
+  T.group.add(box(2.6, 1.0, 2.6, M.dark, 0, -4.2, 0));
+  const panel = box(5.0, 0.08, 1.4, M.solar, 4.0, -4.5, 0); T.group.add(panel);
+  const ant = new THREE.Mesh(new THREE.SphereGeometry(0.6, 20, 10, 0, Math.PI * 2, 0, 1.0), M.white); ant.position.set(-1.6, -5.0, 1.0); ant.rotation.x = Math.PI; T.group.add(ant);
+  const paths = [], C = V3(0, -0.9, 0);
+  [[0, 1.2], [0, 2.1], [0, 2.9], [Math.PI, 1.2], [Math.PI, 2.1], [Math.PI, 2.9], [Math.PI / 2, 2.1], [-Math.PI / 2, 2.1]].forEach(([a, r]) => { const P = onPara(r, a, f); paths.push([V3(P.x, 10, P.z), P, towardY(P, F, ys), C]); });
+  T.rays = buildRays(optics, paths, 2, { speed: 5 });
+  addPart(T, optics, segs[3].clone().add(V3(0, 0.4, 0)), '18 gold-coated mirror segments', 'Gold reflects infrared very well');
+  addPart(T, optics, V3(0, ys + 0.5, 0), 'Second mirror');
+  addPart(T, shield, V3(-6.5, 0.3, 2.5), 'Five-layer sunshield', 'Keeps the mirror below −220 °C');
+  addPart(T, optics, V3(0, -1.8, 0), 'Cameras behind the mirror');
+  return T;
+}
+
+function buildDOT() {
+  const T = { group: new THREE.Group(), parts: [], site: 'nainital', env: 'ground', cam: { target: [0, 7.4, 0], dist: 31, yaw: 0.5, pitch: 0.36 } };
+  const g = T.group, camT = 0.5, cut = 1.0, slitT = camT + Math.PI;
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.6, 0.6, 48), M.concrete)); g.children[0].position.y = 0.3;
+  const walls = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 5, 64, 1, true, camT + cut, Math.PI * 2 - 2 * cut), M.whiteD); walls.position.y = 2.8; g.add(walls);
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.3, 48), M.dark); floor.position.y = 5.1; g.add(floor);
+  const toPhi = (th) => th + Math.PI / 2, sw = 0.2;
+  const domeMat = new THREE.MeshStandardMaterial({ color: 0xe4e8f0, metalness: 0.55, roughness: 0.35, side: THREE.DoubleSide });
+  const d1 = new THREE.Mesh(new THREE.SphereGeometry(7.2, 48, 20, toPhi(camT + cut), (slitT - sw) - (camT + cut), 0, Math.PI / 2), domeMat);
+  const d2 = new THREE.Mesh(new THREE.SphereGeometry(7.2, 48, 20, toPhi(slitT + sw), (camT - cut + Math.PI * 2) - (slitT + sw), 0, Math.PI / 2), domeMat);
+  d1.position.y = d2.position.y = 5.25; g.add(d1, d2);
+  const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 1.2, 24), M.concrete); pier.position.y = 5.8; g.add(pier);
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.5, 32), M.steel)); g.children[g.children.length - 1].position.y = 6.6;
+  const fork = new THREE.Group(); fork.rotation.y = slitT; g.add(fork);
+  fork.add(box(0.5, 3.0, 1.3, M.white, -2.4, 8.2, 0), box(0.5, 3.0, 1.3, M.white, 2.4, 8.2, 0), box(5.3, 0.5, 1.3, M.white, 0, 6.9, 0));
+  const optics = new THREE.Group(); optics.position.set(0, 9.0, 0); optics.rotation.order = 'YXZ'; optics.rotation.y = slitT; optics.rotation.x = 0.52; g.add(optics); T.optics = optics;
+  const yp = -1.2, f = 6.5, ys = 4.3;
+  const prim = paraLathe(1.8, f, 0.3, M.mirror, yp); optics.add(prim);
+  const cell = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.95, 0.5, 40), M.dark); cell.position.y = yp - 0.3; optics.add(cell);
+  optics.add(box(0.6, 0.3, 0.6, M.dark, -2.25, 0, 0), box(0.6, 0.3, 0.6, M.dark, 2.25, 0, 0));
+  for (let k = 0; k < 8; k++) {
+    const a = k / 8 * Math.PI * 2, b = (k + 1) / 8 * Math.PI * 2;
+    optics.add(cyl(V3(1.95 * Math.cos(a), yp + 0.1, 1.95 * Math.sin(a)), V3(1.6 * Math.cos(b), 4.7, 1.6 * Math.sin(b)), 0.05, M.steel));
+    optics.add(cyl(V3(1.95 * Math.cos(b), yp + 0.1, 1.95 * Math.sin(b)), V3(1.6 * Math.cos(a), 4.7, 1.6 * Math.sin(a)), 0.05, M.steel));
+  }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.1, 8, 48), M.white); ring.rotation.x = Math.PI / 2; ring.position.y = 4.7; optics.add(ring);
+  const sec = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.22, 24), M.mirror); sec.position.y = ys + 0.11; optics.add(sec);
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; optics.add(cyl(V3(0.45 * Math.cos(a), ys + 0.15, 0.45 * Math.sin(a)), V3(1.6 * Math.cos(a), 4.7, 1.6 * Math.sin(a)), 0.025, M.dark)); }
+  optics.add(box(1.3, 1.0, 1.3, M.foil, 0, yp - 1.1, 0));
+  const F = V3(0, yp + f, 0), C = V3(0, yp - 0.7, 0), paths = [];
+  [[0, 0.7], [0, 1.2], [0, 1.65], [Math.PI, 0.7], [Math.PI, 1.2], [Math.PI, 1.65], [Math.PI / 2, 1.2], [-Math.PI / 2, 1.2]].forEach(([a, r]) => { const P = onPara(r, a, f, yp); paths.push([V3(P.x, 12, P.z), P, towardY(P, F, ys), C]); });
+  T.rays = buildRays(optics, paths, 3, { speed: 6 });
+  addPart(T, optics, V3(1.4, yp + 0.4, 0), '3.6 m glass mirror', 'Coated with a thin layer of aluminium');
+  addPart(T, optics, V3(0, ys + 0.6, 0), 'Second mirror');
+  addPart(T, optics, V3(0, yp - 1.8, 0), 'Cameras behind the main mirror');
+  addPart(T, d2, V3(-4.5, 5.2, -3.0), 'Dome opens a slit at night');
+  return T;
+}
+
+function buildAstroSat() {
+  const T = { group: new THREE.Group(), parts: [], env: 'space', earth: { pos: [0, -98, -40], r: 72 }, cam: { target: [0.8, 4.2, 0], dist: 30, yaw: 0.62, pitch: 0.22 } };
+  const g = T.group; g.rotation.y = -0.15;
+  g.add(box(4.4, 3.6, 4.4, M.foil, 0, 0, 0));
+  const camT = 0.62 + 0.15, H = 6.5, rt = 0.85, baseY = 1.8;
+  const optics = new THREE.Group(); optics.position.set(1.05, baseY, 1.05); g.add(optics); T.optics = optics;
+  const half = new THREE.Mesh(new THREE.CylinderGeometry(rt, rt, H, 40, 1, true, camT + Math.PI / 2, Math.PI), M.whiteD); half.position.y = H / 2; optics.add(half);
+  const ghost = new THREE.Mesh(new THREE.CylinderGeometry(rt, rt, H, 40, 1, true), M.blueGlass); ghost.position.y = H / 2; optics.add(ghost);
+  [0.05, H].forEach((y) => { const r = new THREE.Mesh(new THREE.TorusGeometry(rt, 0.06, 8, 40), M.white); r.rotation.x = Math.PI / 2; r.position.y = y; optics.add(r); });
+  const door = new THREE.Group(); door.position.set(0, H, -rt); optics.add(door);
+  const dm = new THREE.Mesh(new THREE.CylinderGeometry(rt, rt, 0.06, 32), M.white); dm.position.z = rt; door.add(dm); door.rotation.x = -1.9;
+  const yp = 0.25, f = 5.6, ys = 4.8;
+  optics.add(paraLathe(0.75, f, 0.18, M.mirror, yp));
+  const sec = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 20), M.mirror); sec.position.y = ys + 0.05; optics.add(sec);
+  for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; optics.add(cyl(V3(0.24 * Math.cos(a), ys + 0.08, 0.24 * Math.sin(a)), V3(rt * Math.cos(a), ys + 0.08, rt * Math.sin(a)), 0.02, M.dark)); }
+  const twin = new THREE.Mesh(new THREE.CylinderGeometry(rt, rt, H, 32), M.white); twin.position.set(-1.05, baseY + H / 2, 1.05); g.add(twin);
+  const sxt = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 7.6, 32), M.dark); sxt.position.set(1.15, baseY + 3.8, -1.15); g.add(sxt);
+  [[-1.3, -1.3], [-0.15, -1.65], [-1.65, -0.2]].forEach((p) => g.add(box(1.0, 4.4, 1.0, M.metal, p[0], baseY + 2.2, p[1])));
+  g.add(cyl(V3(2.2, 0, 0), V3(5.0, 0, 0), 0.1, M.steel));
+  const panel = box(7.5, 0.1, 3.2, M.solar, 8.7, 0, 0); panel.rotation.x = 0.5; g.add(panel);
+  const F = V3(0, yp + f, 0), C = V3(0, 0.0, 0), paths = [];
+  [[0, 0.32], [0, 0.55], [0, 0.72], [Math.PI, 0.32], [Math.PI, 0.55], [Math.PI, 0.72], [Math.PI / 2, 0.55], [-Math.PI / 2, 0.55]].forEach(([a, r]) => { const P = onPara(r, a, f, yp); paths.push([V3(P.x, 12.5, P.z), P, towardY(P, F, ys), C]); });
+  T.rays = buildRays(optics, paths, 4, { speed: 6, photonSize: 0.42 });
+  addPart(T, optics, V3(-0.9, H - 0.6, 0), 'UVIT: two 38 cm telescopes');
+  addPart(T, optics, V3(0, -0.6, 0), 'Detectors that count single UV photons');
+  addPart(T, sxt, V3(0, 4.2, 0), 'Soft X-ray Telescope');
+  addPart(T, panel, V3(2.5, 0.3, 0), 'Solar panel');
+  return T;
+}
+
+function buildChandra() {
+  const T = { group: new THREE.Group(), parts: [], env: 'space', earth: { pos: [-40, -90, -190], r: 44 }, cam: { target: [0.6, 0.6, 0], dist: 25, yaw: 0.22, pitch: 0.24 } };
+  const optics = new THREE.Group(); optics.rotation.z = Math.PI / 2; optics.position.set(-2.4, 0.6, 0); T.group.add(optics); T.optics = optics;
+  const back = (r1, r2, h, mat, y) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 64, 1, true, Math.PI / 2, Math.PI), mat); m.position.y = y; return m; };
+  const shells = [1.0, 0.86, 0.72, 0.58];
+  shells.forEach((r) => { optics.add(back(r, r - 0.035, 0.85, M.mirror, 0.425)); optics.add(back(r - 0.035, r - 0.1, 0.85, M.mirror, -0.425)); });
+  optics.add(back(1.28, 1.28, 2.0, M.dark, 0));
+  const ghost = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.28, 11.4, 40, 1, true), M.blueGlass); ghost.position.y = -4.6; optics.add(ghost);
+  const tubeMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc4, metalness: 0.75, roughness: 0.35, side: THREE.DoubleSide });
+  optics.add(back(1.25, 1.25, 9.2, tubeMat, -5.6));
+  optics.add(back(1.32, 1.32, 1.6, tubeMat, 1.8));
+  const door = new THREE.Group(); door.position.set(1.32, 2.6, 0); optics.add(door);
+  const dm = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, 0.06, 32), M.white); dm.position.x = -1.32; door.add(dm); door.rotation.z = -1.7;
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 1.4, 8, 1, false), M.foil); bus.position.y = -0.2; bus.scale.z = 0.6; bus.position.z = -1.2; optics.add(bus);
+  [-1, 1].forEach((sgn) => { optics.add(cyl(V3(sgn * 1.9, -0.2, -1.2), V3(sgn * 3.2, -0.2, -1.2), 0.08, M.steel)); const p = box(3.6, 2.4, 0.08, M.solar, sgn * 5.1, -0.2, -1.2); p.rotation.y = 0.35 * sgn; optics.add(p); });
+  optics.add(box(1.7, 1.4, 1.7, M.foil, 0, -10.95, 0));
+  const ccd = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshBasicMaterial({ color: 0x58c7ff, toneMapped: false })); ccd.rotation.x = -Math.PI / 2; ccd.position.y = -10.24; optics.add(ccd); T.ccd = ccd;
+  const F = V3(0, -10.25, 0), paths = [];
+  shells.forEach((r) => [-1, 1].forEach((s) => { paths.push([V3(s * (r - 0.02), 6, 0), V3(s * (r - 0.02), 0.45, 0), V3(s * (r - 0.075), -0.4, 0), F]); }));
+  T.rays = buildRays(optics, paths, 5, { speed: 7, perRay: 2, photonSize: 0.45 });
+  addPart(T, optics, V3(-1.0, 0.2, 0.2), 'Nested barrel mirrors', 'X-rays skim them at under 1°');
+  addPart(T, optics, V3(1.25, -6, 0), 'X-rays travel 10 m to the focus');
+  addPart(T, optics, V3(0, -11.9, 0), 'X-ray camera at the focus');
+  addPart(T, optics, V3(5.1, 1.3, -1.2), 'Solar panels');
+  return T;
+}
+
+function buildMACE() {
+  const T = { group: new THREE.Group(), parts: [], site: 'hanle', env: 'ground', cam: { target: [1, 24, -3], dist: 82, yaw: 0.6, pitch: 0.16 } };
+  const g = T.group, R = 10.5, f = 12;
+  const rail = new THREE.Mesh(new THREE.TorusGeometry(9, 0.18, 8, 72), M.steel); rail.rotation.x = Math.PI / 2; rail.position.y = 0.2; g.add(rail);
+  g.add(box(7, 1.2, 7, M.dark, 0, 0.9, 0));
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3f63a8, metalness: 0.4, roughness: 0.5 });
+  g.add(box(1.3, 9, 1.3, bodyMat, -7.2, 5.5, 0), box(1.3, 9, 1.3, bodyMat, 7.2, 5.5, 0), box(15.6, 1.2, 1.6, bodyMat, 0, 1.6, 0));
+  const optics = new THREE.Group(); optics.position.set(0, 10, 0); optics.rotation.x = -0.12; g.add(optics); T.optics = optics;
+  optics.add(paraLathe(R + 0.2, f, 0.8, new THREE.MeshStandardMaterial({ color: 0x2a3142, metalness: 0.5, roughness: 0.6, side: THREE.DoubleSide }), -0.2));
+  optics.add(paraRibs(R + 0.2, f, 0.8, 24, [3, 6, 9], 0x6c7894, 0.6));
+  const tiles = [], F = V3(0, f, 0);
+  for (let x = -R; x <= R; x += 1) for (let z = -R; z <= R; z += 1) { const r = Math.hypot(x + 0.5, z + 0.5); if (r < R && r > 1.3) tiles.push(V3(x + 0.5, (r * r) / (4 * f), z + 0.5)); }
+  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.06, 0.9), M.mirror, tiles.length), dmy = new THREE.Object3D();
+  tiles.forEach((P, i) => { dmy.position.copy(P); dmy.quaternion.setFromUnitVectors(UP, UP.clone().add(V3().subVectors(F, P).normalize()).normalize()); dmy.updateMatrix(); inst.setMatrixAt(i, dmy.matrix); });
+  optics.add(inst);
+  for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; optics.add(cyl(onPara(R * 0.95, a, f), V3(0.9 * Math.cos(a), f - 0.6, 0.9 * Math.sin(a)), 0.12, bodyMat)); }
+  optics.add(box(2.4, 2.0, 2.4, M.dark, 0, f + 0.4, 0));
+  const camFace = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.15, toneMapped: false, fog: false })); camFace.rotation.x = Math.PI / 2; camFace.position.y = f - 0.62; optics.add(camFace); T.camFace = camFace;
+
+  // The air shower
+  const S0 = V3(3, 46, -6), rnd = srand(77), segs = [];
+  (function grow(p, dir, len, depth, t0) {
+    const end = p.clone().addScaledVector(dir, len), t1 = t0 + len / 26; segs.push([p, end, t0, t1]);
+    if (depth >= 7) return;
+    for (let k = 0; k < 2; k++) { const axis = V3(rnd() - 0.5, 0, rnd() - 0.5).normalize(); const nd = dir.clone().applyAxisAngle(axis, 0.05 + rnd() * 0.12).normalize(); grow(end, nd, len * (0.78 + rnd() * 0.08), depth + 1, t1); }
+  })(S0, V3(0, -1, 0), 4.0, 0, 0);
+  const sp = [], st = [];
+  segs.forEach((s) => { sp.push(s[0].x, s[0].y, s[0].z, s[1].x, s[1].y, s[1].z); st.push(s[2], s[3]); });
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('aT', new THREE.Float32BufferAttribute(st, 1));
+  T.showerMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uA: { value: 1 } },
+    vertexShader: 'attribute float aT; varying float vT; void main(){ vT=aT; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: 'uniform float uT; uniform float uA; varying float vT; void main(){ if(vT>uT) discard; float k=exp(-(uT-vT)*1.4); gl_FragColor=vec4(vec3(0.75,0.95,1.0)*(0.35+0.65*k)*uA, 1.0); }',
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const shower = new THREE.LineSegments(sg, T.showerMat); shower.frustumCulled = false; g.add(shower);
+  // Cherenkov light cone and pool
+  const apex = V3(3, 34, -6), h = 34;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(17, h, 64, 1, true), new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } },
+    vertexShader: 'varying float vY; void main(){ vY=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: 'uniform float uA; varying float vY; void main(){ float t=clamp((vY+17.0)/34.0,0.0,1.0); gl_FragColor=vec4(vec3(0.3,0.55,1.0)*uA*(0.12+0.5*t*t),1.0); }',
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  cone.position.set(apex.x - 1, apex.y - h / 2, apex.z + 3); g.add(cone); T.cone = cone;
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(17, 64), new THREE.MeshBasicMaterial({ map: blobTex, color: 0x5d8cff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(2, 0.3, -3); g.add(pool); T.pool = pool;
+  const mk = (c, s) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobTex, color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); m.scale.setScalar(s); g.add(m); return m; };
+  T.gammaSp = mk(0x7dffd3, 2.2); T.burst = mk(0xc8fff0, 6); T.S0 = S0;
+  T.blue = []; for (let i = 0; i < 70; i++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 16; const from = segs[Math.floor(rnd() * segs.length)][1]; T.blue.push({ sp: mk(0x8fb4ff, 0.7), from, to: V3(2 + r * Math.cos(a), 0.4, -3 + r * Math.sin(a)), d: rnd() * 0.6 }); }
+  // Light paths: flash → mirror tiles → camera
+  g.updateMatrixWorld(true);
+  const paths = [];
+  for (let i = 0; i < 12; i++) { const P = tiles[Math.floor(rnd() * tiles.length)]; const src = optics.worldToLocal(segs[Math.floor(segs.length * 0.4 + rnd() * segs.length * 0.5)][1].clone()); paths.push([src, P, V3(0, f - 0.65, 0)]); }
+  T.rays = buildRays(optics, paths, 6, { speed: 26, perRay: 1, photonSize: 0.9 });
+  T.rays.lineMat.color.set(0x8fb4ff); T.rays.rays.forEach((r) => r.photons.forEach((p) => p.sp.material.color.set(0xa8c4ff)));
+  addPart(T, g, V3(3, 61, -6), 'Gamma ray from space');
+  addPart(T, g, V3(6, 41, -6), 'Particle shower', 'About 10–20 km up in the real sky');
+  addPart(T, g, V3(13, 16, -6), 'Blue Cherenkov flash', 'Lasts a few billionths of a second');
+  addPart(T, optics, V3(-7.5, 1.2, 3), '21 m dish of mirror tiles');
+  addPart(T, optics, V3(0, f + 1.8, 0), 'Ultra-fast camera');
+  T.update = (t) => {
+    const P = 6.5, k = t % P;
+    T.gammaSp.position.copy(S0).add(V3(0, 18 * (1 - Math.min(1, k)), 0)); T.gammaSp.material.opacity = k < 1.05 ? 1 : 0;
+    T.burst.position.copy(S0); T.burst.material.opacity = Math.max(0, 1 - Math.abs(k - 1.05) * 4);
+    T.showerMat.uniforms.uT.value = Math.max(0, k - 1.0); T.showerMat.uniforms.uA.value = 1 - ss(3.6, 4.8, k);
+    const c = ss(1.4, 1.9, k) * (1 - ss(3.0, 4.2, k));
+    T.cone.material.uniforms.uA.value = c * 0.32; T.pool.material.opacity = c * 0.3;
+    T.blue.forEach((b) => { const u = clamp((k - 1.5 - b.d) / 0.9, 0, 1); b.sp.position.copy(b.from).lerp(b.to, u); b.sp.material.opacity = (u > 0 && u < 1 ? 0.9 : 0) * (1 - ss(3.2, 4.2, k)); });
+    T.rays.gate = c; T.camFace.material.opacity = 0.15 + 0.85 * ss(2.0, 2.4, k) * (1 - ss(2.9, 3.6, k));
+  };
+  return T;
+}
+const TELE_BUILD = [buildGMRT, buildALMA, buildJWST, buildDOT, buildAstroSat, buildChandra, buildMACE];
+
+function showTelescope(i) {
+  if (tele.cur === i) return;
+  if (tele.cur >= 0 && tele.built[tele.cur]) tele.built[tele.cur].group.visible = false;
+  if (!tele.built[i]) { const T = TELE_BUILD[i](); teleScene.add(T.group); tele.built[i] = T; makePartLabels(T); }
+  const T = tele.built[i]; T.group.visible = true; tele.cur = i;
+  if (T.env === 'ground') {
+    ground.visible = true; setSite(T.site); earth.visible = false;
+    teleScene.fog.near = 70; teleScene.fog.far = 260; teleScene.fog.color.set(0x0b1030).convertSRGBToLinear();
+    keyLight.color.set(0xdfe6ff); keyLight.intensity = 1.25; keyLight.position.set(-6, 10, 5); hemi.intensity = 0.6;
+  } else {
+    ground.visible = false; earth.visible = true; earth.position.set(...T.earth.pos); earth.scale.setScalar(T.earth.r);
+    teleScene.fog.near = 5000; teleScene.fog.far = 6000;
+    keyLight.color.set(0xfff4e2); keyLight.intensity = 2.3; keyLight.position.set(8, 6, 6); hemi.intensity = 0.32;
+  }
+  const c = T.cam; TC.yaw = TC.yawT = c.yaw + 0.25; TC.pitchT = c.pitch; TC.pitch = c.pitch; TC.zoom = 1; TC.target.set(...c.target);
+}
+const TC = { yaw: 0.5, pitch: 0.3, yawT: 0.5, pitchT: 0.3, zoom: 1, dist: 30, target: V3(0, 5, 0) };
+
+/* ═══════════════ State ═══════════════ */
+const S = {
+  s: sOfBand(3), lg: BANDS[3].lgRep, band: 3, view: 'dome', look: 'single', lensBand: 2, combo: new Set([0, 3, 5]), sel: null, mode: 'explore',
+  yaw: 0, pitch: 0, yawT: 0, pitchT: 0, fov: 72, fovT: 72,
+  mapZoom: 1, mapZoomT: 1, panX: 0, panY: 0,
+  labels: true, con: true, grid: false, stars: true, rays: true, parts: true,
+  lens: { x: 0, y: 0, r: 120, placed: false, wander: false }, D: 6.5, tourStep: 0, slew: null
+};
+const WMt = new Array(7).fill(0), WLt = new Array(7).fill(0);
+let W = 1, H = 1; const insets = { l: 0, r: 0, t: 0, b: 0 };
+const mq = matchMedia('(max-width: 900px)');
+const baseFov = () => (W / Math.max(1, H) < 0.85 ? 96 : 72);
+
+const ui = { lam: $('#lam'), lamOut: $('#lamOut'), badge: $('#badge'), bandbar: $('#bandbar'), oFreq: $('#oFreq'), oEnergy: $('#oEnergy'),
+  data: $('#data'), sheet: $('#sheet'), views: $('#views'), chips: $('#chips'), lookHint: $('#lookHint'), finds: $('#finds'),
+  lens: $('#lens'), lensTag: $('#lensTag'), toast: $('#toast'), labels: $('#labels'), skyOpts: $('#skyOpts'), teleOpts: $('#teleOpts') };
+
+/* ═══════════════ Band slider ═══════════════ */
+BANDS.forEach((b, i) => {
+  const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = b.short; btn.title = b.name; btn.style.setProperty('--band', b.color);
+  btn.addEventListener('click', () => { stopTourAuto(); setS(sOfBand(i)); });
+  ui.bandbar.appendChild(btn);
+});
+let lastBand = -1;
+function bandCss(i) { return i === 3 ? '#fff3c4' : BANDS[i].color; }
+function setS(s, fromSlider) {
+  S.s = clamp(s, 0, 1); S.lg = lgFromS(S.s); const nb = bandIndex(S.s);
+  if (!fromSlider) ui.lam.value = Math.round(S.s * 1000);
+  const lam = Math.pow(10, S.lg), b = BANDS[nb];
+  document.documentElement.style.setProperty('--band', bandCss(nb));
+  const L = fmtLen(lam); ui.lamOut.innerHTML = L[0] + ' <small>' + L[1] + '</small>';
+  ui.lam.setAttribute('aria-valuetext', L[0] + ' ' + L[1] + ', ' + b.name);
+  ui.badge.textContent = b.name;
+  const f = C_LIGHT / lam, eV = HC_EVNM / (lam * 1e9);
+  ui.oFreq.textContent = fmtUnit(f, F_UNITS); ui.oEnergy.textContent = fmtUnit(eV, E_UNITS);
+  $('#eqWave').textContent = '299,792,458 m/s = ' + sci(f) + ' Hz × ' + sci(lam) + ' m';
+  $('#eqEnergy').textContent = sci(eV) + ' eV = 4.14 × 10⁻¹⁵ eV·s × ' + sci(f) + ' Hz';
+  if (nb !== lastBand) {
+    S.band = nb; lastBand = nb;
+    [...ui.bandbar.children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === nb)));
+    if (S.view === 'tele') { showTelescope(nb); setD(TELESCOPES[nb].D); }
+    $('#cReal').textContent = 'Use ' + TELESCOPES[nb].name + '’s size (' + TELESCOPES[nb].Dlabel + ')';
+    renderGuide(); updateMarkers();
+  }
+  updateCalc();
+}
+ui.lam.addEventListener('input', () => { stopTourAuto(); setS(ui.lam.value / 1000, true); });
+
+function computeTargets() {
+  if (S.look === 'combo') { const n = Math.max(1, S.combo.size); for (let k = 0; k < 7; k++) WMt[k] = S.combo.has(k) ? 1 / Math.sqrt(n) : 0; }
+  else { const b = S.s * 7 - 0.5; for (let k = 0; k < 7; k++) { let d = Math.abs(b - k); if ((k === 0 && b < 0) || (k === 6 && b > 6)) d = 0; WMt[k] = 1 - ss(0.3, 0.7, d); } }
+  for (let k = 0; k < 7; k++) WLt[k] = k === S.lensBand ? 1 : 0;
+}
+
+/* ═══════════════ How to look: one band, lens, combine ═══════════════ */
+const LOOK_HINT = {
+  single: 'The whole sky shows the band picked on the slider.',
+  lens: 'Drag the lens across the sky. Inside it you see the band picked here; outside, the band on the slider.',
+  combo: 'Stack several bands at once, each in its own colour, the way astronomers make composite images.'
+};
+const lookBtns = [...$('#lookSeg').querySelectorAll('button')];
+function setLook(v) {
+  S.look = v; lookBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  ui.lookHint.textContent = LOOK_HINT[v]; ui.chips.hidden = v === 'single'; renderChips(); updateLens(); renderGuide();
+}
+lookBtns.forEach((b) => b.addEventListener('click', () => { stopTourAuto(); setLook(b.dataset.v); }));
+function renderChips() {
+  ui.chips.innerHTML = '';
+  BANDS.forEach((b, i) => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.style.setProperty('--c', bandCss(i));
+    c.innerHTML = '<i></i>' + b.short; c.title = b.name;
+    c.setAttribute('aria-pressed', String(S.look === 'lens' ? i === S.lensBand : S.combo.has(i)));
+    c.addEventListener('click', () => { stopTourAuto(); if (S.look === 'lens') S.lensBand = i; else { if (S.combo.has(i) && S.combo.size > 1) S.combo.delete(i); else S.combo.add(i); } renderChips(); updateLens(); });
+    ui.chips.appendChild(c);
+  });
+}
+function updateLens() {
+  const on = S.look === 'lens' && S.view === 'dome'; ui.lens.hidden = !on; SU.uLens.value.w = on ? 1 : 0;
+  const b = BANDS[S.lensBand]; ui.lens.style.setProperty('--lens', bandCss(S.lensBand)); ui.lensTag.innerHTML = 'Lens: ' + b.name + ' <small>· drag</small>';
+}
+
+/* ═══════════════ Toggles ═══════════════ */
+const tog = (id, key, fn) => $(id).addEventListener('change', (e) => { S[key] = e.target.checked; if (fn) fn(); });
+tog('#tLabels', 'labels'); tog('#tCon', 'con'); tog('#tGrid', 'grid'); tog('#tStars', 'stars'); tog('#tRays', 'rays'); tog('#tParts', 'parts');
+
+/* ═══════════════ Fly-to list ═══════════════ */
+OBJECTS.forEach((o) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'find'; b.textContent = o.name; b.dataset.id = o.id; b.addEventListener('click', () => { stopTourAuto(); select(o.id, true); }); ui.finds.appendChild(b); });
+function select(id, fly) {
+  S.sel = id; [...ui.finds.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  if (id && S.view === 'tele') setView('dome');
+  if (id && fly && S.view === 'dome') slewTo(OBJ[id].dir, objFov(OBJ[id]));
+  if (id && mq.matches) { setTab('guide'); setExpanded(true); }
+  renderGuide(); updateMarkers();
+}
+function objFov(o) { return clamp(Math.max(...o.parts.map((p) => p.size)) * 3.6, 10, 42); }
+function slewTo(dir, fov) {
+  let yaw = Math.atan2(-dir.x, -dir.z); const pitch = Math.asin(clamp(dir.y, -1, 1));
+  while (yaw - S.yaw > Math.PI) yaw -= 2 * Math.PI; while (yaw - S.yaw < -Math.PI) yaw += 2 * Math.PI;
+  S.slew = { y0: S.yaw, p0: S.pitch, f0: S.fov, y1: yaw, p1: pitch, f1: fov || S.fovT, t: 0 };
+}
+
+/* ═══════════════ Sky markers and labels ═══════════════ */
+const markers = OBJECTS.map((o) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'obj';
+  b.innerHTML = '<span class="obj__ring" aria-hidden="true"></span><span class="obj__txt">' + o.name + '<small>' + o.sub + '</small></span>';
+  b.setAttribute('aria-label', o.name + ': show details');
+  b.addEventListener('click', () => { stopTourAuto(); select(o.id, true); });
+  ui.labels.appendChild(b); return { o, el: b };
+});
+function updateMarkers() {
+  markers.forEach((m) => {
+    const pk = S.look === 'combo' ? Math.max(...[...S.combo].map((k) => m.o.peak[k])) : m.o.peak[S.band];
+    m.el.classList.toggle('is-hot', pk >= 0.6); m.el.classList.toggle('is-faint', pk < 0.12); m.el.classList.toggle('is-sel', S.sel === m.o.id);
+  });
+}
+const conLbls = CONSTELLATIONS.map((c) => { const el = document.createElement('div'); el.className = 'lbl lbl--con'; el.textContent = c.name; ui.labels.appendChild(el); return { c, el }; });
+const gridLbls = [[0, 'Galactic centre · 0°'], [Math.PI / 2, '90°'], [-Math.PI / 2, '270°'], [Math.PI * 0.999, '180°']].map(([l, t]) => { const el = document.createElement('div'); el.className = 'lbl lbl--grid'; el.textContent = t; ui.labels.appendChild(el); return { l, el }; });
+function makePartLabels(T) { T.parts.forEach((p) => { const el = document.createElement('div'); el.className = 'lbl lbl--part'; el.innerHTML = p.text + (p.sub ? '<small>' + p.sub + '</small>' : ''); el.hidden = true; ui.labels.appendChild(el); p.el = el; }); }
+const tmpV = new THREE.Vector3();
+function place(el, x, y, ax, ay) { el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(' + ax + '%,' + ay + '%)'; }
+function projectTo(v, cam) { tmpV.copy(v).project(cam); return tmpV.z < 1 && Math.abs(tmpV.x) < 1.1 && Math.abs(tmpV.y) < 1.1 ? [(tmpV.x * 0.5 + 0.5) * W, (-tmpV.y * 0.5 + 0.5) * H] : null; }
+function mapXY(l, b) { const h = hammer(l, b); return [map.cx + h[0] * map.k, map.cy - h[1] * map.k]; }
+const map = { cx: 0, cy: 0, k: 100 };
+function placeLabels() {
+  const sky = S.view !== 'tele';
+  markers.forEach((m) => {
+    let p = null;
+    if (sky && S.labels) { if (S.view === 'dome') p = projectTo(tmpV.copy(m.o.dir).multiplyScalar(OBJ_R), skyCam); else { const lb = sceneToLB(m.o.dir); p = mapXY(lb[0], lb[1]); } }
+    if (p && (p[0] < insets.l - 4 || p[0] > W - insets.r + 4 || p[1] < insets.t - 4 || p[1] > H - insets.b + 4)) p = null;
+    m.el.hidden = !p; if (p) place(m.el, p[0] - 9, p[1], 0, -50);
+  });
+  conLbls.forEach((c) => {
+    let p = null;
+    if (sky && S.con && (S.view === 'dome' || !S.labels)) { if (S.view === 'dome') p = projectTo(tmpV.copy(c.c.center).multiplyScalar(850), skyCam); else { const lb = sceneToLB(c.c.center); p = mapXY(lb[0], lb[1]); } }
+    if (p && (p[0] < insets.l || p[0] > W - insets.r || p[1] < insets.t || p[1] > H - insets.b)) p = null;
+    c.el.hidden = !p; if (p) place(c.el, p[0], p[1], -50, -50);
+  });
+  gridLbls.forEach((g) => { const on = S.view === 'map' && S.grid; g.el.hidden = !on; if (on) { const p = mapXY(g.l, 0); place(g.el, p[0], p[1] + 6, -50, 0); } });
+  tele.built.forEach((T, i) => { if (!T) return; T.parts.forEach((pt) => {
+    let p = null;
+    if (S.view === 'tele' && i === tele.cur && S.parts) { tmpV.copy(pt.pos); pt.obj.localToWorld(tmpV); p = projectTo(tmpV, teleCam); }
+    pt.el.hidden = !p; if (p) place(pt.el, p[0], p[1], -50, -50);
+  }); });
+}
+
+/* ═══════════════ Guide panel ═══════════════ */
+const BAND_ORDER = [0, 1, 2, 3, 4, 5, 6];
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function obsList(b) { return b.obs.map((o) => '<li class="zw-row"><strong>' + o[0] + (o[2] ? '<span class="tag-in" title="Indian observatory">India</span>' : '') + '</strong><span>' + o[1] + '</span></li>').join(''); }
+function altitudeSvg(band) {
+  // Log altitude axis: ground (0 km) to 1,000 km
+  const w = 300, h = 210, x0 = 54, x1 = w - 8, top = 14, bot = h - 22;
+  const y = (km) => bot - (Math.log10(1 + km) / 3) * (bot - top);
+  const ticks = [[0, 'Ground'], [5, '5 km'], [20, '20 km'], [100, '100 km'], [1000, 'Space']];
+  let s = '<svg class="alt" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="How far down through the air each band reaches">';
+  s += '<rect x="' + x0 + '" y="' + y(1000) + '" width="' + (x1 - x0) + '" height="' + (bot - y(1000)) + '" fill="rgba(66,226,255,0.04)"/>';
+  s += '<rect x="' + x0 + '" y="' + y(50) + '" width="' + (x1 - x0) + '" height="' + (y(20) - y(50)) + '" fill="rgba(181,124,255,0.07)"/>';
+  ticks.forEach(([km, t]) => { s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y(km) + '" y2="' + y(km) + '" stroke="rgba(255,255,255,0.1)" stroke-dasharray="2 3"/><text x="' + (x0 - 6) + '" y="' + (y(km) + 3.5) + '" text-anchor="end" font-size="9.5" fill="#999abc">' + t + '</text>'; });
+  s += '<text x="' + (x1 - 2) + '" y="' + (y(35) + 3) + '" text-anchor="end" font-size="8.5" fill="#b57cff" opacity="0.8">ozone layer</text>';
+  const cw = (x1 - x0) / 7;
+  BAND_ORDER.forEach((k) => {
+    const a = ALT[k], cx = x0 + cw * (k + 0.5), c = bandCss(k), on = k === band, ys = y(a.stop);
+    s += '<line x1="' + cx + '" x2="' + cx + '" y1="' + top + '" y2="' + ys + '" stroke="' + c + '" stroke-width="' + (on ? 5 : 3) + '" stroke-linecap="round" opacity="' + (on ? 1 : 0.45) + '"/>';
+    if (a.partial != null) s += '<line x1="' + cx + '" x2="' + cx + '" y1="' + ys + '" y2="' + y(a.partial) + '" stroke="' + c + '" stroke-width="2" stroke-dasharray="2 3" opacity="' + (on ? 0.9 : 0.35) + '"/>';
+    if (a.flash) s += '<line x1="' + cx + '" x2="' + cx + '" y1="' + ys + '" y2="' + bot + '" stroke="#8fb4ff" stroke-width="2" stroke-dasharray="1 3" opacity="' + (on ? 0.9 : 0.35) + '"/>';
+    if (a.stop > 0) s += '<line x1="' + (cx - 5) + '" x2="' + (cx + 5) + '" y1="' + ys + '" y2="' + ys + '" stroke="' + c + '" stroke-width="2" opacity="' + (on ? 1 : 0.5) + '"/>';
+    const ty = y(Math.min(a.tel, 1000));
+    if (on) s += '<circle cx="' + cx + '" cy="' + ty + '" r="6" fill="#0e0d23" stroke="#42e2ff" stroke-width="2"/><circle cx="' + cx + '" cy="' + ty + '" r="2" fill="#42e2ff"/>';
+    s += '<text x="' + cx + '" y="' + (h - 6) + '" text-anchor="middle" font-size="9" font-weight="' + (on ? 700 : 500) + '" fill="' + (on ? '#eef0f8' : '#999abc') + '">' + BANDS[k].short + '</text>';
+  });
+  return s + '</svg>';
+}
+let guideKey = '';
+function renderGuide(force) {
+  const key = S.view + '|' + S.band + '|' + S.sel + '|' + S.look; if (key === guideKey && !force) return; guideKey = key;
+  const b = BANDS[S.band]; let h = '';
+  if (S.view === 'tele') {
+    const T = TELESCOPES[S.band];
+    h += '<div class="g-head"><span class="g-orb" aria-hidden="true"></span><div><h2>' + T.full + '</h2><p>Catches ' + b.name.toLowerCase() + '</p></div></div>';
+    h += '<span class="tag-site">' + T.site + (T.india ? ' <span class="tag-in">India</span>' : '') + '</span>';
+    h += '<div class="block"><h3>How it catches this light</h3><p class="lead">' + T.how + '</p></div>';
+    h += '<div class="block"><h3>Why it is built this way</h3><p>' + T.why + '</p></div>';
+    h += '<div class="block"><h3>Where it has to be</h3><p>' + T.where + '</p>' + altitudeSvg(S.band) + '<p class="hint">Each line shows how far that band gets down through the air. The ring marks where this telescope works.</p></div>';
+    h += '<div class="block obs"><h3>More telescopes for ' + b.name.toLowerCase() + '</h3><ul class="zw-list">' + obsList(b) + '</ul></div>';
+  } else if (S.sel) {
+    const o = OBJ[S.sel];
+    h += '<div class="g-head"><span class="g-orb" aria-hidden="true"></span><div><h2>' + o.name + '</h2><p>' + o.sub + '</p></div><button type="button" class="g-close" id="gClose" aria-label="Close object details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+    h += '<p class="lead">' + o.type + '.</p>';
+    h += '<dl class="facts"><dt>Distance</dt><dd>' + o.dist + '</dd><dt>Real size</dt><dd>' + o.size + '</dd></dl>';
+    h += '<div class="block now"><h3>In ' + b.name.toLowerCase() + '</h3><p>' + o.bands[S.band] + '</p></div>';
+    h += '<div class="block bands-list"><h3>Every band</h3><ul class="zw-list">' + BAND_ORDER.map((k) => {
+      const lv = o.peak[k], bars = [0.15, 0.45, 0.8].map((t, i) => '<i style="height:' + (4 + i * 4) + 'px;opacity:' + (lv >= t ? 1 : 0.18) + '"></i>').join('');
+      return '<li class="zw-row" tabindex="0" role="button" data-band="' + k + '" aria-current="' + (k === S.band) + '" style="--c:' + bandCss(k) + '"><b>' + BANDS[k].short + '</b><span>' + o.bands[k] + '</span><span class="meter" aria-hidden="true">' + bars + '</span></li>';
+    }).join('') + '</ul></div>';
+    h += '<div class="block"><h3>Studied by</h3><p>' + o.seen + '</p></div>';
+  } else {
+    const looks = OBJECTS.filter((o) => o.peak[S.band] >= 0.6);
+    h += '<div class="g-head"><span class="g-orb" aria-hidden="true"></span><div><h2>' + b.name + '</h2><p>' + b.range + '</p></div></div>';
+    h += '<div class="block"><h3>What this light reveals</h3><p class="lead">' + b.reveals + '</p></div>';
+    if (looks.length) h += '<div class="block"><h3>Shining in this band</h3><div class="looks">' + looks.map((o) => '<button type="button" class="find" data-go="' + o.id + '">' + o.name + '</button>').join('') + '</div></div>';
+    h += '<div class="block obs"><h3>Telescopes that see it</h3><ul class="zw-list">' + obsList(b) + '</ul></div>';
+    h += '<p class="hint">Tap a circled object in the sky for its story in every band. Open Telescopes to see how each kind of light is caught.</p>';
+  }
+  ui.data.innerHTML = h;
+  const close = $('#gClose'); if (close) close.addEventListener('click', () => select(null));
+  ui.data.querySelectorAll('[data-go]').forEach((el) => el.addEventListener('click', () => { stopTourAuto(); select(el.dataset.go, true); }));
+  ui.data.querySelectorAll('[data-band]').forEach((el) => { const go = () => { stopTourAuto(); setS(sOfBand(+el.dataset.band)); }; el.addEventListener('click', go); el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+}
+
+/* ═══════════════ Sharpness calculator ═══════════════ */
+const dia = $('#dia'), DMIN = -1, DSPAN = 8.105;
+function setD(D) { S.D = D; dia.value = Math.round((Math.log10(D) - DMIN) / DSPAN * 1000); updateCalc(); }
+dia.addEventListener('input', () => { S.D = Math.pow(10, DMIN + dia.value / 1000 * DSPAN); updateCalc(); });
+$('#cReal').addEventListener('click', () => setD(TELESCOPES[S.band].D));
+$('#cEHT').addEventListener('click', () => setD(12742000));
+const CALC_NOTE = [
+  'Radio astronomers link dishes many kilometres apart so they act as one giant dish. The Event Horizon Telescope spans the whole Earth.',
+  'Radio astronomers link dishes many kilometres apart so they act as one giant dish. The Event Horizon Telescope spans the whole Earth.',
+  'Shimmering air blurs ground telescopes to about 0.5″ to 1″, so space telescopes and mirrors that bend to cancel the shimmer get closer to this limit.',
+  'Shimmering air blurs ground telescopes to about 0.5″ to 1″, so space telescopes and mirrors that bend to cancel the shimmer get closer to this limit.',
+  'Ultraviolet telescopes work from space, where there is no shimmering air to blur them.',
+  'X-ray telescopes are limited by how perfectly their mirrors are shaped, not by this formula. Chandra, the sharpest, reaches about 0.5″.',
+  'Gamma-ray telescopes cannot focus at all, so this formula does not apply. MACE and Fermi pin sources down to about 0.1°.'
+];
+function updateCalc() {
+  const lam = Math.pow(10, S.lg), th = 1.22 * lam / S.D, as = th * RAD2AS;
+  $('#diaOut').textContent = S.D >= 1000 ? fmtKm(S.D / 1000) : S.D >= 1 ? sig(S.D) + ' m' : sig(S.D * 100) + ' cm';
+  $('#cTheta').textContent = fmtAngle(as);
+  $('#cMoon').textContent = fmtKm(th * 384400);
+  const ratio = 60 / as;
+  const rs = (x) => x >= 1e6 ? sig(x / 1e6) + ' million' : x >= 1000 ? Math.round(x).toLocaleString('en-IN') : sig(x);
+  $('#cEye').textContent = ratio >= 1.05 ? rs(ratio) + '× sharper' : ratio > 0.95 ? 'About the same' : rs(1 / ratio) + '× blurrier';
+  $('#sharpBar').style.width = clamp((4 - Math.log10(as)) / 11 * 100, 2, 100).toFixed(1) + '%';
+  $('#cNote').textContent = CALC_NOTE[S.band];
+  $('#eqRes').textContent = 'θ = 1.22 × ' + sci(lam) + ' m ÷ ' + (S.D >= 1 ? sig(S.D) : S.D.toFixed(2)) + ' m = ' + fmtAngle(as);
+}
+
+/* ═══════════════ Views ═══════════════ */
+function setView(v) {
+  S.view = v;
+  [...ui.views.children].forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  ui.skyOpts.hidden = v === 'tele'; ui.teleOpts.hidden = v !== 'tele';
+  if (v === 'tele') { showTelescope(S.band); setD(TELESCOPES[S.band].D); }
+  if (v === 'map') { S.mapZoomT = 1; S.panX = S.panY = 0; }
+  canvas.setAttribute('aria-label', v === 'tele' ? 'A 3D telescope. Drag to turn it, scroll or pinch to zoom.' : v === 'map' ? 'The whole sky as one oval map. Drag to move it, scroll or pinch to zoom.' : 'The night sky in 3D. Drag to look around, scroll or pinch to zoom.');
+  updateLens(); renderGuide(); measure();
+}
+ui.views.addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (!b) return; stopTourAuto(); setView(b.dataset.view); });
+
+/* ═══════════════ Toast ═══════════════ */
+let toastT = 0;
+function toast(html, secs) { ui.toast.innerHTML = html; ui.toast.classList.add('on'); toastT = secs || 4.5; }
+
+/* ═══════════════ Pointer input ═══════════════ */
+const pointers = new Map(); let pinch0 = 0, zoom0 = 1, dragLens = false, moved = 0;
+function zoomBy(k) {
+  if (S.view === 'dome') S.fovT = clamp(S.fovT / k, 6, 115);
+  else if (S.view === 'map') S.mapZoomT = clamp(S.mapZoomT * k, 0.7, 8);
+  else TC.zoom = clamp(TC.zoom * k, 0.35, 5);
+}
+function fit() {
+  if (S.view === 'dome') S.fovT = baseFov();
+  else if (S.view === 'map') { S.mapZoomT = 1; S.panX = S.panY = 0; }
+  else if (tele.cur >= 0) { const c = tele.built[tele.cur].cam; TC.zoom = 1; TC.yawT = c.yaw; TC.pitchT = c.pitch; }
+}
+canvas.addEventListener('pointerdown', (e) => {
+  canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.classList.add('dragging'); moved = 0;
+  const r = stage.getBoundingClientRect();
+  dragLens = pointers.size === 1 && S.look === 'lens' && S.view === 'dome' && Math.hypot(e.clientX - r.left - S.lens.x, e.clientY - r.top - S.lens.y) < S.lens.r;
+  if (dragLens) S.lens.wander = false;
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = S.view === 'dome' ? S.fovT : S.view === 'map' ? S.mapZoomT : TC.zoom; }
+  S.slew = null;
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = pointers.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; moved += Math.abs(dx) + Math.abs(dy);
+  if (pointers.size === 1) {
+    if (dragLens) { S.lens.x += dx; S.lens.y += dy; }
+    else if (S.view === 'dome') { const k = S.fov * Math.PI / 180 / H; S.yaw += dx * k; S.pitch = clamp(S.pitch + dy * k, -1.5, 1.5); S.yawT = S.yaw; S.pitchT = S.pitch; }
+    else if (S.view === 'map') { S.panX += dx; S.panY += dy; }
+    else { TC.yawT -= dx * 0.005; TC.pitchT = clamp(TC.pitchT + dy * 0.005, tele.cur >= 0 && tele.built[tele.cur].env === 'ground' ? 0.02 : -1.2, 1.35); TC.yaw = TC.yawT; TC.pitch = TC.pitchT; }
+  }
+  p.x = e.clientX; p.y = e.clientY;
+  if (pointers.size === 2 && pinch0 > 0) { const [a, b] = [...pointers.values()]; const k = Math.hypot(a.x - b.x, a.y - b.y) / pinch0; if (S.view === 'dome') S.fovT = clamp(zoom0 / k, 6, 115); else if (S.view === 'map') S.mapZoomT = clamp(zoom0 * k, 0.7, 8); else TC.zoom = clamp(zoom0 * k, 0.35, 5); }
+});
+function endPointer(e) { pointers.delete(e.pointerId); if (!pointers.size) { canvas.classList.remove('dragging'); dragLens = false; } }
+canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
+document.addEventListener('keydown', (e) => {
+  const t = e.target; if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (t && (t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
+  if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && t.tagName !== 'INPUT') { e.preventDefault(); stopTourAuto(); setS(S.s + (e.key === 'ArrowRight' ? 0.01 : -0.01)); }
+  else if (/^[1-7]$/.test(e.key) && t.tagName !== 'INPUT') { stopTourAuto(); setS(sOfBand(+e.key - 1)); }
+  else if (e.key === 'Escape' && S.sel) select(null);
+});
+
+/* ═══════════════ Mobile sheet ═══════════════ */
+function setTab(tab) { ui.sheet.dataset.tab = tab; $('#sheetTabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab))); }
+function setExpanded(on) { ui.sheet.classList.toggle('expanded', on); measure(); }
+$('#sheetTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  if (ui.sheet.classList.contains('expanded') && ui.sheet.dataset.tab === b.dataset.tab) setExpanded(false);
+  else { setTab(b.dataset.tab); setExpanded(true); }
+});
+function placeData() { const host = mq.matches ? ui.sheet : $('#ui'); if (ui.data.parentNode !== host) host.appendChild(ui.data); measure(); }
+mq.addEventListener ? mq.addEventListener('change', placeData) : mq.addListener(placeData);
+
+/* ═══════════════ Guided tour ═══════════════ */
+const lbDir = (lDeg, bDeg) => lbToScene(lDeg * Math.PI / 180, bDeg * Math.PI / 180);
+const TOUR = [
+  { title: 'The sky your eyes see', band: 3, view: 'dome', look: 'single', dir: lbDir(0, 2), fov: 100,
+    text: 'This is the Milky Way from the inside: our own galaxy seen edge-on, as a band of light. Dark lanes of dust cut through it and hide its bright centre, towards Sagittarius and Scorpius.' },
+  { title: 'Infrared sees through dust', band: 2, view: 'dome', look: 'single', dir: lbDir(-2, 6), fov: 72,
+    text: 'In infrared, the dust that looked black starts to glow. Behind it, the crowded bulge of old stars at the galaxy’s centre appears. Above it, the Rho Ophiuchi cloud lights up with hundreds of hidden newborn stars.' },
+  { title: 'The Milky Way’s centre in radio', band: 0, view: 'dome', look: 'single', obj: 'gc', fov: 24,
+    text: 'Radio waves slip through dust easily. The brightest spot is Sagittarius A*, around a black hole four million times the Sun’s mass. Karl Jansky first picked up radio static from here in 1932–33, the start of radio astronomy.' },
+  { title: 'What’s left of an exploded star', band: 5, view: 'dome', look: 'single', obj: 'casa',
+    text: 'In X-rays, Cassiopeia A is a glowing shell of gas heated to tens of millions of degrees. The light of its explosion reached Earth around 1680. Slide back to visible light: there is almost nothing there.' },
+  { title: 'The most violent light', band: 6, view: 'dome', look: 'single', dir: lbDir(0, 10), fov: 112, grb: true,
+    text: 'Gamma rays come from pulsars, black holes and particles smashing into gas. Above and below the centre glow the Fermi bubbles, each about 25,000 light-years tall. Watch for gamma-ray bursts flashing on and off.' },
+  { title: 'The oldest light in the universe', band: 1, view: 'map', look: 'single',
+    text: 'Here the whole sky is flattened into one oval, the way astronomers map it, with the galaxy’s centre in the middle. In microwaves it glows everywhere with the cosmic microwave background, light released 380,000 years after the Big Bang.' },
+  { title: 'Only the hottest stars', band: 4, view: 'dome', look: 'single', obj: 'm42', fov: 30,
+    text: 'In ultraviolet the Milky Way goes dark, because dust soaks up UV. Only hot young blue stars shine, like the Trapezium in the Orion Nebula and the Pleiades. Cool red Betelgeuse nearly disappears.' },
+  { title: 'Compare two bands at once', band: 3, view: 'dome', look: 'lens', lensBand: 2, obj: 'rhooph', fov: 46, wander: true,
+    text: 'The lens shows infrared while the rest of the sky stays in visible light. Watch it pass over the Rho Ophiuchi cloud: a dark hole in the stars becomes a nursery of glowing dust and young stars. You can drag the lens yourself.' },
+  { title: 'Astronomers combine bands', band: 3, view: 'dome', look: 'combo', combo: [0, 3, 5], obj: 'crab',
+    text: 'Many famous space pictures stack several bands, each in its own colour. Here radio, visible light and X-rays are combined over the Crab Nebula, the remains of a star that exploded in the year 1054.' },
+  { title: 'Why so many telescopes? Size', band: 0, view: 'tele',
+    text: 'Long waves make blurry images, so radio telescopes must be enormous. GMRT’s 30 dishes near Pune act as one telescope 25 km wide. Try the sharpness calculator. The dishes can be wire mesh, because the holes are smaller than the waves.' },
+  { title: 'Some light must be caught in space', band: 2, view: 'tele',
+    text: 'Our air blocks most infrared, ultraviolet, X-rays and gamma rays. Webb flies 1.5 million km from Earth. Its sunshield keeps its gold mirror colder than −220 °C, so its own warmth does not hide faint galaxies.' },
+  { title: 'Some light needs strange mirrors', band: 5, view: 'tele',
+    text: 'X-rays plough straight into ordinary mirrors. Chandra’s mirrors are nested barrels that X-rays skim at under 1°, steering them to a camera 10 m behind.' },
+  { title: 'Catching gamma rays from the ground', band: 6, view: 'tele',
+    text: 'Gamma rays cannot be focused at all. MACE in Ladakh waits for the blue flash a gamma ray makes when it crashes into the air, then works out where it came from. Switch to Explore to try every band yourself.' }
+];
+const dotsEl = $('#tourDots'); TOUR.forEach(() => dotsEl.appendChild(document.createElement('i')));
+let grbForce = false;
+function stopTourAuto() { S.lens.wander = false; }
+function applyStep(i) {
+  S.tourStep = clamp(i, 0, TOUR.length - 1); const st = TOUR[S.tourStep];
+  if (st.lensBand != null) S.lensBand = st.lensBand;
+  if (st.combo) S.combo = new Set(st.combo);
+  if (st.look) setLook(st.look);
+  select(null);
+  setS(sOfBand(st.band)); setView(st.view);
+  if (st.view === 'dome') { const d = st.obj ? OBJ[st.obj].dir : st.dir; slewTo(d, st.fov || objFov(OBJ[st.obj])); if (st.obj) { S.sel = st.obj; renderGuide(true); updateMarkers(); } }
+  S.lens.wander = !!st.wander; S.lens.placed = false; grbForce = !!st.grb; if (st.grb) grbTimer = 1.2;
+  $('#tourCount').textContent = 'Step ' + (S.tourStep + 1) + ' of ' + TOUR.length;
+  $('#tourTitle').textContent = st.title; $('#tourText').textContent = st.text;
+  [...dotsEl.children].forEach((d, k) => { d.className = k === S.tourStep ? 'on' : k < S.tourStep ? 'done' : ''; });
+  $('#tourBack').disabled = S.tourStep === 0;
+  $('#tourNext').textContent = S.tourStep === TOUR.length - 1 ? 'Explore' : 'Next';
+}
+$('#tourBack').addEventListener('click', () => applyStep(S.tourStep - 1));
+$('#tourNext').addEventListener('click', () => { if (S.tourStep === TOUR.length - 1) modeSeg.select('explore'); else applyStep(S.tourStep + 1); });
+function setMode(v) {
+  S.mode = v; $('#tour').hidden = v !== 'tour';
+  if (v === 'tour') { setTab('controls'); applyStep(0); } else { stopTourAuto(); grbForce = false; }
+  measure();
+}
+
+/* ═══════════════ Reset ═══════════════ */
+function reset() {
+  if (S.mode === 'tour') { applyStep(S.tourStep); return; }
+  stopTourAuto(); select(null); setExpanded(false);
+  S.combo = new Set([0, 3, 5]); S.lensBand = 2; setLook('single');
+  ['#tLabels', '#tCon', '#tStars', '#tRays', '#tParts'].forEach((id) => { $(id).checked = true; }); $('#tGrid').checked = false;
+  S.labels = S.con = S.stars = S.rays = S.parts = true; S.grid = false;
+  setS(sOfBand(3)); setView('dome'); slewTo(lbDir(0, 2), baseFov()); S.lens.placed = false;
+}
+const modeSeg = Zwosmos.segmented(document.getElementById('mode'), { value: 'explore', onChange: setMode });
+Zwosmos.controls($('#viewport'), { fullscreenTarget: stage, zoom: { onIn: () => zoomBy(1.25), onOut: () => zoomBy(1 / 1.25), onFit: fit }, onReset: reset });
+
+/* ═══════════════ Layout ═══════════════ */
+function applyOffset(cam) { const dx = (insets.l - insets.r) / 2, dy = (insets.t - insets.b) / 2; cam.aspect = W / H; cam.setViewOffset(W, H, -dx, -dy, W, H); cam.updateProjectionMatrix(); }
+function measure() {
+  const sr = stage.getBoundingClientRect(); W = Math.max(1, sr.width); H = Math.max(1, sr.height);
+  renderer.setSize(W, H, false);
+  const hr = $('#hero').getBoundingClientRect(), dk = $('#dock').getBoundingClientRect();
+  if (mq.matches) { insets.l = insets.r = 0; insets.t = hr.bottom - sr.top + 4; const sh = ui.sheet.getBoundingClientRect(); insets.b = sr.bottom - Math.min(dk.top, sh.top) + 4; }
+  else { const sh = ui.sheet.getBoundingClientRect(), dr = ui.data.getBoundingClientRect(); insets.l = sh.right - sr.left + 8; insets.r = sr.right - dr.left + 8; insets.t = hr.bottom - sr.top; insets.b = sr.bottom - dk.top + 8; }
+  applyOffset(skyCam); applyOffset(teleCam);
+  const aw = Math.max(100, W - insets.l - insets.r), ah = Math.max(100, H - insets.t - insets.b);
+  S.lens.r = clamp(Math.min(aw, ah) * 0.2, 64, 170);
+  if (!S.lens.placed) { S.lens.x = insets.l + aw / 2; S.lens.y = insets.t + ah / 2; S.lens.placed = true; }
+}
+new ResizeObserver(measure).observe(stage);
+new ResizeObserver(measure).observe(ui.sheet);
+new ResizeObserver(measure).observe($('#hero'));
+new ResizeObserver(measure).observe($('#dock'));
+
+/* ═══════════════ Frame loop ═══════════════ */
+let last = performance.now(), clock = 0, grbTimer = 6, cubeTick = 0;
+const easeIO = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function spawnGRB() {
+  const g = grbs.find((x) => x.t < 0) || grbs[0];
+  const d = new THREE.Vector3();
+  if (S.view === 'dome') { const yaw = S.yaw + (Math.random() - 0.5) * S.fov * 0.012, pitch = S.pitch + (Math.random() - 0.5) * S.fov * 0.009; d.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)); }
+  else { const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2; d.set(Math.sqrt(1 - u * u) * Math.cos(th), u, Math.sqrt(1 - u * u) * Math.sin(th)); }
+  placeQuad(g.mesh, d); g.t = 0; g.dur = 1.6 + Math.random() * 2.4; g.mesh.visible = true;
+  toast('<b>Gamma-ray burst!</b> A flash from a collapsing giant star or two neutron stars merging, usually billions of light-years away. Bursts last from a fraction of a second to a few minutes.', 5);
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; SU.uTime.value = clock;
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) ui.toast.classList.remove('on'); }
+
+  // Band weights glide toward their targets
+  computeTargets(); const kw = 1 - Math.exp(-dt * 7);
+  for (let k = 0; k < 7; k++) { WM[k] += (WMt[k] - WM[k]) * kw; WL[k] += (WLt[k] - WL[k]) * kw; }
+
+  if (S.view !== 'tele') {
+    // Camera for the dome
+    if (S.slew) {
+      S.slew.t = Math.min(1, S.slew.t + dt / 1.6); const e = easeIO(S.slew.t);
+      S.yaw = S.yawT = S.slew.y0 + (S.slew.y1 - S.slew.y0) * e; S.pitch = S.pitchT = S.slew.p0 + (S.slew.p1 - S.slew.p0) * e; S.fovT = S.slew.f0 + (S.slew.f1 - S.slew.f0) * e;
+      if (S.slew.t >= 1) S.slew = null;
+    }
+    S.fov += (S.fovT - S.fov) * (1 - Math.exp(-dt * 8));
+    skyCam.fov = S.fov; skyCam.rotation.set(S.pitch, S.yaw, 0); applyOffset(skyCam); skyCam.updateMatrixWorld();
+    starMat.uniforms.uZoomK.value = clamp(Math.sqrt(72 / S.fov), 0.85, 2.4); starMat.uniforms.uShow.value = S.stars ? 1 : 0;
+    skyMat.uniforms.uPix.value = S.fov * Math.PI / 180 / (H * PR); skyMat.uniforms.uGrid.value = S.grid && S.view === 'dome' ? 1 : 0;
+    conLines.visible = S.con;
+    // Pulsars, flares and flickers
+    objMeshes.forEach((m) => {
+      const bl = m.part.blink; if (!bl) return; let a = 1;
+      if (bl === 1) a = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(clock * Math.PI * 2 * (m.part.rate || 1)), 6);
+      else if (bl === 2) a = 1 + 1.3 * Math.pow(Math.max(0, Math.sin(clock * 0.55 + m.ph)), 14);
+      else a = 0.72 + 0.28 * vnoise(clock * 3 + m.ph, 0.5, 0.5);
+      m.mesh.material.uniforms.uAmp.value = reduceMotion ? 1 : a;
+    });
+    // Gamma-ray bursts appear only when gamma rays are in view
+    const gw = Math.max(WM[6], SU.uLens.value.w * WL[6]);
+    if (gw > 0.4 && !reduceMotion) { grbTimer -= dt; if (grbTimer <= 0) { spawnGRB(); grbTimer = grbForce ? 3.5 + Math.random() * 2 : 7 + Math.random() * 7; } }
+    grbs.forEach((g) => { if (g.t < 0) return; g.t += dt; const a = g.t < 0.12 ? g.t / 0.12 : Math.exp(-(g.t - 0.12) / (g.dur * 0.35)); g.mesh.material.uniforms.uAmp.value = a * 1.6; if (g.t > g.dur * 1.6) { g.t = -1; g.mesh.visible = false; } });
+    // Lens
+    if (SU.uLens.value.w > 0.5) {
+      if (S.lens.wander) { const aw = W - insets.l - insets.r, ah = H - insets.t - insets.b; S.lens.x = insets.l + aw / 2 + Math.cos(clock * 0.45) * aw * 0.22; S.lens.y = insets.t + ah / 2 + Math.sin(clock * 0.62) * ah * 0.16; }
+      SU.uLens.value.x = S.lens.x * PR; SU.uLens.value.y = (H - S.lens.y) * PR; SU.uLens.value.z = S.lens.r * PR;
+      ui.lens.style.width = ui.lens.style.height = (S.lens.r * 2) + 'px'; ui.lens.style.transform = 'translate(' + (S.lens.x - S.lens.r) + 'px,' + (S.lens.y - S.lens.r) + 'px)';
+    }
+    if (S.view === 'dome') renderer.render(skyScene, skyCam);
+    else {
+      S.mapZoom += (S.mapZoomT - S.mapZoom) * (1 - Math.exp(-dt * 8));
+      const aw = Math.max(100, W - insets.l - insets.r), ah = Math.max(100, H - insets.t - insets.b);
+      map.k = Math.min(aw / (4 * SQ2), ah / (2 * SQ2)) * 0.95 * S.mapZoom; map.cx = insets.l + aw / 2 + S.panX; map.cy = insets.t + ah / 2 + S.panY;
+      mapMat.uniforms.uC.value.set(map.cx * PR, (H - map.cy) * PR); mapMat.uniforms.uK.value = map.k * PR; mapMat.uniforms.uGrid.value = S.grid ? 1 : 0;
+      if ((cubeTick++ & 1) === 0 || isSmall === false) {
+        const zk = starMat.uniforms.uZoomK.value; starMat.uniforms.uZoomK.value = 1.5; skyMat.uniforms.uGrid.value = 0;
+        cubeCam.update(renderer, skyScene); starMat.uniforms.uZoomK.value = zk;
+      }
+      renderer.render(mapScene, mapCam);
+    }
+  } else if (tele.cur >= 0) {
+    const T = tele.built[tele.cur]; tele.time += reduceMotion ? dt * 0.5 : dt;
+    TC.yaw += (TC.yawT - TC.yaw) * (1 - Math.exp(-dt * 3)); TC.pitch += (TC.pitchT - TC.pitch) * (1 - Math.exp(-dt * 3));
+    const aw = Math.max(100, W - insets.l - insets.r), ah = Math.max(100, H - insets.t - insets.b); const td = T.cam.dist / TC.zoom * Math.max(H / ah, W / aw * 0.72, 1); TC.dist += (td - TC.dist) * (1 - Math.exp(-dt * 4));
+    teleCam.position.set(TC.target.x + TC.dist * Math.sin(TC.yaw) * Math.cos(TC.pitch), TC.target.y + TC.dist * Math.sin(TC.pitch), TC.target.z + TC.dist * Math.cos(TC.yaw) * Math.cos(TC.pitch));
+    teleCam.lookAt(TC.target); teleCam.updateMatrixWorld(); teleSky.position.copy(teleCam.position);
+    teleNebula.forEach((s) => { const k = reduceMotion ? 0.5 + 0.5 * Math.sin(s.userData.phase) : 0.5 + 0.5 * Math.sin(clock * s.userData.speed + s.userData.phase); s.material.color.copy(TEAL).lerp(PLUM, k); s.material.opacity = s.userData.base * (T.env === 'ground' ? 0.7 : 1); });
+    if (T.update) T.update(tele.time);
+    if (T.ccd) T.ccd.material.color.setHSL(0.55, 0.9, 0.45 + 0.25 * Math.pow(0.5 + 0.5 * Math.sin(tele.time * 5), 4));
+    T.rays.grp.visible = S.rays; updateRays(T.rays, tele.time);
+    if (earth.visible) earth.rotation.y += dt * 0.01;
+    renderer.render(teleScene, teleCam);
+  }
+  placeLabels();
+  requestAnimationFrame(frame);
+}
+
+/* ═══════════════ Boot ═══════════════ */
+placeData();
+renderChips();
+requestAnimationFrame(() => setTimeout(() => {
+  const tex = bakeSky(); buildSkySphere(tex[0], tex[1]); buildStars(); buildObjects(); buildGRB(); buildConstellations();
+  setS(sOfBand(3)); setView('dome'); setLook('single');
+  measure(); S.fov = S.fovT = baseFov(); const d = lbDir(0, 2); S.yaw = S.yawT = Math.atan2(-d.x, -d.z) + 0.35; S.pitch = S.pitchT = Math.asin(d.y);
+  slewTo(d, baseFov());
+  updateMarkers();
+  $('#loading').classList.add('gone'); setTimeout(() => $('#loading').remove(), 600);
+  last = performance.now(); requestAnimationFrame(frame);
+}, 40));
+})();
+</script>
+
+</body></html>

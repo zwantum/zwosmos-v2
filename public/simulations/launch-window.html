@@ -1,0 +1,1485 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Launch Window</title>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   ZWOSMOS SIMULATION UI · v3.3.1 — ONE FILE
+   Theme + behaviour for every Zwosmos simulation: Noto Sans fonts, tokens,
+   frosted-glass header / drawers / panel / view bar / toast, and the
+   7-button tool row. No other files, no dependencies.
+   (Full header notes: see ZwosmosUI.js in the Zwosmos Interactives project.)
+   ═══════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+
+  const CSS = `
+/* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --space-950: #08071a; --space-900: #0e0d23; --space-850: #181028;
+  --ink: #eef0f8; --ink-soft: #cdd2e0; --muted: #999abc; --on-accent: #12102a;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --accent-cyan: #42e2ff; --accent-lavender: #a2afff; --accent-pink: #f466b6;
+  --highlight-teal: #1d445b; --highlight-plum: #4b2144;
+  --warn: #ffb35c;
+  --zw-grad-accent: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-lavender) 50%, var(--accent-pink) 100%);
+  --zw-grad-highlight: linear-gradient(90deg, var(--highlight-teal) 0%, var(--highlight-plum) 100%);
+  --zw-fill-accent: var(--zw-grad-accent) border-box no-repeat;
+  --zw-fill-highlight: var(--zw-grad-highlight) border-box no-repeat;
+  --font-sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --zw-ease: cubic-bezier(.2, .7, .2, 1);
+  --shadow-glow: 0 0 0 1px rgba(66, 226, 255, 0.55), 0 0 16px rgba(66, 226, 255, 0.25);
+  --frost: linear-gradient(160deg, rgba(60, 56, 120, 0.20) 0%, rgba(14, 13, 35, 0.26) 60%, rgba(30, 14, 44, 0.30) 100%);
+  --frost-blur: blur(9px) saturate(160%);
+  --frost-edge: rgba(255, 255, 255, 0.18);
+  --frost-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.30);
+  --frost-fill: rgba(20, 16, 44, 0.32);
+  --frost-solid: rgba(14, 13, 35, 0.82);
+  --zw-scrim: linear-gradient(180deg, rgba(8,7,26,.78) 0%, rgba(8,7,26,.45) 60%, rgba(8,7,26,0) 100%);
+  --zw-stage-bg: transparent;
+  --panel-w: 344px;
+  --tool-w: 46px;
+  --tool-h: 46px;
+  color-scheme: dark;
+}
+
+/* ── 2. Page + full-bleed stage ────────────────────────────────────────── */
+html, body { height: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+html:root { color-scheme: dark; background-color: var(--space-950); }
+:root body { color: var(--ink); font-family: var(--font-sans); background-color: var(--space-950); }
+.zw-app { position: relative; height: 100%; overflow: hidden; background: var(--zw-stage-bg); color: var(--ink); --head-h: 96px; --pane: calc(var(--panel-w) + 24px); --gap: 12px; }
+.zw-app:fullscreen { width: 100%; height: 100%; }
+.zw-app.panel-off { --pane: 0px; }
+.zw-stage { position: absolute; inset: 0; overflow: hidden; background: var(--zw-stage-bg); touch-action: none; }
+.zw-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.zw-app.zw-fill { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; z-index: 2147483000 !important; margin: 0 !important; border-radius: 0 !important; }
+html.zw-fill-lock, html.zw-fill-lock body { overflow: hidden !important; }
+
+/* ── 2b. Light-on-dark baseline for native elements ──────────────────── */
+:where(body) { color: var(--ink); }
+:where(body) ::selection { background: rgba(66, 226, 255, .35); color: var(--ink); }
+:where(body) :where(button, input, select, textarea, optgroup, option) { font-family: inherit; }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)) {
+  color: var(--ink); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-sm);
+  padding: 6px 12px; font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):hover { background: var(--zw-fill-highlight); }
+:where(body) :where(button:not([class*="zw-"]):not(.zw-seg button)):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+:where(body) :where(input:not([type]), input[type=text], input[type=number], input[type=search], input[type=email], input[type=url], input[type=tel], input[type=password], input[type=date], input[type=time], textarea, select:not(.zw-select)) {
+  color: var(--ink); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 6px 8px; font-size: 13px; }
+:where(body) :where(input, textarea, select):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+:where(body) :where(option, optgroup) { color: var(--ink); background: var(--space-900); }
+:where(body) ::placeholder { color: var(--muted); opacity: 1; }
+:where(body) :where(input[type=checkbox], input[type=radio], progress, meter) { accent-color: var(--accent-cyan); }
+:where(body) :where(a, a:visited) { color: var(--accent-cyan); text-underline-offset: 2px; }
+:where(body) :where(a:hover) { color: var(--ink); }
+:where(body) :where(mark) { color: var(--ink); background: rgba(66, 226, 255, .22); border-radius: 3px; padding: 0 .15em; }
+:where(body) :where(code, kbd, samp, pre) { font-family: var(--font-mono); color: var(--ink); }
+:where(body) :where(code, kbd, samp) { background: rgba(255, 255, 255, .07); border-radius: 4px; padding: .05em .35em; font-size: .92em; }
+:where(body) :where(kbd) { border: 1px solid var(--hairline); border-bottom-width: 2px; }
+:where(body) :where(pre) { background: rgba(255, 255, 255, .05); border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 10px 12px; overflow: auto; font-size: 12px; }
+:where(body) :where(th, td) { color: inherit; border-color: var(--hairline); }
+:where(body) :where(th) { color: var(--ink-soft); text-align: left; font-weight: 600; }
+:where(body) :where(hr) { border: 0; border-top: 1px solid var(--hairline); }
+:where(body) :where(fieldset) { border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+:where(body) :where(legend, summary, label, caption, figcaption, dt, dd, li) { color: inherit; }
+:where(body) :where(dialog, [popover]) { color: var(--ink); background: var(--space-900); border: 1px solid var(--frost-edge); border-radius: var(--radius-md); box-shadow: var(--frost-shadow); }
+:where(body) :where(dialog)::backdrop { background: rgba(8, 7, 26, .6); }
+:where(svg text:not([fill]):not([fill] *), svg tspan:not([fill]):not([fill] *)) { fill: currentColor; }
+:where(svg) { color: inherit; }
+
+/* ── 3. Floating header ────────────────────────────────────────────────── */
+.zw-header { position: absolute; z-index: 9; top: 0; left: 0; right: 0; box-sizing: border-box; padding: 12px 340px 22px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; background: var(--zw-scrim); transition: opacity .25s var(--zw-ease); }
+.zw-brand { order: -1; font: 700 10.5px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.zw-brand b { color: var(--accent-lavender); font-weight: 700; }
+.zw-title { margin: 0; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.05; font-weight: 800; letter-spacing: -0.5px; background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; padding-bottom: .06em; text-wrap: balance; }
+.zw-intro { margin: 2px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+/* ── 4. Glass surface ──────────────────────────────────────────────────── */
+.zw-glass { background: var(--frost); border: 1px solid var(--frost-edge); box-shadow: var(--frost-shadow); backdrop-filter: var(--frost-blur); -webkit-backdrop-filter: var(--frost-blur); text-shadow: 0 1px 2px rgba(8,7,26,.55); color: var(--ink); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .zw-glass { background: var(--frost-solid); } }
+
+/* ── 5. Tool row ───────────────────────────────────────────────────────── */
+.zw-toolbar { position: absolute; z-index: 12; display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 5px; border-radius: 14px; box-sizing: border-box; }
+.zw-app[data-tools-pos="top-right"]    .zw-toolbar { top: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="top-left"]     .zw-toolbar { top: var(--gap); left: var(--gap); }
+.zw-app[data-tools-pos="bottom-right"] .zw-toolbar { bottom: var(--gap); right: var(--gap); }
+.zw-app[data-tools-pos="bottom-left"]  .zw-toolbar { bottom: var(--gap); left: var(--gap); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar { flex-direction: column; }
+.zw-icon-btn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--hairline); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; transition: color .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zw-icon-btn:hover, .zw-icon-btn:focus-visible { color: var(--accent-cyan); border-color: var(--accent-cyan); outline: none; box-shadow: var(--shadow-glow); }
+.zw-icon-btn:active { transform: translateY(1px); }
+.zw-icon-btn[aria-pressed="true"] { color: var(--accent-cyan); border-color: rgba(66,226,255,.45); }
+.zw-icon-btn[hidden] { display: none; }
+.zw-toolbar .sep { flex: none; width: 1px; align-self: stretch; margin: 4px 2px; background: var(--frost-edge); }
+.zw-app[data-tools-dir="vertical"] .zw-toolbar .sep { width: auto; height: 1px; margin: 2px 4px; }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-right"] .zw-panel { top: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] { --pane: calc(var(--panel-w) + 24px + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"].panel-off { --pane: calc(var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="right"] .zw-panel { right: calc(var(--gap) + var(--tool-w) + 8px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-right"] .zw-panel { bottom: calc(var(--gap) + var(--tool-h) + 4px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="top-left"] .zw-header { padding-top: calc(var(--gap) + var(--tool-h) + 8px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-header { padding-left: calc(var(--gap) + var(--tool-w) + 16px); }
+.zw-app[data-tools-dir="vertical"][data-tools-pos$="left"] .zw-hud { left: calc(var(--gap) + var(--tool-w) + 12px); }
+.zw-app[data-tools-dir="horizontal"][data-tools-pos="bottom-left"] .zw-viewbar { bottom: calc(var(--gap) + var(--tool-h) + 10px); }
+.zw-app:not([data-tools-pos="top-right"]) .zw-header { padding-right: calc(var(--pane) + 16px); }
+
+/* ── 6. Controls panel ─────────────────────────────────────────────────── */
+.zw-panel { position: absolute; z-index: 10; top: var(--gap); right: var(--gap); bottom: var(--gap); width: var(--panel-w); box-sizing: border-box; display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden; transition: transform .35s var(--zw-ease), opacity .25s var(--zw-ease), height .3s var(--zw-ease); }
+.zw-app.panel-off .zw-panel { transform: translateX(calc(100% + 80px)); opacity: 0; pointer-events: none; }
+.zw-panel__handle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex: none; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; color: var(--ink); font: 700 11px var(--font-sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.zw-panel__handle em { font-style: normal; color: var(--accent-cyan); letter-spacing: .08em; }
+.zw-panel__handle:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; }
+.zw-panel__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.zw-sec { display: flex; flex-direction: column; gap: 10px; }
+.zw-sec + .zw-sec { padding-top: 14px; border-top: 1px solid var(--hairline); }
+.zw-sec h2 { margin: 0; font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* ── 7. Info drawers ───────────────────────────────────────────────────── */
+.zw-hud { position: absolute; z-index: 11; top: calc(var(--head-h) + 2px); left: 16px; width: min(300px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; transition: opacity .25s var(--zw-ease); }
+.zw-drawer { pointer-events: auto; width: 100%; box-sizing: border-box; border-radius: var(--radius-md); overflow: hidden; }
+.zw-drawer__head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px 9px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.zw-drawer__head .zw-eyebrow { flex: 1; }
+.zw-drawer__head:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: -2px; border-radius: var(--radius-md); }
+.zw-drawer__chev { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--zw-ease); }
+.zw-drawer__body { padding: 0 12px 10px; }
+.zw-drawer__mini { display: none; white-space: nowrap; font: 700 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.zw-drawer.collapsed { width: auto; }
+.zw-drawer.collapsed .zw-drawer__head { width: auto; }
+.zw-drawer.collapsed .zw-drawer__chev { transform: rotate(-90deg); }
+.zw-drawer.collapsed .zw-drawer__body { display: none; }
+.zw-drawer.collapsed .zw-drawer__mini { display: inline; }
+
+/* ── 8. View bar ───────────────────────────────────────────────────────── */
+.zw-viewbar { position: absolute; z-index: 11; bottom: 16px; left: calc((100% - var(--pane, 0px)) / 2); transform: translateX(-50%); max-width: calc(100% - var(--pane, 0px) - 24px); transition: left .35s var(--zw-ease), opacity .25s var(--zw-ease), bottom .3s var(--zw-ease); }
+.zw-viewbar .zw-seg { border-radius: 14px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.zw-viewbar button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 38px; padding: 6px 14px; }
+.zw-viewbar button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.zw-viewbar button b { font-weight: inherit; }
+.zw-viewbar button[disabled] { opacity: .4; pointer-events: none; }
+
+/* ── 9. Toast ──────────────────────────────────────────────────────────── */
+.zw-toast { position: absolute; z-index: 20; left: calc((100% - var(--pane, 0px)) / 2); top: calc(var(--head-h) + 4px); transform: translate(-50%, -8px); opacity: 0; pointer-events: none; max-width: min(460px, calc(100% - 140px)); padding: 9px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.4; text-align: center; color: var(--ink); transition: opacity .25s var(--zw-ease), transform .25s var(--zw-ease); }
+.zw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 10. Hide-interface mode ───────────────────────────────────────────── */
+.zw-app.clean .zw-header, .zw-app.clean .zw-hud, .zw-app.clean .zw-panel, .zw-app.clean .zw-viewbar, .zw-app.clean [data-zw-overlay] { opacity: 0 !important; pointer-events: none !important; }
+.zw-app.clean .zw-panel { transform: translateX(calc(100% + 80px)); }
+
+/* ── 11. Controls inside glass ─────────────────────────────────────────── */
+.zw-eyebrow { font: 700 10.5px/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.zw-seg { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--frost-fill); border: 1px solid var(--hairline); border-radius: var(--radius-md); }
+.zw-seg button { flex: 1; min-height: 34px; padding: 6px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), color .2s var(--zw-ease); }
+.zw-seg button:hover { background: var(--zw-fill-highlight); color: var(--ink); }
+.zw-seg button[aria-pressed="true"] { background: var(--zw-fill-accent); color: var(--on-accent); text-shadow: none; }
+.zw-seg button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.zw-viewbar .zw-seg button { flex: none; }
+.zw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--frost-fill); color: var(--ink); font: 700 13px/1.2 var(--font-sans); cursor: pointer; transition: background .2s var(--zw-ease), border-color .2s var(--zw-ease), box-shadow .2s var(--zw-ease); }
+.zw-btn:hover { background: var(--zw-fill-highlight); border-color: rgba(255,255,255,.22); }
+.zw-btn:focus-visible { outline: none; box-shadow: var(--shadow-glow); }
+.zw-btn--primary { background: var(--zw-fill-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-btn--primary:hover { background: var(--zw-fill-accent); filter: brightness(1.08); box-shadow: 0 0 18px rgba(244,102,182,.35); }
+.zw-btn[disabled] { opacity: .45; pointer-events: none; }
+.zw-field { display: flex; flex-direction: column; gap: 4px; }
+.zw-field__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 13px/1.3 var(--font-sans); color: var(--ink-soft); }
+.zw-field__head output { font: 600 12px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zw-scale { display: flex; justify-content: space-between; font: 500 10.5px var(--font-sans); color: var(--muted); }
+.zw-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.zw-hint b { color: var(--ink-soft); }
+.zw-app input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.zw-app input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--zw-grad-accent); }
+.zw-app input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); box-shadow: 0 0 0 1px var(--hairline); }
+.zw-app input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--space-950); }
+.zw-app input[type=range]:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 6px; }
+.zw-sw { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hairline); cursor: pointer; color: var(--ink); }
+.zw-sw:last-child { border-bottom: 0; }
+.zw-sw strong { font-size: 13.5px; font-weight: 600; }
+.zw-sw small { grid-column: 1; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.zw-sw input { grid-row: 1 / span 2; grid-column: 2; appearance: none; -webkit-appearance: none; margin: 0; width: 42px; height: 24px; border-radius: var(--radius-pill); background: var(--space-950); border: 1px solid var(--hairline); position: relative; cursor: pointer; transition: background .2s var(--zw-ease); }
+.zw-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .2s var(--zw-ease), background .2s var(--zw-ease); }
+.zw-sw input:checked { background: var(--zw-fill-accent); border-color: transparent; }
+.zw-sw input:checked::after { transform: translateX(18px); background: var(--on-accent); }
+.zw-sw input:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.zw-select { width: 100%; min-height: 38px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--frost-fill); color: var(--ink); border: 1px solid var(--hairline); font: 600 13px var(--font-sans); }
+.zw-select option { background: var(--space-900); }
+.zw-select:focus-visible { outline: 2px solid var(--accent-cyan); }
+.zw-tag { display: inline-block; white-space: nowrap; font: 700 11px/1 var(--font-mono); padding: 4px 7px; border-radius: var(--radius-pill); border: 1px solid var(--hairline); color: var(--ink-soft); }
+.zw-tag.hot { background: var(--zw-fill-accent); color: var(--on-accent); border-color: transparent; text-shadow: none; }
+.zw-tour { border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 12px; background: linear-gradient(135deg, rgba(29,68,91,.28), rgba(75,33,68,.28)) border-box no-repeat; display: flex; flex-direction: column; gap: 8px; }
+.zw-tour h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.zw-tour p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+details.zw-more { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: rgba(255,255,255,.025); color: var(--ink); }
+details.zw-more summary { cursor: pointer; padding: 10px 12px; font: 700 13px/1.3 var(--font-sans); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.zw-more summary::-webkit-details-marker { display: none; }
+details.zw-more summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--accent-cyan); }
+details.zw-more[open] summary::after { content: "−"; }
+details.zw-more > div { padding: 0 12px 12px; }
+
+/* ── 11b. Safety net against gradient edge slivers ───────────────────── */
+.zw-app :is(button, .zw-tag, .zw-sw input, [aria-pressed], [role="tab"]) { background-origin: border-box !important; background-repeat: no-repeat !important; }
+
+/* ── 11c. Loupe ────────────────────────────────────────────────────────── */
+[data-zw-loupe] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-x pan-y; }
+[data-zw-loupe].zw-scrubbing { touch-action: none; }
+.zw-peek { outline: 2px solid var(--ink) !important; outline-offset: 0; box-shadow: 0 0 10px rgba(66,226,255,.6); position: relative; z-index: 1; }
+.zw-loupe { position: fixed; z-index: 2147483001; left: 0; top: 0; min-width: 92px; max-width: 200px; padding: 8px 10px 9px; box-sizing: border-box; border-radius: 14px; pointer-events: none;
+  display: grid; grid-template-columns: 1fr auto; gap: 0 6px; opacity: 0; transform: translate(-50%, calc(-100% + 6px)) scale(.86); transform-origin: 50% 100%;
+  transition: opacity .12s var(--zw-ease), transform .16s var(--zw-ease); color: var(--ink); }
+.zw-loupe.on { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+.zw-loupe::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: rgba(24,22,52,.92); border-right: 1px solid var(--frost-edge); border-bottom: 1px solid var(--frost-edge); }
+.zw-loupe__tl { font: 700 11px/1 var(--font-mono); color: var(--muted); }
+.zw-loupe__tr { font: 600 10px/1 var(--font-mono); color: var(--muted); text-align: right; }
+.zw-loupe__big { grid-column: 1 / -1; font: 800 34px/1.05 var(--font-sans); text-align: center; padding: 4px 0 2px; white-space: nowrap;
+  background: var(--zw-grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; }
+.zw-loupe__name { grid-column: 1 / -1; font: 700 11.5px/1.2 var(--font-sans); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zw-loupe__hint { grid-column: 1 / -1; font: 500 9.5px/1.3 var(--font-sans); text-align: center; color: var(--muted); margin-top: 3px; }
+.zw-loupe:not(.has-tl):not(.has-tr) .zw-loupe__tl, .zw-loupe:not(.has-tl):not(.has-tr) .zw-loupe__tr { display: none; }
+.zw-loupe.touch { min-width: 108px; }
+.zw-loupe.touch .zw-loupe__big { font-size: 42px; }
+@media (prefers-reduced-motion: reduce) { .zw-loupe { transition: none; } }
+
+/* ── 12. Phones ────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .zw-app, .zw-app.panel-off { --pane: 0px !important; --gap: 10px; }
+  .zw-header, .zw-app[data-tools-dir][data-tools-pos] .zw-header { padding: 10px 14px 12px; }
+  .zw-title { font-size: 26px; }
+  .zw-intro { font-size: 12.5px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .zw-brand { display: none; }
+  .zw-app[data-tools-dir][data-tools-pos] .zw-toolbar { top: calc(var(--head-h) + 2px); right: 10px; bottom: auto; left: auto; gap: 4px; padding: 4px; }
+  .zw-toolbar .zw-icon-btn { width: 30px; height: 30px; border-radius: 9px; }
+  .zw-toolbar .zw-icon-btn svg { width: 16px; height: 16px; }
+  .zw-toolbar [data-zw="panel"] { display: none; }
+  .zw-toolbar .sep { display: none; }
+  .zw-hud, .zw-app[data-tools-dir][data-tools-pos] .zw-hud { left: 10px; top: calc(var(--head-h) + 2px); width: calc(100% - 20px); }
+  .zw-app[data-tools-dir="horizontal"] .zw-hud .zw-drawer.collapsed { max-width: calc(100% - 232px); }
+  .zw-app[data-tools-dir="vertical"][data-tools-pos] .zw-hud { width: calc(100% - 70px); }
+  .zw-drawer__head { padding: 8px 10px; gap: 6px; }
+  .zw-drawer.collapsed .zw-drawer__head .zw-eyebrow { display: none; }
+  .zw-app[data-tools-dir="horizontal"] .zw-drawer:not(.collapsed) { margin-top: 44px; }
+  .zw-panel, .zw-app[data-tools-dir][data-tools-pos] .zw-panel { top: auto; right: 8px; left: 8px; bottom: 8px; width: auto; height: 50%; }
+  .zw-panel.collapsed, .zw-app[data-tools-dir][data-tools-pos] .zw-panel.collapsed { height: 42px; }
+  .zw-app.panel-off .zw-panel { transform: none; opacity: 1; pointer-events: auto; }
+  .zw-panel__handle { padding: 12px 14px; }
+  .zw-panel__handle::before { content: ""; width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.3); order: 2; }
+  .zw-panel__handle span { order: 1; } .zw-panel__handle em { order: 3; }
+  .zw-viewbar, .zw-app[data-tools-dir][data-tools-pos] .zw-viewbar { left: 8px; right: 8px; transform: none; max-width: none; bottom: calc(var(--sheet-h, 42px) + 14px); }
+  .zw-viewbar .zw-seg { justify-content: center; }
+  .zw-viewbar .zw-seg button { flex: 1; justify-content: center; padding: 6px 10px; font-size: 12px; min-height: 34px; gap: 5px; }
+  .zw-viewbar button b { display: none; }
+  .zw-toast { left: 50%; top: calc(var(--head-h) + 48px); max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zw-seg button, .zw-btn, .zw-icon-btn, .zw-panel, .zw-toast, .zw-viewbar, .zw-drawer__chev { transition: none; }
+}
+`;
+
+  (function injectStyles() {
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('zw-ui-fonts')) {
+      const pre = document.createElement('link'); pre.rel = 'preconnect'; pre.href = 'https://fonts.googleapis.com';
+      const f = document.createElement('link'); f.id = 'zw-ui-fonts'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@500;600&display=swap';
+      head.appendChild(pre); head.appendChild(f);
+    }
+    if (!document.getElementById('zw-ui-style')) {
+      const s = document.createElement('style'); s.id = 'zw-ui-style'; s.textContent = CSS;
+      head.insertBefore(s, head.firstChild);
+    }
+  })();
+
+  const TOKEN_NAMES = ['ink', 'ink-soft', 'muted', 'on-accent', 'accent-cyan', 'accent-lavender', 'accent-pink',
+    'highlight-teal', 'highlight-plum', 'warn', 'space-950', 'space-900', 'space-850', 'hairline'];
+  const colors = {};
+  TOKEN_NAMES.forEach(n => {
+    const key = n.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+    Object.defineProperty(colors, key, {
+      enumerable: true,
+      get: () => (getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || null)
+    });
+  });
+
+  (function patchCanvasText() {
+    const P = global.CanvasRenderingContext2D && global.CanvasRenderingContext2D.prototype;
+    if (!P || P.__zwText) return;
+    const desc = Object.getOwnPropertyDescriptor(P, 'fillStyle');
+    const fillText = P.fillText;
+    if (!desc || !desc.set || !fillText) return;
+    const touched = new WeakSet();
+    Object.defineProperty(P, 'fillStyle', {
+      configurable: true, enumerable: desc.enumerable,
+      get() { return desc.get.call(this); },
+      set(v) { touched.add(this); desc.set.call(this, v); }
+    });
+    P.fillText = function () {
+      if (touched.has(this)) return fillText.apply(this, arguments);
+      const prev = desc.get.call(this);
+      desc.set.call(this, colors.ink || '#eef0f8');
+      try { return fillText.apply(this, arguments); } finally { desc.set.call(this, prev); }
+    };
+    P.__zwText = true;
+  })();
+
+  function audit(opts = {}) {
+    const minRatio = opts.minRatio || 3;
+    const parse = c => { const m = (c || '').match(/[\d.]+/g); return m ? m.map(Number) : null; };
+    const lum = rgb => { const [r, g, b] = rgb.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+    const ratio = (a, b) => { const [h, l] = a > b ? [a, b] : [b, a]; return (h + .05) / (l + .05); };
+    const sceneL = lum([8, 7, 26]);
+    function bgBehind(el) {
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+          return /rgb\(66, 226, 255|rgb\(162, 175, 255|rgb\(244, 102, 182/.test(cs.backgroundImage) ? null : sceneL;
+        }
+        const c = parse(cs.backgroundColor);
+        if (c && (c.length < 4 || c[3] > 0.6)) return lum(c);
+      }
+      return sceneL;
+    }
+    const hits = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: t => t.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    });
+    const seen = new Set();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const el = t.parentElement;
+      if (!el || seen.has(el) || el.closest('script,style,noscript,template')) continue;
+      seen.add(el);
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || !el.getClientRects().length) continue;
+      const isSvg = el instanceof SVGElement;
+      const fg = parse(isSvg ? cs.fill : (cs.webkitTextFillColor && !/0\)$|transparent/.test(cs.webkitTextFillColor) ? cs.webkitTextFillColor : cs.color));
+      if (!fg || (fg.length > 3 && fg[3] === 0)) continue;
+      const bl = bgBehind(el);
+      if (bl === null) continue;
+      const r = ratio(lum(fg), bl);
+      if (r < minRatio) {
+        const path = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList.length ? '.' + [...el.classList].join('.') : '');
+        hits.push({ element: path, text: t.nodeValue.trim().slice(0, 40), colour: isSvg ? cs.fill : cs.color, contrast: +r.toFixed(2), node: el });
+      }
+    }
+    if (!opts.quiet) {
+      if (hits.length) { console.warn(`ZwUI.audit: ${hits.length} hard-to-read text element(s)`); console.table(hits.map(({ node, ...h }) => h)); }
+      else console.info('ZwUI.audit: all visible text reads fine on the dark UI.');
+    }
+    return hits;
+  }
+
+  let loupeEl = null;
+  function loupeTile() {
+    if (loupeEl && loupeEl.isConnected) return loupeEl;
+    loupeEl = document.createElement('div');
+    loupeEl.className = 'zw-loupe zw-glass'; loupeEl.setAttribute('aria-hidden', 'true');
+    loupeEl.innerHTML = '<span class="zw-loupe__tl"></span><span class="zw-loupe__tr"></span><span class="zw-loupe__big"></span><span class="zw-loupe__name"></span><span class="zw-loupe__hint"></span>';
+    (document.querySelector('.zw-app') || document.body).appendChild(loupeEl);
+    return loupeEl;
+  }
+  function loupe(container, o = {}) {
+    if (typeof container === 'string') container = document.querySelector(container);
+    if (!container) return null;
+    const sel = o.items || 'button, [data-loupe-big]';
+    const holdMs = o.holdMs == null ? 120 : o.holdMs;
+    const render = o.render || (el => ({
+      big: el.dataset.loupeBig || el.textContent.trim(),
+      name: el.dataset.loupeName || el.getAttribute('aria-label') || el.title || '',
+      tl: el.dataset.loupeTl || '', tr: el.dataset.loupeTr || '', hint: el.dataset.loupeHint || ''
+    }));
+    const pick = o.pick || (el => el.click());
+    const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
+    let peek = null, scrub = null, skipClick = false;
+    const itemAt = (x, y) => { const t = document.elementFromPoint(x, y); const it = t && t.closest && t.closest(sel); return it && container.contains(it) ? it : null; };
+    function show(el, touch, fx, fy) {
+      const L = loupeTile();
+      if (peek && peek !== el) peek.classList.remove('zw-peek');
+      peek = el; if (!el) { L.classList.remove('on'); return; }
+      el.classList.add('zw-peek');
+      const d = render(el) || {}, q = c => L.querySelector('.zw-loupe__' + c);
+      q('tl').textContent = d.tl || ''; q('tr').textContent = d.tr || ''; q('big').textContent = d.big || '';
+      q('name').textContent = d.name || ''; q('hint').textContent = touch ? (d.touchHint || 'lift to choose') : (d.hint || '');
+      q('hint').style.display = q('hint').textContent ? '' : 'none';
+      L.classList.toggle('has-tl', !!d.tl); L.classList.toggle('has-tr', !!d.tr); L.classList.toggle('touch', !!touch);
+      const r = el.getBoundingClientRect(), w = L.offsetWidth || 100;
+      const x = Math.min(Math.max(touch ? fx : r.left + r.width / 2, w / 2 + 6), innerWidth - w / 2 - 6);
+      const y = touch ? fy - 44 : r.top - 4;
+      L.style.left = x + 'px'; L.style.top = Math.max(y, (L.offsetHeight || 90) + 8) + 'px';
+      L.classList.add('on');
+    }
+    function hide() { if (peek) peek.classList.remove('zw-peek'); peek = null; if (loupeEl) loupeEl.classList.remove('on'); }
+    const h = {
+      over: e => { if (e.pointerType === 'mouse') { const it = e.target.closest(sel); if (it && container.contains(it)) show(it, false); } },
+      leave: e => { if (e.pointerType === 'mouse') hide(); },
+      focus: e => { const it = e.target.closest(sel); if (it && it.matches(':focus-visible')) show(it, false); },
+      blur: () => hide(),
+      start: e => {
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0], it = itemAt(t.clientX, t.clientY); if (!it) return;
+        show(it, true, t.clientX, t.clientY);
+        scrub = { x: t.clientX, y: t.clientY, on: false, timer: setTimeout(() => {
+          if (!scrub) return; scrub.on = true; container.classList.add('zw-scrubbing'); vib(8);
+        }, holdMs) };
+      },
+      move: e => {
+        if (!scrub) return;
+        const t = e.touches[0];
+        if (!scrub.on) { if (Math.hypot(t.clientX - scrub.x, t.clientY - scrub.y) > 8) { clearTimeout(scrub.timer); scrub = null; hide(); } return; }
+        e.preventDefault(); scrub.x = t.clientX; scrub.y = t.clientY;
+        const it = itemAt(t.clientX, t.clientY);
+        if (it) { if (it !== peek) vib(4); show(it, true, t.clientX, t.clientY); }
+        else { if (peek) peek.classList.remove('zw-peek'); peek = null; loupeTile().classList.remove('on'); }
+      },
+      end: e => {
+        if (!scrub) return;
+        clearTimeout(scrub.timer);
+        if (!scrub.on) { const it = peek; setTimeout(() => { if (peek === it) hide(); }, 220); }
+        if (scrub.on) { const it = e.type === 'touchend' ? peek : null; hide(); container.classList.remove('zw-scrubbing'); if (it) pick(it); skipClick = true; setTimeout(() => { skipClick = false; }, 400); }
+        scrub = null;
+      },
+      click: e => { if (skipClick) { e.stopImmediatePropagation(); e.preventDefault(); skipClick = false; return; } hide(); },
+      menu: e => { if (scrub && scrub.on) e.preventDefault(); }
+    };
+    container.addEventListener('pointerover', h.over); container.addEventListener('pointerleave', h.leave);
+    container.addEventListener('focusin', h.focus); container.addEventListener('focusout', h.blur);
+    container.addEventListener('touchstart', h.start, { passive: true });
+    container.addEventListener('touchmove', h.move, { passive: false });
+    container.addEventListener('touchend', h.end); container.addEventListener('touchcancel', h.end);
+    container.addEventListener('click', h.click, true);
+    container.addEventListener('contextmenu', h.menu);
+    return {
+      hide,
+      destroy() {
+        hide();
+        container.removeEventListener('pointerover', h.over); container.removeEventListener('pointerleave', h.leave);
+        container.removeEventListener('focusin', h.focus); container.removeEventListener('focusout', h.blur);
+        container.removeEventListener('touchstart', h.start); container.removeEventListener('touchmove', h.move);
+        container.removeEventListener('touchend', h.end); container.removeEventListener('touchcancel', h.end);
+        container.removeEventListener('click', h.click, true); container.removeEventListener('contextmenu', h.menu);
+      }
+    };
+  }
+
+  const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+  const FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+  const ICONS = {
+    fullscreen: '<path d="' + FS_IN + '"/>',
+    'zoom-in': '<path d="M12 5v14M5 12h14"/>',
+    'zoom-out': '<path d="M5 12h14"/>',
+    fit: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    clean: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'
+  };
+  const LABELS = { fullscreen: 'Full screen', 'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', fit: 'Fit to screen', reset: 'Reset', clean: 'Hide interface', panel: 'Hide controls' };
+  const DIRS = ['horizontal', 'vertical'];
+  const POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'];
+
+  function iconBtn(name) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zw-icon-btn'; b.dataset.zw = name;
+    b.setAttribute('aria-label', LABELS[name]); b.title = LABELS[name];
+    if (name === 'clean') b.setAttribute('aria-pressed', 'false');
+    if (name === 'panel') b.setAttribute('aria-pressed', 'true');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+    return b;
+  }
+
+  function init(opts = {}) {
+    const app = document.querySelector('.zw-app');
+    if (!app) { console.warn('ZwUI: no .zw-app element found'); return null; }
+    const header = app.querySelector('.zw-header');
+    const panel = app.querySelector('.zw-panel');
+    const handle = app.querySelector('.zw-panel__handle');
+    const btn = name => app.querySelector(`[data-zw="${name}"]`);
+    const isMobile = () => innerWidth <= 760;
+    const call = (fn, ...a) => typeof fn === 'function' && fn(...a);
+    const tb = opts.toolbar === false ? null : (opts.toolbar || {});
+
+    let toolbar = app.querySelector('.zw-toolbar');
+    if (!toolbar && tb) {
+      toolbar = document.createElement('div');
+      toolbar.className = 'zw-toolbar zw-glass';
+      toolbar.setAttribute('role', 'toolbar'); toolbar.setAttribute('aria-label', 'View tools');
+      const names = ['fullscreen'];
+      if (opts.onZoom) names.push('zoom-out', 'zoom-in');
+      if (opts.onFit) names.push('fit');
+      if (opts.onReset) names.push('reset');
+      names.forEach(n => toolbar.appendChild(iconBtn(n)));
+      const sep = document.createElement('span'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true');
+      toolbar.appendChild(sep);
+      toolbar.appendChild(iconBtn('clean'));
+      if (panel) toolbar.appendChild(iconBtn('panel'));
+      app.appendChild(toolbar);
+    }
+
+    function orderZoom() {
+      const zi = btn('zoom-in'), zo = btn('zoom-out');
+      if (!zi || !zo || zi.parentNode !== zo.parentNode) return;
+      if (app.dataset.toolsDir === 'vertical') zi.parentNode.insertBefore(zi, zo);
+      else zo.parentNode.insertBefore(zo, zi);
+    }
+    function setToolbar(o = {}) {
+      if (o.direction !== undefined) app.dataset.toolsDir = DIRS.includes(o.direction) ? o.direction : 'horizontal';
+      if (o.position !== undefined) app.dataset.toolsPos = POSITIONS.includes(o.position) ? o.position : 'top-right';
+      if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+      orderZoom(); relayout();
+    }
+    if (!DIRS.includes(app.dataset.toolsDir)) app.dataset.toolsDir = 'horizontal';
+    if (!POSITIONS.includes(app.dataset.toolsPos)) app.dataset.toolsPos = 'top-right';
+    if (tb && tb.direction) app.dataset.toolsDir = DIRS.includes(tb.direction) ? tb.direction : 'horizontal';
+    if (tb && tb.position) app.dataset.toolsPos = POSITIONS.includes(tb.position) ? tb.position : 'top-right';
+    if (toolbar) toolbar.setAttribute('aria-orientation', app.dataset.toolsDir);
+    orderZoom();
+
+    let panelOpen = !isMobile();
+    let clean = false;
+    let wasMobile = isMobile();
+
+    function freeSpace() {
+      if (clean || !panel) return { right: 0, bottom: 0 };
+      if (isMobile()) return { right: 0, bottom: panel.offsetHeight + 62 };
+      if (!panelOpen) {
+        const vRight = app.dataset.toolsDir === 'vertical' && app.dataset.toolsPos.endsWith('right');
+        return { right: vRight && toolbar ? toolbar.offsetWidth + 12 : 0, bottom: 0 };
+      }
+      const a = app.getBoundingClientRect(), p = panel.getBoundingClientRect();
+      return { right: Math.max(0, Math.round(a.right - p.left + 12)), bottom: 0 };
+    }
+    function layout() {
+      if (header) app.style.setProperty('--head-h', header.offsetHeight + 'px');
+      if (panel) app.style.setProperty('--sheet-h', panel.offsetHeight + 'px');
+      call(opts.onLayout, freeSpace());
+    }
+    function relayout() { layout(); setTimeout(layout, 380); }
+
+    function applyPanel() {
+      if (!panel) return;
+      const m = isMobile();
+      app.classList.toggle('panel-off', !panelOpen && !m);
+      panel.classList.toggle('collapsed', !panelOpen && m);
+      if (handle) {
+        handle.setAttribute('aria-expanded', panelOpen);
+        const em = handle.querySelector('em'); if (em) em.textContent = panelOpen ? 'Hide' : 'Show';
+      }
+      const pb = btn('panel');
+      if (pb) { pb.setAttribute('aria-pressed', panelOpen); const l = panelOpen ? 'Hide controls' : 'Show controls'; pb.setAttribute('aria-label', l); pb.title = l; }
+      relayout();
+    }
+    function togglePanel(force) { panelOpen = typeof force === 'boolean' ? force : !panelOpen; if (clean) setClean(false); applyPanel(); }
+
+    function setClean(on) {
+      clean = !!on; app.classList.toggle('clean', clean);
+      const b = btn('clean');
+      if (b) {
+        b.setAttribute('aria-pressed', clean); const l = clean ? 'Show interface' : 'Hide interface';
+        b.setAttribute('aria-label', l); b.title = clean ? l + ' (Esc)' : l;
+        const slash = b.querySelector('.slash'); if (slash) slash.style.display = clean ? '' : 'none';
+      }
+      if (clean) toast('Interface hidden. Press the eye button or Esc to bring it back.');
+      call(opts.onClean, clean);
+      relayout();
+    }
+
+    function setDrawer(d, open) {
+      d.classList.toggle('collapsed', !open);
+      const h = d.querySelector('.zw-drawer__head'); if (h) h.setAttribute('aria-expanded', open);
+    }
+    const drawers = [...app.querySelectorAll('.zw-drawer')];
+    drawers.forEach(d => {
+      const h = d.querySelector('.zw-drawer__head');
+      if (h) h.addEventListener('click', () => setDrawer(d, d.classList.contains('collapsed')));
+    });
+
+    const fsBtn = btn('fullscreen');
+    let filled = false;
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const nativeOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(app.requestFullscreen || app.webkitRequestFullscreen);
+    const isFull = () => !!nativeEl() || filled;
+    function syncFs() {
+      const on = isFull();
+      if (fsBtn) {
+        const path = fsBtn.querySelector('path'); if (path) path.setAttribute('d', on ? FS_OUT : FS_IN);
+        const l = on ? 'Exit full screen' : 'Full screen'; fsBtn.setAttribute('aria-label', l); fsBtn.title = l;
+        fsBtn.setAttribute('aria-pressed', on);
+      }
+      call(opts.onFullscreen, on);
+      relayout();
+    }
+    function setFill(on) {
+      filled = on; app.classList.toggle('zw-fill', on);
+      document.documentElement.classList.toggle('zw-fill-lock', on);
+      syncFs();
+    }
+    function setFullscreen(on) {
+      if (on === isFull()) return;
+      if (!on) {
+        if (filled) setFill(false);
+        else if (nativeEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+      }
+      if (!nativeOK()) { setFill(true); return; }
+      try {
+        const p = (app.requestFullscreen || app.webkitRequestFullscreen).call(app);
+        if (p && p.catch) p.catch(() => setFill(true));
+      } catch (e) { setFill(true); }
+    }
+    if (fsBtn) { fsBtn.hidden = false; fsBtn.addEventListener('click', () => setFullscreen(!isFull())); }
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+
+    const on = (name, fn) => { const b = btn(name); if (b) b.addEventListener('click', fn); };
+    on('zoom-in', () => call(opts.onZoom, 1));
+    on('zoom-out', () => call(opts.onZoom, -1));
+    on('fit', () => call(opts.onFit));
+    on('reset', () => call(opts.onReset));
+    on('clean', () => setClean(!clean));
+    on('panel', () => togglePanel());
+    if (handle) handle.addEventListener('click', () => togglePanel());
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (clean) setClean(false);
+      else if (filled) setFill(false);
+    });
+
+    const viewBtns = [...app.querySelectorAll('.zw-viewbar [data-view]')];
+    function setView(name) { viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name)); }
+    viewBtns.forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); call(opts.onView, b.dataset.view); }));
+
+    let toastEl = app.querySelector('.zw-toast'); let toastT;
+    if (!toastEl) {
+      toastEl = document.createElement('div'); toastEl.className = 'zw-toast zw-glass';
+      toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); app.appendChild(toastEl);
+    }
+    function toast(msg, ms = 4200) {
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    function applyViewOffset(cam, w, h) {
+      const f = freeSpace();
+      if (f.right) cam.setViewOffset(w + f.right, h, f.right, 0, w, h);
+      else if (f.bottom) cam.setViewOffset(w, h + f.bottom * 0.6, 0, f.bottom * 0.6, w, h);
+      else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+    }
+
+    function applyBreakpoint() {
+      const m = isMobile(); panelOpen = !m; drawers.forEach(d => setDrawer(d, !m)); applyPanel();
+    }
+    addEventListener('resize', () => { const m = isMobile(); if (m !== wasMobile) { wasMobile = m; applyBreakpoint(); } else layout(); });
+    if (window.ResizeObserver) {
+      if (header) new ResizeObserver(layout).observe(header);
+      if (panel) new ResizeObserver(layout).observe(panel);
+    }
+    applyBreakpoint();
+    app.querySelectorAll('[data-zw-loupe]').forEach(c => { if (!c.__zwLoupe) c.__zwLoupe = loupe(c); });
+    if (opts.audit) setTimeout(() => audit(), 600);
+
+    return {
+      toast, setView, togglePanel, setClean, setDrawer, setFullscreen, setToolbar,
+      freeSpace, applyViewOffset, layout,
+      get fullscreen() { return isFull(); }, get panelOpen() { return panelOpen; }, get clean() { return clean; }
+    };
+  }
+
+  global.ZwUI = { init, audit, colors, loupe, version: '3.3' };
+})(window);
+
+</script>
+<style>
+/* Layout: full-bleed top-down Solar System, mission bar (launch + window timeline) floats above the view bar */
+:root { --good: #6fe0c4; --earth: #6bb8ff; --mars: #ff7d4d; --sun: #ffd27a; color-scheme: dark; }
+.zw-app { --zw-stage-bg: #07061a; }
+#scene { cursor: grab; }
+#scene.drag { cursor: grabbing; }
+
+/* readouts */
+.rd { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 2px 0 10px; font-size: 12.5px; }
+.rd dt { color: var(--muted); }
+.rd dd { margin: 0; text-align: right; font: 600 12.5px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.rd dd small { color: var(--muted); font-weight: 500; }
+.zw-tag.ok { background: rgba(111,224,196,.16); border-color: rgba(111,224,196,.5); color: var(--good); }
+.zw-tag.bad { background: rgba(255,179,92,.14); border-color: rgba(255,179,92,.45); color: var(--warn); }
+.fuel { display: flex; flex-direction: column; gap: 5px; }
+.fuel__top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--muted); }
+.fuel__top b { font: 700 15px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.fuel__track { position: relative; height: 8px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: visible; }
+.fuel__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 6px; background: var(--zw-grad-accent); transition: width .25s var(--zw-ease); }
+.fuel__mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--good); border-radius: 2px; }
+.fuel__scale { display: flex; justify-content: space-between; font: 500 10px var(--font-mono); color: var(--muted); }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
+.log li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
+.log li span { font: 600 11px var(--font-mono); color: var(--muted); padding-top: 1px; }
+.log li.good b { color: var(--good); font-weight: 700; }
+.log li.bad b { color: var(--warn); font-weight: 700; }
+.log .empty { display: block; color: var(--muted); }
+
+/* mission bar */
+.lw-bar { position: absolute; z-index: 11; left: calc((100% - var(--pane, 0px)) / 2); transform: translateX(-50%); bottom: 78px;
+  width: min(680px, calc(100% - var(--pane, 0px) - 24px)); box-sizing: border-box; border-radius: 16px; padding: 8px 10px 6px;
+  display: flex; flex-direction: column; gap: 6px; transition: left .35s var(--zw-ease), opacity .25s var(--zw-ease); }
+.lw-row { display: flex; align-items: center; gap: 8px; }
+.lw-row .zw-icon-btn { flex: none; width: 40px; height: 40px; border-radius: 12px; }
+#launch { flex: none; min-width: 168px; white-space: nowrap; font-size: 14px; letter-spacing: .02em; }
+#launch.window { animation: glow 1.4s ease-in-out infinite; }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 1px rgba(111,224,196,.7), 0 0 10px rgba(111,224,196,.35); } 50% { box-shadow: 0 0 0 2px rgba(111,224,196,.9), 0 0 26px rgba(111,224,196,.6); } }
+#skip { flex: none; }
+.lw-next { margin-left: auto; text-align: right; font-size: 12px; line-height: 1.35; color: var(--muted); min-width: 0; }
+.lw-next b { display: block; font: 700 15px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.lw-next b.open { color: var(--good); }
+#tl { display: block; width: 100%; height: 50px; }
+.lw-legend { display: flex; gap: 14px; font-size: 10.5px; color: var(--muted); padding: 0 2px; }
+.lw-legend i { display: inline-block; width: 8px; height: 8px; transform: rotate(45deg); margin-right: 6px; vertical-align: 0; }
+
+/* fuel map */
+.pc { display: grid; grid-template-columns: 30px 1fr; gap: 4px 6px; }
+.pc__y { display: flex; flex-direction: column; justify-content: space-between; font: 500 9.5px var(--font-mono); color: var(--muted); text-align: right; padding: 1px 0; }
+.pc__grid { display: grid; grid-template-columns: repeat(27, 1fr); gap: 1px; }
+.pc__grid button { all: unset; box-sizing: border-box; aspect-ratio: 1 / 1.15; border-radius: 2px; cursor: pointer; background: rgba(255,255,255,.05); }
+.pc__grid button:focus-visible { outline: 2px solid var(--accent-cyan); }
+.pc__grid button.booked { outline: 2px solid var(--ink); }
+.pc__x { grid-column: 2; display: flex; justify-content: space-between; font: 500 9.5px var(--font-mono); color: var(--muted); }
+.pc__key { display: flex; align-items: center; gap: 8px; font: 500 10.5px var(--font-mono); color: var(--muted); }
+.pc__ramp { flex: 1; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #42e2ff, #a2afff 40%, #f466b6 75%, #4b2144); }
+.modehint { min-height: 54px; }
+
+@media (max-width: 760px) {
+  .lw-bar { left: 8px; right: 8px; width: auto; transform: none; bottom: calc(var(--sheet-h, 42px) + 14px + 46px + 8px); padding: 6px 8px 4px; gap: 4px; }
+  .lw-row .zw-icon-btn { width: 36px; height: 36px; }
+  #launch { min-width: 0; flex: 1; min-height: 36px; padding: 6px 10px; font-size: 13px; }
+  #skip { min-height: 36px; padding: 6px 10px; }
+  #skip b { display: none; }
+  .lw-next { font-size: 10.5px; }
+  #nextL { display: none; }
+  .lw-next b { font-size: 12px; white-space: nowrap; }
+  #tl { height: 44px; }
+  .lw-legend { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { #launch.window { animation: none; box-shadow: 0 0 0 2px rgba(111,224,196,.9); } }
+</style>
+
+<div class="zw-app">
+  <main class="zw-stage" aria-label="Earth, Mars and the Sun seen from above"><canvas id="scene"></canvas></main>
+
+  <header class="zw-header">
+    <h1 class="zw-title">Launch Window</h1>
+    <p class="zw-intro">Send a spacecraft to Mars. Launch at the wrong moment and you reach Mars's orbit where Mars isn't. Find out why trips leave only every 26 months and fly a curved, 8½-month path.</p>
+    <div class="zw-brand"><b>Zwosmos</b> · Interactives</div>
+  </header>
+
+  <div class="zw-hud">
+    <div class="zw-drawer zw-glass" id="dMission">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow">Mission</span>
+        <span class="zw-drawer__mini" id="miniDay">Day 0</span>
+        <span class="zw-tag" id="rStat">On the pad</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body">
+        <dl class="rd">
+          <dt>Mission clock</dt><dd id="rDay">Day 0</dd>
+          <dt id="rPhaseL">Mars ahead of Earth</dt><dd id="rPhase">110°</dd>
+          <dt>Earth–Mars distance</dt><dd id="rDist">—</dd>
+          <dt>Craft speed (around Sun)</dt><dd id="rSpeed">—</dd>
+        </dl>
+        <div class="fuel">
+          <div class="fuel__top"><span id="fuelL">Fuel to launch now</span><b id="fuelV">5.6 km/s</b></div>
+          <div class="fuel__track"><div class="fuel__fill" id="fuelF"></div><div class="fuel__mark" id="fuelM" title="Cheapest possible trip"></div></div>
+          <div class="fuel__scale"><span>0</span><span style="color:var(--good)">cheapest ≈ 5.6</span><span>20 km/s</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="zw-drawer zw-glass" id="dLog">
+      <button class="zw-drawer__head" aria-expanded="true">
+        <span class="zw-eyebrow">Flight log</span>
+        <span class="zw-drawer__mini" id="miniLog">0 entries</span>
+        <svg class="zw-drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="zw-drawer__body"><ul class="log" id="log"><li class="empty">Nothing yet. Press Launch.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="lw-bar zw-glass" data-zw-overlay>
+    <div class="lw-row">
+      <button class="zw-icon-btn" id="play" aria-label="Pause time" title="Pause time"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14M16 5v14"/></svg></button>
+      <button class="zw-btn zw-btn--primary" id="launch">Launch to Mars</button>
+      <button class="zw-btn" id="skip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l8 7-8 7zM15 5v14"/></svg><span>Skip<b> to window</b></span></button>
+      <div class="lw-next"><span id="nextL">Next Earth → Mars window</span><b id="nextV">in 142 days</b></div>
+    </div>
+    <canvas id="tl" aria-label="Timeline of launch windows"></canvas>
+    <div class="lw-legend"><span><i style="background:var(--accent-cyan)"></i>Earth → Mars window</span><span><i style="background:var(--accent-pink)"></i>Mars → Earth window</span><span><i style="background:var(--ink);transform:none;width:2px;height:10px"></i>Today</span></div>
+  </div>
+
+  <nav class="zw-viewbar" aria-label="Views">
+    <div class="zw-seg zw-glass" role="group" aria-label="Camera view">
+      <button data-view="overview" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="9"/></svg><span>Overview</span></button>
+      <button data-view="craft" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l4 9-4 2-4-2z"/><path d="M10 16l-2 5M14 16l2 5"/></svg><span>Follow<b> craft</b></span></button>
+      <button data-view="mars" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M7 10c3 1 7 1 10-1"/></svg><span><b>From </b>Mars</span></button>
+    </div>
+  </nav>
+
+  <aside class="zw-panel zw-glass" aria-label="Controls">
+    <button class="zw-panel__handle" aria-expanded="true"><span>Mission control</span><em>Hide</em></button>
+    <div class="zw-panel__scroll" id="pscroll">
+      <div class="zw-tour">
+        <span class="zw-eyebrow" id="tourN">Guided tour · 1 of 6</span>
+        <h3 id="tourH">Try a launch</h3>
+        <p id="tourP"></p>
+        <div style="display:flex;gap:6px"><button class="zw-btn" style="flex:1" id="tourB">Back</button><button class="zw-btn zw-btn--primary" style="flex:1" id="tourF">Next</button></div>
+      </div>
+
+      <section class="zw-sec">
+        <h2>How to fly</h2>
+        <div class="zw-seg" role="group" aria-label="Flight plan" id="modeSeg">
+          <button data-mode="hohmann" aria-pressed="true">Cheapest orbit</button>
+          <button data-mode="pay" aria-pressed="false">Go anytime</button>
+          <button data-mode="straight" aria-pressed="false">Aim straight</button>
+        </div>
+        <p class="zw-hint modehint" id="modeHint"></p>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Helpers</h2>
+        <div>
+          <label class="zw-sw"><strong>Angle gauge</strong><small>The angle between Earth and Mars, with the zone that works.</small><input type="checkbox" id="swGauge"></label>
+          <label class="zw-sw"><strong>Predict arrival</strong><small>Where you'll cross Mars's orbit, and where Mars will be then.</small><input type="checkbox" id="swPredict"></label>
+          <label class="zw-sw"><strong>Path preview</strong><small>Dashed line of the flight if you launched right now.</small><input type="checkbox" id="swPreview" checked></label>
+          <label class="zw-sw"><strong>Labels</strong><small>Names on planets and markers.</small><input type="checkbox" id="swLabels" checked></label>
+        </div>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Time</h2>
+        <div class="zw-field">
+          <div class="zw-field__head"><label for="speed">Days per second</label><output id="speedO">20</output></div>
+          <input type="range" id="speed" min="2" max="120" step="1" value="20">
+          <div class="zw-scale"><span>Slow</span><span>Fast</span></div>
+        </div>
+        <p class="zw-hint">With the angle gauge on, time slows near each window so you can catch it.</p>
+      </section>
+
+      <section class="zw-sec" id="secPC">
+        <h2 id="pcTitle">Fuel map · Earth → Mars</h2>
+        <p class="zw-hint">Each square is one trip: launch day across, trip length up. Bright cyan is cheap, pink is costly, dark means out of reach. Pick a square to book that launch.</p>
+        <div class="pc">
+          <div class="pc__y"><span>420 d</span><span>270</span><span>120 d</span></div>
+          <div class="pc__grid" id="pcGrid" data-zw-loupe aria-label="Fuel cost for each launch day and trip length"></div>
+          <div class="pc__x"><span id="pcFrom">today</span><span>+13 mo</span><span>+26 mo</span></div>
+        </div>
+        <div class="pc__key"><span>5.5</span><span class="pc__ramp"></span><span>14+ km/s</span></div>
+        <button class="zw-btn" id="pcRedo">Redraw from today</button>
+      </section>
+
+      <section class="zw-sec">
+        <h2>Under the hood</h2>
+        <details class="zw-more"><summary>The numbers in this model</summary><div id="hood"></div></details>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+'use strict';
+/* ── Physics constants: AU, days ─────────────────────────────────────── */
+const TAU = Math.PI * 2, MU = 2.9591220828559e-4, AUD = 1731.456837, AUKM = 149.5978707; /* AU/day → km/s, AU in million km */
+const RE = 1, RM = 1.5237, TE = 365.256, TM = 686.98;
+const wE = TAU / TE, wM = TAU / TM, wR = wE - wM, SYN = TAU / wR;
+const AT = (RE + RM) / 2, TOF = Math.PI * Math.sqrt(AT ** 3 / MU);
+const PH_OUT = Math.PI - wM * TOF;    /* Mars ahead of Earth at launch */
+const PH_RET = Math.PI - wE * TOF;    /* Earth relative to Mars at return launch (negative = behind) */
+const vc = r => Math.sqrt(MU / r);
+const vPeri = vc(RE) * Math.sqrt(2 * RM / (RE + RM)), vApo = vc(RM) * Math.sqrt(2 * RE / (RE + RM));
+const DV_HOH = ((vPeri - vc(RE)) + (vc(RM) - vApo)) * AUD;
+const WAIT_MARS = (((2 * PH_RET) % TAU) + TAU) % TAU / wR;
+const HIT = 0.12, STRAIGHT_DV = 3;
+const deg = r => r * 180 / Math.PI;
+const wrap = a => { a %= TAU; return a < 0 ? a + TAU : a; };
+const wrapPI = a => { a = wrap(a); return a > Math.PI ? a - TAU : a; };
+const TH_E0 = -0.55, TH_M0 = TH_E0 + 1.92;
+const angOf = (b, t) => b === 'earth' ? TH_E0 + wE * t : TH_M0 + wM * t;
+const radOf = b => b === 'earth' ? RE : RM;
+const posOf = (b, t) => { const a = angOf(b, t), r = radOf(b); return [r * Math.cos(a), r * Math.sin(a)]; };
+const velOf = (b, t) => { const a = angOf(b, t), v = vc(radOf(b)); return [-v * Math.sin(a), v * Math.cos(a)]; };
+const other = b => b === 'earth' ? 'mars' : 'earth';
+const NAME = { earth: 'Earth', mars: 'Mars' };
+
+/* ── Lambert solver (universal variables, prograde, single revolution) ── */
+function stC(z) { if (z > 1e-6) { const s = Math.sqrt(z); return (1 - Math.cos(s)) / z; } if (z < -1e-6) { const s = Math.sqrt(-z); return (Math.cosh(s) - 1) / -z; } return 0.5 - z / 24; }
+function stS(z) { if (z > 1e-6) { const s = Math.sqrt(z); return (s - Math.sin(s)) / (s * s * s); } if (z < -1e-6) { const s = Math.sqrt(-z); return (Math.sinh(s) - s) / (s * s * s); } return 1 / 6 - z / 120; }
+function lambert(r1v, r2v, dt) {
+  const r1 = Math.hypot(r1v[0], r1v[1]), r2 = Math.hypot(r2v[0], r2v[1]);
+  const cr = r1v[0] * r2v[1] - r1v[1] * r2v[0];
+  let c = (r1v[0] * r2v[0] + r1v[1] * r2v[1]) / (r1 * r2); c = Math.max(-1, Math.min(1, c));
+  let dth = Math.acos(c); if (cr < 0) dth = TAU - dth;
+  const s = Math.sin(dth); if (Math.abs(s) < 1e-4) return null;
+  const A = s * Math.sqrt(r1 * r2 / (1 - Math.cos(dth)));
+  const target = Math.sqrt(MU) * dt;
+  const Y = z => r1 + r2 + A * (z * stS(z) - 1) / Math.sqrt(stC(z));
+  const T = z => { const y = Y(z); return Math.pow(y / stC(z), 1.5) * stS(z) + A * Math.sqrt(y); };
+  let lo = -40, hi = TAU * TAU - 1e-3;
+  if (Y(lo) < 0) { let a = lo, b = hi; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (Y(m) < 0) a = m; else b = m; } lo = b + 1e-9; }
+  if (T(lo) > target || T(hi) < target) return null;
+  for (let i = 0; i < 64; i++) { const m = (lo + hi) / 2; if (T(m) < target) lo = m; else hi = m; }
+  const z = (lo + hi) / 2, y = Y(z);
+  const f = 1 - y / r1, g = A * Math.sqrt(y / MU), gd = 1 - y / r2;
+  return { v1: [(r2v[0] - f * r1v[0]) / g, (r2v[1] - f * r1v[1]) / g], v2: [(gd * r2v[0] - r1v[0]) / g, (gd * r2v[1] - r1v[1]) / g] };
+}
+function transfer(t, from, tof) {
+  const to = other(from), r1 = posOf(from, t), sol = lambert(r1, posOf(to, t + tof), tof);
+  if (!sol) return null;
+  const vF = velOf(from, t), vT = velOf(to, t + tof);
+  const dv = (Math.hypot(sol.v1[0] - vF[0], sol.v1[1] - vF[1]) + Math.hypot(sol.v2[0] - vT[0], sol.v2[1] - vT[1])) * AUD;
+  return { tof, dv, s: [r1[0], r1[1], sol.v1[0], sol.v1[1]] };
+}
+function bestTransfer(t, from) {
+  let best = null;
+  for (let tof = 90; tof <= 520; tof += 6) { const x = transfer(t, from, tof); if (x && (!best || x.dv < best.dv)) best = x; }
+  if (best) { const c = best.tof; for (let tof = c - 5; tof <= c + 5; tof++) { const x = transfer(t, from, tof); if (x && x.dv < best.dv) best = x; } }
+  return best;
+}
+
+/* ── Orbit integrator: RK4 around the Sun only ───────────────────────── */
+function deriv(s) { const r2 = s[0] * s[0] + s[1] * s[1], k = -MU / (r2 * Math.sqrt(r2)); return [s[2], s[3], k * s[0], k * s[1]]; }
+function rk4(s, h) {
+  const a = deriv(s), b = deriv(s.map((v, i) => v + a[i] * h / 2)), c = deriv(s.map((v, i) => v + b[i] * h / 2)), d = deriv(s.map((v, i) => v + c[i] * h));
+  return s.map((v, i) => v + h / 6 * (a[i] + 2 * b[i] + 2 * c[i] + d[i]));
+}
+
+/* ── State ───────────────────────────────────────────────────────────── */
+let simT = 0, speed = 20, paused = false, warpTo = null, sched = null;
+let phase = 'ready';       /* ready | out | onmars | ret | done | lost */
+let mode = 'hohmann';
+let craft = null, miss = null, mission = {}, logItems = [];
+let preview = null, previewAt = -1;
+const opt = { gauge: false, predict: false, preview: true, labels: true };
+let view = 'overview', userZoom = 1, pan = [0, 0];
+const cam = { x: 0, y: 0, s: 100, sx: 0, sy: 0 };
+let free = { right: 0, bottom: 0 };
+
+const $ = id => document.getElementById(id);
+const cv = $('scene'), ctx = cv.getContext('2d'), tl = $('tl'), tctx = tl.getContext('2d');
+const C = {};
+let W = 0, H = 0, DPR = 1, bg = null, stars = [];
+
+/* ── Helpers ─────────────────────────────────────────────────────────── */
+const fromBody = () => (phase === 'onmars' ? 'mars' : 'earth');
+const atPad = () => phase === 'ready' || phase === 'onmars';
+function windowInfo() {
+  const from = fromBody();
+  if (from === 'earth') {
+    const d = angOf('mars', simT) - angOf('earth', simT);
+    const off = wrapPI(d - PH_OUT);
+    return { from, rel: wrapPI(d), target: PH_OUT, off, days: wrap(d - PH_OUT) / wR };
+  }
+  const e = angOf('earth', simT) - angOf('mars', simT);
+  const off = wrapPI(e - PH_RET);
+  return { from, rel: wrapPI(e), target: PH_RET, off, days: wrap(PH_RET - e) / wR };
+}
+const fmtDays = d => d < 1.5 ? 'open now' : `in ${Math.round(d)} days` + (d > 60 ? ` · ${(d / 30.44).toFixed(1)} mo` : '');
+function fmtSpan(d) { return d >= 365 ? `${(d / 365.25).toFixed(1)} yr` : `${(d / 30.44).toFixed(1)} mo`; }
+
+function launchState(m, t, from, tofFixed) {
+  const to = other(from);
+  if (tofFixed) { const x = transfer(t, from, tofFixed); return x ? { s: x.s, tof: x.tof, dv: x.dv, m: 'pay' } : null; }
+  if (m === 'hohmann') {
+    const a = angOf(from, t), r = radOf(from), v = from === 'earth' ? vPeri : vApo;
+    return { s: [r * Math.cos(a), r * Math.sin(a), -v * Math.sin(a), v * Math.cos(a)], tof: TOF, dv: DV_HOH, m };
+  }
+  if (m === 'pay') { const b = bestTransfer(t, from); return b ? { s: b.s, tof: b.tof, dv: b.dv, m } : null; }
+  const p = posOf(from, t), q = posOf(to, t), v = velOf(from, t), L = Math.hypot(q[0] - p[0], q[1] - p[1]), k = STRAIGHT_DV / AUD / L;
+  return { s: [p[0], p[1], v[0] + (q[0] - p[0]) * k, v[1] + (q[1] - p[1]) * k], tof: null, dv: STRAIGHT_DV, m, aim: q };
+}
+
+/* ── Log + status ────────────────────────────────────────────────────── */
+function addLog(text, cls) {
+  logItems.unshift({ t: simT, text, cls }); logItems = logItems.slice(0, 7);
+  $('log').innerHTML = logItems.map(l => `<li class="${l.cls || ''}"><span>Day ${Math.round(l.t)}</span><div>${l.text}</div></li>`).join('');
+  $('miniLog').textContent = logItems.length + (logItems.length === 1 ? ' entry' : ' entries');
+}
+const STATUS = { ready: 'On the pad', out: 'En route to Mars', onmars: 'Landed on Mars', ret: 'Heading home', done: 'Home again', lost: 'Missed' };
+
+/* ── Launch + arrival ────────────────────────────────────────────────── */
+function doLaunch(tofFixed) {
+  if (!atPad()) return;
+  const from = fromBody(), L = launchState(tofFixed ? 'pay' : mode, simT, from, tofFixed);
+  if (!L) { ui.toast('No trip reaches Mars with that timing. Try another square.'); return; }
+  craft = { s: L.s.slice(), from, to: other(from), t0: simT, tArr: L.tof ? simT + L.tof : null, minD: 1e9, flying: true, trail: [[L.s[0], L.s[1]]], lastTrail: simT, m: L.m, dv: L.dv, aim: L.aim || null };
+  miss = null; preview = null; sched = null; markBooked(null);
+  const plan = { hohmann: 'cheapest orbit', pay: 'go-anytime path', straight: 'aimed straight' }[L.m];
+  if (from === 'earth') { mission = { tOut: simT, dvOut: L.dv }; phase = 'out'; addLog(`Launched from Earth on the <b>${plan}</b>, ${L.dv.toFixed(1)} km/s of fuel.`); }
+  else { mission.tRet = simT; mission.dvRet = L.dv; phase = 'ret'; addLog(`Left Mars after ${Math.round(simT - mission.tLand)} days on the surface.`); }
+  if (L.m === 'straight') ui.toast('Aimed straight at Mars. Watch what the Sun does to the path.');
+  updateButtons();
+}
+function arrive(d, tp) {
+  const c = craft;
+  if (d < HIT) {
+    c.flying = false; c.landed = c.to;
+    if (c.to === 'mars') {
+      phase = 'onmars'; mission.tLand = simT;
+      addLog(`<b>Landed on Mars</b> after ${Math.round(simT - c.t0)} days (${fmtSpan(simT - c.t0)}).`, 'good');
+      const w = windowInfo();
+      ui.toast(`You made it. Earth is now ${Math.round(deg(Math.abs(w.rel)))}° ahead of Mars, so the trip home must wait ${Math.round(w.days)} days.`, 6500);
+      computePC();
+    } else {
+      phase = 'done'; mission.tHome = simT;
+      const total = simT - mission.tOut;
+      addLog(`<b>Home!</b> Round trip ${Math.round(total)} days: ${Math.round(mission.tLand - mission.tOut)} out, ${Math.round(mission.tRet - mission.tLand)} waiting, ${Math.round(simT - mission.tRet)} back (${(total / 365.25).toFixed(1)} yr).`, 'good');
+      ui.toast(`Welcome home. The whole trip took ${(total / 365.25).toFixed(1)} years, mostly waiting for the planets to line up.`, 6500);
+    }
+  } else {
+    c.done = true; phase = 'lost';
+    miss = { a: [c.s[0], c.s[1]], b: tp.slice(), km: d * AUKM, to: c.to };
+    addLog(`<b>Missed ${NAME[c.to]}</b> by ${Math.round(d * AUKM)} million km.`, 'bad');
+    ui.toast(c.m === 'straight'
+      ? `The Sun's pull bent the path. Closest pass: ${Math.round(d * AUKM)} million km from ${NAME[c.to]}.`
+      : `You reached ${NAME[c.to]}'s orbit, but ${NAME[c.to]} was ${Math.round(d * AUKM)} million km away.`, 6000);
+  }
+  updateButtons();
+}
+function checkCraft() {
+  const c = craft; if (!c || !c.flying || c.done) return;
+  const tp = posOf(c.to, simT), d = Math.hypot(c.s[0] - tp[0], c.s[1] - tp[1]);
+  if (c.tArr != null) { if (simT >= c.tArr - 1e-9) arrive(d, tp); return; }
+  if (d < c.minD) { c.minD = d; c.minP = [c.s[0], c.s[1]]; c.minTP = tp.slice(); }
+  if (d < HIT) arrive(d, tp);
+  else if (simT - c.t0 > 480 || (simT - c.t0 > 60 && d > c.minD + 0.3)) { c.s[0] = c.s[0]; arrive(c.minD, c.minTP); miss.a = c.minP; }
+}
+function newMission() { craft = null; miss = null; mission = {}; phase = 'ready'; preview = null; computePC(); updateButtons(); }
+
+/* ── Time stepping ───────────────────────────────────────────────────── */
+function advance(dd) {
+  let guard = 0;
+  while (dd > 1e-9 && guard++ < 400) {
+    let h = Math.min(dd, 0.5);
+    if (craft && craft.flying && craft.tArr != null && simT < craft.tArr) h = Math.min(h, craft.tArr - simT);
+    if (sched && atPad() && simT < sched.t) h = Math.min(h, sched.t - simT);
+    if (craft && craft.flying) {
+      craft.s = rk4(craft.s, h);
+      if (simT + h - craft.lastTrail >= 1) { craft.trail.push([craft.s[0], craft.s[1]]); craft.lastTrail = simT + h; if (craft.trail.length > 1600) craft.trail.shift(); }
+    }
+    simT += h; dd -= h;
+    checkCraft();
+    if (sched && atPad() && simT >= sched.t - 1e-9) { const sc = sched; sched = null; doLaunch(sc.tof); }
+  }
+}
+
+/* ── UI wiring ───────────────────────────────────────────────────────── */
+const ui = ZwUI.init({
+  toolbar: { direction: 'horizontal', position: 'top-right' },
+  onLayout: f => { free = f; },
+  onZoom: d => { userZoom = Math.max(0.4, Math.min(8, userZoom * (d > 0 ? 1.3 : 1 / 1.3))); },
+  onFit: () => { userZoom = 1; pan = [0, 0]; setView('overview'); },
+  onReset: () => {
+    simT = 0; paused = false; warpTo = null; sched = null; logItems = [];
+    $('log').innerHTML = '<li class="empty">Nothing yet. Press Launch.</li>'; $('miniLog').textContent = '0 entries';
+    userZoom = 1; pan = [0, 0]; setView('overview'); newMission(); setPaused(false); ui.toast('Back to day 0.');
+  },
+  onView: v => setView(v)
+});
+function setView(v) { view = v; ui.setView(v); if (v !== 'overview') pan = [0, 0]; }
+
+function setPaused(p) {
+  paused = p;
+  $('playIcon').setAttribute('d', p ? 'M7 5l12 7-12 7z' : 'M8 5v14M16 5v14');
+  const l = p ? 'Play time' : 'Pause time'; $('play').setAttribute('aria-label', l); $('play').title = l;
+}
+$('play').onclick = () => { warpTo = null; setPaused(!paused); };
+
+$('launch').onclick = () => {
+  if (phase === 'lost' || phase === 'done') { newMission(); return; }
+  if (atPad()) { if (paused) setPaused(false); doLaunch(); }
+};
+$('skip').onclick = () => {
+  if (atPad()) { const w = windowInfo(); let d = w.days; if (d < 1.5) { ui.toast('The window is open now. Press Launch.'); return; } warpTo = simT + d; setPaused(false); }
+  else if (craft && craft.flying && craft.tArr != null) { warpTo = craft.tArr; setPaused(false); }
+};
+
+function updateButtons() {
+  const L = $('launch'), S = $('skip');
+  L.disabled = phase === 'out' || phase === 'ret';
+  L.textContent = { ready: 'Launch to Mars', out: 'Flying…', onmars: 'Launch to Earth', ret: 'Flying…', done: 'New mission', lost: 'Try again' }[phase];
+  S.disabled = !(atPad() || (craft && craft.flying && craft.tArr != null));
+  S.querySelector('span').innerHTML = atPad() ? 'Skip<b> to window</b>' : 'Skip<b> to arrival</b>';
+  $('swPredict').closest('label').querySelector('small').textContent = phase === 'onmars'
+    ? "Where you'll cross Earth's orbit, and where Earth will be then." : "Where you'll cross Mars's orbit, and where Mars will be then.";
+}
+
+const MODE_HINT = {
+  hohmann: '<b>Cheapest orbit.</b> Always 5.6 km/s and 259 days on a half-ellipse around the Sun. Same fuel every time, so only the timing decides whether Mars is there when you arrive.',
+  pay: '<b>Go anytime.</b> The computer finds the cheapest path that meets Mars from today. You always arrive, but off-window launches cost far more fuel. Watch the fuel bar.',
+  straight: '<b>Aim straight.</b> Point the rocket at Mars and fire 3 km/s. The craft still carries Earth\'s 30 km/s sideways speed, so the Sun curves it away.'
+};
+function setMode(m) {
+  mode = m; preview = null;
+  document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('modeHint').innerHTML = MODE_HINT[m];
+}
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+const sw = { gauge: 'swGauge', predict: 'swPredict', preview: 'swPreview', labels: 'swLabels' };
+Object.keys(sw).forEach(k => $(sw[k]).onchange = e => { opt[k] = e.target.checked; });
+function setOpt(k, v) { opt[k] = v; $(sw[k]).checked = v; }
+$('speed').oninput = e => { speed = +e.target.value; $('speedO').textContent = speed; };
+function setSpeed(v) { speed = v; $('speed').value = v; $('speedO').textContent = v; }
+
+/* ── Guided tour ─────────────────────────────────────────────────────── */
+const TOUR = [
+  { h: 'Try a launch', p: 'Press <b>Launch</b> whenever you like. The craft coasts on the cheapest path out to Mars\'s orbit, a half-ellipse that takes about 8½ months. Is Mars there when you arrive?',
+    go: () => { setMode('hohmann'); setOpt('gauge', false); setOpt('predict', false); setOpt('preview', true); } },
+  { h: 'Watch the angle', p: 'Mars moves too, so it must start about 44° ahead of Earth. Then you both reach the meeting point together. Wait until the arc turns green, then launch.',
+    go: () => { setMode('hohmann'); setOpt('gauge', true); setOpt('predict', true); } },
+  { h: 'Why not fly straight?', p: 'Aim right at Mars and fire. The craft keeps Earth\'s 30 km/s sideways speed, and the Sun bends the path. Flying a true straight line would mean cancelling that speed first, which takes far more fuel than any rocket carries.',
+    go: () => { setMode('straight'); setOpt('preview', true); setOpt('gauge', false); setOpt('predict', false); } },
+  { h: 'The 26-month beat', p: 'Earth laps Mars once every 780 days, and only then does the 44° angle come back. Speed time up and watch the cyan windows on the timeline, or press <b>Skip</b> to jump to the next one.',
+    go: () => { setMode('hohmann'); setOpt('gauge', true); setOpt('predict', true); setSpeed(60); } },
+  { h: 'Pay to go anytime', p: 'You can leave on any day if you burn more fuel. The fuel map shows the cost of every launch day and trip length. The cheap cyan patches repeat every 26 months.',
+    go: () => { setMode('pay'); setSpeed(20); computePC(); $('secPC').scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+  { h: 'Stuck on Mars', p: 'Land on Mars, then try to come home. The planets have moved on: Earth is now ahead of Mars, and the return window opens about 15 months later. A full round trip takes about 2.7 years.',
+    go: () => { setMode('hohmann'); setOpt('gauge', true); setOpt('predict', true); setSpeed(30); } }
+];
+let tourI = 0;
+function showTour(i, apply) {
+  tourI = Math.max(0, Math.min(TOUR.length - 1, i)); const s = TOUR[tourI];
+  $('tourN').textContent = `Guided tour · ${tourI + 1} of ${TOUR.length}`; $('tourH').textContent = s.h; $('tourP').innerHTML = s.p;
+  $('tourB').disabled = tourI === 0; $('tourF').textContent = tourI === TOUR.length - 1 ? 'Start over' : 'Next';
+  if (apply) s.go();
+}
+$('tourB').onclick = () => showTour(tourI - 1, true);
+$('tourF').onclick = () => showTour(tourI === TOUR.length - 1 ? 0 : tourI + 1, true);
+
+/* ── Fuel map (porkchop) ─────────────────────────────────────────────── */
+const PC_COLS = 27, PC_ROWS = 11, PC_STEP = 30, PC_TOF0 = 120;
+const pcGrid = $('pcGrid'); let pcBase = 0, pcFrom = 'earth';
+for (let j = PC_ROWS - 1; j >= 0; j--) for (let i = 0; i < PC_COLS; i++) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.dataset.j = j;
+  b.onclick = () => book(+b.dataset.i, +b.dataset.j, b); pcGrid.appendChild(b);
+}
+pcGrid.__zwLoupe = ZwUI.loupe(pcGrid, { items: 'button', render: el => ({ big: el.dataset.dv, tl: 'fuel', tr: 'km/s', name: el.dataset.nm, hint: 'click to book this launch', touchHint: 'lift to book' }) });
+function dvColor(dv) {
+  if (dv == null) return 'rgba(255,255,255,.04)';
+  const stops = [[5.5, [66, 226, 255]], [8.5, [162, 175, 255]], [11.5, [244, 102, 182]], [14.5, [75, 33, 68]]];
+  if (dv >= 14.5) return 'rgba(75,33,68,.55)';
+  for (let k = 0; k < stops.length - 1; k++) {
+    const [a, ca] = stops[k], [b, cb] = stops[k + 1];
+    if (dv <= b) { const t = Math.max(0, (dv - a) / (b - a)); return `rgb(${ca.map((c, n) => Math.round(c + (cb[n] - c) * t)).join(',')})`; }
+  }
+}
+function computePC() {
+  pcBase = simT; pcFrom = fromBody();
+  $('pcTitle').textContent = `Fuel map · ${NAME[pcFrom]} → ${NAME[other(pcFrom)]}`;
+  $('pcFrom').textContent = `day ${Math.round(pcBase)}`;
+  pcGrid.querySelectorAll('button').forEach(b => {
+    const L = +b.dataset.i * PC_STEP, tof = PC_TOF0 + +b.dataset.j * PC_STEP, x = transfer(pcBase + L, pcFrom, tof);
+    const dv = x ? x.dv : null;
+    b.style.background = dvColor(dv);
+    b.dataset.dv = dv == null ? '—' : dv > 40 ? '40+' : dv.toFixed(1);
+    b.dataset.nm = `Launch day ${Math.round(pcBase + L)} · ${tof}-day trip`;
+    b.setAttribute('aria-label', `${b.dataset.nm}: ${dv == null ? 'out of reach' : dv.toFixed(1) + ' km/s'}`);
+  });
+  markBooked(null);
+}
+function markBooked(el) { pcGrid.querySelectorAll('.booked').forEach(x => x.classList.remove('booked')); if (el) el.classList.add('booked'); }
+function book(i, j, el) {
+  if (!atPad()) { ui.toast('Book a launch while the craft is on the ground.'); return; }
+  if (fromBody() !== pcFrom) { computePC(); ui.toast('Map redrawn for your current planet. Pick again.'); return; }
+  const t = pcBase + i * PC_STEP, tof = PC_TOF0 + j * PC_STEP;
+  if (t < simT - 0.5) { ui.toast('That launch day has passed. Press "Redraw from today".'); return; }
+  if (el.dataset.dv === '—') { ui.toast('No single-loop path reaches the target with that timing.'); return; }
+  setMode('pay'); sched = { t, tof }; markBooked(el); if (paused) setPaused(false);
+  ui.toast(`Booked: launch on day ${Math.round(t)}, ${tof}-day trip, ${el.dataset.dv} km/s.`);
+  if (t - simT < 0.5) { sched = null; doLaunch(tof); }
+}
+$('pcRedo').onclick = computePC;
+
+$('hood').innerHTML = `<p class="zw-hint">Orbits are circles in one plane (Earth 1 AU, Mars 1.524 AU). The craft feels only the Sun's gravity, integrated step by step. Planet dots are drawn far larger than real.</p>
+<dl class="rd" style="margin-top:10px">
+<dt>Cheapest trip time</dt><dd>${TOF.toFixed(0)} days <small>(${(TOF / 30.44).toFixed(1)} mo)</small></dd>
+<dt>Mars ahead at launch</dt><dd>${deg(PH_OUT).toFixed(1)}°</dd>
+<dt>Earth behind Mars to return</dt><dd>${deg(-PH_RET).toFixed(1)}°</dd>
+<dt>Window repeats every</dt><dd>${SYN.toFixed(0)} days <small>(${(SYN / 30.44).toFixed(1)} mo)</small></dd>
+<dt>Wait on Mars</dt><dd>${WAIT_MARS.toFixed(0)} days <small>(${(WAIT_MARS / 30.44).toFixed(1)} mo)</small></dd>
+<dt>Round trip</dt><dd>${(2 * TOF + WAIT_MARS).toFixed(0)} days <small>(${((2 * TOF + WAIT_MARS) / 365.25).toFixed(1)} yr)</small></dd>
+<dt>Fuel, cheapest path</dt><dd>${DV_HOH.toFixed(2)} km/s</dd>
+<dt>Earth's orbital speed</dt><dd>${(vc(RE) * AUD).toFixed(1)} km/s</dd>
+</dl>
+<p class="zw-hint" style="margin-top:8px">Trip time: half the period of an ellipse touching both orbits, t = π√(a³/μ). Window spacing: 1 / (1/365.26 − 1/686.98) days. "Fuel" is the speed change measured around the Sun: leaving Earth's orbit plus matching Mars's. Real missions also climb out of each planet's gravity, so their totals are higher.</p>`;
+
+/* ── Canvas setup + background ───────────────────────────────────────── */
+function size() {
+  DPR = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  bg = document.createElement('canvas'); bg.width = W * DPR; bg.height = H * DPR;
+  const b = bg.getContext('2d'); b.scale(DPR, DPR);
+  b.fillStyle = '#07061a'; b.fillRect(0, 0, W, H);
+  const blob = (x, y, r, col) => { const g = b.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.fillRect(0, 0, W, H); };
+  const M = Math.max(W, H);
+  blob(W * .18, H * .28, M * .42, 'rgba(29,68,91,.30)'); blob(W * .82, H * .78, M * .45, 'rgba(75,33,68,.32)');
+  blob(W * .62, H * .18, M * .30, 'rgba(60,40,110,.18)'); blob(W * .3, H * .9, M * .3, 'rgba(29,68,91,.18)');
+  stars = Array.from({ length: Math.round(W * H / 3200) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() < .08 ? 1.3 : .4 + Math.random() * .6, p: Math.random() * TAU, f: .5 + Math.random() * 1.5 }));
+  const tr = tl.getBoundingClientRect(); tl.width = tr.width * DPR; tl.height = tr.height * DPR;
+}
+new ResizeObserver(size).observe(cv); new ResizeObserver(size).observe(tl);
+
+/* ── Camera ──────────────────────────────────────────────────────────── */
+function updateCam(k) {
+  const head = document.querySelector('.zw-header').offsetHeight, bar = document.querySelector('.lw-bar').getBoundingClientRect(), app = cv.getBoundingClientRect();
+  const mob = innerWidth <= 760, hud = document.querySelector('.zw-hud').getBoundingClientRect();
+  const right = W - free.right, top = mob ? head + 44 : head * 0.7, bottom = ui.clean ? H : Math.min(H - (innerWidth <= 760 ? 0 : free.bottom), bar.top - app.top - 6);
+  const fh0 = Math.max(120, bottom - top), left = (mob || ui.clean) ? 0 : Math.max(0, Math.min(hud.right - app.left + 8, right - fh0));
+  const fw = right - left, fh = fh0;
+  const base = Math.min(fw, fh) / (2 * 1.68);
+  let tx = pan[0], ty = pan[1], z = userZoom;
+  if (view === 'craft') { const p = craft ? (craft.landed ? posOf(craft.landed, simT) : craft.s) : posOf('earth', simT); tx = p[0]; ty = p[1]; z = userZoom * 2.4; }
+  if (view === 'mars') { const p = posOf('mars', simT); tx = p[0]; ty = p[1]; z = userZoom * 2.6; }
+  const ts = base * z, a = Math.min(1, k);
+  cam.x += (tx - cam.x) * a; cam.y += (ty - cam.y) * a; cam.s += (ts - cam.s) * a;
+  cam.sx = left + fw / 2; cam.sy = top + fh / 2;
+}
+const S = p => [cam.sx + (p[0] - cam.x) * cam.s, cam.sy - (p[1] - cam.y) * cam.s];
+
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); });
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (view !== 'overview') { setView('overview'); }
+  pan = [drag.cx - (e.clientX - drag.x) / cam.s, drag.cy + (e.clientY - drag.y) / cam.s];
+  cam.x = pan[0]; cam.y = pan[1];
+});
+const endDrag = () => { drag = null; cv.classList.remove('drag'); };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('wheel', e => { e.preventDefault(); userZoom = Math.max(0.4, Math.min(8, userZoom * Math.exp(-e.deltaY * 0.0015))); }, { passive: false });
+
+/* ── Drawing ─────────────────────────────────────────────────────────── */
+function label(text, p, dx, dy, col, align) {
+  if (!opt.labels) return;
+  ctx.font = '600 12px "Noto Sans", system-ui, sans-serif'; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(7,6,26,.7)'; const w = ctx.measureText(text).width;
+  const x = align === 'center' ? p[0] + dx - w / 2 : align === 'right' ? p[0] + dx - w : p[0] + dx;
+  ctx.fillRect(x - 4, p[1] + dy - 9, w + 8, 18);
+  ctx.fillStyle = col || C.inkSoft; ctx.fillText(text, p[0] + dx, p[1] + dy);
+}
+function planet(p, r, col, glow) {
+  const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * 3.2); g.addColorStop(0, glow); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], r * 3.2, 0, TAU); ctx.fill();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill();
+}
+function ring(p, r, col, dash) { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+function polyline(pts, col, w, dash) { if (pts.length < 2) return; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); pts.forEach((q, i) => { const s = S(q); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.stroke(); ctx.setLineDash([]); }
+
+function draw(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.drawImage(bg, 0, 0, W, H);
+  for (const s of stars) { const a = .35 + .45 * Math.sin(now * .001 * s.f + s.p); ctx.fillStyle = `rgba(230,234,255,${Math.max(.08, a)})`; ctx.fillRect(s.x, s.y, s.r * 1.6, s.r * 1.6); }
+
+  const sun = S([0, 0]), pE = posOf('earth', simT), pM = posOf('mars', simT), sE = S(pE), sM = S(pM);
+  const pr = Math.max(4, Math.min(11, 5 * Math.sqrt(cam.s / 160)));
+
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(107,184,255,.30)'; ctx.beginPath(); ctx.arc(sun[0], sun[1], RE * cam.s, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,125,77,.30)'; ctx.beginPath(); ctx.arc(sun[0], sun[1], RM * cam.s, 0, TAU); ctx.stroke();
+
+  const w = atPad() ? windowInfo() : null;
+  const open = w && Math.abs(w.off) < 3 * Math.PI / 180;
+
+  /* angle gauge */
+  if (w && opt.gauge) {
+    const anchor = w.from, mover = other(w.from), a0 = angOf(anchor, simT), aT = a0 + w.target, half = 4.5 * Math.PI / 180;
+    ctx.fillStyle = 'rgba(111,224,196,.10)'; ctx.beginPath(); ctx.moveTo(sun[0], sun[1]);
+    ctx.arc(sun[0], sun[1], RM * 1.12 * cam.s, -(aT + half), -(aT - half)); ctx.closePath(); ctx.fill();
+    const tP = S([radOf(mover) * Math.cos(aT), radOf(mover) * Math.sin(aT)]);
+    ring(tP, pr + 6, 'rgba(111,224,196,.85)', [3, 3]);
+    label(`${NAME[mover]} needs to be here`, tP, 0, -(pr + 18), C.good, 'center');
+    const a1 = angOf(mover, simT), gR = 0.55 * cam.s;
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(238,240,248,.35)'; ctx.lineWidth = 1;
+    [a0, a1].forEach(a => { ctx.beginPath(); ctx.moveTo(sun[0], sun[1]); ctx.lineTo(sun[0] + Math.cos(a) * radOf(a === a0 ? anchor : mover) * cam.s, sun[1] - Math.sin(a) * radOf(a === a0 ? anchor : mover) * cam.s); ctx.stroke(); });
+    ctx.setLineDash([]);
+    const col = open ? C.good : C.warn;
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sun[0], sun[1], gR, -a0, -(a0 + w.rel), w.rel > 0); ctx.stroke();
+    const am = a0 + w.rel / 2, lp = [sun[0] + Math.cos(am) * (gR + 22), sun[1] - Math.sin(am) * (gR + 22)];
+    ctx.font = '700 14px "Noto Sans Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col;
+    ctx.fillText(`${Math.round(Math.abs(deg(w.rel)))}°`, lp[0], lp[1]);
+  }
+
+  /* prediction for the cheapest orbit */
+  if (w && opt.predict && mode === 'hohmann') {
+    const to = other(w.from), aA = angOf(w.from, simT) + Math.PI, pA = S([radOf(to) * Math.cos(aA), radOf(to) * Math.sin(aA)]);
+    const aG = angOf(to, simT + TOF), pG = S([radOf(to) * Math.cos(aG), radOf(to) * Math.sin(aG)]);
+    const gap = wrapPI(aG - aA);
+    ctx.strokeStyle = open ? 'rgba(111,224,196,.7)' : 'rgba(255,179,92,.75)'; ctx.lineWidth = 4; ctx.beginPath();
+    ctx.arc(sun[0], sun[1], radOf(to) * cam.s, -aA, -(aA + gap), gap > 0); ctx.stroke();
+    ring(pA, pr + 4, C.ink, [4, 3]); label('You arrive here', pA, pr + 10, 0, C.ink);
+    ctx.globalAlpha = .45; planet(pG, pr * .9, to === 'mars' ? '#ff7d4d' : '#6bb8ff', 'rgba(0,0,0,0)'); ctx.globalAlpha = 1;
+    ring(pG, pr + 3, to === 'mars' ? 'rgba(255,125,77,.8)' : 'rgba(107,184,255,.8)', [2, 3]);
+    label(`${NAME[to]} will be here`, pG, -(pr + 10), 0, to === 'mars' ? '#ffb399' : '#a8d4ff', 'right');
+  }
+
+  /* path preview */
+  if (w && opt.preview) {
+    if (!preview || Math.abs(previewAt - simT) > 2 || preview.m !== mode || preview.from !== w.from) {
+      const L = launchState(mode, simT, w.from);
+      if (L) { const pts = [[L.s[0], L.s[1]]]; let s = L.s.slice(); const span = L.tof || 420; for (let t = 0; t < span; t += 1) { s = rk4(s, Math.min(1, span - t)); if (t % 2 === 0) pts.push([s[0], s[1]]); } pts.push([s[0], s[1]]); preview = { pts, m: mode, from: w.from, aim: L.aim }; }
+      else preview = null;
+      previewAt = simT;
+    }
+    if (preview) {
+      polyline(preview.pts, 'rgba(162,175,255,.55)', 1.6, [6, 6]);
+      if (preview.aim) { const a = S(posOf(w.from, simT)), b = S(posOf(other(w.from), simT)); ctx.strokeStyle = 'rgba(255,179,92,.7)'; ctx.setLineDash([2, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); label('aim', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], 0, -12, C.warn, 'center'); }
+    }
+  }
+
+  /* trail */
+  if (craft && craft.trail.length > 1) {
+    const n = craft.trail.length, fade = craft.done ? .4 : 1;
+    ctx.lineWidth = 2.2;
+    for (let i = 1; i < n; i++) {
+      const a = S(craft.trail[i - 1]), b = S(craft.trail[i]), t = i / n;
+      ctx.strokeStyle = `rgba(${Math.round(66 + 178 * t)},${Math.round(226 - 124 * t)},${Math.round(255 - 73 * t)},${(.25 + .65 * t) * fade})`;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    if (craft.flying && !craft.done) { const a = S(craft.trail[n - 1]), b = S(craft.s); ctx.strokeStyle = 'rgba(244,102,182,.9)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  }
+
+  /* miss marker */
+  if (miss) {
+    const a = S(miss.a), b = S(miss.b);
+    ctx.strokeStyle = 'rgba(255,179,92,.85)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a[0] - 6, a[1] - 6); ctx.lineTo(a[0] + 6, a[1] + 6); ctx.moveTo(a[0] + 6, a[1] - 6); ctx.lineTo(a[0] - 6, a[1] + 6); ctx.stroke();
+    ring(b, pr + 3, 'rgba(255,179,92,.6)', [2, 3]);
+    label(`Missed by ${Math.round(miss.km)} million km`, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], 0, -14, C.warn, 'center');
+  }
+
+  /* Sun + planets */
+  const sg = ctx.createRadialGradient(sun[0], sun[1], 0, sun[0], sun[1], 34);
+  sg.addColorStop(0, 'rgba(255,250,230,1)'); sg.addColorStop(.25, 'rgba(255,210,122,.9)'); sg.addColorStop(1, 'rgba(255,170,60,0)');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sun[0], sun[1], 34, 0, TAU); ctx.fill();
+  planet(sE, pr, '#6bb8ff', 'rgba(107,184,255,.35)');
+  planet(sM, pr * .8, '#ff7d4d', 'rgba(255,125,77,.35)');
+  label('Sun', sun, 0, 30, C.muted, 'center');
+  label('Earth', sE, pr + 8, pr + 6, '#a8d4ff');
+  label('Mars', sM, pr + 8, pr + 6, '#ffb399');
+
+  /* craft */
+  if (craft && !craft.landed) {
+    const p = S(craft.s), ang = Math.atan2(-craft.s[3], craft.s[2]);
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 16); g.addColorStop(0, 'rgba(66,226,255,.6)'); g.addColorStop(1, 'rgba(66,226,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 16, 0, TAU); ctx.fill();
+    ctx.fillStyle = craft.done ? C.muted : C.ink; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, 4.5); ctx.lineTo(-3, 0); ctx.lineTo(-5, -4.5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    if (craft.flying && !craft.done) label(`Day ${Math.round(simT - craft.t0)} of flight`, p, 12, -14, C.accentCyan);
+  } else if (craft && craft.landed) {
+    const p = S(posOf(craft.landed, simT)); ring(p, pr + 5, C.good, []);
+  }
+}
+
+/* ── Timeline strip ──────────────────────────────────────────────────── */
+function drawTL() {
+  const w = tl.width / DPR, h = tl.height / DPR; if (!w) return;
+  tctx.setTransform(DPR, 0, 0, DPR, 0, 0); tctx.clearRect(0, 0, w, h);
+  const span = 2.5 * SYN, t0 = simT - 0.25 * span, pad = 8, X = t => pad + (t - t0) / span * (w - 2 * pad), mid = h * .6, dY = h * .38, bY = h * .13;
+  tctx.strokeStyle = 'rgba(255,255,255,.18)'; tctx.lineWidth = 1; tctx.beginPath(); tctx.moveTo(pad, mid); tctx.lineTo(w - pad, mid); tctx.stroke();
+  tctx.font = '500 9.5px "Noto Sans Mono", monospace'; tctx.textBaseline = 'top'; tctx.textAlign = 'center';
+  for (let y = Math.ceil(t0 / 365.25); y * 365.25 < t0 + span; y++) {
+    const x = X(y * 365.25); if (x < pad || x > w - pad) continue;
+    tctx.strokeStyle = 'rgba(255,255,255,.25)'; tctx.beginPath(); tctx.moveTo(x, mid - 3); tctx.lineTo(x, mid + 3); tctx.stroke();
+    tctx.fillStyle = C.muted; tctx.fillText(y === 0 ? 'start' : `yr ${y}`, x, mid + 5);
+  }
+  if (craft && craft.tArr != null && craft.flying) {
+    const a = X(craft.t0), b = X(craft.tArr); const g = tctx.createLinearGradient(a, 0, b, 0); g.addColorStop(0, 'rgba(66,226,255,.8)'); g.addColorStop(1, 'rgba(244,102,182,.8)');
+    tctx.fillStyle = g; tctx.fillRect(a, mid - 2, Math.max(2, b - a), 4);
+  }
+  const ePh = angOf('mars', simT) - angOf('earth', simT), nO = simT + wrap(ePh - PH_OUT) / wR;
+  const rPh = angOf('earth', simT) - angOf('mars', simT), nR = simT + wrap(PH_RET - rPh) / wR;
+  const dia = (x, y, r, col, a) => { tctx.globalAlpha = a; tctx.fillStyle = col; tctx.beginPath(); tctx.moveTo(x, y - r); tctx.lineTo(x + r, y); tctx.lineTo(x, y + r); tctx.lineTo(x - r, y); tctx.closePath(); tctx.fill(); tctx.globalAlpha = 1; };
+  const outs = [];
+  for (let k = -2; k <= 3; k++) { const t = nO + k * SYN; outs.push(t); const x = X(t); if (x < pad - 6 || x > w - pad + 6) continue; dia(x, dY, 5.5, C.accentCyan, t < simT - 7 ? .35 : 1); }
+  for (let k = -2; k <= 3; k++) { const t = nR + k * SYN; const x = X(t); if (x < pad - 6 || x > w - pad + 6) continue; dia(x, mid, 4, C.accentPink, t < simT - 7 ? .35 : .9); }
+  tctx.textBaseline = 'middle';
+  for (let k = 0; k < outs.length - 1; k++) {
+    const a = Math.max(pad, X(outs[k]) + 4), b = Math.min(w - pad, X(outs[k + 1]) - 4); if (b - a < 70) continue;
+    const c = (a + b) / 2, tw = tctx.measureText('26 months').width / 2 + 6;
+    tctx.strokeStyle = 'rgba(66,226,255,.45)'; tctx.beginPath(); tctx.moveTo(a, bY + 4); tctx.lineTo(a, bY); tctx.lineTo(c - tw, bY); tctx.moveTo(c + tw, bY); tctx.lineTo(b, bY); tctx.lineTo(b, bY + 4); tctx.stroke();
+    tctx.fillStyle = C.inkSoft; tctx.fillText('26 months', c, bY);
+  }
+  if (sched) { const x = X(sched.t); tctx.fillStyle = C.accentLavender; tctx.beginPath(); tctx.moveTo(x, mid + 4); tctx.lineTo(x - 5, mid + 12); tctx.lineTo(x + 5, mid + 12); tctx.closePath(); tctx.fill(); }
+  const xn = X(simT); tctx.fillStyle = C.ink; tctx.fillRect(xn - 1, dY - 6, 2, mid - dY + 10);
+}
+
+/* ── Readouts ────────────────────────────────────────────────────────── */
+let lastRead = 0, lastCost = 0, costNow = null;
+function readouts(now) {
+  if (now - lastRead < 120) return; lastRead = now;
+  const day = Math.round(simT);
+  $('rDay').innerHTML = `Day ${day} <small>· ${fmtSpan(simT)}</small>`; $('miniDay').textContent = `Day ${day}`;
+  const st = $('rStat'); st.textContent = STATUS[phase]; st.className = 'zw-tag' + (phase === 'lost' ? ' bad' : (phase === 'onmars' || phase === 'done') ? ' ok' : (phase === 'out' || phase === 'ret') ? ' hot' : '');
+  const pE = posOf('earth', simT), pM = posOf('mars', simT);
+  $('rDist').textContent = `${Math.round(Math.hypot(pE[0] - pM[0], pE[1] - pM[1]) * AUKM)} M km`;
+  const w = atPad() ? windowInfo() : null;
+  if (w) {
+    $('rPhaseL').textContent = w.from === 'earth' ? 'Mars ahead of Earth' : 'Earth relative to Mars';
+    const v = Math.round(deg(w.rel)), tgt = Math.round(deg(w.target));
+    $('rPhase').innerHTML = `${w.from === 'earth' ? v : (v < 0 ? `${-v}° behind` : `${v}° ahead`)}${w.from === 'earth' ? '°' : ''} <small>need ${w.from === 'earth' ? tgt + '°' : (-tgt) + '° behind'}</small>`;
+  } else {
+    const d = wrapPI(angOf('mars', simT) - angOf('earth', simT));
+    $('rPhaseL').textContent = 'Mars ahead of Earth'; $('rPhase').textContent = `${Math.round(deg(d))}°`;
+  }
+  $('rSpeed').textContent = craft && craft.flying && !craft.done ? `${(Math.hypot(craft.s[2], craft.s[3]) * AUD).toFixed(1)} km/s` : '—';
+
+  /* fuel */
+  let fuel = null, lbl = 'Fuel to launch now';
+  if (w) {
+    if (mode === 'hohmann') fuel = DV_HOH;
+    else if (mode === 'straight') fuel = STRAIGHT_DV;
+    else { if (now - lastCost > 300 || costNow == null) { const b = bestTransfer(simT, w.from); costNow = b ? b.dv : null; lastCost = now; } fuel = costNow; }
+  } else if (craft) { fuel = craft.dv; lbl = phase === 'lost' ? 'Fuel spent on the miss' : 'Fuel used this leg'; }
+  $('fuelL').textContent = lbl; $('fuelV').textContent = fuel == null ? '—' : `${fuel.toFixed(1)} km/s`;
+  $('fuelF').style.width = `${Math.min(100, (fuel || 0) / 20 * 100)}%`; $('fuelM').style.left = `${DV_HOH / 20 * 100}%`;
+
+  /* next window */
+  const NL = $('nextL'), NV = $('nextV');
+  if (w) {
+    NL.textContent = w.from === 'earth' ? 'Next Earth → Mars window' : 'Next Mars → Earth window';
+    const isOpen = Math.abs(w.off) < 3 * Math.PI / 180;
+    NV.textContent = isOpen ? 'open now' : fmtDays(w.days); NV.classList.toggle('open', isOpen);
+    $('launch').classList.toggle('window', isOpen && mode === 'hohmann');
+  } else if (craft && craft.flying && craft.tArr != null) {
+    NL.textContent = `Arriving at ${NAME[craft.to]}`; NV.textContent = `in ${Math.max(0, Math.round(craft.tArr - simT))} days`; NV.classList.remove('open'); $('launch').classList.remove('window');
+  } else {
+    NL.textContent = phase === 'done' ? 'Mission complete' : phase === 'lost' ? 'Craft lost in space' : 'In flight'; NV.textContent = phase === 'done' ? `${((mission.tHome - mission.tOut) / 365.25).toFixed(1)} yr round trip` : '—'; NV.classList.remove('open'); $('launch').classList.remove('window');
+  }
+}
+
+/* ── Main loop ───────────────────────────────────────────────────────── */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (warpTo != null) {
+    const rem = warpTo - simT, step = Math.min(rem, Math.max(1.5, rem * 0.09), 14);
+    advance(step);
+    if (warpTo - simT < 1e-6) {
+      warpTo = null;
+      if (atPad()) { setPaused(true); ui.toast(`Window open on day ${Math.round(simT)}. Press Launch.`); }
+    }
+  } else if (!paused) {
+    let k = 1;
+    if (opt.gauge && atPad()) { const w = windowInfo(); const near = Math.min(w.days, SYN - w.days); k = Math.max(0.12, Math.min(1, near / 40)); }
+    advance(speed * dt * k);
+  }
+  updateCam(drag ? 1 : 1 - Math.pow(0.001, dt));
+  draw(now); drawTL(); readouts(now);
+  requestAnimationFrame(frame);
+}
+
+/* ── Boot ────────────────────────────────────────────────────────────── */
+['ink', 'inkSoft', 'muted', 'accentCyan', 'accentLavender', 'accentPink', 'warn'].forEach(k => C[k] = ZwUI.colors[k] || '#eef0f8');
+C.good = '#6fe0c4';
+size(); setMode('hohmann'); showTour(0, true); computePC(); updateButtons();
+addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|BUTTON|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('launch').click(); } });
+updateCam(1);
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
