@@ -620,6 +620,13 @@ export const BlogEditor = forwardRef<BlogEditorHandle, BlogEditorProps>(({
               editor.commands.focus('end');
             }
           }}
+          onDoubleClick={(e) => {
+            if (!readOnly && editor && (e.target as HTMLElement)?.tagName === 'IMG') {
+              setTimeout(() => {
+                window.dispatchEvent(new CustomEvent('zw-editor-edit-image'));
+              }, 0);
+            }
+          }}
           style={{ cursor: 'text', minHeight: '320px', background: '#ffffff' }}
         >
           <EditorContent editor={editor} />

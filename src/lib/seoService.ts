@@ -16,6 +16,7 @@ export interface SEOMetaOptions {
   section?: string;
   tags?: string[];
   twitterCard?: 'summary_large_image' | 'summary';
+  disabled?: boolean;
 }
 
 function setMetaTag(attributeName: 'name' | 'property', attributeValue: string, content: string | undefined) {
@@ -151,6 +152,7 @@ export function applySEOMeta(options: SEOMetaOptions = {}, siteSettings: SiteSet
  */
 export function useSEO(options: SEOMetaOptions = {}) {
   useEffect(() => {
+    if (options.disabled) return;
     let active = true;
 
     // Load current site settings and apply
@@ -180,6 +182,7 @@ export function useSEO(options: SEOMetaOptions = {}) {
     options.keywords,
     options.author,
     options.publishedTime,
-    options.section
+    options.section,
+    options.disabled
   ]);
 }

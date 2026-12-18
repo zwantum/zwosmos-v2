@@ -15,9 +15,10 @@ export interface EditorModalProps {
   type: ActiveDialogType;
   editor: Editor;
   onClose: () => void;
+  onOpenMediaLibrary?: () => void;
 }
 
-export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose }) => {
+export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose, onOpenMediaLibrary }) => {
   if (!type) return null;
 
   const firstInputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
@@ -63,7 +64,9 @@ export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose 
   // Image state
   const [imageUrl, setImageUrl] = useState('');
   const [imageAlt, setImageAlt] = useState('');
+  const [imageTitle, setImageTitle] = useState('');
   const [imageCaption, setImageCaption] = useState('');
+  const isImageActive = type === 'image' && editor.isActive('image');
 
   // Initialize values when dialog opens or changes
   useEffect(() => {
@@ -83,6 +86,19 @@ export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose 
       setLinkUrl((attrs.href as string) || '');
       setLinkText(selected || '');
       setOpenInNewTab(attrs.target === undefined ? true : attrs.target === '_blank');
+    } else if (type === 'image') {
+      if (editor.isActive('image')) {
+        const attrs = editor.getAttributes('image');
+        setImageUrl((attrs.src as string) || '');
+        setImageAlt((attrs.alt as string) || '');
+        setImageTitle((attrs.title as string) || '');
+        setImageCaption((attrs.caption as string) || '');
+      } else {
+        setImageUrl('');
+        setImageAlt('');
+        setImageTitle('');
+        setImageCaption('');
+      }
     }
   }, [type, editor]);
 
@@ -283,15 +299,29 @@ export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose 
     if (e) e.preventDefault();
     const url = imageUrl.trim();
     if (url) {
-      editor
-        .chain()
-        .focus()
-        .setImage({
-          src: url,
-          alt: imageAlt.trim() || undefined,
-          caption: imageCaption.trim() || undefined,
-        } as any)
-        .run();
+      if (editor.isActive('image')) {
+        editor
+          .chain()
+          .focus()
+          .updateAttributes('image', {
+            src: url,
+            alt: imageAlt.trim() || null,
+            title: imageTitle.trim() || null,
+            caption: imageCaption.trim() || null,
+          })
+          .run();
+      } else {
+        editor
+          .chain()
+          .focus()
+          .setImage({
+            src: url,
+            alt: imageAlt.trim() || undefined,
+            title: imageTitle.trim() || undefined,
+            caption: imageCaption.trim() || undefined,
+          } as any)
+          .run();
+      }
     }
     onClose();
   };
@@ -662,7 +692,7 @@ export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose 
             <div className="zw-blog-modal-header">
               <h3 className="zw-blog-modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <ImageIcon size={18} strokeWidth={2} style={{ color: '#059669' }} />
-                <span>Insert Image by URL</span>
+                <span>{isImageActive ? 'Edit Image Details' : 'Insert Image by URL'}</span>
               </h3>
               <button type="button" className="zw-blog-modal-close" onClick={onClose} title="Close (Esc)">
                 ✕
@@ -670,7 +700,30 @@ export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose 
             </div>
             <div className="zw-blog-modal-body">
               <div className="zw-blog-modal-field">
-                <label className="zw-blog-modal-label">Image Source URL</label>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                  <label className="zw-blog-modal-label" style={{ marginBottom: 0 }}>Image Source URL</label>
+                  {onOpenMediaLibrary && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenMediaLibrary();
+                      }}
+                      style={{
+                        background: '#eff6ff',
+                        color: '#2563eb',
+                        border: '1px solid #bfdbfe',
+                        borderRadius: '6px',
+                        padding: '3px 9px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {isImageActive ? 'Replace from Media Library' : 'Choose from Media Library'}
+                    </button>
+                  )}
+                </div>
                 <input
                   ref={firstInputRef as React.RefObject<HTMLInputElement>}
                   type="text"
@@ -692,6 +745,16 @@ export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose 
                 />
               </div>
               <div className="zw-blog-modal-field">
+                <label className="zw-blog-modal-label">Title (Optional - tooltip on hover)</label>
+                <input
+                  type="text"
+                  className="zw-blog-modal-input"
+                  placeholder="Image title"
+                  value={imageTitle}
+                  onChange={(e) => setImageTitle(e.target.value)}
+                />
+              </div>
+              <div className="zw-blog-modal-field">
                 <label className="zw-blog-modal-label">Caption (Optional - displayed below image)</label>
                 <input
                   type="text"
@@ -707,7 +770,7 @@ export const EditorModal: React.FC<EditorModalProps> = ({ type, editor, onClose 
                 Cancel
               </button>
               <button type="submit" className="zw-blog-modal-btn-primary">
-                Insert Image
+                {isImageActive ? 'Update Image' : 'Insert Image'}
               </button>
             </div>
           </form>

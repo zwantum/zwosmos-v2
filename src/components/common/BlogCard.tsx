@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useMobile } from '../../contexts/MobileContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useSpaceNewsModal, isSpaceNewsCategory } from '../../contexts/SpaceNewsModalContext';
 import { useState, useEffect } from 'react';
 
 export interface BlogCardProps {
@@ -29,6 +30,7 @@ export const BlogCard = ({
 }: BlogCardProps) => {
   const { isMobile } = useMobile();
   const { isLight, isSepia, isDark } = useTheme();
+  const { openSpaceNewsModal } = useSpaceNewsModal();
 
   // Detect tablet width (641–900px) — iPad Mini sits here but is flagged isMobile=true
   const [winWidth, setWinWidth] = useState(() => window.innerWidth);
@@ -82,6 +84,12 @@ export const BlogCard = ({
     >
       <Link
         to={`/blog/${id}`}
+        onClick={e => {
+          if (isSpaceNewsCategory(category)) {
+            e.preventDefault();
+            openSpaceNewsModal(String(id));
+          }
+        }}
         style={{
           textDecoration: 'none',
           color: 'inherit',

@@ -25,6 +25,8 @@ export const TagManager: React.FC<TagManagerProps> = ({ client, className = '' }
   const [tags, setTags] = useState<Tag[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(25);
 
   // Create Form fields (Left Sidebar)
   const [tagName, setTagName] = useState('');
@@ -259,6 +261,25 @@ export const TagManager: React.FC<TagManagerProps> = ({ client, className = '' }
       (t.description && t.description.toLowerCase().includes(q))
     );
   });
+
+  const totalTags = filteredTags.length;
+  const totalPages = Math.max(1, Math.ceil(totalTags / itemsPerPage));
+  const safePage = Math.min(page, totalPages);
+  const paginatedTags = filteredTags.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
+
+  const renderPageButtons = (): (number | '...')[] => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages: (number | '...')[] = [1];
+    const start = Math.max(2, safePage - 1);
+    const end = Math.min(totalPages - 1, safePage + 1);
+    if (start > 2) pages.push('...');
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (end < totalPages - 1) pages.push('...');
+    pages.push(totalPages);
+    return pages;
+  };
 
   return (
     <div className={`zw-admin-container ${className}`} style={{ width: '100%', margin: 0 }}>
@@ -664,7 +685,10 @@ export const TagManager: React.FC<TagManagerProps> = ({ client, className = '' }
                   type="text"
                   placeholder="Search tags..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPage(1);
+                  }}
                   style={{
                     width: '100%',
                     padding: '6px 12px 6px 30px',
@@ -719,7 +743,7 @@ export const TagManager: React.FC<TagManagerProps> = ({ client, className = '' }
                     </td>
                   </tr>
                 ) : (
-                  filteredTags.map((t) => {
+                  paginatedTags.map((t) => {
                     const isRanked = !t.no_index && !(t.robots?.includes('noindex') ?? false);
 
                     return (
@@ -851,6 +875,151 @@ export const TagManager: React.FC<TagManagerProps> = ({ client, className = '' }
               </tbody>
             </table>
           </div>
+
+          {/* Pagination Footer */}
+          {!loading && totalTags > 0 && (
+            <div
+              style={{
+                padding: '14px 20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                borderTop: '1px solid #f1f5f9',
+                fontSize: '12.5px',
+                flexWrap: 'wrap',
+                gap: '12px',
+              }}
+            >
+              <div style={{ color: '#64748b' }}>
+                Showing {(safePage - 1) * itemsPerPage + 1} to {Math.min(safePage * itemsPerPage, totalTags)} of {totalTags} tags
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#64748b' }}>
+                  <span>Show</span>
+                  <div style={{ position: 'relative' }}>
+                    <select
+                      value={itemsPerPage}
+                      onChange={(e) => {
+                        setItemsPerPage(Number(e.target.value));
+                        setPage(1);
+                      }}
+                      style={{
+                        padding: '5px 26px 5px 10px',
+                        borderRadius: '6px',
+                        border: '1px solid #e2e8f0',
+                        background: '#ffffff',
+                        fontSize: '12.5px',
+                        color: '#475569',
+                        outline: 'none',
+                        cursor: 'pointer',
+                        appearance: 'none',
+                      }}
+                    >
+                      <option value={10}>10</option>
+                      <option value={25}>25</option>
+                      <option value={50}>50</option>
+                      <option value={100}>100</option>
+                    </select>
+                    <svg
+                      width="10"
+                      height="10"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#64748b"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </div>
+                  <span>per page</span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '6px',
+                      border: '1px solid #e2e8f0',
+                      background: '#ffffff',
+                      color: safePage <= 1 ? '#cbd5e1' : '#64748b',
+                      cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '12px',
+                    }}
+                  >
+                    ‹
+                  </button>
+
+                  {renderPageButtons().map((pItem, idx) => {
+                    if (pItem === '...') {
+                      return (
+                        <span key={`ellipsis-${idx}`} style={{ color: '#94a3b8', padding: '0 4px', fontSize: '12px' }}>
+                          ...
+                        </span>
+                      );
+                    }
+                    const pNum = pItem as number;
+                    const isCurrent = safePage === pNum;
+                    return (
+                      <button
+                        key={pNum}
+                        type="button"
+                        onClick={() => setPage(pNum)}
+                        style={{
+                          width: '28px',
+                          height: '28px',
+                          borderRadius: '6px',
+                          border: isCurrent ? 'none' : '1px solid #e2e8f0',
+                          background: isCurrent ? '#ffcc00' : '#ffffff',
+                          color: isCurrent ? '#0f172a' : '#64748b',
+                          fontWeight: isCurrent ? 600 : 400,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '12px',
+                          boxShadow: isCurrent ? '0 1px 4px rgba(255, 204, 0, 0.4)' : 'none',
+                        }}
+                      >
+                        {pNum}
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '6px',
+                      border: '1px solid #e2e8f0',
+                      background: '#ffffff',
+                      color: safePage >= totalPages ? '#cbd5e1' : '#64748b',
+                      cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '12px',
+                    }}
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

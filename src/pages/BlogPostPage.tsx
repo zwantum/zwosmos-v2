@@ -13,9 +13,18 @@ import { useSEO } from '../lib/seoService';
 import { settingsService } from '../lib/settingsService';
 import { blogClient, getDefaultFeaturedImage } from '../lib/blogClient';
 import { getPostDisplayDate } from '../lib/dateUtils';
+import { useSpaceNewsModal, isSpaceNewsCategory } from '../contexts/SpaceNewsModalContext';
 
-const BlogPostPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+export interface BlogPostPageProps {
+  modalPostId?: string;
+  onCloseModal?: () => void;
+}
+
+const BlogPostPage: React.FC<BlogPostPageProps> = ({ modalPostId, onCloseModal }) => {
+  const { id: routeId } = useParams<{ id: string }>();
+  const id = modalPostId || routeId;
+  const isModal = Boolean(modalPostId);
+  const { openSpaceNewsModal } = useSpaceNewsModal();
   const { isMobile } = useMobile();
   const [copied, setCopied] = useState(false);
   const { theme, isDark } = useTheme();
@@ -217,7 +226,8 @@ const BlogPostPage: React.FC = () => {
     modifiedTime: activePost?.updated_at || undefined,
     section: articleCategory,
     tags: articleTags,
-    twitterCard: 'summary_large_image'
+    twitterCard: 'summary_large_image',
+    disabled: isModal
   });
 
   // Related posts: prioritize same category, exclude current post, limit to 3 posts
@@ -1289,20 +1299,23 @@ const BlogPostPage: React.FC = () => {
     <div
       style={{
         width: '100%',
-        minHeight: '100vh',
-        background: isDark
-          ? 'radial-gradient(ellipse at top center, rgba(147, 51, 234, 0.25) 0%, var(--bg-main) 75%)'
-          : (isSepia ? '#fff3e0' : '#ffffff'),
-        backgroundSize: isDark ? '100% 580px' : undefined,
+        minHeight: isModal ? 'auto' : '100vh',
+        paddingTop: isModal ? (isPhone ? '16px' : '24px') : undefined,
+        paddingBottom: isModal ? '36px' : undefined,
+        backgroundImage: isDark
+          ? 'radial-gradient(ellipse at top center, rgba(147, 51, 234, 0.25) 0%, transparent 70%)'
+          : 'none',
+        backgroundSize: isDark ? '100% 580px' : 'auto',
         backgroundRepeat: 'no-repeat',
-        backgroundColor: isDark ? 'var(--bg-main)' : (isSepia ? '#fff3e0' : '#ffffff'),
+        backgroundPosition: 'top center',
+        backgroundColor: isDark ? '#161616' : (isSepia ? '#fff3e0' : '#ffffff'),
         color: isDark ? 'white' : '#111827',
         boxSizing: 'border-box',
-        transition: 'background 0.3s ease, background-color 0.3s ease, color 0.3s ease'
+        transition: 'background-color 0.3s ease, color 0.3s ease'
       }}
     >
       {/* Global Shared Header */}
-      <Header />
+      {!isModal && <Header />}
 
 
       {/* 1. Loading Skeleton View (Eliminates fallback mock flash) */}
@@ -1703,7 +1716,7 @@ const BlogPostPage: React.FC = () => {
             }}
           >
             {/* Left Sticky Share Bar: Positioned on the left and moved apart into the gutter */}
-            {winWidth > 800 && (
+            {!isModal && winWidth > 800 && (
               <div
                 style={{
                   position: 'absolute',
@@ -2168,8 +2181,10 @@ const BlogPostPage: React.FC = () => {
                     .zw-blog-citation {
                       counter-increment: zw-citation-num;
                       display: inline-flex !important;
-                      align-items: center !important;
+                      align-items: baseline !important;
                       gap: 4px !important;
+                      max-width: 100% !important;
+                      box-sizing: border-box !important;
                       padding: 2px 8px !important;
                       margin: 0 3px !important;
                       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
@@ -2191,6 +2206,8 @@ const BlogPostPage: React.FC = () => {
                       content: "[" counter(zw-citation-num) "]";
                       font-weight: inherit !important;
                       display: inline-block !important;
+                      white-space: nowrap !important;
+                      flex-shrink: 0 !important;
                       opacity: 0.9 !important;
                       letter-spacing: -0.02em !important;
                     }
@@ -2403,11 +2420,14 @@ const BlogPostPage: React.FC = () => {
                 boxSizing: 'border-box'
               }}
             >
-              {/* 1. Mobile Inline Share (shown only on mobile/tablet winWidth <= 800, matching 2nd image) */}
-              {winWidth <= 800 && renderMobileShare()}
+              {/* 1. Mobile Inline Share (shown only on mobile/tablet winWidth <= 800 when not in modal) */}
+              {!isModal && winWidth <= 800 && renderMobileShare()}
 
               {/* 2. Tags */}
               {renderTagsSection()}
+
+              {/* 3. Modal Inline Share (shown just below Tags in modal window) */}
+              {isModal && renderMobileShare()}
             </div>
           </div>
 
@@ -2434,6 +2454,14 @@ const BlogPostPage: React.FC = () => {
               {prevPost ? (
                 <Link
                   to={`/blog/${prevPost.id}`}
+                  onClick={e => {
+                    if (isSpaceNewsCategory(prevPost.category)) {
+                      e.preventDefault();
+                      openSpaceNewsModal(prevPost.id);
+                    } else if (isModal && onCloseModal) {
+                      onCloseModal();
+                    }
+                  }}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -2543,6 +2571,14 @@ const BlogPostPage: React.FC = () => {
               {nextPost && (
                 <Link
                   to={`/blog/${nextPost.id}`}
+                  onClick={e => {
+                    if (isSpaceNewsCategory(nextPost.category)) {
+                      e.preventDefault();
+                      openSpaceNewsModal(nextPost.id);
+                    } else if (isModal && onCloseModal) {
+                      onCloseModal();
+                    }
+                  }}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -2773,7 +2809,7 @@ const BlogPostPage: React.FC = () => {
           )}
         </div>
       )}
-      <Footer isLight={isLight} />
+      {!isModal && <Footer isLight={isLight} />}
     </div>
   );
 };

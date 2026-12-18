@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Routes, Route, useLocation, useNavigationType, Navigate } from 'react-router-dom';
 import { MobileProvider } from './contexts/MobileContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
+import { SpaceNewsModalProvider } from './contexts/SpaceNewsModalContext';
 import { BlogProvider } from '@zwantum/blog/react';
 import { blogClient } from './lib/blogClient';
 import { useSEO } from './lib/seoService';
@@ -242,7 +243,8 @@ function App() {
         <ThemeProvider>
           <MobileProvider>
             <BlogProvider client={blogClient}>
-              <ScrollToTop />
+              <SpaceNewsModalProvider>
+                <ScrollToTop />
               <Routes>
                 <Route path="/" element={<AppContent />} />
                 <Route path="/blog" element={<BlogIndexPage />} />
@@ -294,6 +296,7 @@ function App() {
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
               <ScrollToTopButton />
+              </SpaceNewsModalProvider>
             </BlogProvider>
           </MobileProvider>
         </ThemeProvider>

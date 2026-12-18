@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useSpaceNewsModal, isSpaceNewsCategory } from '../../contexts/SpaceNewsModalContext';
 import MegaMenu, { ALL_MEGA_MENU_ITEMS, MenuItem } from './MegaMenu';
 import { ALL_BLOG_POSTS } from '../../data/blogData';
 import { useBlogPosts } from '@zwantum/blog/react';
@@ -25,14 +26,19 @@ const MEGA_MENU_ITEMS_LIST: MenuItem[] = [
   }
 ];
 
+const DESKTOP_MEGA_MENU_ITEMS = MEGA_MENU_ITEMS_LIST.filter(
+  item => item.id !== 'space-news' && item.id !== 'explainers'
+);
+
 const MEGA_MENU_TWO_COLUMNS = {
-  column1: MEGA_MENU_ITEMS_LIST.slice(0, 5),
-  column2: MEGA_MENU_ITEMS_LIST.slice(5, 10)
+  column1: DESKTOP_MEGA_MENU_ITEMS.slice(0, 4),
+  column2: DESKTOP_MEGA_MENU_ITEMS.slice(4, 8)
 };
 
 export const Header: React.FC<HeaderProps> = ({ isLight: propIsLight, theme: propTheme, onThemeToggle }) => {
   const navigate = useNavigate();
   const { theme: contextTheme } = useTheme();
+  const { openSpaceNewsModal } = useSpaceNewsModal();
 
   // Width tracking for pure responsive layout independent of DevTools touch emulation
   const [winWidth, setWinWidth] = useState(() => window.innerWidth);
@@ -170,6 +176,11 @@ export const Header: React.FC<HeaderProps> = ({ isLight: propIsLight, theme: pro
   const handleSelectPost = (postId: string | number) => {
     setShowLiveResults(false);
     setSearchOverlayOpen(false);
+    const matched = allPosts.find(p => String(p.id) === String(postId));
+    if (matched && isSpaceNewsCategory(matched.category)) {
+      openSpaceNewsModal(String(postId));
+      return;
+    }
     navigate(`/blog/${postId}`);
   };
 
@@ -776,8 +787,9 @@ export const Header: React.FC<HeaderProps> = ({ isLight: propIsLight, theme: pro
       style={{
         display: 'flex',
         alignItems: 'center',
+        flex: 1,
         gap: '12px',
-        padding: '8px 10px',
+        padding: '10px 12px',
         borderRadius: '12px',
         textDecoration: 'none',
         background: 'transparent',
@@ -971,7 +983,8 @@ export const Header: React.FC<HeaderProps> = ({ isLight: propIsLight, theme: pro
               { label: 'SPACE NEWS', href: '/space-news' },
               { label: 'EXPLORE', href: '/blog' },
               { label: 'SKYWATCHING', href: '/skywatching' },
-              { label: 'EXPLAINERS', href: '/explainers' }
+              { label: 'EXPLAINERS', href: '/explainers' },
+              { label: 'INTERACTIVE', href: '/interactive' }
             ].map(item => {
               const isExplore = item.label === 'EXPLORE';
               return (
@@ -1338,44 +1351,6 @@ export const Header: React.FC<HeaderProps> = ({ isLight: propIsLight, theme: pro
             </div>
           )}
         </div>
-
-        {/* Hamburger Menu Icon */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen(!menuOpen)}
-          title="Menu"
-          style={{
-            background: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: '4px',
-            padding: '6px 4px',
-            color: currentIsDark ? '#ffffff' : '#111827'
-          }}
-        >
-          <span style={{
-            display: 'block', width: '18px', height: '2px',
-            backgroundColor: currentIsDark ? '#ffffff' : '#111827',
-            borderRadius: '2px', transition: 'transform 0.2s ease',
-            transform: menuOpen ? 'rotate(45deg) translate(4px, 4px)' : 'none'
-          }} />
-          <span style={{
-            display: 'block', width: '18px', height: '2px',
-            backgroundColor: currentIsDark ? '#ffffff' : '#111827',
-            borderRadius: '2px', opacity: menuOpen ? 0 : 1,
-            transition: 'opacity 0.2s ease'
-          }} />
-          <span style={{
-            display: 'block', width: '18px', height: '2px',
-            backgroundColor: currentIsDark ? '#ffffff' : '#111827',
-            borderRadius: '2px', transition: 'transform 0.2s ease',
-            transform: menuOpen ? 'rotate(-45deg) translate(4px, -4px)' : 'none'
-          }} />
-        </button>
       </nav>
 
       {/* Floating Mega Menu Dropdown on EXPLORE hover */}
@@ -1559,7 +1534,13 @@ export const Header: React.FC<HeaderProps> = ({ isLight: propIsLight, theme: pro
                 {spotlightPost && (
                   <Link
                     to={`/blog/${spotlightPost.id}`}
-                    onClick={() => setExploreHovered(false)}
+                    onClick={e => {
+                      setExploreHovered(false);
+                      if (isSpaceNewsCategory(spotlightPost.category)) {
+                        e.preventDefault();
+                        openSpaceNewsModal(String(spotlightPost.id));
+                      }
+                    }}
                     style={{
                       flex: 1,
                       display: 'flex',
@@ -1638,7 +1619,7 @@ export const Header: React.FC<HeaderProps> = ({ isLight: propIsLight, theme: pro
                     </div>
 
                     {/* Content below image: Title, Excerpt, and CTA */}
-                    <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, textAlign: 'left' }}>
                       <h4
                         className="spotlight-title"
                         style={{
@@ -1714,13 +1695,14 @@ export const Header: React.FC<HeaderProps> = ({ isLight: propIsLight, theme: pro
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(2, 1fr)',
-                  gap: '8px'
+                  gap: '8px',
+                  height: '100%'
                 }}
               >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', height: '100%' }}>
                   {megaMenuTwoColumns.column1.map(item => renderMegaMenuItem(item))}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', height: '100%' }}>
                   {megaMenuTwoColumns.column2.map(item => renderMegaMenuItem(item))}
                 </div>
               </div>

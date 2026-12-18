@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Editor } from '@tiptap/react';
 import {
   RotateCcw,
@@ -34,6 +34,16 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onOpenMedi
 
   const [activeModal, setActiveModal] = useState<ActiveDialogType>(null);
 
+  useEffect(() => {
+    const handleEditImage = () => {
+      if (editor.isActive('image')) {
+        setActiveModal('image');
+      }
+    };
+    window.addEventListener('zw-editor-edit-image', handleEditImage);
+    return () => window.removeEventListener('zw-editor-edit-image', handleEditImage);
+  }, [editor]);
+
   const setLink = () => {
     setActiveModal('link');
   };
@@ -43,6 +53,10 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onOpenMedi
   };
 
   const addImage = () => {
+    if (editor.isActive('image')) {
+      setActiveModal('image');
+      return;
+    }
     if (onOpenMediaLibrary) {
       onOpenMediaLibrary();
       return;
@@ -420,10 +434,39 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onOpenMedi
           <Link2 size={13} strokeWidth={2} style={{ color: '#2563eb' }} />
           <span>Link</span>
         </button>
-        <button type="button" className="zw-blog-toolbar-btn" onClick={addImage} title="Insert Image from Library or URL">
+        <button
+          type="button"
+          className={`zw-blog-toolbar-btn ${editor.isActive('image') ? 'is-active' : ''}`}
+          onClick={addImage}
+          title={editor.isActive('image') ? 'Edit Selected Image Details' : 'Insert Image from Library or URL'}
+        >
           <ImageIcon size={13} strokeWidth={2} style={{ color: '#059669' }} />
-          <span>Image</span>
+          <span>{editor.isActive('image') ? 'Edit Image' : 'Image'}</span>
         </button>
+        {editor.isActive('image') && (
+          <>
+            {onOpenMediaLibrary && (
+              <button
+                type="button"
+                className="zw-blog-toolbar-btn"
+                onClick={onOpenMediaLibrary}
+                title="Replace Image from Media Library"
+                style={{ fontSize: '11px', color: '#2563eb', background: '#eff6ff' }}
+              >
+                Replace
+              </button>
+            )}
+            <button
+              type="button"
+              className="zw-blog-toolbar-btn"
+              onClick={() => editor.chain().focus().deleteSelection().run()}
+              title="Remove Selected Image"
+              style={{ fontSize: '11px', color: '#dc2626', background: '#fee2e2' }}
+            >
+              ✕ Image
+            </button>
+          </>
+        )}
         <button type="button" className="zw-blog-toolbar-btn" onClick={addYoutube} title="Embed YouTube Video">
           <VideoIcon size={13} strokeWidth={2} style={{ color: '#dc2626' }} />
           <span>Video</span>
@@ -509,6 +552,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onOpenMedi
         type={activeModal}
         editor={editor}
         onClose={() => setActiveModal(null)}
+        onOpenMediaLibrary={onOpenMediaLibrary}
       />
     </div>
   );

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useMobile } from '../../contexts/MobileContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useSpaceNewsModal, isSpaceNewsCategory } from '../../contexts/SpaceNewsModalContext';
 import Header from '../layout/Header';
 import SoftAurora from '../common/SoftAurora';
 import Aurora from '../common/Aurora';
@@ -30,6 +31,7 @@ export const HeroSection: React.FC = () => {
   const { isMobile } = useMobile();
   const { isDark, isSepia } = useTheme();
   const isLight = !isDark;
+  const { openSpaceNewsModal } = useSpaceNewsModal();
 
   // Fetch live blog posts from Supabase database
   const { posts: livePosts } = useBlogPosts();
@@ -177,6 +179,12 @@ export const HeroSection: React.FC = () => {
         {featuredPost ? (
           <Link
             to={featuredLink}
+            onClick={e => {
+              if (featuredPost && isSpaceNewsCategory(featuredPost?.categories?.[0] || featuredCategory)) {
+                e.preventDefault();
+                openSpaceNewsModal(featuredPost.slug || featuredPost.id);
+              }
+            }}
             style={{
               display: 'grid',
               gridTemplateColumns: isSmallPhone ? '1fr' : '1.15fr 1fr',
@@ -288,6 +296,8 @@ export const HeroSection: React.FC = () => {
                   position: 'relative',
                   flex: 1,
                   borderRadius: isMobile ? '18px' : '26px',
+                  border: isSepia ? '1px solid rgba(217, 119, 6, 0.45)' : '1px solid var(--brand-purple)',
+                  boxSizing: 'border-box',
                   overflow: 'hidden',
                   boxShadow: isLight
                     ? (isSepia ? '0 4px 20px rgba(217, 119, 6, 0.08)' : '0 4px 20px rgba(0, 0, 0, 0.06)')
