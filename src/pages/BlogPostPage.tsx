@@ -8,6 +8,7 @@ import { BlogCard } from '../components/common/BlogCard';
 import ZwosmosIcon from '../components/common/ZwosmosIcon';
 import { useBlogPost, useBlogPosts, CommentSection } from '@zwantum/blog/react';
 import { BlogContent } from '../components/common/BlogContent';
+import { upgradeSvgImagesInContainer } from '../components/common/InteractiveSvgEmbed';
 import '@zwantum/blog-editor/content.css';
 import { useSEO } from '../lib/seoService';
 import { settingsService } from '../lib/settingsService';
@@ -25,6 +26,7 @@ const BlogPostPage: React.FC<BlogPostPageProps> = ({ modalPostId, onCloseModal }
   const id = modalPostId || routeId;
   const isModal = Boolean(modalPostId);
   const { openSpaceNewsModal } = useSpaceNewsModal();
+  const articleRef = useRef<HTMLElement>(null);
   const { isMobile } = useMobile();
   const [copied, setCopied] = useState(false);
   const { theme, isDark } = useTheme();
@@ -128,6 +130,14 @@ const BlogPostPage: React.FC<BlogPostPageProps> = ({ modalPostId, onCloseModal }
       } catch { }
     }
   }, [allLivePosts]);
+
+  // Upgrade any <img src="*.svg"> inside HTML-rendered article content into interactive sandboxed iframes
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      upgradeSvgImagesInContainer(articleRef.current);
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [post, id, loading, previewPost, cachedPost]);
 
   // Fetch captions from blog_media table so any image with a caption configured in Media Dashboard automatically renders its caption
   const [mediaCaptionMap, setMediaCaptionMap] = useState<Record<string, string>>({});
@@ -1230,7 +1240,7 @@ const BlogPostPage: React.FC<BlogPostPageProps> = ({ modalPostId, onCloseModal }
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           flexWrap: 'wrap',
           gap: '8px 12px',
           padding: '4px 2px',
@@ -1250,6 +1260,7 @@ const BlogPostPage: React.FC<BlogPostPageProps> = ({ modalPostId, onCloseModal }
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
+            paddingTop: '4px',
             flexShrink: 0
           }}
         >
@@ -1260,8 +1271,10 @@ const BlogPostPage: React.FC<BlogPostPageProps> = ({ modalPostId, onCloseModal }
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: '8px',
-            alignItems: 'center'
+            gap: '6px 10px',
+            alignItems: 'center',
+            flex: '1 1 180px',
+            minWidth: 0
           }}
         >
           {postData.tags.map((tag: any, idx: number) => (
@@ -1746,6 +1759,7 @@ const BlogPostPage: React.FC<BlogPostPageProps> = ({ modalPostId, onCloseModal }
             {/* CENTERED: Main Reading Article Content (Increased Width)              */}
             {/* --------------------------------------------------------------------- */}
             <article
+              ref={articleRef}
               className={`blog-article-content-area ${enableDropCap ? 'has-dropcap' : ''}`}
               style={{
                 width: '100%',
@@ -2308,6 +2322,41 @@ const BlogPostPage: React.FC<BlogPostPageProps> = ({ modalPostId, onCloseModal }
                       border-radius: 8px !important;
                       display: block !important;
                       margin: 0 auto !important;
+                    }
+                    .zw-blog-content-wrapper .zw-interactive-svg-wrapper,
+                    .zw-blog-content .zw-interactive-svg-wrapper,
+                    .zw-interactive-svg-wrapper {
+                      position: relative !important;
+                      width: 100% !important;
+                      max-width: 100% !important;
+                      margin: 0 auto !important;
+                      display: block !important;
+                      overflow: hidden !important;
+                    }
+                    .zw-blog-content-wrapper .zw-interactive-svg-wrapper img,
+                    .zw-blog-content .zw-interactive-svg-wrapper img,
+                    .zw-interactive-svg-wrapper img {
+                      position: absolute !important;
+                      inset: 0 !important;
+                      width: 100% !important;
+                      height: 100% !important;
+                      max-width: 100% !important;
+                      margin: 0 !important;
+                      object-fit: contain !important;
+                    }
+                    .zw-blog-content-wrapper .zw-interactive-svg-iframe,
+                    .zw-blog-content .zw-interactive-svg-iframe,
+                    .zw-interactive-svg-iframe {
+                      position: absolute !important;
+                      inset: 0 !important;
+                      width: 100% !important;
+                      height: 100% !important;
+                      max-width: none !important;
+                      max-height: none !important;
+                      border: none !important;
+                      display: block !important;
+                      margin: 0 !important;
+                      background: transparent !important;
                     }
                     .zw-blog-content-wrapper .zw-blog-caption,
                     .zw-blog-content .zw-blog-caption,

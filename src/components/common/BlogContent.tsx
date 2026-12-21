@@ -1,4 +1,5 @@
 import React from 'react';
+import { InteractiveSvgEmbed, isSvgUrl } from './InteractiveSvgEmbed';
 
 export interface TiptapNode {
   type?: string;
@@ -116,7 +117,11 @@ function renderNode(
         '';
       return (
         <figure key={index} className="zw-blog-figure">
-          <img src={src} alt={alt || ''} title={title || ''} loading="lazy" />
+          {isSvgUrl(src) ? (
+            <InteractiveSvgEmbed src={src} alt={alt || ''} title={title || ''} />
+          ) : (
+            <img src={src} alt={alt || ''} title={title || ''} loading="lazy" />
+          )}
           {cleanCaption ? <figcaption className="zw-blog-caption">{cleanCaption}</figcaption> : null}
         </figure>
       );

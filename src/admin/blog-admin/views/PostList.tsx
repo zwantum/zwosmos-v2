@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Post, PostStatus, Category, Author } from '@zwantum/blog-types';
 import { BlogClient } from '@zwantum/blog-core';
 import { getDefaultFeaturedImage } from '../utils/defaultImage';
+import { getPostStatusCounts } from '../../../lib/blogClient';
 import { ArticleBulkUploadModal } from './ArticleBulkUploadModal';
 import { ArticleJsonBulkUploadModal } from './ArticleJsonBulkUploadModal';
 import { PostBulkEditModal } from './PostBulkEditModal';
@@ -198,23 +199,15 @@ export const PostList: React.FC<PostListProps> = ({
     }
   };
 
-  // Fetch real counts for tabs
+  // Fetch real counts for tabs (lightweight query selecting only status & deleted_at)
   const fetchTabCounts = useCallback(async () => {
     try {
-      const allRes = await client.posts.list({ limit: 1000, includeTrashed: true });
-      const allList = allRes.data || [];
-      setTabCounts({
-        all: allList.filter((p) => p.status !== 'trash').length,
-        published: allList.filter((p) => p.status === 'published').length,
-        draft: allList.filter((p) => p.status === 'draft').length,
-        scheduled: allList.filter((p) => p.status === 'scheduled').length,
-        archived: allList.filter((p) => p.status === 'archived').length,
-        trash: allList.filter((p) => p.status === 'trash').length,
-      });
+      const counts = await getPostStatusCounts();
+      setTabCounts(counts);
     } catch (err) {
       console.error('Failed to load tab counts', err);
     }
-  }, [client]);
+  }, []);
 
   // Fetch posts based on current active tab & filters
   const fetchPosts = useCallback(async () => {
@@ -239,6 +232,7 @@ export const PostList: React.FC<PostListProps> = ({
         startDate: dateRange.startDate || undefined,
         endDate: dateRange.endDate || undefined,
         includeTrashed: isTrashView,
+        summaryOnly: true,
       } as any);
 
       const loadedPosts = result.data || [];

@@ -7,6 +7,40 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-a
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+export async function getPostStatusCounts(): Promise<{
+  all: number;
+  published: number;
+  draft: number;
+  scheduled: number;
+  archived: number;
+  trash: number;
+}> {
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .select('status, deleted_at');
+  if (error || !data) {
+    return { all: 0, published: 0, draft: 0, scheduled: 0, archived: 0, trash: 0 };
+  }
+  let all = 0;
+  let published = 0;
+  let draft = 0;
+  let scheduled = 0;
+  let archived = 0;
+  let trash = 0;
+  for (const row of data) {
+    if (row.status === 'trash' || row.deleted_at) {
+      trash++;
+    } else {
+      all++;
+      if (row.status === 'published') published++;
+      else if (row.status === 'draft') draft++;
+      else if (row.status === 'scheduled') scheduled++;
+      else if (row.status === 'archived') archived++;
+    }
+  }
+  return { all, published, draft, scheduled, archived, trash };
+}
+
 export function getDefaultFeaturedImage(): string {
   try {
     if (typeof window !== 'undefined') {
@@ -506,10 +540,11 @@ class EnhancedSupabaseDatabaseAdapter extends SupabaseDatabaseAdapter {
     const from = (page - 1) * limit;
     const to = from + limit - 1;
 
-    let query = rawClient.from('blog_posts').select(
-      '*, author:blog_authors(*), featured_image:blog_media(*), categories:blog_categories(*), tags:blog_tags(*), seo:blog_post_seo(*)',
-      { count: 'exact' }
-    );
+    const selectCols = params?.summaryOnly
+      ? 'id, title, slug, excerpt, status, is_featured, published_at, created_at, updated_at, deleted_at, reading_time, author_id, featured_image_id, custom_fields, author:blog_authors(id, name, slug, profile_image_url), featured_image:blog_media(id, url, alt_text, title), categories:blog_categories(id, name, slug), tags:blog_tags(id, name, slug)'
+      : '*, author:blog_authors(*), featured_image:blog_media(*), categories:blog_categories(*), tags:blog_tags(*), seo:blog_post_seo(*)';
+
+    let query = rawClient.from('blog_posts').select(selectCols, { count: 'exact' });
 
     // 1. Trashed and status handling
     if (!params?.includeTrashed) {
