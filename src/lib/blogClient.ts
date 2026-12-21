@@ -694,3 +694,7 @@ export const blogClient = createBlogClient({
   db: new EnhancedSupabaseDatabaseAdapter(supabase as any),
   storage: new SupabaseStorageAdapter(supabase as any, { defaultBucket: 'blog-media' }),
 });
+
+if (blogClient?.posts) {
+  (blogClient.posts as any).getStatusCounts = getPostStatusCounts;
+}
