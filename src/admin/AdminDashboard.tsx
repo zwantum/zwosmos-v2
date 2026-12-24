@@ -18,6 +18,7 @@ import {
   SlidersHorizontal,
   Telescope,
   Orbit,
+  Newspaper,
 } from 'lucide-react';
 import BlogsManager from './BlogsManager';
 import { BlogAdminView } from './blog-admin/index';
@@ -29,8 +30,8 @@ import SettingsManager from './SettingsManager';
 import { PushNotificationContainer } from './PushNotification';
 import './Admin.css';
 
-type AdminTab = 'blogs' | 'facts' | 'books' | 'skywatch' | 'interactives' | 'settings';
-const VALID_TABS: AdminTab[] = ['blogs', 'facts', 'books', 'skywatch', 'interactives', 'settings'];
+type AdminTab = 'blogs' | 'space-news' | 'facts' | 'books' | 'skywatch' | 'interactives' | 'settings';
+const VALID_TABS: AdminTab[] = ['blogs', 'space-news', 'facts', 'books', 'skywatch', 'interactives', 'settings'];
 
 type BlogSubView = 'overview' | 'posts' | 'categories' | 'tags' | 'authors' | 'media' | 'settings';
 const VALID_BLOG_VIEWS: BlogSubView[] = ['overview', 'posts', 'categories', 'tags', 'authors', 'media', 'settings'];
@@ -109,6 +110,8 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTabState] = useState<AdminTab>(getInitialTab);
   const [activeBlogView, setActiveBlogViewState] = useState<BlogAdminView>(getInitialBlogView);
   const [blogViewNonce, setBlogViewNonce] = useState<number>(0);
+  const [spaceNewsView, setSpaceNewsView] = useState<BlogAdminView>('posts');
+  const [spaceNewsNonce, setSpaceNewsNonce] = useState<number>(0);
   const [isBlogsExpanded, setIsBlogsExpanded] = useState<boolean>(() => {
     try {
       const stored = localStorage.getItem('zwosmos_admin_blogs_expanded');
@@ -521,6 +524,52 @@ export default function AdminDashboard() {
             )}
           </div>
 
+          {/* 1b. SPACE NEWS */}
+          <button
+            type="button"
+            onClick={() => {
+              handleTabChange('space-news');
+              setSpaceNewsView('posts');
+              setSpaceNewsNonce((prev) => prev + 1);
+            }}
+            title="Space News"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: isCollapsed ? 'center' : 'flex-start',
+              gap: isCollapsed ? '0px' : '12px',
+              padding: isCollapsed ? '10px 0' : '10px 14px',
+              width: isCollapsed ? '46px' : '100%',
+              height: isCollapsed ? '46px' : 'auto',
+              background: activeTab === 'space-news' ? '#ffcc00' : 'transparent',
+              color: activeTab === 'space-news' ? '#0f172a' : '#64748b',
+              border: 'none',
+              borderRadius: '10px',
+              cursor: 'pointer',
+              textAlign: 'left',
+              fontSize: '14px',
+              fontWeight: activeTab === 'space-news' ? 600 : 500,
+              boxShadow: activeTab === 'space-news' ? '0 2px 8px rgba(255, 204, 0, 0.35)' : 'none',
+              transition: 'all 0.15s ease',
+              boxSizing: 'border-box',
+            }}
+            onMouseEnter={(e) => {
+              if (activeTab !== 'space-news') {
+                e.currentTarget.style.background = '#f8fafc';
+                e.currentTarget.style.color = '#0f172a';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (activeTab !== 'space-news') {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.color = '#64748b';
+              }
+            }}
+          >
+            <Newspaper size={20} strokeWidth={2} />
+            {!isCollapsed && <span>Space News</span>}
+          </button>
+
           {/* 2. FACTS */}
           <button
             type="button"
@@ -797,9 +846,20 @@ export default function AdminDashboard() {
 
         {activeTab === 'blogs' && (
           <BlogsManager
+            key="blogs"
+            mode="blog"
             view={activeBlogView}
             viewNonce={blogViewNonce}
             onViewChange={handleBlogViewFromInside}
+          />
+        )}
+        {activeTab === 'space-news' && (
+          <BlogsManager
+            key="space-news"
+            mode="space-news"
+            view={spaceNewsView}
+            viewNonce={spaceNewsNonce}
+            onViewChange={setSpaceNewsView}
           />
         )}
         {activeTab === 'books' && <BooksManager />}

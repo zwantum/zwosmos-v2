@@ -35,6 +35,7 @@ export interface BlogAdminProps {
   view?: BlogAdminView;
   viewNonce?: number;
   onViewChange?: (view: BlogAdminView) => void;
+  mode?: 'blog' | 'space-news';
 }
 
 // Crisp Outline SVG Icons
@@ -135,6 +136,7 @@ export const BlogAdmin: React.FC<BlogAdminProps> = ({
   view: controlledView,
   viewNonce,
   onViewChange,
+  mode = 'blog',
 }) => {
   const [activeView, setActiveView] = useState<BlogAdminView>(controlledView || initialView);
   const [editingPostId, setEditingPostId] = useState<string | undefined>(undefined);
@@ -596,6 +598,7 @@ export const BlogAdmin: React.FC<BlogAdminProps> = ({
           {activeView === 'posts' && (
             <PostList
               client={client}
+              mode={mode}
               onNavigateToNewPost={() => changeView('new-post')}
               onNavigateToEditPost={(id) => changeView('edit-post', id)}
             />
@@ -604,6 +607,7 @@ export const BlogAdmin: React.FC<BlogAdminProps> = ({
           {activeView === 'new-post' && (
             <PostEditor
               client={client}
+              mode={mode}
               onBack={() => changeView('posts')}
               onSaveSuccess={(saved) => {
                 if (saved?.id) {
@@ -620,6 +624,7 @@ export const BlogAdmin: React.FC<BlogAdminProps> = ({
           {activeView === 'edit-post' && (
             <PostEditor
               client={client}
+              mode={mode}
               postId={editingPostId}
               onBack={() => changeView('posts')}
               onSaveSuccess={() => {

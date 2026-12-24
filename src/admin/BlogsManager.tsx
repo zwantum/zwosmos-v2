@@ -95,9 +95,10 @@ export interface BlogsManagerProps {
   view?: BlogAdminView;
   viewNonce?: number;
   onViewChange?: (view: BlogAdminView) => void;
+  mode?: 'blog' | 'space-news';
 }
 
-export default function BlogsManager({ view, viewNonce, onViewChange }: BlogsManagerProps) {
+export default function BlogsManager({ view, viewNonce, onViewChange, mode = 'blog' }: BlogsManagerProps) {
   useEffect(() => {
     // Prevent toolbar buttons and bubble menu buttons from stealing focus / collapsing selection on mousedown
     const handleMouseDown = (e: MouseEvent) => {
@@ -120,13 +121,14 @@ export default function BlogsManager({ view, viewNonce, onViewChange }: BlogsMan
       <BlogAdminErrorBoundary>
         <BlogAdmin
           client={blogClient}
-          title="Blog"
-          subtitle="Manage articles & discussions"
+          title={mode === 'space-news' ? 'Space News' : 'Blog'}
+          subtitle={mode === 'space-news' ? 'Manage Space News stories' : 'Manage articles & discussions'}
           className="zw-blog-admin-boxed"
           hideSidebar={true}
           view={view}
           viewNonce={viewNonce}
           onViewChange={onViewChange}
+          mode={mode}
         />
       </BlogAdminErrorBoundary>
       {/* Exactly one clean copyright line in the blog module */}

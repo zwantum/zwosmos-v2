@@ -7,7 +7,37 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-a
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-export async function getPostStatusCounts(): Promise<{
+async function getCategoryPostIdsBySlug(
+  rawClient: any,
+  slugOrName: string
+): Promise<string[]> {
+  try {
+    const clean = slugOrName.trim().toLowerCase();
+    const { data: cat } = await rawClient
+      .from('blog_categories')
+      .select('id, slug, name')
+      .or(`slug.eq.${clean},name.ilike.${clean.replace(/-/g, ' ')}`)
+      .limit(1);
+
+    const catId = cat && cat[0]?.id;
+    if (!catId) return [];
+
+    const { data: rels } = await rawClient
+      .from('blog_post_categories')
+      .select('post_id')
+      .eq('category_id', catId);
+
+    return (rels || []).map((r: any) => r.post_id).filter(Boolean);
+  } catch (err) {
+    console.warn('Error fetching category post IDs:', err);
+    return [];
+  }
+}
+
+export async function getPostStatusCounts(options?: {
+  onlyCategorySlug?: string;
+  excludeCategorySlug?: string;
+}): Promise<{
   all: number;
   published: number;
   draft: number;
@@ -17,10 +47,23 @@ export async function getPostStatusCounts(): Promise<{
 }> {
   const { data, error } = await supabase
     .from('blog_posts')
-    .select('status, deleted_at');
+    .select('id, status, deleted_at');
   if (error || !data) {
     return { all: 0, published: 0, draft: 0, scheduled: 0, archived: 0, trash: 0 };
   }
+
+  let onlySet: Set<string> | null = null;
+  if (options?.onlyCategorySlug) {
+    const ids = await getCategoryPostIdsBySlug(supabase, options.onlyCategorySlug);
+    onlySet = new Set(ids);
+  }
+
+  let excludeSet: Set<string> | null = null;
+  if (options?.excludeCategorySlug) {
+    const ids = await getCategoryPostIdsBySlug(supabase, options.excludeCategorySlug);
+    excludeSet = new Set(ids);
+  }
+
   let all = 0;
   let published = 0;
   let draft = 0;
@@ -28,6 +71,8 @@ export async function getPostStatusCounts(): Promise<{
   let archived = 0;
   let trash = 0;
   for (const row of data) {
+    if (onlySet && !onlySet.has(row.id)) continue;
+    if (excludeSet && excludeSet.has(row.id)) continue;
     if (row.status === 'trash' || row.deleted_at) {
       trash++;
     } else {
@@ -587,10 +632,11 @@ class EnhancedSupabaseDatabaseAdapter extends SupabaseDatabaseAdapter {
       let catId = params.categoryId;
       if (!this.isUuid(catId)) {
         try {
+          const clean = String(catId).trim().toLowerCase();
           const { data: cat } = await rawClient
             .from('blog_categories')
             .select('id')
-            .ilike('name', catId)
+            .or(`slug.eq.${clean},name.ilike.${clean.replace(/-/g, ' ')}`)
             .limit(1);
           if (cat && cat[0]?.id) {
             catId = cat[0].id;
@@ -620,6 +666,14 @@ class EnhancedSupabaseDatabaseAdapter extends SupabaseDatabaseAdapter {
         } catch (catRelErr) {
           console.warn('Could not query category post relations:', catRelErr);
         }
+      }
+    }
+
+    // 3b. Exclude Category Slug Filter (e.g. exclude 'space-news' from Blogs -> Posts)
+    if (params?.excludeCategorySlug) {
+      const excludedIds = await getCategoryPostIdsBySlug(rawClient, params.excludeCategorySlug);
+      if (excludedIds.length > 0) {
+        query = query.not('id', 'in', `(${excludedIds.join(',')})`);
       }
     }
 

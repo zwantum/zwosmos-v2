@@ -12,6 +12,7 @@ export interface PostListProps {
   onNavigateToNewPost?: () => void;
   onNavigateToEditPost?: (id: string) => void;
   className?: string;
+  mode?: 'blog' | 'space-news';
 }
 
 export const PostList: React.FC<PostListProps> = ({
@@ -19,7 +20,9 @@ export const PostList: React.FC<PostListProps> = ({
   onNavigateToNewPost,
   onNavigateToEditPost,
   className = '',
+  mode = 'blog',
 }) => {
+  const isSpaceNews = mode === 'space-news';
   const [posts, setPosts] = useState<Post[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [authors, setAuthors] = useState<Author[]>([]);
@@ -203,7 +206,11 @@ export const PostList: React.FC<PostListProps> = ({
     try {
       const getStatusCounts = (client as any)?.posts?.getStatusCounts;
       if (typeof getStatusCounts === 'function') {
-        const counts = await getStatusCounts();
+        const counts = await getStatusCounts(
+          isSpaceNews
+            ? { onlyCategorySlug: 'space-news' }
+            : { excludeCategorySlug: 'space-news' }
+        );
         setTabCounts(counts);
         return;
       }
@@ -220,7 +227,7 @@ export const PostList: React.FC<PostListProps> = ({
     } catch (err) {
       console.error('Failed to load tab counts', err);
     }
-  }, [client]);
+  }, [client, isSpaceNews]);
 
   // Fetch posts based on current active tab & filters
   const fetchPosts = useCallback(async () => {
@@ -239,7 +246,8 @@ export const PostList: React.FC<PostListProps> = ({
         page,
         limit: itemsPerPage,
         status: statusParam,
-        categoryId: selectedCategory || undefined,
+        categoryId: isSpaceNews ? 'space-news' : (selectedCategory || undefined),
+        excludeCategorySlug: isSpaceNews ? undefined : 'space-news',
         authorId: selectedAuthor || undefined,
         search: searchQuery.trim() || undefined,
         startDate: dateRange.startDate || undefined,
@@ -261,7 +269,7 @@ export const PostList: React.FC<PostListProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [client, currentTab, selectedStatus, selectedCategory, selectedAuthor, searchQuery, dateRange.startDate, dateRange.endDate, page, itemsPerPage]);
+  }, [client, currentTab, selectedStatus, selectedCategory, selectedAuthor, searchQuery, dateRange.startDate, dateRange.endDate, page, itemsPerPage, isSpaceNews]);
 
   useEffect(() => {
     client.categories.getAll().then(setCategories).catch(() => { });
@@ -579,10 +587,12 @@ export const PostList: React.FC<PostListProps> = ({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '1.65rem', fontWeight: 600, color: '#0f172a', margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
-            Posts
+            {isSpaceNews ? 'Space News' : 'Posts'}
           </h1>
           <p style={{ margin: 0, fontSize: '13px', color: '#64748b', fontWeight: 400 }}>
-            Create, manage and publish your blog content.
+            {isSpaceNews
+              ? 'Create, manage and publish Space News stories.'
+              : 'Create, manage and publish your blog content.'}
           </p>
         </div>
 
@@ -772,48 +782,52 @@ export const PostList: React.FC<PostListProps> = ({
           )}
         </div>
 
-        {/* Category Dropdown (Clean SVG Chevron Icon) */}
-        <div style={{ position: 'relative' }}>
-          <select
-            value={selectedCategory}
-            onChange={(e) => {
-              setSelectedCategory(e.target.value);
-              setPage(1);
-            }}
-            style={{
-              padding: '9px 34px 9px 14px',
-              borderRadius: '10px',
-              border: selectedCategory ? '1px solid #3b82f6' : '1px solid #e2e8f0',
-              background: selectedCategory ? '#eff6ff' : '#ffffff',
-              fontSize: '13px',
-              color: selectedCategory ? '#1d4ed8' : '#475569',
-              fontWeight: selectedCategory ? 500 : 400,
-              outline: 'none',
-              cursor: 'pointer',
-              appearance: 'none',
-            }}
-          >
-            <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#64748b"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </div>
+        {/* Category Dropdown (Clean SVG Chevron Icon) - hidden in Space News mode */}
+        {!isSpaceNews && (
+          <div style={{ position: 'relative' }}>
+            <select
+              value={selectedCategory}
+              onChange={(e) => {
+                setSelectedCategory(e.target.value);
+                setPage(1);
+              }}
+              style={{
+                padding: '9px 34px 9px 14px',
+                borderRadius: '10px',
+                border: selectedCategory ? '1px solid #3b82f6' : '1px solid #e2e8f0',
+                background: selectedCategory ? '#eff6ff' : '#ffffff',
+                fontSize: '13px',
+                color: selectedCategory ? '#1d4ed8' : '#475569',
+                fontWeight: selectedCategory ? 500 : 400,
+                outline: 'none',
+                cursor: 'pointer',
+                appearance: 'none',
+              }}
+            >
+              <option value="">All Categories</option>
+              {categories
+                .filter((c) => c.slug !== 'space-news' && c.name.toLowerCase() !== 'space news')
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+            </select>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#64748b"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+        )}
 
         {/* Author Dropdown (Clean SVG Chevron Icon) */}
         <div style={{ position: 'relative' }}>

@@ -12,6 +12,7 @@ export interface PostEditorProps {
   onBack?: () => void;
   onOpenMediaLibrary?: (onSelect: (media: Media) => void) => void;
   className?: string;
+  mode?: 'blog' | 'space-news';
 }
 
 export const PostEditor: React.FC<PostEditorProps> = ({
@@ -21,7 +22,9 @@ export const PostEditor: React.FC<PostEditorProps> = ({
   onBack,
   onOpenMediaLibrary,
   className = '',
+  mode = 'blog',
 }) => {
+  const isSpaceNews = mode === 'space-news';
   const [loading, setLoading] = useState(!!postId);
   const [saving, setSaving] = useState(false);
   const [showRevisionModal, setShowRevisionModal] = useState(false);
@@ -77,8 +80,18 @@ export const PostEditor: React.FC<PostEditorProps> = ({
       if (auths && auths.length > 0) {
         setSelectedAuthorId((prev) => prev || auths[0].id);
       }
+      if (isSpaceNews && cats && cats.length > 0) {
+        const spaceNewsCat = cats.find(
+          (c) => c.slug === 'space-news' || c.name.toLowerCase() === 'space news'
+        );
+        if (spaceNewsCat) {
+          setSelectedCategoryIds((prev) =>
+            prev.includes(spaceNewsCat.id) ? prev : [...prev, spaceNewsCat.id]
+          );
+        }
+      }
     });
-  }, [client]);
+  }, [client, isSpaceNews]);
 
   // Load Existing Post
   useEffect(() => {
@@ -410,7 +423,16 @@ export const PostEditor: React.FC<PostEditorProps> = ({
         is_featured: isFeatured,
         scheduled_at: targetStatus === 'scheduled' && scheduledAt ? new Date(scheduledAt).toISOString() : null,
         author_id: selectedAuthorId || null,
-        category_ids: selectedCategoryIds,
+        category_ids: (() => {
+          if (!isSpaceNews) return selectedCategoryIds;
+          const spaceNewsCat = categories.find(
+            (c) => c.slug === 'space-news' || c.name.toLowerCase() === 'space news'
+          );
+          if (spaceNewsCat && !selectedCategoryIds.includes(spaceNewsCat.id)) {
+            return [...selectedCategoryIds, spaceNewsCat.id];
+          }
+          return selectedCategoryIds;
+        })(),
         tag_ids: finalTagIds,
         featured_image_id: featuredMedia?.id || null,
         featured_image: featuredMedia ? {
@@ -1198,24 +1220,46 @@ export const PostEditor: React.FC<PostEditorProps> = ({
             <div className="zw-admin-card-body">
               <div className="zw-admin-form-group">
                 <label className="zw-admin-label">Categories</label>
-                <div style={{ maxHeight: '140px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px' }}>
-                  {categories.map((c) => (
-                    <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', margin: '4px 0', cursor: 'pointer' }}>
-                      <input
-                        type="checkbox"
-                        checked={selectedCategoryIds.includes(c.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedCategoryIds([...selectedCategoryIds, c.id]);
-                          } else {
-                            setSelectedCategoryIds(selectedCategoryIds.filter((id) => id !== c.id));
-                          }
-                        }}
-                      />
-                      <span>{c.name}</span>
-                    </label>
-                  ))}
-                </div>
+                {isSpaceNews ? (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #bfdbfe',
+                      background: '#eff6ff',
+                      color: '#1d4ed8',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    <span>Space News</span>
+                    <span style={{ fontSize: '11px', fontWeight: 500, color: '#3b82f6' }}>Auto-assigned</span>
+                  </div>
+                ) : (
+                  <div style={{ maxHeight: '140px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px' }}>
+                    {categories
+                      .filter((c) => c.slug !== 'space-news' && c.name.toLowerCase() !== 'space news')
+                      .map((c) => (
+                        <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', margin: '4px 0', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={selectedCategoryIds.includes(c.id)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedCategoryIds([...selectedCategoryIds, c.id]);
+                              } else {
+                                setSelectedCategoryIds(selectedCategoryIds.filter((id) => id !== c.id));
+                              }
+                            }}
+                          />
+                          <span>{c.name}</span>
+                        </label>
+                      ))}
+                  </div>
+                )}
               </div>
 
               <div className="zw-admin-form-group">
